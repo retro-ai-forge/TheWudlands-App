@@ -3117,8 +3117,9 @@ _METADATA_FIELDS: List[str] = [
 
 # Mandatory in-game variables the author must also set in StoryInit, but which are
 # gameplay config rather than queue metadata (so they are required, not displayed).
+_RUN_AWAY_VAR = "meta_allowRunAway"
 _REQUIRED_GAME_VARS: List[str] = [
-    "meta_allowRunAway",
+    _RUN_AWAY_VAR,  # and only to true (_check_twine_syntax)
 ]
 
 # Everything StoryInit must initialise = displayed metadata + game vars.
@@ -3471,13 +3472,11 @@ def _count_playable_scenes(passages: list) -> int:
     return count
 
 
-def _collect_story_tags(doc: dict) -> list:
-    """Distinct author tags for a story, sorted.
-
-    Combines the Twine Story's own tags (story-level tags, applied to the whole
-    story in the editor — the cloud payload nests these under `storyData.tags`)
-    with any tags on individual passages. The engine's stylesheet/script tags are
-    excluded — they mark CSS/JS passages, not authorial categorisation.
+def _twine_tags(doc: dict) -> list:
+    """Twine's own story tags and scene tags, distinct and sorted - only to
+    point a story that still carries its genre there to $meta_genres, which
+    replaced them (since 2026-11-26). The engine's stylesheet/script tags are
+    left out.
     """
     tags: set = set()
     story_level = (doc.get("storyData") or {}).get("tags") or doc.get("tags") or []
@@ -3565,35 +3564,35 @@ def _ending_placement_errors(endings: dict, retreat: set, both: set) -> List[str
     return errors
 
 
-def _ending_teaser_problems(endings: dict, teasers) -> tuple:
-    """(errors, notes): every success and failure a scene sets is declared
-    in $meta_endings (story_rules' `teasers`, None when StoryInit has
-    none); a declared ending no scene sets is a note."""
+def _ending_declaration_problems(endings: dict, declared) -> tuple:
+    """(errors, notes): every success and failure a scene sets is listed in
+    $meta_endings (story_rules' `declared_endings`, None when StoryInit has
+    none); a listed ending no scene sets is a note."""
     ended = {
         v for values in endings.values() for v in values
         if story_rules.ending_kind(v) in story_rules.RECORDED_KINDS
     }
-    if teasers is None:
+    if declared is None:
         if not ended:
             return [], []
         return [
-            "StoryInit must declare every success and failure ending in $meta_endings, each with a "
-            f"teaser for the players who reach it, like {story_rules.ENDINGS_EXAMPLE}"
+            "StoryInit must list every success and failure ending in $meta_endings, "
+            f"like {story_rules.ENDINGS_EXAMPLE}"
         ], []
     errors: List[str] = []
     for name, values in sorted(endings.items()):
         for value in dict.fromkeys(values):
-            if value in ended and value not in teasers:
+            if value in ended and value not in declared:
                 errors.append(
-                    f'Passage \'{name}\' ends with "{value}", which $meta_endings in StoryInit doesn\'t '
-                    "declare — add it there with a teaser"
+                    f'Passage \'{name}\' ends with "{value}", which the $meta_endings list in StoryInit '
+                    "doesn't hold — add it there"
                 )
     notes = [
         story_rules.finding(
             "Passage 'StoryInit'", None, story_rules.NOTE,
-            f'$meta_endings declares "{tag}", but no scene ends with it',
+            f'$meta_endings lists "{tag}", but no scene ends with it',
         )
-        for tag in teasers if tag not in ended
+        for tag in declared if tag not in ended
     ]
     return errors, notes
 
@@ -3703,6 +3702,19 @@ def _check_twine_syntax(doc: dict) -> dict:
                 choices = ", ".join(f'"{a}"' for a in allowed)
                 errors.append(f"${var} must be one of {choices} (got {value!r})")
 
+        # Every adventure starts with the Run away button offered (decided
+        # 2026-11-25): StoryInit sets $meta_allowRunAway to true, and only to
+        # true. A scene may still switch it off (an ambush) and on again.
+        for raw in _re.findall(
+            rf"<<set\s+\${_re.escape(_RUN_AWAY_VAR)}\b\s*(.*?)>>", init_text, _re.DOTALL
+        ):
+            if raw.strip() != "to true":
+                errors.append(
+                    f"StoryInit must set ${_RUN_AWAY_VAR} to true - every adventure starts with "
+                    f"the Run away button; a scene may switch it off later "
+                    f"(got <<set ${_RUN_AWAY_VAR} {raw.strip()}>>)"
+                )
+
         # Free-text fields must hold some content: at least one non-whitespace
         # character (a single letter or digit is fine; blank/space-only is not).
         for var in _STRING_META_FIELDS:
@@ -3720,23 +3732,29 @@ def _check_twine_syntax(doc: dict) -> dict:
         if not any(tag in (p.get("tags") or []) for p in passages):
             errors.append(f"No passage carries the required tag '{tag}'")
 
-    # A story must carry at least one genre tag (backend/story_genres.py) so
-    # players can find it; any other words may come along and are listed under
-    # "other". Engine tags (stylesheet/script) don't count — _collect_story_tags
-    # excludes them.
-    if not any(story_genres.is_genre(t) for t in _collect_story_tags(doc)):
-        errors.append(
-            "Story has no genre tag — add at least one from the genre list on the "
-            "Submit Status page (such as adventure, horror or other); any other words "
-            "may come along and are listed under 'other'"
-        )
-
     # What each scene may contain (docs/STORY-RULES.md): an allow-list read
     # without running anything - SugarCube would run much of it as code. Also
     # the Story JavaScript: handed in, it makes the story wait. Run before the
     # structure rules, which need to know the scenes the check can't fully read.
     story_data = doc.get("storyData") or {}
     rules = story_rules.check_story(passages, story_data)
+
+    # The story's genres, so players can find it: $meta_genres in StoryInit,
+    # 1 to 5 from the genre list (backend/story_genres.py). Twine's story tags
+    # and scene tags are no longer read (since 2026-11-26); a list that is
+    # there but refused is reported by the story check itself.
+    if rules.genres is None and not rules.genres_seen:
+        old_tags = [t for t in _twine_tags(doc) if story_genres.is_genre(t)]
+        init_text = (by_name.get("StoryInit") or {}).get("text", "")
+        hint = ""
+        if _re.search(r"\$meta_genre\b", init_text):
+            hint = " ($meta_genre needs an s: $meta_genres)"
+        elif old_tags:
+            hint = f" (Twine's story tags, such as '{old_tags[0]}', aren't read any more)"
+        errors.append(
+            "StoryInit must list the story's genres, 1 to 5 from the genre list on the Submit Status "
+            f"page, like {story_rules.GENRES_EXAMPLE}" + hint
+        )
     findings: list = []  # warnings worked out here, besides rules.warnings
     non_scenes = {
         p.get("name", "") for p in passages
@@ -3975,8 +3993,7 @@ def _check_twine_syntax(doc: dict) -> dict:
     # How each ending ends (docs/STORY-RULES.md "Endings"): LastResort, and
     # only LastResort, sets "lastresort"; the Retreat story ends only in
     # failures; the main story in "success" or "failure", at least one of them
-    # a success; and every success and failure is declared with a teaser in
-    # $meta_endings. Scenes in both graphs are reported above.
+    # a success; and every success and failure is listed in $meta_endings. Scenes in both graphs are reported above.
     errors.extend(_ending_placement_errors(rules.endings, retreat_reachable, set(overlap)))
     if "LastResort" in name_set:
         last = rules.endings.get("LastResort", [])
@@ -3995,9 +4012,9 @@ def _check_twine_syntax(doc: dict) -> dict:
             'The main story has no success ending — at least one of its endings sets $isEnding to '
             '"success" (a name may follow, like "success:dragon_slain")',
         )
-    teaser_errors, teaser_notes = _ending_teaser_problems(rules.endings, rules.teasers)
-    errors.extend(teaser_errors)
-    findings.extend(teaser_notes)
+    declared_errors, declared_notes = _ending_declaration_problems(rules.endings, rules.declared_endings)
+    errors.extend(declared_errors)
+    findings.extend(declared_notes)
 
     # Any playable scene reached by neither root is detached (advisory) - when
     # the check can follow every way on. Past a scene it can't fully read it
@@ -4163,17 +4180,19 @@ async def _story_store_problems(db, owner: str, story_id: str, passages: list, i
 def _snapshot_fields(doc: dict, passages: list) -> dict:
     """The fields of a review entry worked out from the story's text. Displayed
     metadata is public (shown on the review queue); private metadata holds PII
-    for the gated reviewer UI only and is never returned publicly."""
+    for the gated reviewer UI only and is never returned publicly. `tags` are
+    the story's genres ($meta_genres)."""
+    rules = story_rules.check_story(passages, doc.get("storyData") or {})
     return {
         "metadata": _extract_storyinit_metadata(passages, _METADATA_FIELDS),
         "privateMeta": _extract_storyinit_metadata(passages, _PRIVATE_META_FIELDS),
         # Non-PII, public queue stats.
         "sceneCount": _count_playable_scenes(passages),
-        "tags": _collect_story_tags(doc),
+        "tags": rules.genres or [],
         "coverImage": _story_cover(passages),
         # Most the story can move each Legend pair per character (the sum of
         # its written changes, at most 10): set aside at a character's first run.
-        "legendPoints": story_rules.check_story(passages, doc.get("storyData") or {}).legend_points,
+        "legendPoints": rules.legend_points,
     }
 
 
@@ -4354,7 +4373,7 @@ async def list_twine_reviews():
         if doc.get("sceneCount") is None:
             doc["sceneCount"] = _count_playable_scenes(passages)
         if not doc.get("tags"):
-            doc["tags"] = _collect_story_tags({"storyData": story_data, "passages": passages})
+            doc["tags"] = story_rules.check_story(passages, story_data).genres or []
         cover = doc.pop("coverImage", None) or _story_cover(passages)
         if cover:
             doc["imageUrl"] = twine_images.public_url(
