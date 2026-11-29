@@ -197,29 +197,32 @@
   color: #e6a55a;
 }
 
-/* Print: only the key card, black on white. While it prints, <html> carries
-   the class printingKey, and globals.css hides the rest of the page. */
+/* Print: only the key card, black on white, on one sheet. While it prints,
+   <html> carries the class printingKey, and globals.css takes the rest of the
+   page out of the layout. Not fixed: a fixed element repeats on every sheet. */
 .printCard {
   display: none;
 }
 
 @media print {
-  .printCard {
+  :global(html.printingKey) .printCard {
     display: block;
-    position: fixed;
-    top: 2cm;
-    left: 0;
-    right: 0;
+    padding-top: 2cm;
     text-align: center;
     color: #000;
     font-family: "Courier New", Courier, monospace;
     font-size: 14pt;
   }
 
-  .printKey {
+  .printCard p {
+    margin: 0.3cm 0;
+  }
+
+  .printCard .printKey {
     font-size: 20pt;
     font-weight: bold;
     letter-spacing: 0.08em;
-    margin: 0.6cm 0;
+    line-height: 1.5;
+    margin: 0.8cm 0;
   }
 }

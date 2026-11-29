@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import styles from "./KeyPopup.module.css";
 
 export type KeyPopupView = "new" | "enter" | "show" | "signout" | "forget";
@@ -255,15 +256,21 @@ export default function KeyPopup({
           </>
         )}
 
-        {printedKey && (view === "new" || view === "show") && (
+        {/* The print card sits directly in <body>, so printing can drop the
+            whole page around it (globals.css) and print one sheet. */}
+        {printedKey && (view === "new" || view === "show") && createPortal(
           <div className={styles.printCard} data-key-print="" aria-hidden="true">
             <p>THE WUDLANDS</p>
             <p>Your key</p>
-            <p className={styles.printKey}>{printedKey}</p>
+            <p className={styles.printKey}>
+              {printedKey.split("-").slice(0, 4).join("-")}-<br />
+              {printedKey.split("-").slice(4).join("-")}
+            </p>
             <p>Write it down. It is your way back in.</p>
             <p>Key account: kept while you visit within {daysAway} days.</p>
             <p>thewudlands.eu</p>
-          </div>
+          </div>,
+          document.body,
         )}
       </div>
     </div>

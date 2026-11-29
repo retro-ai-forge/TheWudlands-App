@@ -76,14 +76,14 @@ body::after {
   z-index: -1;
 }
 
-/* Printing the login key card (app/main/KeyPopup.tsx): only the card shows. */
+/* Printing the login key card (app/main/KeyPopup.tsx): the card is a direct
+   child of <body>; everything else leaves the layout, so it is one sheet. */
 @media print {
-  html.printingKey body * {
-    visibility: hidden !important;
+  html.printingKey body > :not([data-key-print]) {
+    display: none !important;
   }
 
-  html.printingKey [data-key-print],
-  html.printingKey [data-key-print] * {
-    visibility: visible !important;
+  html.printingKey body {
+    min-height: 0;
   }
 }
