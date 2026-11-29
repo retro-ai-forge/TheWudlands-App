@@ -390,3 +390,32 @@ async def log_login_balances(address: str) -> None:
         f"{totals[WUD_SYMBOL].total:,.4f} {WUD_SYMBOL}, "
         f"{len(holdings.nfts)} NFT collection(s)"
     )
+
+
+async def holds_any_asset(address: str) -> Optional[bool]:
+    """
+    Whether `address` holds any DOT, any WUD or any NFT on AssetHub or
+    Hydration - for code that must never act on an account with holdings
+    (the key-account cleanup, backend.key_accounts).
+
+    Unlike fetch_holdings, a chain that can't be read is not taken as empty:
+    the answer is then None ("can't tell"), as it is without a Subscan key.
+    Callers treat None like True.
+    """
+    api_key = os.getenv("SUBSCAN_API_KEY")
+    if not api_key:
+        return None
+    try:
+        assethub, hydration = await asyncio.gather(
+            _fetch_tokens(ASSETHUB_API, address, api_key),
+            _fetch_hydration_tokens(address),
+        )
+    except Exception as e:
+        print(f"[balances] holdings of {address} can't be read: {type(e).__name__}: {e}")
+        return None
+    for tokens in (assethub, hydration):
+        if any(balance.total > 0 for balance in _balances_from(tokens).values()):
+            return True
+        if any(nft.owned for nft in _nfts_from(tokens).values()):
+            return True
+    return False

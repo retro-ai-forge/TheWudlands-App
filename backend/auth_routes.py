@@ -2037,6 +2037,8 @@ async def create_market_offer(
     payload: MarketOfferRequest,
     address: str = Depends(get_current_address),
 ):
+    if await key_accounts.has_no_wallet(address):
+        raise HTTPException(status_code=403, detail=key_accounts.WALLET_NEEDED_MARKET)
     await market.sweep_expired(address)
     try:
         offer = await market.create_offer(
@@ -2051,6 +2053,8 @@ async def create_market_offer(
 
 @player_router.post("/me/characters/{character_id}/market/offers/{offer_id}/accept", response_model=PlayerDataResponse)
 async def accept_market_offer(character_id: str, offer_id: str, address: str = Depends(get_current_address)):
+    if await key_accounts.has_no_wallet(address):
+        raise HTTPException(status_code=403, detail=key_accounts.WALLET_NEEDED_MARKET)
     try:
         done = await market.accept_offer(address, character_id, offer_id)
     except ValueError as exc:
@@ -4251,6 +4255,8 @@ async def submit_twine_story_for_review(
     story_id: str, address: str = Depends(get_current_address)
 ):
     """Run syntax checks on a Twine story and store a snapshot in twine_review."""
+    if await key_accounts.has_no_wallet(address):
+        raise HTTPException(status_code=403, detail=key_accounts.WALLET_NEEDED_SUBMIT)
     db = get_database()
     doc = await db.twine_stories.find_one(
         {"address": address, "storyId": story_id},

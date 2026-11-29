@@ -6,7 +6,7 @@ import h from "@/app/styles/headings.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions",
-  description: "Terms and conditions of The Wudlands: rights to submitted content, revenue share, wallets, content standards, age restrictions and third-party credits.",
+  description: "Terms and conditions of The Wudlands: rights to submitted content, revenue share, wallets and login keys, content standards, age restrictions and third-party credits.",
   path: "/gtc",
 });
 
@@ -210,6 +210,10 @@ export default function GTC() {
               <td>Third-Party Software</td>
               <td>Story editor built on Twine (GPL-3.0) and SugarCube (BSD 2-clause), used under their open-source licenses.</td>
             </tr>
+            <tr>
+              <td>Key Accounts</td>
+              <td>A login key is the account: a lost key is a lost account. Deleted after 30 days without a visit, unless it moved to a wallet.</td>
+            </tr>
           </tbody>
         </table>
 
@@ -256,6 +260,29 @@ export default function GTC() {
           <span className={styles.highlight}>Simplified BSD License (2-clause)</span>.
           Both tools are used in accordance with their respective open-source licenses.
           Full license texts are available in the project source.
+        </p>
+
+        <h3 id="key-accounts" className={`${h.sub} ${h.muted}`}>11. Login Keys &amp; Key Accounts</h3>
+
+        <p className={styles.body}>
+          Without a wallet you can play with a <span className={styles.highlight}>login key</span> that the site makes
+          for you in your browser. The key is the account: whoever has it can play your heroes. The Wudlands never sees
+          the key; it stays in your browser and on whatever you wrote it down on.{" "}
+          <span className={styles.highlight}>A lost key is a lost account</span>: it cannot be recovered or replaced.
+        </p>
+
+        <p className={styles.body}>
+          A key account is kept while you visit at least once every 30 days. After{" "}
+          <span className={styles.highlight}>30 days without a visit</span> it is deleted, with its heroes, their items
+          and the stories in its editor. It is not deleted while you keep playing, once a wallet has signed in for it, or
+          while it holds tokens or NFTs. Its 12 words import into a wallet app (Nova Wallet, Talisman, SubWallet or
+          Polkadot.js); from then on it is a wallet account and is kept.
+        </p>
+
+        <p className={styles.body}>
+          Paid stories, the market and submitting stories need a wallet. To stop new key accounts being made in bulk, the
+          site counts them per network address and day; the network address is stored only in a form that cannot be read
+          back (a salted hash) and deleted after two days.
         </p>
       </section>
 

@@ -56,6 +56,8 @@ interface WalletContextValue {
   loginWithSavedKey: () => Promise<boolean>;
   /** After a wallet login: re-read the account, and offer to forget a key a wallet now holds. */
   afterLogin: (address: string) => Promise<void>;
+  /** After a hero is made: once per account and device, "Did you write down your key?" */
+  remindKeyAfterHero: () => void;
 }
 
 const WalletContext = createContext<WalletContextValue | null>(null);
@@ -260,6 +262,22 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     await loadKeyInfo(address);
   }, [loadKeyInfo]);
 
+  // The strategy paper's one reminder after the first hero: only for a key
+  // account whose key this device keeps (the popup shows it again).
+  const remindKeyAfterHero = useCallback(() => {
+    const address = account?.address;
+    if (!address || account?.meta.source !== "key" || !savedKey) return;
+    const flag = `wudlands_key_reminded_${address}`;
+    try {
+      if (localStorage.getItem(flag)) return;
+      localStorage.setItem(flag, "1");
+    } catch {
+      return; // no storage: better no reminder than one on every hero
+    }
+    setKeyError(null);
+    setKeyView("remind");
+  }, [account, savedKey]);
+
   const connect = (): Promise<WalletAccount | null> => {
     setIsConnecting(true);
     setShowModal(true);
@@ -328,7 +346,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     <WalletContext.Provider
       value={{
         account, isConnecting, connectError, verified, setVerified, connect, disconnect, logout,
-        isKeyAccount, openKeyPopup, loginWithSavedKey, afterLogin,
+        isKeyAccount, openKeyPopup, loginWithSavedKey, afterLogin, remindKeyAfterHero,
       }}
     >
       {children}

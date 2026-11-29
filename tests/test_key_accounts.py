@@ -259,3 +259,47 @@ async def test_the_login_route_refuses_a_new_key_on_a_full_day(cleanup):
     assert refused.value.status_code == 429
     assert refused.value.detail == key_accounts.QUOTA_REFUSED
     assert await get_database().sessions.find_one({"address": address}) is None
+
+
+# ── What needs a wallet (decision 4): the market and submitting ──────────────
+
+@pytest.mark.asyncio
+async def test_a_key_account_without_a_wallet_cannot_trade_or_submit(cleanup):
+    from backend.auth_routes import (
+        MarketOfferRequest,
+        accept_market_offer,
+        create_market_offer,
+        submit_twine_story_for_review,
+    )
+
+    addresses, _ = cleanup
+    address = _address()
+    addresses.append(address)
+    await note_login(address, key=True, network=None)
+    offer = MarketOfferRequest.model_validate({"instanceIds": [], "balances": {}, "ask": {"itemId": "wood_1", "qty": 1}})
+
+    for call in (
+        create_market_offer("c1", offer, address),
+        accept_market_offer("c1", "o1", address),
+        submit_twine_story_for_review("s1", address),
+    ):
+        with pytest.raises(HTTPException) as refused:
+            await call
+        assert refused.value.status_code == 403
+        assert "needs a wallet" in refused.value.detail
+
+
+@pytest.mark.asyncio
+async def test_once_a_wallet_signed_in_the_gate_opens(cleanup):
+    from backend.auth_routes import submit_twine_story_for_review
+
+    addresses, _ = cleanup
+    address = _address()
+    addresses.append(address)
+    await note_login(address, key=True, network=None)
+    await note_login(address, key=False, network=None)  # the key now lives in a wallet
+
+    # Past the gate: the next refusal is the ordinary "no such story".
+    with pytest.raises(HTTPException) as refused:
+        await submit_twine_story_for_review("no-such-story", address)
+    assert refused.value.status_code == 404

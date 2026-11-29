@@ -2,13 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import data from "./coming-soon.json";
 import styles from "./ComingSoon.module.css";
 
 // "Coming soon" on the Library shelf: stories on their way, not playable yet
 // (app/library/coming-soon.json). A mosaic - every cover at full column width
 // and its own height, no gaps - two columns on a phone, three when wider. A tap
-// turns a cover to its details; turning another turns the last one back.
+// turns a cover to its details; turning another turns the last one back. Each
+// column ends in a "Your story here?" tile that fills it to the longest one, so
+// the mosaic ends level.
 
 type Story = (typeof data.stories)[number];
 
@@ -27,8 +30,9 @@ function useColumnCount() {
 }
 
 /** Columns that end nearly level: the tallest covers are placed first, each in the
- *  column that is shortest so far; then every column shows its covers in list order. */
-function toColumns(stories: Story[], count: number): Story[][] {
+ *  column that is shortest so far; then every column shows its covers in list order.
+ *  Heights are in column widths (a cover's height / width). */
+function toColumns(stories: Story[], count: number): { stories: Story[]; height: number }[] {
   const columns = Array.from({ length: count }, () => ({ height: 0, items: [] as { story: Story; order: number }[] }));
   const tallestFirst = stories
     .map((story, order) => ({ story, order }))
@@ -38,7 +42,23 @@ function toColumns(stories: Story[], count: number): Story[][] {
     shortest.items.push(item);
     shortest.height += item.story.height / item.story.width;
   }
-  return columns.map((c) => c.items.sort((a, b) => a.order - b.order).map((i) => i.story));
+  return columns.map((c) => ({ stories: c.items.sort((a, b) => a.order - b.order).map((i) => i.story), height: c.height }));
+}
+
+// The filler shows its words only with room for them: 0.6 column widths.
+const FILLER_TEXT_MIN = 0.6;
+
+function Filler({ left }: { left: number }) {
+  return (
+    <div className={styles.filler}>
+      {left >= FILLER_TEXT_MIN && (
+        <div className={styles.fillerText}>
+          <span className={styles.fillerTitle}>Your story here?</span>
+          <Link href="/create" className={styles.fillerLink}>Write your own &rarr;</Link>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function Tile({ story, turned, onTurn }: { story: Story; turned: boolean; onTurn: () => void }) {
@@ -95,6 +115,7 @@ export default function ComingSoon() {
   const count = useColumnCount();
   const [turned, setTurned] = useState<string | null>(null);
   const columns = useMemo(() => toColumns(data.stories, count), [count]);
+  const longest = Math.max(...columns.map((c) => c.height));
 
   return (
     <section className={styles.comingSoon} aria-labelledby="coming-soon-title">
@@ -103,7 +124,7 @@ export default function ComingSoon() {
       <div className={styles.mosaic}>
         {columns.map((column, i) => (
           <div key={i} className={styles.column}>
-            {column.map((story) => (
+            {column.stories.map((story) => (
               <Tile
                 key={story.id}
                 story={story}
@@ -111,6 +132,7 @@ export default function ComingSoon() {
                 onTurn={() => setTurned((t) => (t === story.id ? null : story.id))}
               />
             ))}
+            <Filler left={longest - column.height} />
           </div>
         ))}
       </div>

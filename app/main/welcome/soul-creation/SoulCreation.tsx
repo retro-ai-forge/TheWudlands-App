@@ -25,6 +25,7 @@ import { NAME_MAX_LENGTH, fullNameProblem, nameProblem, normalizeName } from "@/
 import creationRules from "@/backend/data/character-creation-rules.json";
 import SoulBulb from "./SoulBulb";
 import { useHeaderVisibility } from "@/app/main/HeaderVisibilityProvider";
+import { useWallet } from "@/app/main/WalletProvider";
 import { PortraitEditor, type PortraitArea } from "../PortraitEditor";
 import { ItemInfoCard, formatResourceLabel, type BlueprintTierInfo } from "../character-preview/VaultTab";
 import { getItemCatalog } from "../character-preview/catalogCache";
@@ -190,6 +191,7 @@ export function SoulCreation({
 }) {
   const [page, setPage] = useState(0);
   const { setHidden: setHeaderHidden } = useHeaderVisibility();
+  const { remindKeyAfterHero } = useWallet();
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -1006,6 +1008,8 @@ export function SoulCreation({
         }
         throw new Error("Failed to save character");
       }
+      // A key player is asked once whether the key is written down.
+      remindKeyAfterHero();
       onExit();
     } catch {
       setSubmitError("Could not save your character. Please try again.");

@@ -167,6 +167,19 @@ async def note_login(address: str, *, key: bool, network: Optional[str]) -> Logi
         return await _login(address, key, network)
 
 
+# What needs a wallet (strategy paper, decision 4): the market and submitting a
+# story - free key accounts must not farm starter kits, and an author's share
+# needs an address in a wallet. Paid stories need a purchase anyway.
+WALLET_NEEDED_MARKET = "The market needs a wallet. Move your key into a wallet first (Guide, Keep your heroes)."
+WALLET_NEEDED_SUBMIT = "Submitting a story needs a wallet. Move your key into a wallet first (Guide, Keep your heroes)."
+
+
+async def has_no_wallet(address: str) -> bool:
+    """A key account that no wallet has signed in for yet."""
+    doc = await get_database().key_accounts.find_one({"_id": address}, {"walletLoginAt": 1})
+    return doc is not None and doc.get("walletLoginAt") is None
+
+
 async def key_account_info(address: str) -> Optional[dict]:
     """What the account menu shows: None for a wallet account that never had a key."""
     doc = await get_database().key_accounts.find_one({"_id": address})
@@ -180,3 +193,121 @@ async def key_account_info(address: str) -> Optional[dict]:
         "hasWallet": doc.get("walletLoginAt") is not None,
         "deleteAfterDaysAway": DELETE_AFTER_DAYS_AWAY,
     }
+
+
+# ── The 30-day cleanup (scripts/cleanup_key_accounts.py) ───────────────────
+#
+# A key account nobody has opened for DELETE_AFTER_DAYS_AWAY days is deleted,
+# with everything it owns - never while someone still plays (a login every 72
+# hours moves lastVisitAt), never once a wallet signed for it, and never when
+# something else still depends on it (cleanup_blockers) or it holds DOT, WUD or
+# an NFT (balances.holds_any_asset; "can't tell" counts as holding).
+# adventure_log (history, the shelf's run counts) and twine_rejected (the
+# public "returned" list) stay. The editor's images of its stories become
+# orphans that scripts/cleanup_story_images.py removes after its own 30 days.
+
+# Everything an account owns, found by its address field.
+ACCOUNT_COLLECTIONS = (
+    "characters", "player_characters", "player_vaults", "soul_slots", "character_homes",
+    "character_camp", "character_blueprints", "story_plays", "twine_stories",
+    "sessions", "active_players",
+)
+
+
+def _aware(when: datetime) -> datetime:
+    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+
+
+def cleanup_cutoff(now: Optional[datetime] = None) -> datetime:
+    return (now or _now()) - timedelta(days=DELETE_AFTER_DAYS_AWAY)
+
+
+async def abandoned_key_accounts(cutoff: datetime) -> list[dict]:
+    """Key accounts without a wallet login and without a visit since `cutoff`."""
+    db = get_database()
+    return [doc async for doc in db.key_accounts.find({"walletLoginAt": None, "lastVisitAt": {"$lt": cutoff}})]
+
+
+async def cleanup_blockers(address: str) -> list[str]:
+    """What keeps a quiet account anyway (read only)."""
+    db = get_database()
+    checks = [
+        (db.roles.find_one({"address": address}), "has a reviewer or admin role"),
+        (db.adventure_sessions.find_one({"members.address": address}), "is in a running adventure"),
+        (db.twine_review.find_one({"address": address, "status": "submitted"}), "has a story waiting for review"),
+        (db.twine_live.find_one({"address": address}), "wrote a live story"),
+        (db.market_offers.find_one({"sellerAddress": address, "status": "open"}), "has an open market offer"),
+    ]
+    reasons = []
+    for query, reason in checks:
+        if await query is not None:
+            reasons.append(reason)
+    return reasons
+
+
+@transactional
+async def delete_abandoned_key_account(address: str, cutoff: datetime) -> Optional[dict]:
+    """Delete one abandoned key account and all it owns, in one transaction.
+
+    Reads everything it decides on again first: a visit, a wallet login or a
+    new blocker since the list was made keeps the account (returns None).
+    Returns the number of documents deleted per collection.
+    """
+    db = get_database()
+    doc = await db.key_accounts.find_one({"_id": address})
+    if doc is None or doc.get("walletLoginAt") is not None:
+        return None
+    if _aware(doc["lastVisitAt"]) >= cutoff or await cleanup_blockers(address):
+        return None
+    deleted: dict[str, int] = {}
+    for name in ACCOUNT_COLLECTIONS:
+        result = await db[name].delete_many({"address": address})
+        if result.deleted_count:
+            deleted[name] = result.deleted_count
+    # Only closed offers are left (an open one is a blocker): records the seller kept.
+    result = await db.market_offers.delete_many({"sellerAddress": address})
+    if result.deleted_count:
+        deleted["market_offers"] = result.deleted_count
+    await db.key_accounts.delete_one({"_id": address})
+    deleted["key_accounts"] = 1
+    return deleted
+
+
+async def run_cleanup(
+    apply: bool,
+    holds_any_asset=None,
+    now: Optional[datetime] = None,
+    only: Optional[set[str]] = None,
+) -> list[dict]:
+    """The cleanup's plan, and with apply=True its deletions.
+
+    One row per abandoned key account: {address, lastVisitAt, action, ...} where
+    action is "delete" (dry run), "deleted" (with the counts), or "keep" with
+    the reason. `holds_any_asset` defaults to balances.holds_any_asset; `only`
+    limits the run to these addresses (tests use it on a shared database).
+    """
+    if holds_any_asset is None:
+        from backend.balances import holds_any_asset
+    cutoff = cleanup_cutoff(now)
+    rows = []
+    for doc in await abandoned_key_accounts(cutoff):
+        address = doc["_id"]
+        if only is not None and address not in only:
+            continue
+        row = {"address": address, "lastVisitAt": _aware(doc["lastVisitAt"]).isoformat()}
+        reasons = await cleanup_blockers(address)
+        if not reasons:
+            holds = await holds_any_asset(address)
+            if holds is None:
+                reasons = ["its holdings can't be read"]
+            elif holds:
+                reasons = ["holds DOT, WUD or an NFT"]
+        if reasons:
+            rows.append({**row, "action": "keep", "reason": "; ".join(reasons)})
+        elif not apply:
+            rows.append({**row, "action": "delete"})
+        else:
+            deleted = await delete_abandoned_key_account(address, cutoff)
+            rows.append({**row, "action": "deleted", "deleted": deleted} if deleted
+                        else {**row, "action": "keep", "reason": "changed since the list was made"})
+    return rows

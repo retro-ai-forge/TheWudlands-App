@@ -8,6 +8,7 @@
  *   enter   - type a key written down earlier
  *   show    - the account menu's "Show my key"
  *   words   - "Move to a wallet": the key's 12 words, which a wallet imports
+ *   remind  - once, after a hero is made: "Did you write down your key?"
  *   signout - signing out of a key account removes the key from this device
  *   forget  - the account now has a wallet; offer to forget the old key here
  * The key is never put into a web address, a QR code, an email or a log.
@@ -19,7 +20,7 @@ import { keyToWords, parseKey } from "@/app/lib/loginKey.mjs";
 import { NOVA_WALLET_SITE } from "@/app/lib/wallet";
 import styles from "./KeyPopup.module.css";
 
-export type KeyPopupView = "new" | "enter" | "show" | "words" | "signout" | "forget";
+export type KeyPopupView = "new" | "enter" | "show" | "words" | "remind" | "signout" | "forget";
 
 const WALLET_GUIDE = "/guide/wallet";
 
@@ -287,6 +288,18 @@ export default function KeyPopup({
           </>
         )}
 
+        {view === "remind" && savedKey && (
+          <>
+            <h2 id={titleId} className={styles.title}>Did you write down your key?</h2>
+            <p className={styles.line}>Your hero lives in this account. The key is the only way back to it.</p>
+            <KeyText value={savedKey} />
+            <KeyActions value={savedKey} daysAway={daysAway} />
+            <button ref={mainButton} type="button" className={styles.enter} onClick={onClose}>
+              [ YES, IT&apos;S WRITTEN DOWN ]
+            </button>
+          </>
+        )}
+
         {view === "signout" && (
           <>
             <h2 id={titleId} className={styles.title}>Sign out?</h2>
@@ -314,7 +327,7 @@ export default function KeyPopup({
 
         {/* The print card sits directly in <body>, so printing can drop the
             whole page around it (globals.css) and print one sheet. */}
-        {printedKey && (view === "new" || view === "show") && createPortal(
+        {printedKey && (view === "new" || view === "show" || view === "remind") && createPortal(
           <div className={styles.printCard} data-key-print="" aria-hidden="true">
             <p>THE WUDLANDS</p>
             <p>Your key</p>
