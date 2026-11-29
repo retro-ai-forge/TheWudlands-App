@@ -73,75 +73,11 @@
   padding-left: 1.4rem;
 }
 
-.stepList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.stepItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--c-line);
-  border-bottom: none;
-  background: var(--c-panel);
-}
-
-.stepItem:last-child {
-  border-bottom: 1px solid var(--c-line);
-}
-
-.stepNum {
-  flex: 0 0 auto;
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--c-muted);
-  border-radius: 50%;
-  color: var(--c-accent-hi);
-  font-family: "Courier New", Courier, monospace;
-  font-weight: bold;
-  font-size: 0.95rem;
-}
-
-.stepBody {
-  flex: 1;
-}
-
-.stepTitle {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.95rem;
-  font-weight: bold;
-  color: var(--c-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 0.35rem;
-}
-
-.stepDesc {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: var(--c-text-3);
-}
-
 .highlight {
   color: var(--c-accent);
 }
 
 /* ── Your Legend section ── */
-.section {
-  margin-top: 3rem;
-  scroll-margin-top: 4rem;
-}
-
 .body,
 .pairList,
 .ruleList {
@@ -330,22 +266,221 @@
   }
 }
 
-.backLink {
-  display: inline-block;
-  margin-top: 2.5rem;
-  color: var(--c-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.9rem;
-}
-
-.backLink:hover {
-  color: var(--c-accent-hi);
-}
-
 @media (max-width: 749px) {
   .page {
     padding: 2rem 1rem 3rem;
   }
+}
+
+/* ── Levels (strategy paper, step 6) ───────────────────────────────────── */
+.level {
+  margin: 0 0 3rem;
+}
+
+.levelNum {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.level > h2 {
+  margin-top: 0.25rem;
+}
+
+.goal {
+  margin: 0 0 1.25rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--c-accent-hi);
+}
+
+.tryIt {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--c-accent);
+  background: rgba(var(--c-accent-rgb), 0.06);
+}
+
+.tryItLabel {
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+  text-shadow: var(--glow);
+}
+
+.tryItText {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--c-text);
+}
+
+/* The rules as fold-outs: one per old chapter, its id kept. */
+.fold + .fold,
+.download + .fold {
+  margin-top: 0.75rem;
+}
+
+.fold {
+  padding-bottom: 0.25rem;
+}
+
+.fold > :not(summary):not(.foldBody) {
+  margin-left: 1rem;
+  margin-right: 1rem;
+}
+
+.foldTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+  text-shadow: var(--glow);
+}
+
+/* "Better on a computer", on narrow screens above the readable levels. */
+.pcNotice {
+  margin: 0 0 2.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--c-accent);
+  background: var(--c-panel);
+}
+
+.pcNoticeTitle {
+  margin: 0 0 0.5rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-accent-hi);
+}
+
+/* ── The workspace: one level beside the story editor (950px and wider) ── */
+.workspace {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+  background: var(--c-bg);
+  border-top: 1px solid var(--c-line);
+}
+
+.workspaceFolded {
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--c-line);
+  background: var(--c-bg);
+}
+
+.panelBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.levelPick {
+  flex: 1;
+  min-width: 0;
+}
+
+.levelPick select {
+  width: 100%;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.5rem;
+  color: var(--c-text);
+  background: var(--c-panel);
+  border: 1px solid var(--c-muted);
+  border-radius: var(--r-box);
+}
+
+.foldButton {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--c-accent-hi);
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-box);
+  cursor: pointer;
+}
+
+.foldButton:hover,
+.foldButton:focus-visible {
+  border-color: var(--c-accent);
+  outline: none;
+}
+
+.panelScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.panelScroll .level {
+  margin-bottom: 2rem;
+}
+
+.levelNav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.levelNav .downloadButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The folded panel: a tab on the left edge brings it back. */
+.reopenTab {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: bold;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-on-accent);
+  background: var(--c-accent);
+  border: 0;
+  cursor: pointer;
+}
+
+.reopenTab:hover,
+.reopenTab:focus-visible {
+  background: var(--c-accent-hi);
+  outline: none;
+}
+
+.editorFrame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+/* The help card stacks in the narrow panel (icon, words, then the QR code). */
+.panelScroll aside {
+  flex-direction: column;
+  text-align: center;
 }
