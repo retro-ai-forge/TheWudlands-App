@@ -1,0 +1,269 @@
+{
+  "_comment": "Stories shown on the Library shelf as 'Coming soon' (app/library/ComingSoon.tsx), not playable yet. Images in public/images/library/coming-soon/, width/height as the files are. Title, author, facts and text are read from the covers; the genres are suggestions (ids from backend/data/story-genres.json) - change them freely. Remove a story here once its real one is live.",
+  "stories": [
+    {
+      "id": "nether",
+      "cover": "/images/library/coming-soon/Nether.jpg",
+      "width": 600,
+      "height": 900,
+      "title": "Nether",
+      "author": "Pen Author",
+      "facts": [
+        [
+          "Characters",
+          "1–3"
+        ],
+        [
+          "Levels",
+          "2–4"
+        ],
+        [
+          "Module",
+          "Y12"
+        ]
+      ],
+      "genres": [
+        "magic",
+        "mystery"
+      ],
+      "text": "No one in the Wudlands will teach you until you find the woman they call Needle. At the lightning-split stone, you hear the tap of her cane from inside. ‘Well?’ she calls. ‘What have you come to learn?’"
+    },
+    {
+      "id": "spurs",
+      "cover": "/images/library/coming-soon/fighter.jpg",
+      "width": 600,
+      "height": 813,
+      "title": "Whose Spurs Will You Wear?",
+      "author": "",
+      "facts": [
+        [
+          "Characters",
+          "1 (solo)"
+        ],
+        [
+          "Profession",
+          "Fighter"
+        ],
+        [
+          "Module",
+          "K01"
+        ]
+      ],
+      "genres": [
+        "combat",
+        "court"
+      ],
+      "text": "You came to the gate to earn your spurs. The Silver Knight asks you to take the old man’s arm. From high in the saddle, the Black Knight offers you the keys instead. By nightfall, your own family will reach this bridge without a penny for the toll. Whose lesson will you have learned?"
+    },
+    {
+      "id": "maze",
+      "cover": "/images/library/coming-soon/maze.jpg",
+      "width": 600,
+      "height": 828,
+      "title": "The Maze That Keeps Your Name",
+      "author": "Scholar Kratos",
+      "facts": [],
+      "genres": [
+        "dungeon",
+        "puzzle"
+      ],
+      "text": "One key. One turn."
+    },
+    {
+      "id": "wanderer",
+      "cover": "/images/library/coming-soon/wanderer.jpg",
+      "width": 600,
+      "height": 900,
+      "title": "The Wanderer",
+      "author": "Pen Author",
+      "facts": [
+        [
+          "Series",
+          "The Wanderer, first module"
+        ],
+        [
+          "Module",
+          "P7"
+        ]
+      ],
+      "genres": [
+        "travel",
+        "adventure"
+      ],
+      "text": "The road is his home. He knows which inns trade supper for a story and which bargains are worth a day’s detour. Beyond the marsh lives a mentor who might teach him a harder thing: where to settle."
+    },
+    {
+      "id": "anvil",
+      "cover": "/images/library/coming-soon/anvil-challenge.jpg",
+      "width": 600,
+      "height": 800,
+      "title": "The Anvil Challenge",
+      "author": "",
+      "facts": [
+        [
+          "Levels",
+          "2–4"
+        ],
+        [
+          "Module",
+          "C1"
+        ]
+      ],
+      "genres": [
+        "court",
+        "combat"
+      ],
+      "text": "No name goes on the starting roll until its bearer lifts the gate anvil and carries it across the smithy threshold unaided. At dawn, those who earn the royal stamp must carry their anvils from the outer forge to the red ribbon. The first across wins the favor of Gwineth, the king’s daughter—and the right to ask one boon before the assembled court."
+    },
+    {
+      "id": "primal-root",
+      "cover": "/images/library/coming-soon/forestwud.jpg",
+      "width": 600,
+      "height": 800,
+      "title": "Into the Primal Root of the Elder Wood",
+      "author": "A. Vance & J. R. Sterling",
+      "facts": [
+        [
+          "Tier",
+          "4"
+        ],
+        [
+          "Levels",
+          "17–20"
+        ],
+        [
+          "Module",
+          "W4"
+        ]
+      ],
+      "genres": [
+        "beast",
+        "dungeon"
+      ],
+      "text": "Can legendary heroes survive the rotting heart of the primordial wild where ancient forest gods die, or will they be reclaimed by the roots? Includes detailed regional maps, the Elder Grove dungeon, and Tier 4 monster lore."
+    },
+    {
+      "id": "greenzahn",
+      "cover": "/images/library/coming-soon/greenzahns-stairs.jpg",
+      "width": 1024,
+      "height": 1536,
+      "title": "GreenZahns Stairs",
+      "author": "",
+      "facts": [
+        [
+          "Levels",
+          "1–3"
+        ],
+        [
+          "Module",
+          "114"
+        ]
+      ],
+      "genres": [
+        "dungeon",
+        "treasure"
+      ],
+      "text": "The entrance to the underworld was once a place of traders and wanderers, until the trade house GreenZahn took it over and fortified it with traps to secure their wealth. The entrance was rediscovered, and rumors spread. Deadly inside."
+    },
+    {
+      "id": "lost-scroll",
+      "cover": "/images/library/coming-soon/reclaim-scroll.jpg",
+      "width": 600,
+      "height": 863,
+      "title": "Reclaim lost scroll",
+      "author": "",
+      "facts": [
+        [
+          "Characters",
+          "3"
+        ],
+        [
+          "Levels",
+          "6–7"
+        ],
+        [
+          "Tier",
+          "1"
+        ],
+        [
+          "Module",
+          "N7"
+        ]
+      ],
+      "genres": [
+        "stealth",
+        "relic"
+      ],
+      "text": "Whispers in the tavern speak of the lost ‘Wudlands Engine’ and the catastrophic power it holds. Seeking this forbidden knowledge, a trio of daring adventurers—a cunning Rogue, a scholarly Wizard, and a stalwart Ranger—must infiltrate the guarded Library of Storytellers. Their goal: to find a single, specific scroll that contains the secret location of the Engine, before the library’s guardians awaken."
+    },
+    {
+      "id": "shadows",
+      "cover": "/images/library/coming-soon/shadows.jpg",
+      "width": 600,
+      "height": 1004,
+      "title": "The Shadows of Valuable Digital Assets",
+      "author": "",
+      "facts": [
+        [
+          "Soul level",
+          "3–6"
+        ]
+      ],
+      "genres": [
+        "cave",
+        "evil"
+      ],
+      "text": "A dangerous expedition into the forgotten dwarven mines of Eldrin Mountain. Uncover ancient secrets, battle nefarious cultists, and stop a rising darkness before it consumes the realm."
+    },
+    {
+      "id": "stormy-night",
+      "cover": "/images/library/coming-soon/stormy-night.jpg",
+      "width": 600,
+      "height": 900,
+      "title": "Stormy Night",
+      "author": "",
+      "facts": [
+        [
+          "Characters",
+          "1 (solo)"
+        ],
+        [
+          "Levels",
+          "28–42"
+        ],
+        [
+          "Series",
+          "The Wudlands Epics, 2"
+        ]
+      ],
+      "genres": [
+        "magic",
+        "relic"
+      ],
+      "text": "You’ve always had a weakness for old magic. You even taught yourself a spell or two. The less said about the last one, the better. Rumor puts the one relic that can undo your curse in the wizard’s tower. That was 280 years ago. Tonight, you’ll find out if it’s still there."
+    },
+    {
+      "id": "wud-wants-you",
+      "cover": "/images/library/coming-soon/wudwantsyou.jpg",
+      "width": 600,
+      "height": 1075,
+      "title": "WUD wants you",
+      "author": "Elara Swiftwind",
+      "facts": [
+        [
+          "Levels",
+          "1–3"
+        ],
+        [
+          "Module",
+          "T1"
+        ]
+      ],
+      "genres": [
+        "magic",
+        "adventure"
+      ],
+      "text": "Within the whispering boughs of the ancient Wudlands, secrets slumber and danger stirs. Will you answer the call? Master the lost arts of inscribing and publishing powerful magic scrolls, protect the forest’s mysteries, or fall to its ancient guardians. Adventure awaits those who dare."
+    }
+  ]
+}

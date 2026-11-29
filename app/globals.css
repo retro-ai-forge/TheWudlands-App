@@ -190,3 +190,8 @@ body::after {
     min-height: 0;
   }
 }
+
+/* A #section jump lands below the sticky header (about 46px), not under it. */
+[id] {
+  scroll-margin-top: 4rem;
+}

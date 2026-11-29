@@ -6,7 +6,18 @@ import Image from "next/image";
 import { PageVersionTag } from "../main/PageVersionTag";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
-import { SOCIAL_LINKS } from "@/app/lib/seo";
+import StarterDownload from "./tutorial/StarterDownload";
+import PcOnlyLink from "./PcOnlyLink";
+import HelpCard from "./HelpCard";
+
+// Create (strategy paper, step 5): an introduction for new authors, then the way
+// into the tutorial. The long world texts live in /create/world.
+const WORLD_CARDS = [
+  { href: "/create/world#ancient", title: "The Ancient Background", line: "Twenty chapters of history every story can lean on." },
+  { href: "/create/world#minne", title: "Minne", line: "Love, admiration and fame in the Wudlands." },
+  { href: "/create/world#inspirations", title: "Where it comes from", line: "The books and games the Wudlands grew from." },
+  { href: "/create/world#legends", title: "The Wud Legends", line: "Gavun of Wud and his company." },
+];
 
 export default function Create() {
   // Pick one of three fixed layouts by viewport width — bubbles keep a fixed
@@ -38,41 +49,31 @@ export default function Create() {
   return (
     <div className={styles.page}>
       <section className={styles.guidelines} style={{ maxWidth: "800px" }}>
-        <h1 className={h.pageTitle}>Call for Artists &amp; Writers</h1>
+        <h1 className={h.pageTitle}>Write your own story</h1>
 
-        <p className={styles.authorIntro}>
-          <strong>Imagine a world, create an immersive experience.</strong> Write
-          interactive stories for The Wudlands and earn from every wanderer who
-          plays them. We are starting with <strong>dark fantasy</strong> — it is
-          a wide, open genre. Get creative.
-        </p>
+        <p className={styles.lead}>Write a story. Players live it. You keep 80%.</p>
+        <p className={styles.note}>Writing a story needs a computer. Reading about it works anywhere.</p>
 
-        <div className={styles.telegramRow}>
-          <p className={styles.authorIntro}>
-            <strong>Join the storytellers on Telegram.</strong> Ask questions, get
-            help with the editor and meet other writers:{" "}
-            <a
-              href={SOCIAL_LINKS.telegram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.inlineLink}
-            >
-              The Wudlands on Telegram
-            </a>
-            , or scan the code with your phone.
-          </p>
-          <a href={SOCIAL_LINKS.telegram} target="_blank" rel="noopener noreferrer">
-            {/* Made from SOCIAL_LINKS.telegram; served as is, so the code stays sharp. */}
-            <Image
-              src="/images/create/telegram-qr.png"
-              width={148}
-              height={148}
-              alt="QR code to join The Wudlands on Telegram"
-              className={styles.telegramQr}
-              unoptimized
-            />
-          </a>
-        </div>
+        <h2 className={h.section}>Three steps</h2>
+        <ol className={styles.stepList}>
+          <li className={styles.stepItem}>
+            <span className={styles.stepName}>Download the starter story</span>
+            <p className={styles.stepLine}>A small story with every rule already in place. Change it instead of starting from nothing.</p>
+            <StarterDownload className={`${styles.editorCta} ${styles.stepButton}`} />
+          </li>
+          <li className={styles.stepItem}>
+            <span className={styles.stepName}>Open the editor</span>
+            <p className={styles.stepLine}>Import the starter story into the editor and write your scenes.</p>
+            <PcOnlyLink href="/twine/" what="story editor" newTab className={`${styles.editorCta} ${styles.stepButton}`}>
+              Open the editor
+            </PcOnlyLink>
+          </li>
+          <li className={styles.stepItem}>
+            <span className={styles.stepName}>Submit it</span>
+            <p className={styles.stepLine}>Press Submit in the editor. Your story shows up in the Library, where the reviewers read it.</p>
+            <Link href="/library" className={`${styles.editorCta} ${styles.stepButton}`}>Library</Link>
+          </li>
+        </ol>
 
         <div className={styles.imageFrame}>
           <Image
@@ -83,24 +84,6 @@ export default function Create() {
             alt="Revenue share: 80% goes to writers and creators, 20% covers admin and platform costs."
             className={styles.sectionImage}
           />
-        </div>
-
-        <div className={styles.ctaRow}>
-          <a
-            href="/twine/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.editorCta}
-          >
-            <span className={styles.ctaLabelFull}>Open the Story Editor</span>
-            <span className={styles.ctaLabelSmall}>Open Editor on PC</span>
-          </a>
-          <Link href="/create/tutorial" className={styles.editorCta}>
-            Tutorial
-          </Link>
-          <Link href="/library" className={styles.editorCta}>
-            Library
-          </Link>
         </div>
 
         <div style={{ marginBottom: "1.5rem", padding: "2rem", background: "var(--c-bg)", border: "1px solid var(--c-muted)" }}>
@@ -329,17 +312,27 @@ export default function Create() {
           })()}
         </div>
 
-        <div className={styles.ctaRow} style={{ marginTop: "2.5rem" }}>
+        <h2 className={h.section}>The world behind your stories</h2>
+        <div className={styles.worldCards}>
+          {WORLD_CARDS.map((c) => (
+            <Link key={c.href} href={c.href} className={styles.worldCard}>
+              <span className={styles.worldCardTitle}>{c.title}</span>
+              <span className={styles.worldCardLine}>{c.line}</span>
+            </Link>
+          ))}
+        </div>
+
+        <h2 className={h.section}>Go deeper</h2>
+        <div className={styles.ctaRow}>
+          <PcOnlyLink href="/create/tutorial" what="tutorial" className={styles.editorCta}>
+            Tutorial
+          </PcOnlyLink>
           <Link href="/create/tools" className={styles.editorCta}>
             Creator Tools
           </Link>
-          <Link href="/create/tutorial" className={styles.editorCta}>
-            Tutorial
-          </Link>
-          <Link href="/create/world" className={styles.editorCta}>
-            The World
-          </Link>
         </div>
+
+        <HelpCard />
       </section>
       <PageVersionTag />
     </div>

@@ -232,7 +232,7 @@ export default function Storyteller() {
         </div>
 
 
-        <details ref={guidelinesRef} className={styles.group} style={{ scrollMarginTop: "1rem" }} open={openSection === "guidelines"}>
+        <details ref={guidelinesRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "guidelines"}>
           <summary className={styles.groupSummary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "guidelines" ? null : "guidelines");
@@ -364,7 +364,7 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <details ref={romanceRef} className={styles.group} style={{ scrollMarginTop: "1rem" }} open={openSection === "romance"}>
+        <details ref={romanceRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "romance"}>
           <summary className={styles.groupSummary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "romance" ? null : "romance");
@@ -410,7 +410,7 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <details ref={writingRef} className={styles.group} style={{ scrollMarginTop: "1rem" }} open={openSection === "writing"}>
+        <details ref={writingRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "writing"}>
           <summary className={styles.groupSummary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "writing" ? null : "writing");
@@ -433,7 +433,7 @@ export default function Storyteller() {
         </div>
         </details>
 
-        <details ref={imagesRef} className={styles.group} style={{ scrollMarginTop: "1rem" }} open={openSection === "images"}>
+        <details ref={imagesRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "images"}>
           <summary className={styles.groupSummary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "images" ? null : "images");
@@ -566,7 +566,7 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <details ref={exampleRef} className={styles.group} style={{ scrollMarginTop: "1rem" }} open={openSection === "example"}>
+        <details ref={exampleRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "example"}>
           <summary className={styles.groupSummary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "example" ? null : "example");
@@ -582,7 +582,7 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <div style={{ scrollMarginTop: "1rem", marginTop: "1.5rem", marginBottom: "1.5rem", padding: "1rem 2rem", background: "var(--c-bg)", border: "1px solid var(--c-muted)" }}>
+        <div style={{ scrollMarginTop: "4rem", marginTop: "1.5rem", marginBottom: "1.5rem", padding: "1rem 2rem", background: "var(--c-bg)", border: "1px solid var(--c-muted)" }}>
           <p className={styles.body}>
             Here you find optional elements to enrich your stories. Only the active
             elements (marked with the <img src="/images/create/feature-active.png" alt="wax seal" title="active" style={{ height: "1.8rem", width: "auto", display: "inline", verticalAlign: "middle", marginLeft: "0.25rem", marginRight: "0.25rem" }} /> wax seal) are available for use in stories.
@@ -699,7 +699,7 @@ export default function Storyteller() {
           style={{ width: "100%", height: "auto", display: "block", border: "1px solid var(--c-muted)", margin: "1.5rem 0", filter: "sepia(0.2) brightness(0.9)" }}
         />
 
-        <details id="the-legend" ref={storyimpactRef} className={styles.group} style={{ scrollMarginTop: "1rem" }} open={openSection === "storyimpact"}>
+        <details id="the-legend" ref={storyimpactRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "storyimpact"}>
           <summary className={styles.groupSummary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "storyimpact" ? null : "storyimpact");
@@ -846,7 +846,7 @@ export default function Storyteller() {
           </div>
         </details>
 
-    <details id="echoes" ref={echoesRef} className={styles.group} open={openSection === "echoes"} style={{ scrollMarginTop: "1rem" }}>
+    <details id="echoes" ref={echoesRef} className={styles.group} open={openSection === "echoes"} style={{ scrollMarginTop: "4rem" }}>
           <summary className={styles.groupSummary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "echoes" ? null : "echoes");

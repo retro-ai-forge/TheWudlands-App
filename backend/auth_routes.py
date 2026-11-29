@@ -4369,6 +4369,40 @@ def _warning_fields(result: dict) -> dict:
     return {"warnings": result["findings"], "held": result["held"], "hasCode": result["hasCode"]}
 
 
+@player_router.get("/twine-live")
+async def list_live_stories():
+    """Public shelf of live stories (the Library's "On the shelf"), no login.
+
+    Only what the review queue already shows publicly: the name, the public
+    StoryInit metadata (title, author, description, tier, duration, access),
+    the genres, the scene count and when it went live - never the story's text
+    or privateMeta. Plus the cover's public address (served stage; the
+    thumbnail exists only if the editor made one, so both are sent) and
+    `plays`, the number of finished or abandoned runs in adventure_log.
+    """
+    db = get_database()
+    cursor = db.twine_live.find(
+        {},
+        {"_id": 0, "address": 1, "storyId": 1, "name": 1, "metadata": 1, "sceneCount": 1,
+         "tags": 1, "coverImage": 1, "approvedAt": 1},
+    )
+    stories = []
+    async for doc in cursor:
+        cover = doc.pop("coverImage", None)
+        story_id = doc.get("storyId", "")
+        doc["cover"] = (
+            {
+                "thumb": twine_images.public_url("", twine_images.STAGE_SERVED, story_id, cover, thumb=True),
+                "full": twine_images.public_url("", twine_images.STAGE_SERVED, story_id, cover),
+            }
+            if cover
+            else None
+        )
+        doc["plays"] = await db.adventure_log.count_documents({"storyId": story_id})
+        stories.append(doc)
+    return stories
+
+
 @player_router.get("/twine-reviews")
 async def list_twine_reviews():
     """Public list of all stories submitted for review, from every author.

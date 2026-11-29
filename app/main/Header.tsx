@@ -127,8 +127,13 @@ export default function Header() {
     const nav = navRef.current;
     if (!nav) return;
     const active = nav.querySelector(`.${styles.linkActive}`) as HTMLElement | null;
-    if (active) {
-      active.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    // Keep the active link in view inside the menu when the menu scrolls
+    // sideways - by scrolling the menu only. scrollIntoView on a link in this
+    // sticky header also scrolled the page back to the top, which broke every
+    // jump to a #section after a link click.
+    if (active && nav.scrollWidth > nav.clientWidth) {
+      const offset = active.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+      nav.scrollTo({ left: nav.scrollLeft + offset - (nav.clientWidth - active.offsetWidth) / 2, behavior: "smooth" });
     }
   }, [pathname]);
 

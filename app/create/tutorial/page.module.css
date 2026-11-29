@@ -139,7 +139,7 @@
 /* ── Your Legend section ── */
 .section {
   margin-top: 3rem;
-  scroll-margin-top: 1rem;
+  scroll-margin-top: 4rem;
 }
 
 .body,
@@ -296,7 +296,7 @@
 }
 
 .itemGroup {
-  scroll-margin-top: 1rem;
+  scroll-margin-top: 4rem;
 }
 
 .itemTable {

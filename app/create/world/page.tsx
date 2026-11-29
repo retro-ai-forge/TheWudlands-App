@@ -126,7 +126,7 @@ export default function TheWorld() {
           loves, and what happened here long before any hero arrived.
         </p>
 
-        <section className={styles.wudSection}>
+        <section id="legends" className={styles.wudSection}>
           <p className={styles.wudTitle}>— The Wud Legends —</p>
           <div className={styles.wudGrid}>
             {LEGENDS.map((l) => (
@@ -138,7 +138,7 @@ export default function TheWorld() {
           </div>
         </section>
 
-        <h2 className={h.section}>Where it comes from</h2>
+        <h2 id="inspirations" className={h.section}>Where it comes from</h2>
         <p className={styles.body}>
           The Wudlands grew from the old choice-based books and games:{" "}
           {INSPIRATIONS.map((i, n) => (
@@ -149,7 +149,7 @@ export default function TheWorld() {
           ))}
         </p>
 
-        <h2 className={h.section}>Love, admiration and the art of Minne</h2>
+        <h2 id="minne" className={h.section}>Love, admiration and the art of Minne</h2>
         <p className={styles.body}>
           Gold buys a bed. Scars prove you survived. But neither will get you through a locked gate
           when the woman who holds the key has decided she is not interested.

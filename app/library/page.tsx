@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PageVersionTag } from "../main/PageVersionTag";
 import h from "@/app/styles/headings.module.css";
 import storyGenres from "../../backend/data/story-genres.json";
+import Shelf from "./Shelf";
 
 // A story stays open for 7 days from its last submission. Resubmitting a story
 // refreshes submittedAt on the backend, which restarts this countdown. Once it
@@ -432,7 +433,7 @@ function TagLegend() {
   return (
     <div
       id={STORY_TAGS_ANCHOR}
-      style={{ marginTop: "3rem", borderTop: `1px solid ${gold}`, paddingTop: "1.75rem", scrollMarginTop: "1rem" }}
+      style={{ marginTop: "3rem", borderTop: `1px solid ${gold}`, paddingTop: "1.75rem", scrollMarginTop: "4rem" }}
     >
       <h2 className={h.section}>
         Story Tags
@@ -1246,6 +1247,8 @@ export default function ReviewStatus() {
         <h1 className={h.pageTitle}>
           Library
         </h1>
+        <h2 className={h.section}>On the shelf</h2>
+        <Shelf />
         <h2 className={h.section}>At the press</h2>
         <p style={{ fontFamily: mono, color: gold, fontSize: "0.85rem", marginBottom: "1.5rem" }}>
           Herein lie all tales submitted for judgement. Each is granted seven days&rsquo; grace — revise as you will, and the hourglass turns anew. When the last grain falls, the tale passes to the reviewers.
