@@ -170,7 +170,7 @@ export default function Storyteller() {
 
         <div style={{ marginBottom: "1.5rem", padding: "1rem 1.5rem", background: "#1a0f0a", border: "1px solid #7a4a2a" }}>
           <p className={styles.body} style={{ margin: 0 }}>
-            <strong style={{ color: "#e6a55a" }}>Note:</strong> the Story Editor is built for large screens.
+            <strong style={{ color: "var(--c-accent-hi)" }}>Note:</strong> the Story Editor is built for large screens.
             Create your adventure on a desktop or laptop — it is not suited to mobile devices.
           </p>
         </div>
@@ -456,21 +456,21 @@ export default function Storyteller() {
           style={{
             marginBottom: "1.5rem",
             padding: "0.75rem 1.5rem",
-            background: "#1a1a1a",
-            color: "#d4c9a8",
-            border: "2px solid #7a6a3a",
+            background: "var(--c-surface-2)",
+            color: "var(--c-text)",
+            border: "2px solid var(--c-muted)",
             cursor: "pointer",
             fontSize: "0.9rem",
             letterSpacing: "0.1em",
             transition: "all 0.2s",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "#7a6a3a";
-            e.currentTarget.style.color = "#0a0a0a";
+            e.currentTarget.style.background = "var(--c-muted)";
+            e.currentTarget.style.color = "var(--c-bg)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = "#1a1a1a";
-            e.currentTarget.style.color = "#d4c9a8";
+            e.currentTarget.style.background = "var(--c-surface-2)";
+            e.currentTarget.style.color = "var(--c-text)";
           }}
         >
           [ View image dimension preview ]
@@ -495,12 +495,12 @@ export default function Storyteller() {
           >
             <div
               style={{
-                background: "#0a0a0a",
+                background: "var(--c-bg)",
                 padding: "2rem",
                 maxWidth: "90%",
                 maxHeight: "90vh",
                 overflow: "auto",
-                border: "2px solid #c07a3a",
+                border: "2px solid var(--c-accent)",
                 cursor: "pointer",
               }}
               onClick={() => setShowImageDimensionsPopup(false)}
@@ -514,7 +514,7 @@ export default function Storyteller() {
                 style={{
                   textAlign: "center",
                   marginTop: "1rem",
-                  color: "#7a6a3a",
+                  color: "var(--c-muted)",
                   fontSize: "0.8rem",
                   letterSpacing: "0.1em",
                 }}
@@ -582,7 +582,7 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <div style={{ scrollMarginTop: "1rem", marginTop: "1.5rem", marginBottom: "1.5rem", padding: "1rem 2rem", background: "#0a0a0a", border: "1px solid #7a6a3a" }}>
+        <div style={{ scrollMarginTop: "1rem", marginTop: "1.5rem", marginBottom: "1.5rem", padding: "1rem 2rem", background: "var(--c-bg)", border: "1px solid var(--c-muted)" }}>
           <p className={styles.body}>
             Here you find optional elements to enrich your stories. Only the active
             elements (marked with the <img src="/images/create/feature-active.png" alt="wax seal" title="active" style={{ height: "1.8rem", width: "auto", display: "inline", verticalAlign: "middle", marginLeft: "0.25rem", marginRight: "0.25rem" }} /> wax seal) are available for use in stories.
@@ -593,100 +593,100 @@ export default function Storyteller() {
            <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-active.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Carrying capacity</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Slot based inventory system allowing characters to carry a limited number of items.</span>
+                <strong>Carrying capacity</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Slot based inventory system allowing characters to carry a limited number of items.</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-active.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Random Scene Choices</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Random scene selection can create unique and unpredictable experiences for players. 
+                <strong>Random Scene Choices</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Random scene selection can create unique and unpredictable experiences for players. 
                   Some events only happen rarely. Others create a unique flow through the narrative.</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-active.png" alt="Active" title="active" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Foraging</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Between adventures, characters go out to gather raw materials for crafting. Each soul has its own foraging sites that slowly run dry,
+                <strong>Foraging</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Between adventures, characters go out to gather raw materials for crafting. Each soul has its own foraging sites that slowly run dry,
                   and nights outside bring weather, worn gear, and sometimes a surprise find.</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-active.png" alt="Progress" title="progress" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Your Legend: Reputation</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Every deed is carved into the eternal record — your deeds shape how the world remembers you, from whispered legend to feared name</span>
+                <strong>Your Legend: Reputation</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Every deed is carved into the eternal record — your deeds shape how the world remembers you, from whispered legend to feared name</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-active.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Market Trading</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Item selection and trading in markets, allowing adventurers to exchange goods</span>
+                <strong>Market Trading</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Item selection and trading in markets, allowing adventurers to exchange goods</span>
               </div>
             </div>
             
 
-            <hr style={{ border: "none", borderTop: "1px solid #3a3020", margin: "0" }} />
+            <hr style={{ border: "none", borderTop: "1px solid var(--c-line)", margin: "0" }} />
 
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-progress.png" alt="Progress" title="progress" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Echoes of the past</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Powerful figures bound to you by devotion and desire — lovers, rivals, sworn enemies in matters of passion</span>
+                <strong>Echoes of the past</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Powerful figures bound to you by devotion and desire — lovers, rivals, sworn enemies in matters of passion</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-progress.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Vital Status</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Track special conditions of characters throughout their journey</span>
+                <strong>Vital Status</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Track special conditions of characters throughout their journey</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-progress.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Availablility</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Track character status with countdown timers in characer preview — free, ready, working, travelling, or imprisoned — showing when they are available again.</span>
+                <strong>Availablility</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Track character status with countdown timers in characer preview — free, ready, working, travelling, or imprisoned — showing when they are available again.</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-progress.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Story Effects</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Local in-adventure values that exist only within the context of the running adventure, be it hunger, thirst, cold</span>
+                <strong>Story Effects</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Local in-adventure values that exist only within the context of the running adventure, be it hunger, thirst, cold</span>
               </div>
             </div>
 
-            <hr style={{ border: "none", borderTop: "1px solid #3a3020", margin: "0" }} />
+            <hr style={{ border: "none", borderTop: "1px solid var(--c-line)", margin: "0" }} />
             
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-idea.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Creatures</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Monsters, beasts, and NPCs that inhabit your stories — enemies to face, allies to befriend, and characters that shape the narrative</span>
+                <strong>Creatures</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Monsters, beasts, and NPCs that inhabit your stories — enemies to face, allies to befriend, and characters that shape the narrative</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-idea.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Prove Your Abilities</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Skill and crafting checks that separate the lucky from the truly capable</span>
+                <strong>Prove Your Abilities</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Skill and crafting checks that separate the lucky from the truly capable</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-idea.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Forged together</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Legendary works built through cooperation, trust, and shared purpose — bridges, sky vessels, and sailships created by fellowships working together</span>
+                <strong>Forged together</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Legendary works built through cooperation, trust, and shared purpose — bridges, sky vessels, and sailships created by fellowships working together</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-idea.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Magic</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Arcane forces, pagan rites, ancient spells, and forbidden lore waiting to reshape fate</span>
+                <strong>Magic</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Arcane forces, pagan rites, ancient spells, and forbidden lore waiting to reshape fate</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-idea.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Saving Throws</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Moments of desperation where luck and will decide if you survive the impossible</span>
+                <strong>Saving Throws</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Moments of desperation where luck and will decide if you survive the impossible</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-idea.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Classes</strong><br /><span style={{ fontSize: "0.9rem", color: "#a09080" }}>Distinct paths that define your character — warrior, scholar, rogue, or beyond</span>
+                <strong>Classes</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Distinct paths that define your character — warrior, scholar, rogue, or beyond</span>
               </div>
             </div>
           </div>
@@ -696,7 +696,7 @@ export default function Storyteller() {
         <img
           src="/images/create/wudland-engine2.jpg"
           alt="The Wudlands Engine"
-          style={{ width: "100%", height: "auto", display: "block", border: "1px solid #7a6a3a", margin: "1.5rem 0", filter: "sepia(0.2) brightness(0.9)" }}
+          style={{ width: "100%", height: "auto", display: "block", border: "1px solid var(--c-muted)", margin: "1.5rem 0", filter: "sepia(0.2) brightness(0.9)" }}
         />
 
         <details id="the-legend" ref={storyimpactRef} className={styles.group} style={{ scrollMarginTop: "1rem" }} open={openSection === "storyimpact"}>
@@ -773,10 +773,10 @@ export default function Storyteller() {
                 opacity: i === legendSlide ? 1 : 0,
                 pointerEvents: i === legendSlide ? "auto" : "none",
                 transition: "opacity 0.4s",
-                border: "2px solid #7a6a3a",
-                background: "#1a1a1a",
+                border: "2px solid var(--c-muted)",
+                background: "var(--c-surface-2)",
                 padding: "2rem",
-                color: "#d4c9a8",
+                color: "var(--c-text)",
                 fontFamily: "Georgia, serif",
                 lineHeight: "1.8"
               }}
@@ -788,7 +788,7 @@ export default function Storyteller() {
                 style={{
                   width: "100%",
                   marginBottom: "1.5rem",
-                  border: "1px solid #7a6a3a"
+                  border: "1px solid var(--c-muted)"
                 }}
               />
 
@@ -802,19 +802,19 @@ export default function Storyteller() {
                     key={choice.label}
                     tabIndex={i === legendSlide ? 0 : -1}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "#7a6a3a";
-                      e.currentTarget.style.color = "#0a0a0a";
+                      e.currentTarget.style.background = "var(--c-muted)";
+                      e.currentTarget.style.color = "var(--c-bg)";
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "#2a2a2a";
-                      e.currentTarget.style.color = "#d4c9a8";
+                      e.currentTarget.style.background = "var(--c-raised)";
+                      e.currentTarget.style.color = "var(--c-text)";
                     }}
                     style={{
                       flex: preview.choices.length > 1 ? "1 1 45%" : 1,
                       padding: "1rem",
-                      background: "#2a2a2a",
-                      border: "2px solid #7a6a3a",
-                      color: "#d4c9a8",
+                      background: "var(--c-raised)",
+                      border: "2px solid var(--c-muted)",
+                      color: "var(--c-text)",
                       cursor: "pointer",
                       fontFamily: "Georgia, serif",
                       fontSize: "0.95rem",
@@ -837,7 +837,7 @@ export default function Storyteller() {
                 width: "0.5rem",
                 height: "0.5rem",
                 borderRadius: "50%",
-                background: i === legendSlide ? "#c07a3a" : "#3a3020"
+                background: i === legendSlide ? "var(--c-accent)" : "var(--c-line)"
               }}
             />
           ))}
@@ -908,7 +908,7 @@ export default function Storyteller() {
                 The bloodline that defines your character. 
                 Choose <strong>Common, Mystical, Mixed,</strong> or <strong>Giants</strong> — or 
                 specify a particular race like <strong>Tiefling, Human, Goliath </strong> or <strong>Lizardfolk</strong>. Explore the full range 
-                 in <a href="/guide/origins#race" style={{ color: "#c07a3a", textDecoration: "underline" }}>
+                 in <a href="/guide/origins#race" style={{ color: "var(--c-accent)", textDecoration: "underline" }}>
                  Races</a> on the Characters page.
               </td>
             </tr>
@@ -968,11 +968,11 @@ export default function Storyteller() {
         <h3 className={`${h.sub} ${h.muted}`}>Scene Preview</h3>
 
         <div style={{
-          border: "2px solid #7a6a3a",
-          background: "#1a1a1a",
+          border: "2px solid var(--c-muted)",
+          background: "var(--c-surface-2)",
           padding: "2rem",
           maxWidth: "500px",
-          color: "#d4c9a8",
+          color: "var(--c-text)",
           fontFamily: "Georgia, serif",
           lineHeight: "1.8",
           marginTop: "1.5rem"
@@ -983,7 +983,7 @@ export default function Storyteller() {
             style={{
               width: "100%",
               marginBottom: "1.5rem",
-              border: "1px solid #7a6a3a"
+              border: "1px solid var(--c-muted)"
             }}
           />
 
@@ -993,7 +993,7 @@ export default function Storyteller() {
 
           <p style={{
             background: "rgba(192,122,58,0.15)",
-            borderLeft: "3px solid #c07a3a",
+            borderLeft: "3px solid var(--c-accent)",
             padding: "1rem",
             margin: "1rem 0",
             fontStyle: "italic",
@@ -1007,19 +1007,19 @@ export default function Storyteller() {
           <div style={{ display: "flex", gap: "1rem" }}>
             <button
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#7a6a3a";
-                e.currentTarget.style.color = "#0a0a0a";
+                e.currentTarget.style.background = "var(--c-muted)";
+                e.currentTarget.style.color = "var(--c-bg)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "#2a2a2a";
-                e.currentTarget.style.color = "#d4c9a8";
+                e.currentTarget.style.background = "var(--c-raised)";
+                e.currentTarget.style.color = "var(--c-text)";
               }}
               style={{
                 flex: 1,
                 padding: "1rem",
-                background: "#2a2a2a",
-                border: "2px solid #7a6a3a",
-                color: "#d4c9a8",
+                background: "var(--c-raised)",
+                border: "2px solid var(--c-muted)",
+                color: "var(--c-text)",
                 cursor: "pointer",
                 fontFamily: "Georgia, serif",
                 fontSize: "0.95rem",
@@ -1029,19 +1029,19 @@ export default function Storyteller() {
 
             <button
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#7a6a3a";
-                e.currentTarget.style.color = "#0a0a0a";
+                e.currentTarget.style.background = "var(--c-muted)";
+                e.currentTarget.style.color = "var(--c-bg)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "#2a2a2a";
-                e.currentTarget.style.color = "#d4c9a8";
+                e.currentTarget.style.background = "var(--c-raised)";
+                e.currentTarget.style.color = "var(--c-text)";
               }}
               style={{
                 flex: 1,
                 padding: "1rem",
-                background: "#2a2a2a",
-                border: "2px solid #7a6a3a",
-                color: "#d4c9a8",
+                background: "var(--c-raised)",
+                border: "2px solid var(--c-muted)",
+                color: "var(--c-text)",
                 cursor: "pointer",
                 fontFamily: "Georgia, serif",
                 fontSize: "0.95rem",

@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  background: #0a0a0a;
+  background: var(--c-bg);
   padding: 0 1.5rem 4rem;
 }
 
@@ -13,27 +13,27 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 1rem;
   line-height: 1.8;
-  color: #d4c9a8;
+  color: var(--c-text);
   margin-bottom: 1.25rem;
 }
 
 .externalLink {
-  color: #c07a3a;
+  color: var(--c-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .externalLink:hover {
-  color: #e6a55a;
+  color: var(--c-accent-hi);
 }
 
 .code {
   font-family: "Courier New", Courier, monospace;
   font-size: 0.82rem;
-  color: #c07a3a;
-  background: #111108;
+  color: var(--c-accent);
+  background: var(--c-surface);
   padding: 0.1em 0.35em;
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
 }
 
 /* ── Lightbox ──────────────────────────────────────── */
@@ -68,8 +68,8 @@
 }
 
 .walletGuide {
-  border: 1px solid #7a6a3a;
-  background: #0d0d0a;
+  border: 1px solid var(--c-muted);
+  background: var(--c-panel);
   margin-bottom: 1.75rem;
 }
 
@@ -78,7 +78,7 @@
   font-size: 0.82rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #c07a3a;
+  color: var(--c-accent);
   padding: 0.75rem 1rem;
   cursor: pointer;
   user-select: none;
@@ -100,8 +100,8 @@
 }
 
 .walletGuideSummary:hover {
-  color: #d4a060;
-  background: #111108;
+  color: var(--c-gold);
+  background: var(--c-surface);
 }
 
 .walletGuideGrid {
@@ -109,7 +109,7 @@
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 1rem;
   padding: 1rem;
-  border-top: 1px solid #3a3020;
+  border-top: 1px solid var(--c-line);
 }
 
 .walletGuideItem {
@@ -121,7 +121,7 @@
 }
 
 .walletGuideItem:hover .walletGuideImg {
-  border-color: #c07a3a;
+  border-color: var(--c-accent);
   filter: sepia(0.1) brightness(1);
 }
 
@@ -129,7 +129,7 @@
   width: 100%;
   height: auto;
   display: block;
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
   filter: sepia(0.15) brightness(0.9);
 }
 
@@ -137,18 +137,18 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
-  color: #7a6a3a;
+  color: var(--c-muted);
   text-align: center;
   white-space: pre-line;
 }
 
-.statusAlive      { color: #66bb6a; font-weight: bold; }
+.statusAlive      { color: var(--c-ok-hi); font-weight: bold; }
 .statusDead       { color: #000000; background-color: #ffffff; font-weight: bold; padding: 0.1em 0.3em; border-radius: 2px; }
 .statusCursed     { color: #ec407a; font-weight: bold; }
 .statusSoulless   { color: #b71c1c; font-weight: bold; }
 .statusMagicless  { color: #7c4dff; font-weight: bold; }
 .statusVampire    { color: #757575; font-weight: bold; }
-.statusIncorporal { color: #d4c9a8; font-weight: bold; font-style: italic; animation: fadeInOut 4s ease-in-out infinite; }
+.statusIncorporal { color: var(--c-text); font-weight: bold; font-style: italic; animation: fadeInOut 4s ease-in-out infinite; }
 .statusPetrified  { color: #9a9a9a; font-weight: bold; background: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(154,154,154,0.2) 2px, rgba(154,154,154,0.2) 4px); padding: 0.05em 0.2em; }
 
 @keyframes fadeInOut {
@@ -163,7 +163,7 @@
   }
 }
 
-/* "Open in Nova Wallet" in How to Enter: Nova's link opens the site inside the app. */
+/* "Get Nova Wallet" on Keep your heroes. */
 .novaRow {
   display: flex;
   flex-direction: column;
@@ -182,9 +182,9 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #2a1c0a;
-  background: linear-gradient(180deg, #e6a55a 0%, #c07a3a 52%, #9a5e28 100%);
-  border: 2px solid #7a6a3a;
+  color: var(--c-on-accent);
+  background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
+  border: 2px solid var(--c-muted);
   border-radius: 999px;
 }
 
@@ -193,13 +193,13 @@
 }
 
 .novaLink:focus-visible {
-  outline: 2px solid #c07a3a;
+  outline: 2px solid var(--c-accent);
   outline-offset: 3px;
 }
 
 .novaNote {
   font-size: 0.8rem;
-  color: #a89968;
+  color: var(--c-text-2);
 }
 
 /* ── The Guide's layout (strategy paper, Pictures) ─────────────────────────
@@ -224,7 +224,7 @@
 }
 
 .topic .sectionImage {
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
 }
 
 .topicText {
@@ -254,7 +254,7 @@
 }
 
 .bleed .sectionImage {
-  border-block: 1px solid #3a3020;
+  border-block: 1px solid var(--c-line);
 }
 
 @media (min-width: 900px) {
@@ -280,25 +280,25 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #e6a55a;
-  border: 2px solid #7a6a3a;
+  color: var(--c-accent-hi);
+  border: 2px solid var(--c-muted);
   border-radius: 999px;
 }
 
 .cta:hover {
-  border-color: #c07a3a;
-  color: #d4c9a8;
+  border-color: var(--c-accent);
+  color: var(--c-text);
 }
 
 .cta:focus-visible {
-  outline: 2px solid #c07a3a;
+  outline: 2px solid var(--c-accent);
   outline-offset: 3px;
 }
 
 /* "Know the road": the rules as fold-outs, closed at first. */
 .fold {
-  border: 1px solid #3a3020;
-  background: #0d0d0a;
+  border: 1px solid var(--c-line);
+  background: var(--c-panel);
   margin-bottom: 0.75rem;
 }
 
@@ -310,7 +310,7 @@
   font-size: 0.9rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #c07a3a;
+  color: var(--c-accent);
 }
 
 .foldSummary::-webkit-details-marker {
@@ -326,7 +326,7 @@
 }
 
 .foldSummary:hover {
-  color: #e6a55a;
+  color: var(--c-accent-hi);
 }
 
 .foldBody {
@@ -355,23 +355,23 @@
   font-size: 0.9rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #a89968;
-  background: #0d0d0a;
-  border: 1px solid #3a3020;
+  color: var(--c-text-2);
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
   cursor: pointer;
 }
 
 .tabActive {
-  color: #2a1c0a;
-  background: #c07a3a;
-  border-color: #c07a3a;
+  color: var(--c-on-accent);
+  background: var(--c-accent);
+  border-color: var(--c-accent);
   font-weight: bold;
 }
 
 .tab:focus-visible,
 .linkButton:focus-visible,
 .keyInput:focus {
-  outline: 2px solid #c07a3a;
+  outline: 2px solid var(--c-accent);
   outline-offset: 2px;
 }
 
@@ -386,13 +386,13 @@
   align-items: center;
   gap: 1rem;
   padding: 0.9rem 1.1rem;
-  border: 1px solid #3a3020;
-  background: #0d0d0a;
+  border: 1px solid var(--c-line);
+  background: var(--c-panel);
   text-decoration: none;
 }
 
 .walletCard:hover {
-  border-color: #c07a3a;
+  border-color: var(--c-accent);
 }
 
 .walletCardIcon {
@@ -405,7 +405,7 @@
   font-family: "Courier New", Courier, monospace;
   font-weight: bold;
   letter-spacing: 0.08em;
-  color: #e6a55a;
+  color: var(--c-accent-hi);
 }
 
 .walletCardLine {
@@ -413,14 +413,14 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 0.85rem;
   line-height: 1.5;
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 .moveSteps {
   margin: 0 0 1.5rem 1.4rem;
   font-family: "Courier New", Courier, monospace;
   line-height: 1.8;
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 /* The 12 words: numbered, in three columns where they fit. */
@@ -435,15 +435,15 @@
   gap: 0.5rem;
   margin: 0 0 1rem;
   padding: 1rem;
-  border: 3px double #7a6a3a;
-  background: #0a0a0a;
+  border: 3px double var(--c-muted);
+  background: var(--c-bg);
   font-family: "Courier New", Courier, monospace;
   font-size: 1rem;
-  color: #e6a55a;
+  color: var(--c-accent-hi);
 }
 
 .word::marker {
-  color: #7a6a3a;
+  color: var(--c-muted);
 }
 
 .warning {
@@ -472,9 +472,9 @@
   font-size: 1rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #e6a55a;
-  background: #0a0a0a;
-  border: 1px solid #7a6a3a;
+  color: var(--c-accent-hi);
+  background: var(--c-bg);
+  border: 1px solid var(--c-muted);
   border-radius: 4px;
 }
 
@@ -501,7 +501,7 @@ button.cta:disabled {
   background: none;
   border: 0;
   padding: 0;
-  color: #a89968;
+  color: var(--c-text-2);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;

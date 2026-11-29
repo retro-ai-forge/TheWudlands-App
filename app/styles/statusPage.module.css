@@ -24,13 +24,13 @@
 .code {
   font-size: 3rem;
   letter-spacing: 0.3em;
-  color: #7a6a3a;
+  color: var(--c-muted);
   margin-bottom: 1rem;
 }
 
 .text {
   line-height: 1.8;
-  color: #d4c9a8;
+  color: var(--c-text);
   margin-bottom: 1.5rem;
 }
 
@@ -51,9 +51,9 @@
 .button {
   display: inline-block;
   padding: 0.6rem 1.25rem;
-  border: 1px solid #7a6a3a;
+  border: 1px solid var(--c-muted);
   background: #141210;
-  color: #c07a3a;
+  color: var(--c-accent);
   font: inherit;
   font-size: 0.9rem;
   text-transform: uppercase;
@@ -63,11 +63,11 @@
 }
 
 .button:hover {
-  border-color: #c07a3a;
+  border-color: var(--c-accent);
   color: #e0a060;
 }
 
 .button:focus-visible {
-  outline: 1px solid #c07a3a;
+  outline: 1px solid var(--c-accent);
   outline-offset: 3px;
 }

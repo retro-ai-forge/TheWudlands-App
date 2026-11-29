@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  background: #0a0a0a;
+  background: var(--c-bg);
   padding: 0 1.5rem 4rem;
 }
 
@@ -13,12 +13,12 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 1rem;
   line-height: 1.8;
-  color: #d4c9a8;
+  color: var(--c-text);
   margin-bottom: 1.25rem;
 }
 
 .highlight {
-  color: #c07a3a;
+  color: var(--c-accent);
 }
 
 .table {
@@ -30,30 +30,30 @@
 }
 
 .table th {
-  background: #1a1a1a;
-  color: #c07a3a;
+  background: var(--c-surface-2);
+  color: var(--c-accent);
   text-transform: uppercase;
   letter-spacing: 0.15em;
   padding: 0.65rem 1rem;
-  border: 1px solid #7a6a3a;
+  border: 1px solid var(--c-muted);
   text-align: left;
 }
 
 .table td {
-  color: #d4c9a8;
+  color: var(--c-text);
   padding: 0.6rem 1rem;
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
   vertical-align: top;
 }
 
 .table td:first-child {
-  color: #c07a3a;
+  color: var(--c-accent);
   white-space: nowrap;
   width: 1%;
 }
 
 .table tr:hover td {
-  background: #111108;
+  background: var(--c-surface);
 }
 
 @media (max-width: 749px) {

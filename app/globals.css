@@ -1,3 +1,49 @@
+/* Website colours. Every page of the website takes its colours from here, so a
+   new palette is one change in this block. The game screens (app/main/welcome)
+   still have their colours written in; app/page.module.css serves both.
+   Each colour also has an -rgb triple for see-through tints:
+   rgba(var(--c-accent-rgb), 0.3). */
+:root {
+  --c-bg: #0a0a0a;
+  --c-bg-rgb: 10, 10, 10;
+  --c-panel: #0d0d0a;
+  --c-panel-rgb: 13, 13, 10;
+  --c-surface: #111108;
+  --c-surface-rgb: 17, 17, 8;
+  --c-surface-2: #1a1a1a;
+  --c-surface-2-rgb: 26, 26, 26;
+  --c-surface-3: #222215;
+  --c-surface-3-rgb: 34, 34, 21;
+  --c-raised: #2a2a2a;
+  --c-raised-rgb: 42, 42, 42;
+  --c-text: #d4c9a8;
+  --c-text-rgb: 212, 201, 168;
+  --c-text-2: #a89968;
+  --c-text-2-rgb: 168, 153, 104;
+  --c-text-3: #a09080;
+  --c-text-3-rgb: 160, 144, 128;
+  --c-muted: #7a6a3a;
+  --c-muted-rgb: 122, 106, 58;
+  --c-line: #3a3020;
+  --c-line-rgb: 58, 48, 32;
+  --c-line-soft: #1c1a10;
+  --c-line-soft-rgb: 28, 26, 16;
+  --c-accent: #c07a3a;
+  --c-accent-rgb: 192, 122, 58;
+  --c-accent-hi: #e6a55a;
+  --c-accent-hi-rgb: 230, 165, 90;
+  --c-accent-lo: #9a5e28;
+  --c-accent-lo-rgb: 154, 94, 40;
+  --c-gold: #d4a060;
+  --c-gold-rgb: 212, 160, 96;
+  --c-on-accent: #2a1c0a;
+  --c-on-accent-rgb: 42, 28, 10;
+  --c-ok: #4caf50;
+  --c-ok-rgb: 76, 175, 80;
+  --c-ok-hi: #66bb6a;
+  --c-ok-hi-rgb: 102, 187, 106;
+}
+
 html {
   overflow-x: hidden;
 }
@@ -12,7 +58,7 @@ html {
    headings and images start below the nav edge, not flush against it.
    The breakpoint matches the hamburger ↔ desktop-nav switch in Header. */
 .pageContent {
-  background: #0a0a0a;
+  background: var(--c-bg);
 }
 
 @media (min-width: 750px) {
@@ -23,8 +69,8 @@ html {
 
 
 body {
-  background: #0a0a0a;
-  color: #d4c9a8;
+  background: var(--c-bg);
+  color: var(--c-text);
   font-family: "Courier New", Courier, monospace;
   min-height: 100vh;
   position: relative;

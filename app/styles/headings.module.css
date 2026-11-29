@@ -13,7 +13,7 @@
 .section,
 .sub {
   text-transform: uppercase;
-  color: #c07a3a;
+  color: var(--c-accent);
 }
 
 .hero {
@@ -30,7 +30,7 @@
 .pageTitle {
   font-size: 1.1rem;
   letter-spacing: 0.2em;
-  border-bottom: 1px solid #7a6a3a;
+  border-bottom: 1px solid var(--c-muted);
   padding-bottom: 0.75rem;
   margin-bottom: 2rem;
 }
@@ -56,7 +56,7 @@
 }
 
 .ruled {
-  border-bottom: 1px solid #3a3020;
+  border-bottom: 1px solid var(--c-line);
   padding-bottom: 0.5rem;
   margin-top: 3rem;
 }
@@ -66,7 +66,7 @@
 }
 
 .muted {
-  color: #7a6a3a;
+  color: var(--c-muted);
 }
 
 /* In the HTML for search engines and screen readers, but takes no space on

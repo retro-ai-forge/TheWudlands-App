@@ -5,7 +5,7 @@
   flex-direction: column;
   align-items: center;
   padding: 1rem 1.5rem 8vh;
-  background: #0a0a0a;
+  background: var(--c-bg);
   box-sizing: border-box;
   overflow-x: hidden;
 }
@@ -16,7 +16,7 @@
 }
 
 .divider {
-  color: #7a6a3a;
+  color: var(--c-muted);
   letter-spacing: 0.05em;
   font-size: 0.85rem;
   margin-bottom: 0;
@@ -32,12 +32,12 @@
 .introText {
   font-size: 1rem;
   line-height: 1.75;
-  color: #d4c9a8;
+  color: var(--c-text);
   margin-bottom: 0.75rem;
 }
 
 .introText + .introText {
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 .introImage {
@@ -57,7 +57,7 @@
 }
 
 .panel {
-  border: 1px solid #7a6a3a;
+  border: 1px solid var(--c-muted);
   padding: 1.5rem 2rem;
   background: #0f0f0f;
 }
@@ -66,7 +66,7 @@
   font-size: 0.8rem;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: #7a6a3a;
+  color: var(--c-muted);
   margin-bottom: 0.6rem;
   text-align: center;
 }
@@ -75,7 +75,7 @@
   font-size: 1.1rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #c07a3a;
+  color: var(--c-accent);
   margin-bottom: 0.75rem;
   text-align: center;
 }
@@ -83,14 +83,14 @@
 .panelText {
   font-size: 1rem;
   line-height: 1.65;
-  color: #d4c9a8;
+  color: var(--c-text);
   text-align: center;
 }
 
 .panelNote {
   margin-top: 0.6rem;
   font-size: 0.8rem;
-  color: #7a6a3a;
+  color: var(--c-muted);
   font-style: italic;
   text-align: center;
 }
@@ -113,9 +113,9 @@
 
 /* ── Outer accordion (Gender / Race / Profession / Impact / Classes) ── */
 .accordionItem {
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
   margin-bottom: 0.4rem;
-  background: #0d0d0a;
+  background: var(--c-panel);
 }
 
 .accordionHeader {
@@ -124,8 +124,8 @@
   align-items: center;
   width: 100%;
   padding: 0.65rem 1rem;
-  background: #1a1a1a;
-  color: #c07a3a;
+  background: var(--c-surface-2);
+  color: var(--c-accent);
   font-family: "Courier New", Courier, monospace;
   font-size: 0.9rem;
   letter-spacing: 0.1em;
@@ -137,20 +137,20 @@
 }
 
 .accordionHeader:hover {
-  background: #222215;
-  color: #d4a060;
+  background: var(--c-surface-3);
+  color: var(--c-gold);
 }
 
 .accordionChevron {
   font-size: 0.7rem;
-  color: #7a6a3a;
+  color: var(--c-muted);
   flex-shrink: 0;
 }
 
 .accordionBody {
   padding: 0.75rem 1rem;
-  border-top: 1px solid #3a3020;
-  background: #0d0d0a;
+  border-top: 1px solid var(--c-line);
+  background: var(--c-panel);
 }
 
 /* ── Nested accordion (race categories) ───────────────────────────── */
@@ -165,8 +165,8 @@
   align-items: center;
   width: 100%;
   padding: 0.5rem 0.85rem;
-  background: #111108;
-  color: #a89968;
+  background: var(--c-surface);
+  color: var(--c-text-2);
   font-family: "Courier New", Courier, monospace;
   font-size: 0.9rem;
   letter-spacing: 0.12em;
@@ -179,7 +179,7 @@
 
 .subAccordionHeader:hover {
   background: #1a1a10;
-  color: #c07a3a;
+  color: var(--c-accent);
 }
 
 .subAccordionBody {
@@ -201,14 +201,14 @@
   font-size: 0.75rem !important;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #c07a3a;
+  color: var(--c-accent);
   margin-bottom: 0.5rem;
 }
 
 .attributeEntry p:last-child {
   font-size: 0.85rem !important;
   line-height: 1.5;
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 .raceEntry {
@@ -224,7 +224,7 @@
 .sectionIntro {
   font-size: 1rem;
   line-height: 1.7;
-  color: #d4c9a8;
+  color: var(--c-text);
   margin: 0 auto 1.75rem auto;
   max-width: 90%;
   text-align: center;
@@ -234,14 +234,14 @@
   font-size: 0.85rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #c07a3a;
+  color: var(--c-accent);
   margin-bottom: 0.35rem;
 }
 
 .raceDescription {
   font-size: 0.9rem;
   line-height: 1.5;
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 /* A profession's 3 raw families (what it forages, earns crafting XP from,
@@ -254,7 +254,7 @@
 }
 
 .professionRawsLabel {
-  color: #a89968;
+  color: var(--c-text-2);
   letter-spacing: 0.05em;
 }
 
@@ -268,7 +268,7 @@
   column-gap: 0.5rem;
   line-height: 1.4;
   font-size: 0.9rem;
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 .blueprintItemLine .tierIcon {
@@ -301,7 +301,7 @@
    icon with its number of professions below it. */
 .tierLegend {
   margin: 0 0 1.25rem;
-  color: #d4c9a8;
+  color: var(--c-text);
   font-size: 0.9rem;
   text-align: left;
 }
@@ -325,7 +325,7 @@
   font-size: 0.75rem;
   line-height: 1.3;
   text-align: center;
-  color: #a89968;
+  color: var(--c-text-2);
 }
 
 .tierIcon {

@@ -103,7 +103,7 @@ export default function Create() {
           </Link>
         </div>
 
-        <div style={{ marginBottom: "1.5rem", padding: "2rem", background: "#0a0a0a", border: "1px solid #7a6a3a" }}>
+        <div style={{ marginBottom: "1.5rem", padding: "2rem", background: "var(--c-bg)", border: "1px solid var(--c-muted)" }}>
           <p className={styles.body}>
             <strong>80% is yours.</strong> You keep 80% of the revenue your
             adventure generates — only 20% covers admin and platform costs. Write
@@ -302,10 +302,10 @@ export default function Create() {
                         width: `${diameter}px`,
                         height: `${diameter}px`,
                         borderRadius: "50%",
-                        border: "1px solid #7a6a3a",
+                        border: "1px solid var(--c-muted)",
                         background: "#141410",
                         boxShadow: `inset 0 0 ${diameter * 0.35}px ${diameter * 0.04}px ${g.glow}`,
-                        color: "#d4c9a8",
+                        color: "var(--c-text)",
                         fontFamily: "'Courier New', Courier, monospace",
                         fontSize: `${fontPx}px`,
                         lineHeight: 1.25,

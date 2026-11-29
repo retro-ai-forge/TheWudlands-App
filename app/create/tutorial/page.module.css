@@ -1,5 +1,5 @@
 .page {
-  background: #0a0a0a;
+  background: var(--c-bg);
   padding: 0 1.5rem 4rem;
 }
 
@@ -22,7 +22,7 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 1rem;
   line-height: 1.8;
-  color: #d4c9a8;
+  color: var(--c-text);
   margin-bottom: 2rem;
 }
 
@@ -30,9 +30,9 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 0.9rem;
   line-height: 1.7;
-  color: #d4c9a8;
-  background: #0d0d0a;
-  border: 1px solid #7a6a3a;
+  color: var(--c-text);
+  background: var(--c-panel);
+  border: 1px solid var(--c-muted);
   padding: 0.75rem 1rem;
   margin-bottom: 2rem;
 }
@@ -56,16 +56,16 @@
 .downloadButton {
   display: inline-block;
   padding: 0.45rem 0.9rem;
-  color: #0d0d0a;
-  background: #c07a3a;
-  border: 1px solid #e6a55a;
+  color: var(--c-panel);
+  background: var(--c-accent);
+  border: 1px solid var(--c-accent-hi);
   font-weight: bold;
   text-decoration: none;
 }
 
 .downloadButton:hover,
 .downloadButton:focus-visible {
-  background: #e6a55a;
+  background: var(--c-accent-hi);
 }
 
 .downloadList {
@@ -87,13 +87,13 @@
   align-items: flex-start;
   gap: 1rem;
   padding: 1.25rem 1.5rem;
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
   border-bottom: none;
-  background: #0d0d0a;
+  background: var(--c-panel);
 }
 
 .stepItem:last-child {
-  border-bottom: 1px solid #3a3020;
+  border-bottom: 1px solid var(--c-line);
 }
 
 .stepNum {
@@ -103,9 +103,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #7a6a3a;
+  border: 1px solid var(--c-muted);
   border-radius: 50%;
-  color: #e6a55a;
+  color: var(--c-accent-hi);
   font-family: "Courier New", Courier, monospace;
   font-weight: bold;
   font-size: 0.95rem;
@@ -119,7 +119,7 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 0.95rem;
   font-weight: bold;
-  color: #c07a3a;
+  color: var(--c-accent);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 0.35rem;
@@ -129,11 +129,11 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 0.9rem;
   line-height: 1.7;
-  color: #a09080;
+  color: var(--c-text-3);
 }
 
 .highlight {
-  color: #c07a3a;
+  color: var(--c-accent);
 }
 
 /* ── Your Legend section ── */
@@ -148,7 +148,7 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 0.95rem;
   line-height: 1.8;
-  color: #d4c9a8;
+  color: var(--c-text);
   margin-bottom: 1.25rem;
 }
 
@@ -166,22 +166,22 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 0.9rem;
   line-height: 1.7;
-  color: #d4c9a8;
-  background: #0d0d0a;
-  border: 1px dashed #7a6a3a;
+  color: var(--c-text);
+  background: var(--c-panel);
+  border: 1px dashed var(--c-muted);
   padding: 0.75rem 1rem;
   margin-bottom: 1.25rem;
 }
 
 .soonLabel {
-  color: #e6a55a;
+  color: var(--c-accent-hi);
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .inlineLink {
-  color: #c07a3a;
+  color: var(--c-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -189,20 +189,20 @@
 .code {
   font-family: "Courier New", Courier, monospace;
   font-size: 0.85rem;
-  color: #c07a3a;
-  background: #111108;
+  color: var(--c-accent);
+  background: var(--c-surface);
   padding: 0.1em 0.35em;
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
 }
 
 .codeBlock {
   font-family: "Courier New", Courier, monospace;
   font-size: 0.82rem;
   line-height: 1.7;
-  color: #d4c9a8;
+  color: var(--c-text);
   background: #0e0e0b;
-  border: 1px solid #7a6a3a;
-  border-left: 3px solid #c07a3a;
+  border: 1px solid var(--c-muted);
+  border-left: 3px solid var(--c-accent);
   padding: 1rem 1.25rem;
   overflow-x: auto;
   white-space: pre;
@@ -218,19 +218,19 @@
 }
 
 .table th {
-  background: #1a1a1a;
-  color: #c07a3a;
+  background: var(--c-surface-2);
+  color: var(--c-accent);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #7a6a3a;
+  border: 1px solid var(--c-muted);
   text-align: left;
 }
 
 .table td {
-  color: #d4c9a8;
+  color: var(--c-text);
   padding: 0.5rem 0.75rem;
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
   vertical-align: top;
 }
 
@@ -240,8 +240,8 @@
 
 /* ── Folded section (the item list) ── */
 .fold {
-  border: 1px solid #3a3020;
-  background: #0d0d0a;
+  border: 1px solid var(--c-line);
+  background: var(--c-panel);
 }
 
 .foldSummary {
@@ -261,7 +261,7 @@
 .foldSummary::after {
   content: "▾";
   font-size: 0.8rem;
-  color: #7a6a3a;
+  color: var(--c-muted);
 }
 
 .fold[open] > .foldSummary::after {
@@ -273,7 +273,7 @@
 }
 
 .foldSummary:focus-visible {
-  outline: 1px solid #c07a3a;
+  outline: 1px solid var(--c-accent);
   outline-offset: -1px;
 }
 
@@ -284,14 +284,14 @@
 
 .foldBody {
   padding: 1rem 1rem 0.25rem;
-  border-top: 1px solid #3a3020;
+  border-top: 1px solid var(--c-line);
 }
 
 .itemJump {
   font-family: "Courier New", Courier, monospace;
   font-size: 0.85rem;
   line-height: 1.9;
-  color: #7a6a3a;
+  color: var(--c-muted);
   margin-bottom: 0.5rem;
 }
 
@@ -308,12 +308,12 @@
 }
 
 .itemTable td:last-child {
-  color: #a09080;
+  color: var(--c-text-3);
 }
 
 /* Ids break only after an underscore (<wbr>), never inside a word. */
 .table td.itemId {
-  color: #c07a3a;
+  color: var(--c-accent);
   white-space: normal;
   overflow-wrap: normal;
 }
@@ -333,7 +333,7 @@
 .backLink {
   display: inline-block;
   margin-top: 2.5rem;
-  color: #c07a3a;
+  color: var(--c-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
   font-family: "Courier New", Courier, monospace;
@@ -341,7 +341,7 @@
 }
 
 .backLink:hover {
-  color: #e6a55a;
+  color: var(--c-accent-hi);
 }
 
 @media (max-width: 749px) {

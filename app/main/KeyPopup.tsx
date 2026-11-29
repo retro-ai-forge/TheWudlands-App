@@ -16,7 +16,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { keyToWords, parseKey } from "@/app/lib/loginKey.mjs";
-import { NOVA_OPEN_WUDLANDS } from "@/app/lib/wallet";
+import { NOVA_WALLET_SITE } from "@/app/lib/wallet";
 import styles from "./KeyPopup.module.css";
 
 export type KeyPopupView = "new" | "enter" | "show" | "words" | "signout" | "forget";
@@ -72,27 +72,27 @@ async function drawKeyCard(key: string, daysAway: number): Promise<string> {
   canvas.height = qr ? 720 : 540;
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
-  ctx.fillStyle = "#0a0a0a";
+  ctx.fillStyle = "var(--c-bg)";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "#7a6a3a";
+  ctx.strokeStyle = "var(--c-muted)";
   ctx.lineWidth = 4;
   ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
   ctx.textAlign = "center";
-  ctx.fillStyle = "#c07a3a";
+  ctx.fillStyle = "var(--c-accent)";
   ctx.font = "bold 34px 'Courier New', Courier, monospace";
   ctx.fillText("THE WUDLANDS", 500, 100);
-  ctx.fillStyle = "#d4c9a8";
+  ctx.fillStyle = "var(--c-text)";
   ctx.font = "26px 'Courier New', Courier, monospace";
   ctx.fillText("Your key", 500, 150);
   const parts = key.split("-");
-  ctx.fillStyle = "#e6a55a";
+  ctx.fillStyle = "var(--c-accent-hi)";
   ctx.font = "bold 46px 'Courier New', Courier, monospace";
   ctx.fillText(`${parts.slice(0, 4).join("-")}-`, 500, 240);
   ctx.fillText(parts.slice(4).join("-"), 500, 305);
-  ctx.fillStyle = "#d4c9a8";
+  ctx.fillStyle = "var(--c-text)";
   ctx.font = "24px 'Courier New', Courier, monospace";
   ctx.fillText("Write it down. It is your way back in.", 500, 385);
-  ctx.fillStyle = "#a89968";
+  ctx.fillStyle = "var(--c-text-2)";
   ctx.font = "20px 'Courier New', Courier, monospace";
   ctx.fillText(`Key account: kept while you visit within ${daysAway} days.`, 500, 425);
   if (qr) {
@@ -104,7 +104,7 @@ async function drawKeyCard(key: string, daysAway: number): Promise<string> {
     ctx.fillRect(x - 8, y - 8, size + 16, size + 16);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(qr, x, y, size, size);
-    ctx.fillStyle = "#a89968";
+    ctx.fillStyle = "var(--c-text-2)";
     ctx.font = "20px 'Courier New', Courier, monospace";
     ctx.fillText("Scan to come back · thewudlands.eu", 500, 680);
   } else {
@@ -280,7 +280,7 @@ export default function KeyPopup({
               </p>
             )}
             <p className={styles.links}>
-              <a className={styles.link} href={NOVA_OPEN_WUDLANDS}>Open in Nova Wallet</a>
+              <a className={styles.link} href={NOVA_WALLET_SITE} target="_blank" rel="noopener noreferrer">Get Nova Wallet</a>
               <a className={styles.link} href={WALLET_GUIDE} onClick={onClose}>How it works</a>
             </p>
             <button ref={mainButton} type="button" className={styles.secondary} onClick={() => setView("show")}>Back</button>

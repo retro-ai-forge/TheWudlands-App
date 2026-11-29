@@ -63,8 +63,8 @@ interface RejectedEntry {
   rejectedAt: string;
 }
 
-const gold = "#7a6a3a";
-const parchment = "#d4c9a8";
+const gold = "var(--c-muted)";
+const parchment = "var(--c-text)";
 const mono = "'Courier New', Courier, monospace";
 
 function shortAddress(a: string): string {
@@ -380,7 +380,7 @@ function RejectedList({ entries }: { entries: RejectedEntry[] }) {
           fontSize: "1rem",
           letterSpacing: "0.2em",
           textTransform: "uppercase",
-          color: "#c07a3a",
+          color: "var(--c-accent)",
         }}
       >
         Returned to the Quill ({entries.length})
@@ -460,7 +460,7 @@ function TagLegend() {
                 fontSize: "0.7rem",
                 letterSpacing: "0.15em",
                 textTransform: "uppercase",
-                borderBottom: `1px solid ${gold}44`,
+                borderBottom: "1px solid rgba(122, 106, 58, 0.267)", // gold at 44/ff
                 paddingBottom: "0.35rem",
                 marginBottom: "0.75rem",
               }}
@@ -805,7 +805,7 @@ function ReviewActions({
             style={{
               fontFamily: mono,
               fontSize: "0.85rem",
-              background: "#0a0a0a",
+              background: "var(--c-bg)",
               color: parchment,
               border: `1px solid ${gold}`,
               padding: "0.5rem",
@@ -1241,7 +1241,7 @@ export default function ReviewStatus() {
   }, [rejectedVersion]);
 
   return (
-    <div style={{ minHeight: "100vh", padding: "2rem 1rem", background: "#0a0a0a" }}>
+    <div style={{ minHeight: "100vh", padding: "2rem 1rem", background: "var(--c-bg)" }}>
       <section style={{ maxWidth: "800px", margin: "0 auto" }}>
         <h1 className={h.pageTitle}>
           Library

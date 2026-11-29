@@ -23,10 +23,12 @@ export interface ExternalSignerAdapter {
   }) => Promise<{ signature: string }>;
 }
 
-/** Opens the Wudlands inside Nova Wallet's own browser on a phone (Nova's App
- *  Link); without Nova installed it leads to the App Store / Google Play. Works
- *  only while the Wudlands is listed in Nova's DApp catalog (novasamatech/nova-utils). */
-export const NOVA_OPEN_WUDLANDS = "https://app.novawallet.io/open/dapp?url=https://thewudlands.eu";
+/** Nova Wallet's site, with its App Store / Google Play links. The Wudlands is
+ *  not in Nova's DApp catalog (Nova adds no new apps there), so Nova's "open
+ *  this site in Nova" App Link can't be used: players open Nova's Browser tab
+ *  and type the address (NOVA_BROWSER_ADDRESS). */
+export const NOVA_WALLET_SITE = "https://novawallet.io/";
+export const NOVA_BROWSER_ADDRESS = "thewudlands.eu";
 
 let injectedExtension: InjectedExtension | null = null;
 let cachedAccounts: WalletAccount[] = [];

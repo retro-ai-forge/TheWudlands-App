@@ -3,7 +3,7 @@
   width: 100%;
   height: 85vh;
   z-index: 0;
-  background: #0a0a0a;
+  background: var(--c-bg);
   overflow: hidden;
 }
 
@@ -30,10 +30,10 @@
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(10, 10, 10, 0.2) 0%,
-    rgba(10, 10, 10, 0.05) 45%,
-    rgba(10, 10, 10, 0.5) 85%,
-    rgba(10, 10, 10, 0.7) 100%
+    rgba(var(--c-bg-rgb), 0.2) 0%,
+    rgba(var(--c-bg-rgb), 0.05) 45%,
+    rgba(var(--c-bg-rgb), 0.5) 85%,
+    rgba(var(--c-bg-rgb), 0.7) 100%
   );
 }
 
@@ -48,15 +48,15 @@
   gap: 1.25rem;
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.8)),
-    #0a0a0a;
+    var(--c-bg);
 }
 
 .pendingSpinner {
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  border: 3px solid rgba(192, 122, 58, 0.25);
-  border-top-color: #c07a3a;
+  border: 3px solid rgba(var(--c-accent-rgb), 0.25);
+  border-top-color: var(--c-accent);
   animation: pendingSpin 0.9s linear infinite;
 }
 
@@ -70,7 +70,7 @@
   font-size: 0.95rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #d4c9a8;
+  color: var(--c-text);
   animation: pendingPulse 1.6s ease-in-out infinite;
 }
 
@@ -90,7 +90,7 @@
   font-style: italic;
   letter-spacing: 0.02em;
   text-align: center;
-  color: rgba(212, 201, 168, 0.7);
+  color: rgba(var(--c-text-rgb), 0.7);
   animation: pendingFlavorFade 0.5s ease;
 }
 
@@ -110,7 +110,7 @@
   z-index: 1;
   width: 100%;
   overflow-x: hidden;
-  background: #0a0a0a;
+  background: var(--c-bg);
   margin-top: -2rem;
 }
 
@@ -135,7 +135,7 @@
 .status {
   margin-bottom: 0.4rem;
   font-size: 0.9rem;
-  color: #c07a3a;
+  color: var(--c-accent);
   min-height: 1.2em;
   text-align: center;
 }
@@ -144,7 +144,7 @@
 .welcomeScreen {
   position: relative;
   z-index: 0;
-  background: #0a0a0a;
+  background: var(--c-bg);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -165,17 +165,17 @@
 .welcomeMessage {
   font-size: 1rem;
   line-height: 1.6;
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 .welcomeLink {
-  color: #c07a3a;
+  color: var(--c-accent);
   text-decoration: underline;
   transition: color 0.15s;
 }
 
 .welcomeLink:hover {
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 /* Character preview matrix — placeholder slots until character art exists */
@@ -224,7 +224,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #d4a24e;
-  background: rgba(192, 122, 58, 0.08);
+  background: rgba(var(--c-accent-rgb), 0.08);
   border: 1px solid #6b5326;
   padding: 0.7rem 1.75rem;
   cursor: pointer;
@@ -232,9 +232,9 @@
 }
 
 .reloadButton:hover:not(:disabled) {
-  border-color: #c07a3a;
-  background: rgba(192, 122, 58, 0.16);
-  color: #e6a55a;
+  border-color: var(--c-accent);
+  background: rgba(var(--c-accent-rgb), 0.16);
+  color: var(--c-accent-hi);
 }
 
 .reloadButton:disabled {
@@ -266,7 +266,7 @@
 .characterSlot {
   position: relative;
   aspect-ratio: 1 / 1;
-  border: 1px dashed #3a3020;
+  border: 1px dashed var(--c-line);
   background: rgba(0, 0, 0, 0.4);
   display: block;
   width: 100%;
@@ -277,8 +277,8 @@
 }
 
 .characterSlot:hover {
-  border-color: #c07a3a;
-  background: rgba(192, 122, 58, 0.12);
+  border-color: var(--c-accent);
+  background: rgba(var(--c-accent-rgb), 0.12);
 }
 
 .characterSlot:disabled {
@@ -286,19 +286,19 @@
 }
 
 .characterSlot:disabled:hover {
-  border-color: #3a3020;
+  border-color: var(--c-line);
   background: rgba(0, 0, 0, 0.4);
 }
 
 .slotGlowFree {
   border-style: solid;
-  box-shadow: 0 0 8px 2px rgba(76, 175, 80, 0.5), inset 0 0 6px 1px rgba(76, 175, 80, 0.15);
-  border-color: rgba(76, 175, 80, 0.6);
+  box-shadow: 0 0 8px 2px rgba(var(--c-ok-rgb), 0.5), inset 0 0 6px 1px rgba(var(--c-ok-rgb), 0.15);
+  border-color: rgba(var(--c-ok-rgb), 0.6);
 }
 
 .slotGlowFree:hover {
-  box-shadow: 0 0 12px 3px rgba(76, 175, 80, 0.65), inset 0 0 8px 2px rgba(76, 175, 80, 0.2);
-  border-color: rgba(76, 175, 80, 0.8);
+  box-shadow: 0 0 12px 3px rgba(var(--c-ok-rgb), 0.65), inset 0 0 8px 2px rgba(var(--c-ok-rgb), 0.2);
+  border-color: rgba(var(--c-ok-rgb), 0.8);
 }
 
 .slotGlowBusy {
@@ -352,7 +352,7 @@
 
 /* Once earned, the requirement reads as a badge rather than a hurdle. */
 .slotRequirementMet {
-  color: #4caf50;
+  color: var(--c-ok);
   font-weight: 700;
 }
 
@@ -483,7 +483,7 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  color: #a89968;
+  color: var(--c-text-2);
 }
 
 /* Sized to ~60% of the slot's own width/height regardless of viewport - the
@@ -511,7 +511,7 @@
   width: 100%;
   height: 100%;
   background: #000;
-  color: #a89968;
+  color: var(--c-text-2);
   font-size: clamp(0.8rem, 4.5vw, 1.1rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -591,12 +591,12 @@
   padding: 0.1rem 0.25rem;
   border-radius: 999px;
   background: rgba(20, 16, 10, 0.85);
-  border: 1px solid rgba(212, 160, 96, 0.6);
+  border: 1px solid rgba(var(--c-gold-rgb), 0.6);
   color: #ffcf80;
   font-size: 0.65rem;
   font-weight: bold;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 6px #d4a060;
+  text-shadow: 0 0 6px var(--c-gold);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -606,9 +606,9 @@
 
 .slotCraftBadgeReady {
   composes: slotCraftBadge;
-  border-color: rgba(76, 175, 80, 0.6);
-  color: #4caf50;
-  text-shadow: 0 0 6px #4caf50;
+  border-color: rgba(var(--c-ok-rgb), 0.6);
+  color: var(--c-ok);
+  text-shadow: 0 0 6px var(--c-ok);
 }
 
 /* Token-holding progress: a thin golden line along the bottom edge of a
@@ -726,8 +726,8 @@
   position: absolute;
   width: 1.9rem;
   height: 1.9rem;
-  border: 2px solid rgba(192, 122, 58, 0.25);
-  border-top-color: #e6a55a;
+  border: 2px solid rgba(var(--c-accent-rgb), 0.25);
+  border-top-color: var(--c-accent-hi);
   border-radius: 50%;
   animation: slotSpin 0.9s linear infinite;
 }
@@ -778,7 +778,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.4rem;
-  background: radial-gradient(ellipse at center, rgba(10,10,10,1) 20%, rgba(10,10,10,0.7) 50%, rgba(10,10,10,0.1) 75%, rgba(10,10,10,0) 90%);
+  background: radial-gradient(ellipse at center, rgba(var(--c-bg-rgb), 1) 20%, rgba(var(--c-bg-rgb), 0.7) 50%, rgba(var(--c-bg-rgb), 0.1) 75%, rgba(var(--c-bg-rgb), 0) 90%);
   padding: 3rem 5vw;
   width: 100%;
   box-sizing: border-box;
@@ -789,7 +789,7 @@
   font-size: 0.7rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #d4c9a8;
+  color: var(--c-text);
   animation: scrollHintPulse 2.5s ease-in-out infinite;
   display: flex;
   align-items: center;
@@ -810,8 +810,8 @@
 .section {
   padding: 2.5rem 1.5rem;
   text-align: center;
-  background: rgba(10, 10, 10, 0.95);
-  border-top: 1px solid #1c1a10;
+  background: rgba(var(--c-bg-rgb), 0.95);
+  border-top: 1px solid var(--c-line-soft);
 }
 
 .sectionBody {
@@ -819,7 +819,7 @@
   margin: 0 auto 1rem;
   font-size: 0.95rem;
   line-height: 1.7;
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 /* How it works — three steps */
@@ -861,7 +861,7 @@
   align-items: center;
   gap: 0.6rem;
   padding: 1.5rem 1.25rem;
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
   background: rgba(0, 0, 0, 0.4);
 }
 
@@ -882,13 +882,13 @@
   font-size: 0.95rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #c07a3a;
+  color: var(--c-accent);
 }
 
 .stepText {
   font-size: 0.88rem;
   line-height: 1.6;
-  color: #d4c9a8;
+  color: var(--c-text);
   max-width: 30rem;
 }
 
@@ -896,14 +896,14 @@
 .trust {
   padding: 2.5rem 1.5rem;
   text-align: center;
-  background: rgba(10, 10, 10, 0.95);
-  border-top: 1px solid #1c1a10;
+  background: rgba(var(--c-bg-rgb), 0.95);
+  border-top: 1px solid var(--c-line-soft);
 }
 
 .trustLine {
   font-size: 0.8rem;
   letter-spacing: 0.08em;
-  color: #a89968;
+  color: var(--c-text-2);
   margin-bottom: 0.75rem;
 }
 
@@ -911,15 +911,15 @@
   font-size: 0.8rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #c07a3a;
+  color: var(--c-accent);
   text-decoration: none;
-  border-bottom: 1px solid #7a6a3a;
+  border-bottom: 1px solid var(--c-muted);
   padding-bottom: 2px;
   transition: color 0.15s;
 }
 
 .trustLink:hover {
-  color: #e6a55a;
+  color: var(--c-accent-hi);
 }
 
 /* 5 — Final CTA — solid background so the banner never shows through; the
@@ -927,8 +927,8 @@
 .finalCta {
   padding: 3rem 1.5rem 2rem;
   text-align: center;
-  background: #0a0a0a;
-  border-top: 1px solid #1c1a10;
+  background: var(--c-bg);
+  border-top: 1px solid var(--c-line-soft);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -946,7 +946,7 @@
   margin: 0.6rem 0 0;
   font-size: 0.8rem;
   line-height: 1.6;
-  color: #a89968;
+  color: var(--c-text-2);
   text-align: center;
 }
 
@@ -957,13 +957,13 @@
   padding: 0;
   margin-left: 0.4rem;
   cursor: pointer;
-  color: #c07a3a;
+  color: var(--c-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .keyLink:hover {
-  color: #e6a55a;
+  color: var(--c-accent-hi);
 }
 
 /* "Don't like how it ends?" -> Create. */
@@ -976,20 +976,20 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #e6a55a;
-  border: 2px solid #7a6a3a;
+  color: var(--c-accent-hi);
+  border: 2px solid var(--c-muted);
   border-radius: 999px;
   transition: border-color 0.15s, color 0.15s;
 }
 
 .writeCta:hover {
-  border-color: #c07a3a;
-  color: #d4c9a8;
+  border-color: var(--c-accent);
+  color: var(--c-text);
 }
 
 .keyLink:focus-visible,
 .writeCta:focus-visible {
-  outline: 2px solid #c07a3a;
+  outline: 2px solid var(--c-accent);
   outline-offset: 3px;
 }
 
@@ -1009,7 +1009,7 @@
   align-items: center;
   gap: 1.25rem;
   padding: 1rem 1.5rem 1rem 1rem;
-  border: 1px solid #3a3020;
+  border: 1px solid var(--c-line);
   background: rgba(0, 0, 0, 0.4);
   text-align: left;
 }
@@ -1026,7 +1026,7 @@
   margin: 0;
   font-size: 0.85rem;
   line-height: 1.8;
-  color: #d4c9a8;
+  color: var(--c-text);
 }
 
 /* The last line above the last button. */
@@ -1035,7 +1035,7 @@
   margin: 0;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #a89968;
+  color: var(--c-text-2);
   text-wrap: balance;
 }
 

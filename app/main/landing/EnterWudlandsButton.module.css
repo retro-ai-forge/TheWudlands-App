@@ -13,9 +13,9 @@
   font-weight: bold;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #2a1c0a;
-  background: linear-gradient(180deg, #e6a55a 0%, #c07a3a 52%, #9a5e28 100%);
-  border: 2px solid #7a6a3a;
+  color: var(--c-on-accent);
+  background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
+  border: 2px solid var(--c-muted);
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -26,19 +26,19 @@
 }
 
 .enterButton:hover:not(:disabled) {
-  background: linear-gradient(180deg, #e6a55a 0%, #c07a3a 52%, #9a5e28 100%);
-  color: #2a1c0a;
-  border-color: #7a6a3a;
+  background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
+  color: var(--c-on-accent);
+  border-color: var(--c-muted);
   filter: brightness(1.08) saturate(1.1);
   box-shadow:
     inset 0 1px 0 rgba(255, 240, 215, 0.85),
     inset 0 -3px 6px rgba(90, 50, 15, 0.45),
-    0 4px 12px rgba(192, 122, 58, 0.5);
+    0 4px 12px rgba(var(--c-accent-rgb), 0.5);
 }
 
 .enterButton:active:not(:disabled) {
   transform: scale(0.98);
-  box-shadow: 0 0 15px rgba(212, 201, 168, 0.4);
+  box-shadow: 0 0 15px rgba(var(--c-text-rgb), 0.4);
 }
 
 .enterButton:disabled {
@@ -49,7 +49,7 @@
 /* No wallet connected: match the header Connect button's glossy amber "jelly" look */
 .enterButtonConnected {
   color: #1a3d1a;
-  background: linear-gradient(180deg, #4caf50 0%, #45a049 52%, #3d8b40 100%);
+  background: linear-gradient(180deg, var(--c-ok) 0%, #45a049 52%, #3d8b40 100%);
   border: 2px solid #2e7d32;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
@@ -65,7 +65,7 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     inset 0 -3px 6px rgba(30, 60, 30, 0.3),
-    0 4px 12px rgba(76, 175, 80, 0.5);
+    0 4px 12px rgba(var(--c-ok-rgb), 0.5);
 }
 
 .enterButtonConnected:active:not(:disabled) {
@@ -77,9 +77,9 @@
 }
 
 .enterButtonJelly {
-  color: #2a1c0a;
-  background: linear-gradient(180deg, #e6a55a 0%, #c07a3a 52%, #9a5e28 100%);
-  border: 2px solid #7a6a3a;
+  color: var(--c-on-accent);
+  background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
+  border: 2px solid var(--c-muted);
   border-radius: 999px;
   text-shadow: 0 1px 0 rgba(255, 230, 190, 0.45);
   box-shadow:
@@ -89,14 +89,14 @@
 }
 
 .enterButtonJelly:hover:not(:disabled) {
-  background: linear-gradient(180deg, #e6a55a 0%, #c07a3a 52%, #9a5e28 100%);
-  color: #2a1c0a;
-  border-color: #7a6a3a;
+  background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
+  color: var(--c-on-accent);
+  border-color: var(--c-muted);
   filter: brightness(1.08) saturate(1.1);
   box-shadow:
     inset 0 1px 0 rgba(255, 240, 215, 0.85),
     inset 0 -3px 6px rgba(90, 50, 15, 0.45),
-    0 4px 12px rgba(192, 122, 58, 0.5);
+    0 4px 12px rgba(var(--c-accent-rgb), 0.5);
 }
 
 .enterButtonJelly:active:not(:disabled) {

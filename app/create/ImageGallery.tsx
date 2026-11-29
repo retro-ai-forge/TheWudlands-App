@@ -234,21 +234,21 @@ export default function ImageGallery() {
           style={{
             marginBottom: "1.5rem",
             padding: "0.75rem 1.5rem",
-            background: "#1a1a1a",
-            color: "#d4c9a8",
-            border: "2px solid #7a6a3a",
+            background: "var(--c-surface-2)",
+            color: "var(--c-text)",
+            border: "2px solid var(--c-muted)",
             cursor: "pointer",
             fontSize: "0.9rem",
             letterSpacing: "0.1em",
             transition: "all 0.2s",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "#7a6a3a";
-            e.currentTarget.style.color = "#0a0a0a";
+            e.currentTarget.style.background = "var(--c-muted)";
+            e.currentTarget.style.color = "var(--c-bg)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = "#1a1a1a";
-            e.currentTarget.style.color = "#d4c9a8";
+            e.currentTarget.style.background = "var(--c-surface-2)";
+            e.currentTarget.style.color = "var(--c-text)";
           }}
         >
           {expandAll ? "[ HIDE IMAGE STYLES ]" : "[ VIEW IMAGE STYLES ]"}
@@ -263,8 +263,8 @@ export default function ImageGallery() {
               width: "100%",
               padding: "0.75rem 1rem",
               background: "#0f0f0f",
-              color: "#c07a3a",
-              border: "1px solid #7a6a3a",
+              color: "var(--c-accent)",
+              border: "1px solid var(--c-muted)",
               cursor: "pointer",
               textAlign: "left",
               transition: "all 0.2s",
@@ -272,11 +272,11 @@ export default function ImageGallery() {
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = "#1a1208";
-              e.currentTarget.style.borderColor = "#c07a3a";
+              e.currentTarget.style.borderColor = "var(--c-accent)";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = "#0f0f0f";
-              e.currentTarget.style.borderColor = "#7a6a3a";
+              e.currentTarget.style.borderColor = "var(--c-muted)";
             }}
           >
             <span style={{ marginRight: "0.5rem", fontSize: "0.8rem" }}>

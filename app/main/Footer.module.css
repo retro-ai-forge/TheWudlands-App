@@ -2,8 +2,8 @@
    compete with the player-first primary nav. Mobile-first: links stack
    vertically, then sit in a row on wider screens. */
 .footer {
-  border-top: 1px solid #3a3020;
-  background: #0a0a0a;
+  border-top: 1px solid var(--c-line);
+  background: var(--c-bg);
   padding: 1.75rem 1.25rem 2rem;
   display: flex;
   flex-direction: column;
@@ -48,7 +48,7 @@
 }
 
 .link:hover {
-  color: #c07a3a;
+  color: var(--c-accent);
 }
 
 .copy {
@@ -56,6 +56,6 @@
   font-size: 0.62rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #3a3020;
+  color: var(--c-line);
 }
 

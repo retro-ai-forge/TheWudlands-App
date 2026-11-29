@@ -6,13 +6,13 @@ import Link from "next/link";
 import { PageVersionTag } from "../../main/PageVersionTag";
 import styles from "../page.module.css";
 import h from "@/app/styles/headings.module.css";
-import { NOVA_OPEN_WUDLANDS } from "@/app/lib/wallet";
+import { NOVA_BROWSER_ADDRESS, NOVA_WALLET_SITE } from "@/app/lib/wallet";
 import WalletGuide from "../WalletGuide";
 import KeyWords from "../KeyWords";
 
 // "Keep your heroes" (strategy paper, /guide/wallet): a wallet keeps heroes for
-// good. On a phone that is Nova Wallet, which opens the site inside its own
-// browser (phone browsers run no wallet add-ons); on a computer it is an add-on.
+// good. On a phone that is Nova Wallet, played inside its own Browser tab (phone
+// browsers run no wallet add-ons); on a computer it is an add-on.
 
 const COMPUTER_WALLETS = [
   { name: "Talisman", icon: "/icons/wallets/talisman.svg", href: "https://www.talisman.xyz/", line: "A browser add-on made for Polkadot." },
@@ -59,10 +59,13 @@ export default function KeepYourHeroes() {
 
         {device === "phone" && (
           <div id="panel-phone" role="tabpanel" aria-labelledby="tab-phone">
-            <p className={styles.body}>On a phone, the wallet is an app. Nova Wallet opens the Wudlands inside it:</p>
+            <p className={styles.body}>
+              On a phone, the wallet is an app, and you play inside it: open Nova Wallet, tap its{" "}
+              <strong>Browser</strong> tab and type <strong>{NOVA_BROWSER_ADDRESS}</strong>.
+            </p>
             <p className={styles.novaRow}>
-              <a href={NOVA_OPEN_WUDLANDS} className={styles.novaLink}>[ Open in Nova Wallet ]</a>
-              <span className={styles.novaNote}>No Nova yet? The link takes you to the App Store or Google Play.</span>
+              <a href={NOVA_WALLET_SITE} target="_blank" rel="noopener noreferrer" className={styles.novaLink}>[ Get Nova Wallet ]</a>
+              <span className={styles.novaNote}>For iPhone and Android.</span>
             </p>
             <WalletGuide />
           </div>
@@ -97,7 +100,7 @@ export default function KeepYourHeroes() {
           <li>In the wallet, choose to import an account and type your 12 words.</li>
           <li>
             {device === "phone"
-              ? <>Open the Wudlands in Nova: <a href={NOVA_OPEN_WUDLANDS} className={styles.externalLink}>Open in Nova Wallet</a>.</>
+              ? <>In Nova, open the <strong>Browser</strong> tab and type <strong>{NOVA_BROWSER_ADDRESS}</strong>.</>
               : <>Come back here and press <strong>Connect</strong>.</>}
           </li>
         </ol>
