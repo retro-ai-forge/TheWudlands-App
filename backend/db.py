@@ -365,6 +365,12 @@ async def ensure_indexes() -> None:
     await db.active_players.create_index("address", unique=True)
     await db.active_players.create_index("last_active_at", expireAfterSeconds=8 * 60 * 60)
 
+    # Login keys (backend.key_accounts): one doc per key account (_id is the
+    # address), swept by the cleanup by lastVisitAt; the daily quota per
+    # network address expires on its own after two days.
+    await db.key_accounts.create_index("lastVisitAt")
+    await db.key_account_quota.create_index("expiresAt", expireAfterSeconds=0)
+
     # `characters` stores one doc per character, keyed by (address, id).
     await db.characters.create_index(
         [("address", 1), ("id", 1)], unique=True

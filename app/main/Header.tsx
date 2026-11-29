@@ -29,7 +29,7 @@ export default function Header() {
   const lastScrollY = useRef(0);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuOpenRef = useRef(false);
-  const { account: connectedAccount, isConnecting, connectError, verified, connect, disconnect, logout } =
+  const { account: connectedAccount, isConnecting, connectError, verified, connect, disconnect, logout, isKeyAccount, openKeyPopup } =
     useWallet();
   const { hidden } = useHeaderVisibility();
 
@@ -127,7 +127,10 @@ export default function Header() {
   const handleButtonClick = () => {
     if (isConnecting) return;
     if (connectedAccount) {
-      if (verified) logout();
+      // A key account's button opens "Your key" (with Sign out there): signing
+      // out removes the key from this device, so it is never one tap away.
+      if (verified && isKeyAccount) openKeyPopup("show");
+      else if (verified) logout();
       else disconnect();
     } else {
       // Increment the key so the effect re-runs even if connectError is the same.
@@ -206,13 +209,15 @@ export default function Header() {
           disabled={isConnecting}
           title={
             connectedAccount
-              ? verified ? "Verified — click to disconnect" : "Click to disconnect"
+              ? verified
+                ? isKeyAccount ? "Key account — show my key" : "Verified — click to disconnect"
+                : "Click to disconnect"
               : "Connect wallet"
           }
         >
           {connectedAccount ? (
             verified ? (
-              <><span className={styles.verifiedDot} /> {shortenAddress(connectedAccount.address)}</>
+              <><span className={styles.verifiedDot} /> {isKeyAccount ? "Key account" : shortenAddress(connectedAccount.address)}</>
             ) : (
               shortenAddress(connectedAccount.address)
             )

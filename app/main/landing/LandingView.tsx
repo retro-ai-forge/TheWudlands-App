@@ -1,6 +1,4 @@
-import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
 import styles from "../../page.module.css";
 import h from "@/app/styles/headings.module.css";
 import { EnterWudlandsButton } from "./EnterWudlandsButton";
@@ -36,15 +34,8 @@ const STEPS = [
 ];
 
 export function LandingView({ status, joining, onEnter, onError, onPending, onPendingCancel }: LandingViewProps) {
-  const [showWalletHint, setShowWalletHint] = useState(false);
 
-  const statusLine = showWalletHint ? (
-    <p className={styles.status}>
-      New to wallets? <Link href="/guide" className={styles.trustLink}>Set one up →</Link>
-    </p>
-  ) : (
-    <p className={styles.status}>{status}</p>
-  );
+  const statusLine = <p className={styles.status}>{status}</p>;
 
   const cta = (
     <div className={styles.ctaGroup}>
@@ -54,7 +45,6 @@ export function LandingView({ status, joining, onEnter, onError, onPending, onPe
         onError={onError}
         onPending={onPending}
         onPendingCancel={onPendingCancel}
-        onNoWallet={() => setShowWalletHint(true)}
         disabled={joining}
       />
     </div>
@@ -98,13 +88,9 @@ export function LandingView({ status, joining, onEnter, onError, onPending, onPe
         </ol>
       </section>
 
-      {/* 3b — WALLET REQUIRED */}
+      {/* 3b — NO WALLET NEEDED (the Enter button hands out a login key) */}
       <section className={styles.section}>
-        <p className={styles.sectionBody}>
-          A crypto wallet is required to enter the Wudlands.{" "}
-          <Link href="/guide#wallet-guide" className={styles.trustLink}>Set one up →</Link>
-        </p>
-        <p className={styles.sectionBody}>Free to play.</p>
+        <p className={styles.sectionBody}>Free to play. No wallet needed to start.</p>
       </section>
 
       {/* 5 — FINAL CTA */}

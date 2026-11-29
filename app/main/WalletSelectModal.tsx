@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { detectWallets, type DetectedWallet } from "@/app/lib/wallet";
 import styles from "./WalletSelectModal.module.css";
 
@@ -15,10 +14,15 @@ const WALLET_META: Record<string, { label: string; icon: string }> = {
 interface WalletSelectModalProps {
   onSelect: (walletName: string) => void;
   onClose: () => void;
+  /** No wallet in this browser: the login key popup takes over. */
+  onNoWallets: () => void;
+  /** "Use a key instead", for a player with a wallet installed who came in with a key. */
+  onUseKey: () => void;
 }
 
-export function WalletSelectModal({ onSelect, onClose }: WalletSelectModalProps) {
+export function WalletSelectModal({ onSelect, onClose, onNoWallets, onUseKey }: WalletSelectModalProps) {
   const [wallets, setWallets] = useState<DetectedWallet[] | null>(null);
+  const handedOver = useRef(false);
 
   useEffect(() => {
     detectWallets("TheWudlands").then(({ wallets: detected }) => {
@@ -27,6 +31,14 @@ export function WalletSelectModal({ onSelect, onClose }: WalletSelectModalProps)
       setWallets([]);
     });
   }, []);
+
+  // No wallet? No problem: hand over to the key popup instead of a dead end.
+  useEffect(() => {
+    if (wallets?.length === 0 && !handedOver.current) {
+      handedOver.current = true;
+      onNoWallets();
+    }
+  }, [wallets, onNoWallets]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -44,17 +56,7 @@ export function WalletSelectModal({ onSelect, onClose }: WalletSelectModalProps)
         {wallets === null ? (
           <div className={styles.spinner}>Detecting wallets...</div>
         ) : wallets.length === 0 ? (
-          <div className={styles.noWallets}>
-            <p>No wallet extension detected.</p>
-            <p>
-              Install{" "}
-              <Link href="https://novawallet.io/" target="_blank" rel="noopener noreferrer">Nova Wallet</Link> (mobile),{" "}
-              <Link href="https://www.talisman.xyz/" target="_blank" rel="noopener noreferrer">Talisman</Link>,{" "}
-              <Link href="https://www.subwallet.app/" target="_blank" rel="noopener noreferrer">SubWallet</Link>, or{" "}
-              <Link href="https://polkadot.js.org/extension/" target="_blank" rel="noopener noreferrer">Polkadot.js</Link>{" "}
-              to continue.
-            </p>
-          </div>
+          <div className={styles.spinner}>No wallet found…</div>
         ) : (
           <div className={styles.walletList}>
             {wallets.map((w) => {
@@ -82,6 +84,12 @@ export function WalletSelectModal({ onSelect, onClose }: WalletSelectModalProps)
               );
             })}
           </div>
+        )}
+
+        {wallets !== null && wallets.length > 0 && (
+          <button type="button" className={styles.keyLink} onClick={onUseKey}>
+            Use a key instead
+          </button>
         )}
 
         <button className={styles.closeButton} onClick={onClose}>

@@ -1,0 +1,5 @@
+{
+  "_comment": "Key accounts (backend/key_accounts.py): players who came in with a login key instead of a wallet. newPerNetworkPerDay: new key accounts one network address may start per day (UTC); phone networks put many phones behind one address, so keep it well above a household. An IPv6 address counts by its /64. deleteAfterDaysAway: the cleanup (scripts/cleanup_key_accounts.py) deletes a key account after this many days without a login.",
+  "newPerNetworkPerDay": 20,
+  "deleteAfterDaysAway": 30
+}

@@ -30,7 +30,7 @@ from backend.active_players import (
 )
 from backend.character import AttributeStats, Character, PortraitArea, ProfStats
 from backend.db import get_database, run_in_transaction
-from backend import adventures, character_creation, character_names, food, foraging, market, story_genres
+from backend import adventures, character_creation, character_names, food, foraging, key_accounts, market, story_genres
 from backend.players import (
     _RECIPES_BY_FAMILY,
     _is_tracked_item,
@@ -140,6 +140,10 @@ class SignedAuthMessageRequest(BaseModel):
     # timestamp lives inside the signed message itself).
     timestamp: Optional[int] = Field(None, description="Message timestamp (milliseconds)")
     sessionExpiresAt: Optional[int] = Field(None, description="Session expiry (milliseconds)")
+    keyAccount: bool = Field(
+        False,
+        description="Signed with a login key made in the browser, not a wallet (backend.key_accounts)",
+    )
 
 
 class AuthSessionResponse(BaseModel):
@@ -156,6 +160,11 @@ class UserInfoResponse(BaseModel):
 
     address: str = Field(..., description="Wallet address")
     expiresAt: str = Field(..., description="Session expiry time")
+    keyAccount: Optional[Dict[str, Any]] = Field(
+        None,
+        description="For an account started with a login key: since, hasWallet, deleteAfterDaysAway "
+        "(backend.key_accounts.key_account_info); null for a wallet account",
+    )
 
 
 class LogoutResponse(BaseModel):
@@ -720,6 +729,7 @@ async def get_auth_challenge(payload: ChallengeRequest):
 @router.post("/verify")
 async def verify_auth_signature(
     payload: SignedAuthMessageRequest,
+    request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
 ):
@@ -756,6 +766,21 @@ async def verify_auth_signature(
         if not is_valid:
             raise HTTPException(status_code=401, detail=error)
 
+        # Login keys (backend.key_accounts): record a new key account, or that a
+        # key account now signs with a wallet. A full daily quota refuses here,
+        # before any session exists.
+        outcome = await key_accounts.note_login(
+            payload.address,
+            key=payload.keyAccount,
+            network=key_accounts.network_of(
+                request.headers.get("x-forwarded-for"),
+                request.client.host if request.client else None,
+                skip_hops=int(os.getenv("KEY_QUOTA_SKIP_HOPS", "0")),
+            ),
+        )
+        if outcome == "refused":
+            raise HTTPException(status_code=429, detail=key_accounts.QUOTA_REFUSED)
+
         # Step 2: Create session
         session = await create_session(
             address=payload.address,
@@ -766,8 +791,10 @@ async def verify_auth_signature(
         await _mark_active_quietly(session.address, force=True)
 
         # Log the wallet's DOT and WUD holdings, but only after the response
-        # is sent - two Subscan round-trips shouldn't slow down the login.
-        background_tasks.add_task(log_login_balances, session.address)
+        # is sent - two Subscan round-trips shouldn't slow down the login. A
+        # key made in the browser holds nothing yet, so key logins skip it.
+        if not payload.keyAccount:
+            background_tasks.add_task(log_login_balances, session.address)
 
         # Step 3: Set secure HTTP cookie
         max_age = int((session.expires_at - datetime.now(timezone.utc)).total_seconds())
@@ -825,6 +852,7 @@ async def get_current_user(address: str = Depends(get_current_address)):
     return UserInfoResponse(
         address=address,
         expiresAt=expires_at,
+        keyAccount=await key_accounts.key_account_info(address),
     )
 
 

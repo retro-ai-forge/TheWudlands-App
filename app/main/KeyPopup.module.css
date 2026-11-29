@@ -1,0 +1,225 @@
+/* The login key popup: the same dark card as the wallet picker, phone first. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1rem;
+  animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal {
+  background: #111108;
+  border: 1px solid #3a3020;
+  border-radius: 6px;
+  padding: 1.75rem 1.5rem 1.25rem;
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  overflow-y: auto;
+  font-family: "Courier New", Courier, monospace;
+  color: #d4c9a8;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: #e6a55a;
+  text-wrap: balance;
+}
+
+.key {
+  margin: 0;
+  padding: 0.9rem 0.5rem;
+  background: #0a0a0a;
+  border: 3px double #7a6a3a;
+  border-radius: 4px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  color: #e6a55a;
+  user-select: all;
+  font-variant-numeric: tabular-nums;
+}
+
+.key span {
+  display: block;
+}
+
+.actions,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.smallButton,
+.secondary,
+.danger {
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  padding: 0.45rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #1a1a1a;
+  color: #d4c9a8;
+  border: 1px solid #7a6a3a;
+}
+
+.smallButton:hover,
+.secondary:hover {
+  border-color: #c07a3a;
+  color: #e6a55a;
+}
+
+.secondary,
+.danger {
+  font-size: 0.9rem;
+  padding: 0.6rem 1.1rem;
+}
+
+.danger {
+  border-color: #c0453a;
+  color: #e08a7a;
+}
+
+.danger:hover:not(:disabled) {
+  background: #2a1510;
+}
+
+.line {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.enter {
+  composes: enterButton enterButtonJelly from "./landing/EnterWudlandsButton.module.css";
+}
+
+/* More specific than the composed button, which never wraps: a phone's card is
+   narrower than the label. */
+.modal .enter {
+  align-self: center;
+  max-width: 100%;
+  white-space: normal;
+  padding: 0.9rem 1.25rem;
+}
+
+.modal .enter:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.input {
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0.75rem 0.5rem;
+  background: #0a0a0a;
+  color: #e6a55a;
+  border: 1px solid #7a6a3a;
+  border-radius: 4px;
+  width: 100%;
+  resize: none;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.input::placeholder {
+  color: #7a6a3a;
+  text-transform: none;
+}
+
+.input:focus,
+.smallButton:focus-visible,
+.secondary:focus-visible,
+.danger:focus-visible,
+.link:focus-visible {
+  outline: 2px solid #c07a3a;
+  outline-offset: 2px;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #e08a7a;
+}
+
+.links {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.5rem;
+  font-size: 0.85rem;
+}
+
+.link {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: #a89968;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: #e6a55a;
+}
+
+/* Print: only the key card, black on white. While it prints, <html> carries
+   the class printingKey, and globals.css hides the rest of the page. */
+.printCard {
+  display: none;
+}
+
+@media print {
+  .printCard {
+    display: block;
+    position: fixed;
+    top: 2cm;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #000;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 14pt;
+  }
+
+  .printKey {
+    font-size: 20pt;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    margin: 0.6cm 0;
+  }
+}

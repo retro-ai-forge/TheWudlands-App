@@ -75,3 +75,15 @@ body::after {
   pointer-events: none;
   z-index: -1;
 }
+
+/* Printing the login key card (app/main/KeyPopup.tsx): only the card shows. */
+@media print {
+  html.printingKey body * {
+    visibility: hidden !important;
+  }
+
+  html.printingKey [data-key-print],
+  html.printingKey [data-key-print] * {
+    visibility: visible !important;
+  }
+}

@@ -11,11 +11,15 @@
  *    same behaviour as the Connect button.
  * 4. Once connected -> sends an offline signing request so the user proves
  *    ownership of the private key, verifies it on the backend, then enters.
+ * Without a wallet: a key this browser kept logs in at once; otherwise the
+ * wallet picker hands over to the login key popup (WalletProvider).
  */
 
 import { useEffect, useState } from 'react';
 import { useWallet } from '../WalletProvider';
 import { getSignerForAddress, type WalletAccount } from '@/app/lib/wallet';
+import { signIn } from '@/app/lib/signIn';
+import { readSavedKey } from '@/app/lib/keyStore';
 import styles from './EnterWudlandsButton.module.css';
 
 export interface EnterWudlandsButtonProps {
@@ -43,7 +47,7 @@ export function EnterWudlandsButton({
   onPendingCancel,
   disabled = false,
 }: EnterWudlandsButtonProps) {
-  const { account, isConnecting, connectError, connect, setVerified, verified } = useWallet();
+  const { account, isConnecting, connectError, connect, setVerified, verified, loginWithSavedKey, afterLogin } = useWallet();
   const [isSigning, setIsSigning] = useState(false);
   const [showErrorHint, setShowErrorHint] = useState(false);
   const [attemptKey, setAttemptKey] = useState(0);
@@ -73,54 +77,17 @@ export function EnterWudlandsButton({
   const signAndEnter = async (acct: WalletAccount) => {
     setIsSigning(true);
     try {
-      // 1. Generate auth challenge for the connected address.
-      //    Retry once on failure — Nova Wallet's in-app browser can drop
-      //    the very first fetch after launch (WebView network warm-up).
-      let challengeRes = await fetch('/api/auth/challenge', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ address: acct.address }),
-      });
-      if (!challengeRes.ok) {
-        await new Promise((r) => setTimeout(r, 800));
-        challengeRes = await fetch('/api/auth/challenge', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ address: acct.address }),
-        });
-      }
-      if (!challengeRes.ok) {
-        const detail = await challengeRes.text().catch(() => '');
-        throw new Error(detail || `Challenge failed (${challengeRes.status})`);
-      }
-      const { message, nonce } = await challengeRes.json();
-
-      // 2. Offline signature proving private-key ownership (no transaction).
+      // Offline signature proving private-key ownership (no transaction); the
+      // session comes back as an HttpOnly cookie (app/lib/signIn.ts).
       const signer = await getSignerForAddress();
-      const signerObj = signer as { signRaw: (payload: { address: string; data: string; type: string }) => Promise<{ signature: string }> };
-      const { signature } = await signerObj.signRaw({
-        address: acct.address,
-        data: message,
-        type: 'bytes',
-      });
-
-      // 3. Verify the signature on the backend.
-      // The session token is automatically set as a secure HTTP-only cookie by the backend.
-      const verifyRes = await fetch('/api/auth/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Send cookies with request
-        body: JSON.stringify({ address: acct.address, message, signature, nonce }),
-      });
-      if (!verifyRes.ok) {
-        const err = await verifyRes.json();
-        throw new Error(err.detail || 'Signature verification failed');
-      }
-
-      // 4. Save player address and flag the account as verified, then enter the game.
-      // The session token is stored in a secure HTTP-only cookie (not accessible to JavaScript).
-      localStorage.setItem('player_address', acct.address);
+      await signIn(
+        acct.address,
+        async (message) => (await signer.signRaw({ address: acct.address, data: message, type: 'bytes' })).signature,
+        { keyAccount: false },
+      );
       setVerified(true);
+      // A key account that now signs with a wallet: offer to forget the old key here.
+      void afterLogin(acct.address);
       onEnter?.(acct.address);
     } catch (err: unknown) {
       let message = 'Authentication failed';
@@ -164,12 +131,21 @@ export function EnterWudlandsButton({
     } catch {
       // Continue to wallet connection if session check fails.
     }
+
+    // A player who came in with a login key before: this browser kept it. On
+    // success the verified effect above enters; on failure the key popup asks
+    // for the written key, so no wallet picker on top of it.
+    if (readSavedKey()) {
+      if (!(await loginWithSavedKey())) onPendingCancel?.();
+      return;
+    }
     onPendingCancel?.();
 
-    // First tap without a wallet connected -> notify parent to show wallet hint.
+    // First tap without a wallet connected -> notify parent (optional hint).
     onNoWallet?.();
 
     // Not connected -> try to connect (this also updates the header button).
+    // No wallet in this browser -> the picker hands over to the login key popup.
     // On failure, connect() sets connectError and the effect will show the hint.
     // Deliberately no onPending() here: the wallet extension's own popup
     // needs the page (and the wallet hint) to stay visible while it's open.

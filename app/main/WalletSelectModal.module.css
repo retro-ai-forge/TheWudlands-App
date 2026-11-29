@@ -121,25 +121,6 @@
   border-color: #c07a3a;
 }
 
-.noWallets {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.82rem;
-  color: #d4c9a8;
-  text-align: center;
-  line-height: 1.6;
-  padding: 0.5rem 0;
-}
-
-.noWallets a {
-  color: #c07a3a;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.noWallets a:hover {
-  color: #e6a55a;
-}
-
 .spinner {
   display: flex;
   align-items: center;
@@ -149,4 +130,23 @@
   font-size: 0.82rem;
   color: #7a6a3a;
   letter-spacing: 0.1em;
+}
+
+/* "Use a key instead": for a player who came in with a login key. */
+.keyLink {
+  display: block;
+  margin: 1rem auto 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.8rem;
+  color: #a89968;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.keyLink:hover {
+  color: #e6a55a;
 }
