@@ -168,7 +168,7 @@ export default function Storyteller() {
           Everything you need to know is below. Open a section when you&apos;re ready.
         </p>
 
-        <div style={{ marginBottom: "1.5rem", padding: "1rem 1.5rem", background: "#1a0f0a", border: "1px solid #7a4a2a" }}>
+        <div style={{ marginBottom: "1.5rem", padding: "1rem 1.5rem", background: "var(--c-surface)", border: "1px solid var(--c-muted)" }}>
           <p className={styles.body} style={{ margin: 0 }}>
             <strong style={{ color: "var(--c-accent-hi)" }}>Note:</strong> the Story Editor is built for large screens.
             Create your adventure on a desktop or laptop — it is not suited to mobile devices.

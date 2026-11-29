@@ -106,7 +106,7 @@
   /* Glossy "jelly" amber in the site palette: bright sheen on top, deeper amber below */
   background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
   border: 1px solid var(--c-muted);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   cursor: pointer;
   text-shadow: 0 1px 0 rgba(255, 230, 190, 0.45);
   box-shadow:
@@ -285,7 +285,7 @@
 }
 
 .mobileMenuLink:hover {
-  background: #1a1508;
+  background: var(--c-surface-2);
   color: var(--c-accent);
 }
 
@@ -347,3 +347,30 @@
   }
 }
 
+
+/* The phosphor glow of the amber look on the menu labels (none in the game). */
+.link,
+.mobileMenuLink {
+  text-shadow: var(--glow);
+}
+
+/* Verified chip on the amber website; the game keeps the green chip above. */
+:global(:root:not([data-view="game"])) .walletButtonVerified {
+  background: rgba(var(--c-accent-rgb), 0.1);
+  color: var(--c-accent-hi);
+  border-color: var(--c-muted);
+  box-shadow: 0 0 8px rgba(var(--c-accent-rgb), 0.3);
+}
+
+:global(:root:not([data-view="game"])) .walletButtonVerified:hover,
+:global(:root:not([data-view="game"])) .walletButtonVerified:active {
+  background: rgba(var(--c-accent-rgb), 0.18);
+  color: var(--c-ok-hi);
+  border-color: var(--c-accent);
+  box-shadow: 0 0 12px rgba(var(--c-accent-rgb), 0.45);
+}
+
+:global(:root:not([data-view="game"])) .verifiedDot {
+  background: var(--c-accent-hi);
+  box-shadow: 0 0 6px rgba(var(--c-accent-rgb), 0.7);
+}

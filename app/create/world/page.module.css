@@ -71,7 +71,7 @@
 .wudTitle {
   font-size: 0.75rem;
   letter-spacing: 0.2em;
-  color: #d4a860;
+  color: var(--c-gold);
   margin-bottom: 1.5rem;
 }
 
@@ -107,7 +107,7 @@
 .wudName {
   font-size: 0.7rem;
   letter-spacing: 0.08em;
-  color: #b8a878;
+  color: var(--c-text-2);
   transition: color 0.2s;
 }
 

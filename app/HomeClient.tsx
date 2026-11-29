@@ -26,6 +26,17 @@ export default function HomeClient() {
   const { verified, account } = useWallet();
   const wasVerified = useRef(false);
 
+  // The game screens keep their earlier look while the website is amber:
+  // globals.css switches the shared colours back under html[data-view="game"].
+  useEffect(() => {
+    const root = document.documentElement;
+    if (view === "game") root.dataset.view = "game";
+    else delete root.dataset.view;
+    return () => {
+      delete root.dataset.view;
+    };
+  }, [view]);
+
   // Rotate a random flavor line on the pending view so a slow backend
   // round-trip reads as atmosphere rather than a stall.
   useEffect(() => {

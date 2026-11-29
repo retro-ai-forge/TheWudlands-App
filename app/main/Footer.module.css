@@ -59,3 +59,8 @@
   color: var(--c-line);
 }
 
+
+/* Amber on the website; the game keeps the colour above. */
+:global(:root:not([data-view="game"])) .link {
+  color: var(--c-text-2);
+}

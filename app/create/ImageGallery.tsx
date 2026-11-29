@@ -262,7 +262,7 @@ export default function ImageGallery() {
             style={{
               width: "100%",
               padding: "0.75rem 1rem",
-              background: "#0f0f0f",
+              background: "var(--c-panel)",
               color: "var(--c-accent)",
               border: "1px solid var(--c-muted)",
               cursor: "pointer",
@@ -271,11 +271,11 @@ export default function ImageGallery() {
               marginBottom: collapsedSets.has(set.name) ? "0" : "1rem",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#1a1208";
+              e.currentTarget.style.background = "var(--c-surface-2)";
               e.currentTarget.style.borderColor = "var(--c-accent)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#0f0f0f";
+              e.currentTarget.style.background = "var(--c-panel)";
               e.currentTarget.style.borderColor = "var(--c-muted)";
             }}
           >

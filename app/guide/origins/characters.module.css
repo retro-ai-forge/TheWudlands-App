@@ -155,7 +155,7 @@
 
 /* ── Nested accordion (race categories) ───────────────────────────── */
 .subAccordionItem {
-  border: 1px solid #2a2018;
+  border: 1px solid var(--c-line);
   margin-bottom: 0.3rem;
 }
 
@@ -178,18 +178,18 @@
 }
 
 .subAccordionHeader:hover {
-  background: #1a1a10;
+  background: var(--c-surface-2);
   color: var(--c-accent);
 }
 
 .subAccordionBody {
-  border-top: 1px solid #2a2018;
-  background: #0a0a08;
+  border-top: 1px solid var(--c-line);
+  background: var(--c-bg);
 }
 
 .attributeEntry {
   padding: 0.55rem 0.85rem;
-  border-bottom: 1px solid #1e1a10;
+  border-bottom: 1px solid var(--c-line-soft);
   font-family: "Courier New", Courier, monospace;
 }
 
@@ -213,7 +213,7 @@
 
 .raceEntry {
   padding: 0.55rem 0.85rem;
-  border-bottom: 1px solid #1e1a10;
+  border-bottom: 1px solid var(--c-line-soft);
   font-family: "Courier New", Courier, monospace;
 }
 
@@ -250,7 +250,7 @@
   margin-top: 0.35rem;
   font-size: 0.85rem;
   line-height: 1.4;
-  color: #8fae7a;
+  color: var(--c-text-2);
 }
 
 .professionRawsLabel {

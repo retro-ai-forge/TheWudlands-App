@@ -89,7 +89,7 @@ function formatRemaining(ms: number): string {
 
 const cardStyle: React.CSSProperties = {
   border: `1px solid ${gold}`,
-  background: "#141410",
+  background: "var(--c-surface)",
   padding: "0.9rem 1rem",
   display: "flex",
   flexDirection: "column",
@@ -177,7 +177,7 @@ const tagChipBase: React.CSSProperties = {
   fontFamily: mono,
   fontSize: "0.7rem",
   border: "1px solid",
-  borderRadius: "999px",
+  borderRadius: "var(--r-pill)",
   // Fixed height + box-sizing so every chip is identical regardless of whether
   // its icon is a tall item image, a glyph, or nothing at all.
   height: "1.5rem",
@@ -205,7 +205,7 @@ const TAG_META: Record<string, TagMeta> = Object.fromEntries(
     c.genres.map((g): [string, TagMeta] => [g.id, { color: g.color, desc: g.desc }]),
   ),
 );
-const DULL_TAG = "#817a66";
+const DULL_TAG = "var(--c-muted)";
 
 function tagVisual(tag: string): { color: string; icon?: string; img?: string; tint?: string } {
   const key = tag.trim().toLowerCase();
@@ -550,9 +550,9 @@ function DurationTube({ weeks }: { weeks?: number }): React.ReactNode {
         width: "72px",
         height: "7px",
         border: `1px solid ${gold}`,
-        borderRadius: "4px",
+        borderRadius: "var(--r-box)",
         overflow: "hidden",
-        background: "#0f0f0c",
+        background: "var(--c-panel)",
         verticalAlign: "middle",
         boxShadow: "inset 0 1px 2px rgba(0,0,0,0.6)",
       }}
@@ -575,7 +575,7 @@ function DurationTube({ weeks }: { weeks?: number }): React.ReactNode {
         style={{
           position: "absolute",
           inset: 0,
-          borderRadius: "8px",
+          borderRadius: "var(--r-box)",
           pointerEvents: "none",
           background:
             "linear-gradient(180deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.06) 42%, rgba(255,255,255,0) 55%)",
@@ -844,7 +844,7 @@ const editorLink: React.CSSProperties = {
 };
 
 const waitColor = "#d08a3a";
-const noteColor = "#9a927a";
+const noteColor = "var(--c-text-3)";
 const checkLine: React.CSSProperties = {
   display: "flex",
   flexWrap: "wrap",

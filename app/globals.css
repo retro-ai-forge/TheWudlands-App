@@ -1,9 +1,61 @@
-/* Website colours. Every page of the website takes its colours from here, so a
-   new palette is one change in this block. The game screens (app/main/welcome)
-   still have their colours written in; app/page.module.css serves both.
-   Each colour also has an -rgb triple for see-through tints:
-   rgba(var(--c-accent-rgb), 0.3). */
+/* Website look: the amber terminal (decided 2026-11-29: amber colours, jelly
+   buttons with sharp corners, a phosphor glow on headings, buttons and labels
+   only - running text stays crisp). Every page of the website takes its
+   colours from here; each colour also has an -rgb triple for see-through
+   tints: rgba(var(--c-accent-rgb), 0.3).
+   --r-pill / --r-box: corners of buttons and of boxes. --glow: the phosphor
+   halo (text-shadow) of headings, buttons and labels. */
 :root {
+  --c-bg: #0c0800;
+  --c-bg-rgb: 12, 8, 0;
+  --c-panel: #100b00;
+  --c-panel-rgb: 16, 11, 0;
+  --c-surface: #150e00;
+  --c-surface-rgb: 21, 14, 0;
+  --c-surface-2: #1b1300;
+  --c-surface-2-rgb: 27, 19, 0;
+  --c-surface-3: #221800;
+  --c-surface-3-rgb: 34, 24, 0;
+  --c-raised: #2c1f00;
+  --c-raised-rgb: 44, 31, 0;
+  --c-text: #ffb000;
+  --c-text-rgb: 255, 176, 0;
+  --c-text-2: #e09a10;
+  --c-text-2-rgb: 224, 154, 16;
+  --c-text-3: #c98a14;
+  --c-text-3-rgb: 201, 138, 20;
+  --c-muted: #a87400;
+  --c-muted-rgb: 168, 116, 0;
+  --c-line: #4a3300;
+  --c-line-rgb: 74, 51, 0;
+  --c-line-soft: #2a1d00;
+  --c-line-soft-rgb: 42, 29, 0;
+  --c-accent: #ffc233;
+  --c-accent-rgb: 255, 194, 51;
+  --c-accent-hi: #ffd36b;
+  --c-accent-hi-rgb: 255, 211, 107;
+  --c-accent-lo: #b07800;
+  --c-accent-lo-rgb: 176, 120, 0;
+  --c-gold: #ffcc55;
+  --c-gold-rgb: 255, 204, 85;
+  --c-on-accent: #140c00;
+  --c-on-accent-rgb: 20, 12, 0;
+  --c-ok: #ffe7a8;
+  --c-ok-rgb: 255, 231, 168;
+  --c-ok-hi: #fff0c4;
+  --c-ok-hi-rgb: 255, 240, 196;
+  --c-danger: #ff7a2e;
+  --c-danger-rgb: 255, 122, 46;
+  --r-pill: 0;
+  --r-box: 0;
+  --glow: 0 0 3px rgba(255, 176, 0, 0.45);
+}
+
+/* The game screens keep their own look for now (app/main/welcome has its
+   colours written in). While the game is open (HomeClient sets
+   data-view="game"), the shared parts - header, key popup, the soul slot
+   page - go back to the earlier palette, so nothing looks half amber. */
+:root[data-view="game"] {
   --c-bg: #0a0a0a;
   --c-bg-rgb: 10, 10, 10;
   --c-panel: #0d0d0a;
@@ -42,6 +94,11 @@
   --c-ok-rgb: 76, 175, 80;
   --c-ok-hi: #66bb6a;
   --c-ok-hi-rgb: 102, 187, 106;
+  --c-danger: #e08a7a;
+  --c-danger-rgb: 224, 138, 122;
+  --r-pill: 999px;
+  --r-box: 4px;
+  --glow: none;
 }
 
 html {

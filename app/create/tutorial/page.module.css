@@ -200,7 +200,7 @@
   font-size: 0.82rem;
   line-height: 1.7;
   color: var(--c-text);
-  background: #0e0e0b;
+  background: var(--c-panel);
   border: 1px solid var(--c-muted);
   border-left: 3px solid var(--c-accent);
   padding: 1rem 1.25rem;
@@ -269,7 +269,7 @@
 }
 
 .foldSummary:hover {
-  background: #15150f;
+  background: var(--c-surface);
 }
 
 .foldSummary:focus-visible {

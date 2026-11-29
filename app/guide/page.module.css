@@ -142,7 +142,7 @@
   white-space: pre-line;
 }
 
-.statusAlive      { color: var(--c-ok-hi); font-weight: bold; }
+.statusAlive      { color: #66bb6a; font-weight: bold; } /* a status colour: not the amber "ok" */
 .statusDead       { color: #000000; background-color: #ffffff; font-weight: bold; padding: 0.1em 0.3em; border-radius: 2px; }
 .statusCursed     { color: #ec407a; font-weight: bold; }
 .statusSoulless   { color: #b71c1c; font-weight: bold; }
@@ -185,7 +185,7 @@
   color: var(--c-on-accent);
   background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
   border: 2px solid var(--c-muted);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
 }
 
 .novaLink:hover {
@@ -282,7 +282,7 @@
   text-decoration: none;
   color: var(--c-accent-hi);
   border: 2px solid var(--c-muted);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
 }
 
 .cta:hover {
@@ -451,7 +451,7 @@
   font-family: "Courier New", Courier, monospace;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #e08a7a;
+  color: var(--c-danger);
 }
 
 .keyForm {
@@ -475,14 +475,14 @@
   color: var(--c-accent-hi);
   background: var(--c-bg);
   border: 1px solid var(--c-muted);
-  border-radius: 4px;
+  border-radius: var(--r-box);
 }
 
 .keyError {
   margin: 0.75rem 0 0;
   font-family: "Courier New", Courier, monospace;
   font-size: 0.85rem;
-  color: #e08a7a;
+  color: var(--c-danger);
 }
 
 button.cta {
@@ -505,4 +505,16 @@ button.cta:disabled {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* The phosphor glow of the amber look on labels and outline buttons. */
+.cta,
+.tab,
+.foldSummary,
+.walletCardName {
+  text-shadow: var(--glow);
+}
+
+.tabActive {
+  text-shadow: none;
 }

@@ -36,7 +36,7 @@
 
 .reference {
   font-size: 0.8rem;
-  color: #8a7d5c;
+  color: var(--c-text-2);
   margin-bottom: 1.5rem;
   word-break: break-all;
 }
@@ -52,7 +52,7 @@
   display: inline-block;
   padding: 0.6rem 1.25rem;
   border: 1px solid var(--c-muted);
-  background: #141210;
+  background: var(--c-surface);
   color: var(--c-accent);
   font: inherit;
   font-size: 0.9rem;
@@ -64,7 +64,7 @@
 
 .button:hover {
   border-color: var(--c-accent);
-  color: #e0a060;
+  color: var(--c-accent-hi);
 }
 
 .button:focus-visible {

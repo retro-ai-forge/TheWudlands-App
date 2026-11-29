@@ -185,7 +185,7 @@
   font-size: 0.78rem;
   line-height: 1.7;
   color: var(--c-text);
-  background: #0e0e0b;
+  background: var(--c-panel);
   border: 1px solid var(--c-muted);
   border-left: 3px solid var(--c-accent);
   padding: 1.25rem 1.5rem;
@@ -551,7 +551,7 @@
 .fieldTable td {
   color: var(--c-text);
   padding: 0.45rem 0.85rem;
-  border: 1px solid #2a2010;
+  border: 1px solid var(--c-line);
   vertical-align: top;
 }
 
@@ -562,7 +562,7 @@
 }
 
 .fieldTable td:nth-child(2) {
-  color: #7a9a6a;
+  color: var(--c-text-3);
   white-space: nowrap;
   font-size: 0.76rem;
 }
@@ -758,8 +758,8 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--c-accent-hi);
-  background: linear-gradient(180deg, #1a140a 0%, #0d0a06 100%);
-  border: 2px solid #7a4a2a;
+  background: linear-gradient(180deg, var(--c-surface-2) 0%, var(--c-panel) 100%);
+  border: 2px solid var(--c-muted);
   position: relative;
   transition: all 0.3s ease;
   cursor: pointer;
@@ -775,9 +775,9 @@
 }
 
 .editorCta:hover {
-  color: #ffd08a;
+  color: var(--c-accent-hi);
   border-color: var(--c-accent);
-  background: linear-gradient(180deg, #241a0e 0%, #140e06 100%);
+  background: linear-gradient(180deg, var(--c-surface-3) 0%, var(--c-surface) 100%);
   box-shadow: 0 0 20px rgba(var(--c-accent-rgb), 0.15), inset 0 0 20px rgba(var(--c-accent-rgb), 0.05);
 }
 

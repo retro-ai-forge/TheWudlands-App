@@ -303,7 +303,7 @@ export default function Create() {
                         height: `${diameter}px`,
                         borderRadius: "50%",
                         border: "1px solid var(--c-muted)",
-                        background: "#141410",
+                        background: "var(--c-surface)",
                         boxShadow: `inset 0 0 ${diameter * 0.35}px ${diameter * 0.04}px ${g.glow}`,
                         color: "var(--c-text)",
                         fontFamily: "'Courier New', Courier, monospace",

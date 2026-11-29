@@ -14,6 +14,8 @@
 .sub {
   text-transform: uppercase;
   color: var(--c-accent);
+  /* The phosphor glow of the amber look (none in the game, globals.css). */
+  text-shadow: var(--glow);
 }
 
 .hero {

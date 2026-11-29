@@ -45,7 +45,7 @@
   scroll-margin-top: 3.5rem;
   margin: 3rem 0;
   padding: 1.5rem;
-  background: linear-gradient(to bottom, #16140f 0%, #0e0e0b 45%, #0a0a07 100%);
+  background: linear-gradient(to bottom, var(--c-surface) 0%, #0e0e0b 45%, var(--c-bg) 100%);
   border: 1px solid var(--c-muted);
   border-left: 3px solid var(--c-accent);
   box-shadow:
@@ -87,7 +87,7 @@
 
 .roadmapPhase {
   width: 45%;
-  background: linear-gradient(to bottom, #141210 0%, var(--c-bg) 50%, #070605 100%);
+  background: linear-gradient(to bottom, var(--c-surface) 0%, var(--c-bg) 50%, var(--c-bg) 100%);
   border: 1px solid var(--c-line);
   box-shadow:
     0 2px 4px rgba(0,0,0,0.5),
@@ -100,7 +100,7 @@
 }
 
 .roadmapPhase:hover {
-  border-color: #9a7a3a;
+  border-color: var(--c-muted);
   box-shadow:
     0 3px 6px rgba(0,0,0,0.6),
     inset 0 1px 0 rgba(255,255,255,0.08),

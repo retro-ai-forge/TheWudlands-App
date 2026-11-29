@@ -17,7 +17,7 @@
 .modal {
   background: var(--c-surface);
   border: 1px solid var(--c-line);
-  border-radius: 6px;
+  border-radius: var(--r-box);
   padding: 1.5rem;
   min-width: 300px;
   max-width: 400px;
@@ -48,7 +48,7 @@
   padding: 0.75rem 1rem;
   background: var(--c-bg);
   border: 1px solid var(--c-line);
-  border-radius: 4px;
+  border-radius: var(--r-box);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
   width: 100%;
@@ -57,13 +57,13 @@
 
 .walletButton:hover {
   border-color: var(--c-accent);
-  background: #1a1810;
+  background: var(--c-surface-2);
 }
 
 .walletIcon {
   width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: var(--r-box);
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -71,7 +71,7 @@
 .walletIconFallback {
   width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: var(--r-box);
   flex-shrink: 0;
   background: var(--c-line);
   display: flex;
@@ -107,7 +107,7 @@
   padding: 0.5rem 1.5rem;
   background: none;
   border: 1px solid var(--c-line);
-  border-radius: 4px;
+  border-radius: var(--r-box);
   font-family: "Courier New", Courier, monospace;
   font-size: 0.75rem;
   letter-spacing: 0.1em;
