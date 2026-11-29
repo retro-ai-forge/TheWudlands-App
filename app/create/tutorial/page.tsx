@@ -235,18 +235,6 @@ export default function Tutorial() {
             </Link>
           </div>
 
-          <h3 className={`${h.sub} ${h.muted}`}>What&apos;s inside</h3>
-          <ul className={styles.downloadList}>
-            <li>
-              <span className={styles.code}>StoryInit</span>: every required setting, each with a comment on what it does, two genres
-              and your story&apos;s endings.
-            </li>
-            <li><span className={styles.code}>Start</span>: the first scene, with two links.</li>
-            <li><span className={styles.code}>Arrival</span> and <span className={styles.code}>Lost</span>: a success and a failure ending.</li>
-            <li><span className={styles.code}>Retreat</span>: where the Run away button leads. It ends in a failure.</li>
-            <li><span className={styles.code}>LastResort</span>: where the platform sends a run when something breaks.</li>
-          </ul>
-
           <h3 className={`${h.sub} ${h.muted}`}>How to start</h3>
           <ol className={styles.downloadList}>
             <li>In the story editor&apos;s library, choose Library &gt; Import and pick the downloaded file.</li>
@@ -263,6 +251,18 @@ export default function Tutorial() {
             <li>Write: replace the scenes with your own and add as many as your story needs.</li>
             <li>Submit: Will upload the story to the Days of Grace. You have 7 days to make changes and reset the timer. Once the timer expires, the story will be reviewed.</li>
           </ol>
+
+          <h3 className={`${h.sub} ${h.muted}`}>What&apos;s inside</h3>
+          <ul className={styles.downloadList}>
+            <li>
+              <span className={styles.code}>StoryInit</span>: every required setting, each with a comment on what it does, two genres
+              and your story&apos;s endings.
+            </li>
+            <li><span className={styles.code}>Start</span>: the first scene, with two links.</li>
+            <li><span className={styles.code}>Arrival</span> and <span className={styles.code}>Lost</span>: a success and a failure ending.</li>
+            <li><span className={styles.code}>Retreat</span>: where the Run away button leads. It ends in a failure.</li>
+            <li><span className={styles.code}>LastResort</span>: where the platform sends a run when something breaks.</li>
+          </ul>
         </div>
 
         <ol className={styles.stepList}>
