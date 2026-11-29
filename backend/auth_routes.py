@@ -4119,7 +4119,7 @@ def _warning_lines(result: dict) -> List[str]:
 
 
 # How long a submission stays open for resubmission. Must match REVIEW_WINDOW_MS
-# in app/create/review/page.tsx, which shows the countdown.
+# in app/library/page.tsx, which shows the countdown.
 _REVIEW_WINDOW = timedelta(days=7)
 
 

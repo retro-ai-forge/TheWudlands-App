@@ -3,7 +3,7 @@
 A submitted story needs at least one of them (auth_routes._check_twine_syntax);
 authors may add any other words too, which the story list shows under "other".
 The review page reads the same file for its colours, descriptions and legend
-(app/create/review/page.tsx).
+(app/library/page.tsx).
 """
 
 import json

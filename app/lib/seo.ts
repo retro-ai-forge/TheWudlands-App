@@ -29,10 +29,10 @@ export const SOCIAL_IMAGE = {
 export const PUBLIC_PAGES: { path: string; main?: boolean }[] = [
   { path: "/", main: true },
   { path: "/guide", main: true },
-  { path: "/theworld", main: true },
-  { path: "/theworld/ancient" },
-  { path: "/characters" },
+  { path: "/guide/wallet" },
+  { path: "/guide/origins" },
   { path: "/create", main: true },
+  { path: "/create/world" },
   { path: "/create/tools" },
   { path: "/create/tutorial" },
   { path: "/dev-section" },

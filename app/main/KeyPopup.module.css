@@ -110,6 +110,25 @@
   background: #2a1510;
 }
 
+/* The 12 words of "Move to a wallet". */
+.words {
+  margin: 0;
+  padding: 0.75rem 0.75rem 0.75rem 2.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem 1rem;
+  text-align: left;
+  background: #0a0a0a;
+  border: 3px double #7a6a3a;
+  border-radius: 4px;
+  color: #e6a55a;
+  font-size: 0.95rem;
+}
+
+.words li::marker {
+  color: #7a6a3a;
+}
+
 .line {
   margin: 0;
   font-size: 0.9rem;
@@ -216,6 +235,13 @@
 
   .printCard p {
     margin: 0.3cm 0;
+  }
+
+  .printCard .printQr {
+    display: block;
+    margin: 0.6cm auto 0.2cm;
+    width: 3.5cm;
+    height: auto;
   }
 
   .printCard .printKey {

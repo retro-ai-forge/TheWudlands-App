@@ -55,16 +55,10 @@
   display: block;
 }
 
+/* Pictures fill the text column at every size (strategy paper: the 90% frame goes). */
 .imageFrame {
-  width: 90%;
-  margin: 2rem auto;
-}
-
-@media (max-width: 749px) {
-  .imageFrame {
-    width: 100%;
-    margin: 2rem 0;
-  }
+  width: 100%;
+  margin: 2rem 0;
 }
 
 .sectionImage {
@@ -167,4 +161,348 @@
   .page {
     padding: 2rem 1rem 3rem;
   }
+}
+
+/* "Open in Nova Wallet" in How to Enter: Nova's link opens the site inside the app. */
+.novaRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 2rem;
+  text-align: center;
+}
+
+.novaLink {
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #2a1c0a;
+  background: linear-gradient(180deg, #e6a55a 0%, #c07a3a 52%, #9a5e28 100%);
+  border: 2px solid #7a6a3a;
+  border-radius: 999px;
+}
+
+.novaLink:hover {
+  filter: brightness(1.08);
+}
+
+.novaLink:focus-visible {
+  outline: 2px solid #c07a3a;
+  outline-offset: 3px;
+}
+
+.novaNote {
+  font-size: 0.8rem;
+  color: #a89968;
+}
+
+/* ── The Guide's layout (strategy paper, Pictures) ─────────────────────────
+   Phone first: one picture per topic, full width, its text under it. On a
+   computer a topic puts its picture beside the text, alternating sides, and
+   the page widens to hold both. */
+@media (min-width: 900px) {
+  .wide {
+    max-width: 1080px;
+  }
+}
+
+.lead {
+  max-width: 680px;
+  margin: 0 auto 2rem;
+}
+
+.topic {
+  display: grid;
+  gap: 1.25rem;
+  margin: 2.5rem 0;
+}
+
+.topic .sectionImage {
+  border: 1px solid #3a3020;
+}
+
+.topicText {
+  min-width: 0;
+}
+
+.topicText h2 {
+  margin-top: 0;
+}
+
+@media (min-width: 900px) {
+  .topic {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    margin: 4rem 0;
+  }
+
+  .topicFlip .topicPicture {
+    order: 2;
+  }
+}
+
+/* The one edge-to-edge moment: a wide picture across the whole window. */
+.bleed {
+  margin: 3rem 0;
+}
+
+.bleed .sectionImage {
+  border-block: 1px solid #3a3020;
+}
+
+@media (min-width: 900px) {
+  .bleed {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+  }
+}
+
+/* A section without a picture keeps to a reading column. */
+.plain {
+  max-width: 680px;
+  margin: 3rem auto;
+}
+
+.cta {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.7rem 1.4rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #e6a55a;
+  border: 2px solid #7a6a3a;
+  border-radius: 999px;
+}
+
+.cta:hover {
+  border-color: #c07a3a;
+  color: #d4c9a8;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #c07a3a;
+  outline-offset: 3px;
+}
+
+/* "Know the road": the rules as fold-outs, closed at first. */
+.fold {
+  border: 1px solid #3a3020;
+  background: #0d0d0a;
+  margin-bottom: 0.75rem;
+}
+
+.foldSummary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.85rem 1.1rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c07a3a;
+}
+
+.foldSummary::-webkit-details-marker {
+  display: none;
+}
+
+.foldSummary::before {
+  content: "▸ ";
+}
+
+.fold[open] .foldSummary::before {
+  content: "▾ ";
+}
+
+.foldSummary:hover {
+  color: #e6a55a;
+}
+
+.foldBody {
+  padding: 0 1.1rem 1rem;
+}
+
+/* Busy statuses with a countdown, as the game shows them. */
+.statusFree       { color: #a1d82e; font-weight: bold; }
+.statusReady      { color: #5a8c2a; font-weight: bold; }
+.statusCrafting   { color: #f5e050; font-weight: bold; }
+.statusForaging   { color: #ffa726; font-weight: bold; }
+.statusTravelling { color: #29b6f6; font-weight: bold; }
+.statusImprisoned { color: #ef5350; font-weight: bold; }
+
+/* ── Keep your heroes (/guide/wallet) ───────────────────────────────────── */
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.5rem 0 1.75rem;
+}
+
+.tab {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a89968;
+  background: #0d0d0a;
+  border: 1px solid #3a3020;
+  cursor: pointer;
+}
+
+.tabActive {
+  color: #2a1c0a;
+  background: #c07a3a;
+  border-color: #c07a3a;
+  font-weight: bold;
+}
+
+.tab:focus-visible,
+.linkButton:focus-visible,
+.keyInput:focus {
+  outline: 2px solid #c07a3a;
+  outline-offset: 2px;
+}
+
+.walletCards {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.walletCard {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid #3a3020;
+  background: #0d0d0a;
+  text-decoration: none;
+}
+
+.walletCard:hover {
+  border-color: #c07a3a;
+}
+
+.walletCardIcon {
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.walletCardName {
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  color: #e6a55a;
+}
+
+.walletCardLine {
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #d4c9a8;
+}
+
+.moveSteps {
+  margin: 0 0 1.5rem 1.4rem;
+  font-family: "Courier New", Courier, monospace;
+  line-height: 1.8;
+  color: #d4c9a8;
+}
+
+/* The 12 words: numbered, in three columns where they fit. */
+.keyWords {
+  margin: 0 0 2rem;
+}
+
+.words {
+  list-style: decimal inside;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 3px double #7a6a3a;
+  background: #0a0a0a;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1rem;
+  color: #e6a55a;
+}
+
+.word::marker {
+  color: #7a6a3a;
+}
+
+.warning {
+  margin: 0 0 1rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #e08a7a;
+}
+
+.keyForm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.keyForm .body {
+  margin: 0;
+}
+
+.keyInput {
+  width: 100%;
+  padding: 0.7rem 0.6rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e6a55a;
+  background: #0a0a0a;
+  border: 1px solid #7a6a3a;
+  border-radius: 4px;
+}
+
+.keyError {
+  margin: 0.75rem 0 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  color: #e08a7a;
+}
+
+button.cta {
+  background: none;
+  cursor: pointer;
+}
+
+button.cta:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.linkButton {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #a89968;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }

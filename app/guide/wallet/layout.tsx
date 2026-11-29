@@ -3,10 +3,9 @@ import { pageMetadata } from "../../lib/seo";
 
 // Metadata for the page (a client component, which can't export it itself).
 export const metadata: Metadata = pageMetadata({
-  title: "Submit Status",
-  description: "Status of the stories submitted to The Wudlands for review.",
-  path: "/create/review",
-  noIndex: true,
+  title: "Keep your heroes",
+  description: "Keep your Wudlands heroes for good with a wallet: Nova Wallet on your phone, Talisman, SubWallet or Polkadot.js on your computer - and how to move a login key into it.",
+  path: "/guide/wallet",
 });
 
 export default function Layout({ children }: { children: React.ReactNode }) {

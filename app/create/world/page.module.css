@@ -1,0 +1,116 @@
+.page {
+  background: #0a0a0a;
+  padding: 0 1.5rem 4rem;
+}
+
+.content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.body {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #d4c9a8;
+  margin-bottom: 1rem;
+}
+
+.divider {
+  text-align: center;
+  color: #7a6a3a;
+  font-size: 1.5rem;
+  letter-spacing: 0.5em;
+  margin: 2.5rem 0;
+  user-select: none;
+}
+
+.backLink {
+  display: inline-block;
+  margin-top: 2.5rem;
+  color: #c07a3a;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9rem;
+}
+
+.backLink:hover {
+  color: #e6a55a;
+}
+
+@media (max-width: 749px) {
+  .page {
+    padding: 2rem 1rem 3rem;
+  }
+}
+
+/* The Wud Legends, the inspirations and Minne (from the former The World page). */
+.externalLink {
+  color: #c07a3a;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.externalLink:hover {
+  color: #e6a55a;
+}
+
+.sectionImage {
+  width: 100%;
+  margin: 2rem 0;
+  height: auto;
+  display: block;
+}
+
+.wudSection {
+  margin: 2.5rem auto;
+  text-align: center;
+}
+
+.wudTitle {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: #d4a860;
+  margin-bottom: 1.5rem;
+}
+
+.wudGrid {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.wudCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.wudIcon {
+  width: 130px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #7a6a3a;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.wudCard:hover .wudIcon {
+  border-color: #c07a3a;
+  box-shadow: 0 0 0.5rem rgba(192, 122, 58, 0.4);
+}
+
+.wudName {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: #b8a878;
+  transition: color 0.2s;
+}
+
+.wudCard:hover .wudName {
+  color: #c07a3a;
+}

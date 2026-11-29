@@ -212,8 +212,8 @@ export default function Storyteller() {
           <Link href="/create/tutorial" className={styles.editorCta}>
             Tutorial
           </Link>
-          <Link href="/create/review" className={styles.editorCta}>
-            Submit Status
+          <Link href="/library" className={styles.editorCta}>
+            Library
           </Link>
         </div>
 
@@ -908,7 +908,7 @@ export default function Storyteller() {
                 The bloodline that defines your character. 
                 Choose <strong>Common, Mystical, Mixed,</strong> or <strong>Giants</strong> — or 
                 specify a particular race like <strong>Tiefling, Human, Goliath </strong> or <strong>Lizardfolk</strong>. Explore the full range 
-                 in <a href="/characters#race" style={{ color: "#c07a3a", textDecoration: "underline" }}>
+                 in <a href="/guide/origins#race" style={{ color: "#c07a3a", textDecoration: "underline" }}>
                  Races</a> on the Characters page.
               </td>
             </tr>

@@ -230,8 +230,8 @@ export default function Tutorial() {
             <a href="/twine/" target="_blank" rel="noopener noreferrer" className={styles.downloadButton}>
               Open Editor on PC
             </a>
-            <Link href="/create/review" className={styles.downloadButton}>
-              Submit Status
+            <Link href="/library" className={styles.downloadButton}>
+              Library
             </Link>
           </div>
 
@@ -245,7 +245,7 @@ export default function Tutorial() {
               Double click the story to open it and change <span className={styles.code}>$meta_title</span>, <span className={styles.code}>$meta_description</span>
               {" "}and <span className={styles.code}>$meta_author</span> in <span className={styles.code}>StoryInit</span>. In <span className={styles.code}>$meta_genres</span>, list 1 to 5
               genres from the{" "}
-              <Link href="/create/review#story-tags" className={styles.inlineLink}>genre list</Link> that fit your
+              <Link href="/library#story-tags" className={styles.inlineLink}>genre list</Link> that fit your
               story, like <span className={styles.code}>{`['adventure', 'island']`}</span>.
             </li>
             <li>Write: replace the scenes with your own and add as many as your story needs.</li>
@@ -284,7 +284,7 @@ export default function Tutorial() {
           <p className={styles.body}>
             Every adventure takes place in a world with a long memory: the Chain-Lord, the drowned thrones,
             the occupied woods, the broken sky and the old powers that still shape the land.
-            Read <Link href="/theworld/ancient" className={styles.inlineLink}>The Ancient Background of Wudlands</Link> before
+            Read <Link href="/create/world#ancient" className={styles.inlineLink}>The Ancient Background of Wudlands</Link> before
             you write, so your ruins, rumours and villains fit the history players already know.
           </p>
         </section>

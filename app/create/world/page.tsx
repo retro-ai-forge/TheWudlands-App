@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "../../lib/seo";
+import Image from "next/image";
 import Link from "next/link";
 import { PageVersionTag } from "../../main/PageVersionTag";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "The Ancient Background",
-  description: "The ancient history of the Wudlands: the Chain-Lord, the drowned thrones, the occupied woods, the broken sky and the old powers that still shape the world.",
-  path: "/theworld/ancient",
+  title: "The World",
+  description: "The world behind the stories of the Wudlands: the Wud Legends, the books it grew from, the art of Minne, and the ancient history that still shapes every road.",
+  path: "/create/world",
 });
 
 const SECTIONS = [
@@ -94,11 +95,90 @@ const SECTIONS = [
   },
 ];
 
-export default function AncientBackground() {
+const LEGENDS = [
+  { href: "https://gavunwud.com", src: "/images/theworld/gavun-wud-black.png", alt: "Gavun the Wud", name: "Gavun of Wud" },
+  { href: "https://x.com/gavunwud", src: "/images/theworld/20260609_084229.jpg", alt: "Dark Lord of Polkadut", name: "Slayer of Polkadut" },
+  { href: "https://linktr.ee/gavunwud", src: "/images/theworld/20260609_084240.jpg", alt: "The Beyr Slayr", name: "The Beyr Slayr" },
+  { href: "https://www.youtube.com/@gavunwud", src: "/images/theworld/20260609_084257.jpg", alt: "Warlord of the Wud", name: "Warlord of the Wud" },
+];
+
+const INSPIRATIONS = [
+  { href: "https://www.fightingfantasy.com/", name: "Fighting Fantasy" },
+  { href: "https://boardgamegeek.com/boardgame/199723/ultraquest-gold-ruhm-und-ehre", name: "UltraQuest" },
+  { href: "https://www.projectaon.org/en/Main/Home", name: "Lone Wolf Saga" },
+  { href: "https://www.everquest.com/home", name: "EverQuest" },
+  { href: "https://goodman-games.com/dungeon-crawl-classics-rpg/", name: "Dungeon Crawl Classics" },
+  { href: "https://en.wikipedia.org/wiki/Steve_Jackson_(British_game_designer)", name: "Steve Jackson" },
+  { href: "https://en.wikipedia.org/wiki/Ian_Livingstone", name: "Ian Livingstone" },
+  { href: "https://gavunwud.com", name: "the GAVUN WUD meme" },
+];
+
+// The world behind the stories, for authors (strategy paper: Create > The world).
+// The player's short version lives in the Guide.
+export default function TheWorld() {
   return (
     <div className={styles.page}>
       <section className={styles.content}>
-        <h1 className={h.pageTitle}>The Ancient Background of Wudlands</h1>
+        <h1 className={h.pageTitle}>The World</h1>
+
+        <p className={styles.body}>
+          Everything an author needs to know about the world their story is set in: where it comes from, what it
+          loves, and what happened here long before any hero arrived.
+        </p>
+
+        <section className={styles.wudSection}>
+          <p className={styles.wudTitle}>— The Wud Legends —</p>
+          <div className={styles.wudGrid}>
+            {LEGENDS.map((l) => (
+              <Link key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={styles.wudCard}>
+                <Image src={l.src} alt={l.alt} width={80} height={80} className={styles.wudIcon} />
+                <span className={styles.wudName}>{l.name}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <h2 className={h.section}>Where it comes from</h2>
+        <p className={styles.body}>
+          The Wudlands grew from the old choice-based books and games:{" "}
+          {INSPIRATIONS.map((i, n) => (
+            <span key={i.href + i.name}>
+              <Link href={i.href} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>{i.name}</Link>
+              {n < INSPIRATIONS.length - 2 ? ", " : n === INSPIRATIONS.length - 2 ? " and " : "."}
+            </span>
+          ))}
+        </p>
+
+        <h2 className={h.section}>Love, admiration and the art of Minne</h2>
+        <p className={styles.body}>
+          Gold buys a bed. Scars prove you survived. But neither will get you through a locked gate
+          when the woman who holds the key has decided she is not interested.
+        </p>
+        <p className={styles.body}>
+          They call it <strong>Minne</strong>. Knights who crossed mountains for a single moment of favour
+          from someone who probably would not even be watching. All unreachable in their own way.
+          That is the point. The reaching is the thing.
+        </p>
+        <Image
+          src="/images/guide/affection.jpg"
+          width={1000}
+          height={878}
+          sizes="(max-width: 800px) 100vw, 800px"
+          alt="Two lovers embrace at the heart of a dark story map, glowing paths leading out to towers, gates, caves and an inn - love and destiny, a choice that echoes beyond time."
+          className={styles.sectionImage}
+        />
+        <p className={styles.body}>
+          What opens a door is a name that arrived before you did. Your fame tells them what kind of person stands on
+          their doorstep. Your notoriety tells them whether to call for dinner or for the guard. Infamy is not so
+          different from being admired. It simply arrives with better wine and more nervous smiles.
+        </p>
+        <p className={styles.body}>
+          Flirtation, courtly games, seduction — none of it simple. A lady&apos;s favour can open a city gate or hand
+          your enemies exactly the leverage they needed. What you pursue is your choice — but the choice, once made,
+          belongs to the story.
+        </p>
+
+        <h2 id="ancient" className={h.section}>The Ancient Background</h2>
 
         {SECTIONS.map((section, i) => (
           <div key={section.title}>

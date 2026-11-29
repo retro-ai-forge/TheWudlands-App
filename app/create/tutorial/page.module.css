@@ -8,19 +8,14 @@
   margin: 0 auto;
 }
 
+/* Pictures fill the text column at every size (strategy paper: the 90% frame goes). */
 .banner {
   display: block;
-  width: 90%;
+  width: 100%;
   height: auto;
   margin: 0 auto 2rem;
   /* Matches the aged look of section images on the other create pages. */
   filter: sepia(0.2) brightness(0.9);
-}
-
-@media (max-width: 749px) {
-  .banner {
-    width: 100%;
-  }
 }
 
 .intro {

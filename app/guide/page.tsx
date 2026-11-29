@@ -1,149 +1,192 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { PageVersionTag } from "../main/PageVersionTag";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
-import Link from "next/link";
-import Image from "next/image";
-import WalletGuide from "./WalletGuide";
+import GuideTable from "./GuideTable";
+import StatusCountdown from "./StatusCountdown";
+
+// The Guide: the road, seen by an adventurer (strategy paper, "Page by page").
+// At most 40 words per section, one picture per topic. The longer world texts
+// live in Create > The World (/create/world), the rules sit in "Know the road".
+
+const CODE_URL = "https://github.com/retro-ai-forge/TheWudlands-App";
+const SIDE = "(max-width: 899px) 100vw, 520px";
+
+const SURVIVAL_ROWS = [
+  { key: "Choices", value: "Every decision carries weight. The story remembers what you did — and what you chose not to." },
+  { key: "Survival", value: "Hunger, thirst, cold, disease — push too hard and your hands will shake at the wrong moment." },
+  { key: "Combat", value: "Not every fight is one you are meant to win. Knowing when to run is as valuable as knowing when to stand." },
+  { key: "Shelter", value: "Between stories your hero lives at home. On the road, some places let you make camp and rest." },
+  { key: "Retreat", value: (<>Every adventure has a way out. It may cost you something to reach it. Using the <span className={styles.code}>retreat</span> counts as a playthrough.</>) },
+];
+
+const CHARACTER_ROWS = [
+  { key: "Race", value: "Permanent choice. Each race carries its own strengths, history, and the way the world reads you." },
+  { key: "Professions", value: "Every hero starts with a profession. An older hero may start with two (from 51) or three (from 61)." },
+  { key: "Age & Time", value: "Every adventure adds one to four weeks to your life. Old age accumulates. Life potions exist — but nothing here is free." },
+  { key: "Equipment", value: "Soft carry limits. Exceed them and the weight tells — slower movement, quicker exhaustion." },
+  { key: "Party", value: "Up to four adventurers. Set a marching order — the front takes threats, the rear gets taken first." },
+];
+
+function Topic({
+  src, alt, flip = false, width = 1024, height = 1024, children,
+}: {
+  src: string;
+  alt: string;
+  flip?: boolean;
+  width?: number;
+  height?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`${styles.topic} ${flip ? styles.topicFlip : ""}`}>
+      <div className={styles.topicPicture}>
+        <Image src={src} width={width} height={height} sizes={SIDE} alt={alt} className={styles.sectionImage} />
+      </div>
+      <div className={styles.topicText}>{children}</div>
+    </div>
+  );
+}
 
 export default function Guide() {
   return (
     <div className={styles.page}>
-      <section className={styles.guidelines}>
+      <section className={`${styles.guidelines} ${styles.wide}`}>
 
         <h1 className={h.pageTitle}>Guide</h1>
 
-        <p className={styles.body}>
-          You are a wanderer in the Wudlands. What you carry, what you know, and what the world whispers about you when you are not listening — this guide tells you how all of it works, from your own eyes.</p>
+        <Topic src="/images/guide/adventurer-guide.jpg" alt="The Adventurer's Guide" width={900} height={900}>
+          <p className={styles.body}>
+            You are a wanderer in the Wudlands. This is the road as you will walk it: what waits for you, what it
+            costs, and what follows you from story to story.
+          </p>
+        </Topic>
 
-        <div className={styles.imageFrame}>
+        <Topic src="/images/theworld/the-world-adventures.jpg" alt="The Wudlands Adventures" flip>
+          <h2 className={h.section}>A universe, not one game</h2>
+          <p className={styles.body}>
+            Every story here has its own author and its own flavour: dark fantasy, court intrigue, a vampire&apos;s
+            hunger. Throw yourself in.
+          </p>
+        </Topic>
+
+        <Topic src="/images/theworld/the-world-locked.jpg" alt="The Wudlands Locked Gates">
+          <h2 className={h.section}>Some gates are locked</h2>
+          <p className={styles.body}>
+            Some stories open only after another one. Live through what lies before you, and the deeper roads open.
+          </p>
+        </Topic>
+
+        <Topic src="/images/theworld/the-world-awaits.jpg" alt="The Wudlands Await" flip>
+          <h2 className={h.section}>Death is not the end</h2>
+          <p className={styles.body}>
+            You start <span className={styles.statusAlive}>alive</span>, but may end up{" "}
+            <span className={styles.statusDead}>dead</span>, a <span className={styles.statusVampire}>vampire</span>,{" "}
+            <span className={styles.statusSoulless}>soulless</span>, <span className={styles.statusMagicless}>magicless</span>,{" "}
+            <span className={styles.statusCursed}>cursed</span>, <span className={styles.statusPetrified}>petrified</span> or{" "}
+            <span className={styles.statusIncorporal}>incorporal</span>, and each changes which roads open to you.
+            Only a later story can lift it.
+          </p>
+        </Topic>
+
+        <Topic src="/images/theworld/the-world-eternal.jpg" alt="The Wudlands Eternal Record">
+          <h2 className={h.section}>Your legend follows you</h2>
+          <p className={styles.body}>
+            Fame, infamy and the people you met travel with you from story to story. They are written in the eternal
+            ledger, and the Wudlands is{" "}
+            <Link href={CODE_URL} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>open source</Link>,
+            so your legend can outlive any one server or team.
+          </p>
+        </Topic>
+
+        <div className={styles.bleed}>
           <Image
-            src="/images/guide/adventurer-guide.jpg"
-            width={900}
-            height={900}
-            sizes="(max-width: 860px) 100vw, 860px"
-            alt="The Adventurer's Guide"
+            src="/images/guide/fame.jpg"
+            width={1536}
+            height={1024}
+            sizes="100vw"
+            alt="Famous and infamous names written on a wall, some in gold and some in blood."
             className={styles.sectionImage}
           />
         </div>
 
-        <p className={styles.body}>
-          Warning: Entering the Wudlands can bring fortune or misery. Choose your path wisely and stay true to it. Watch out for story titles that meet your interest and can push your character over the limits. We hold every path free to choose from. You cannot find yours —{" "}
-          <Link href="/create" className={styles.externalLink}>create</Link> it yourself.
+        <div className={styles.plain}>
+          <h2 className={h.section}>Forged together</h2>
+          <p className={styles.body}>
+            Some deeds need many hands: a bridge over the chasm, a ship for the sky, the old mines reopened. Only
+            builders who proved themselves may carry such works into later stories.
+          </p>
+        </div>
+
+        <Topic src="/images/theworld/the-world-price.jpg" alt="The Wudlands Price of Play" flip>
+          <h2 className={h.section}>What it costs</h2>
+          <p className={styles.body}>
+            Some stories are free. Some give you one free try. Others ask a small price for a few runs, like a seat
+            at the storyteller&apos;s fire.
+          </p>
+        </Topic>
+
+        <div className={styles.plain}>
+          <h2 className={h.section}>Don&apos;t like the ending?</h2>
+          <p className={styles.body}>Write your own, and let other players live it.</p>
+          <Link href="/create" className={styles.cta}>[ Write your own ]</Link>
+        </div>
+
+        <div className={styles.plain}>
+          <h2 id="know-the-road" className={h.section}>Know the road</h2>
+          <p className={styles.body}>
+            The rules of the road, for when you want them. What a hero is made of:{" "}
+            <Link href="/guide/origins" className={styles.externalLink}>Origins</Link>.
           </p>
 
-        {/* ── Adventures ─────────────────────────────────────── */}
-        <div className={styles.imageFrame}>
-          <Image
-            src="/images/theworld/the-world-adventures.jpg"
-            width={1024}
-            height={1024}
-            sizes="(max-width: 860px) 100vw, 860px"
-            alt="The Wudlands Adventures"
-            className={styles.sectionImage}
-          />
+          <details className={styles.fold}>
+            <summary className={styles.foldSummary}>Survival and combat</summary>
+            <div className={styles.foldBody}>
+              <GuideTable rows={SURVIVAL_ROWS} />
+            </div>
+          </details>
+
+          <details className={styles.fold}>
+            <summary className={styles.foldSummary}>Character and party</summary>
+            <div className={styles.foldBody}>
+              <GuideTable rows={CHARACTER_ROWS} />
+            </div>
+          </details>
+
+          <details className={styles.fold}>
+            <summary className={styles.foldSummary}>Availability</summary>
+            <div className={styles.foldBody}>
+              <p className={styles.body}>
+                A hero is <span className={styles.statusFree}>ready now</span> or busy for a while:{" "}
+                <StatusCountdown status="crafting" initialSeconds={45} />,{" "}
+                <StatusCountdown status="foraging" initialSeconds={67} />,{" "}
+                <StatusCountdown status="travelling" initialSeconds={280} showDays />,{" "}
+                <StatusCountdown status="imprisoned" initialSeconds={576} showDays />. Busy heroes can&apos;t start
+                a story until the countdown ends.
+              </p>
+            </div>
+          </details>
+
+          <details className={styles.fold}>
+            <summary className={styles.foldSummary}>Story effects</summary>
+            <div className={styles.foldBody}>
+              <p className={styles.body}>
+                Hunger, thirst, cold, blessings: they last while you are inside a story and fade when you leave it.
+              </p>
+            </div>
+          </details>
         </div>
 
-        <p className={styles.body}>
-          The Wudlands is not one story. It is made up of adventures — self-contained stories written by contributors from across the world. Each adventure is its own corner born from dark fantasy, a court intrigue, a call for eternal life as a vampire or just exploration. You choose which to enter, read the opening scene, and from that moment every decision is yours.
-        </p>
-
-        {/* ── Dependencies ───────────────────────────────────── */}
-        <div className={styles.imageFrame}>
-          <Image
-            src="/images/theworld/the-world-locked.jpg"
-            width={1024}
-            height={1024}
-            sizes="(max-width: 860px) 100vw, 860px"
-            alt="The Wudlands Locked Gates"
-            className={styles.sectionImage}
-          />
+        <div className={styles.plain}>
+          <h2 id="keep-your-heroes" className={h.section}>Keep your heroes</h2>
+          <p className={styles.body}>
+            A key account is kept while you visit within 30 days. A wallet keeps your heroes for good.
+          </p>
+          <Link href="/guide/wallet" className={styles.cta}>[ Keep your heroes ]</Link>
         </div>
-
-        <p className={styles.body}>
-          Some adventures are locked when you first arrive. A story may require that you have endured another before its gates open. Certain ruins cannot be understood without knowing what fell in the war that built them. Certain factions will not speak to you until you carry a name they recognise. Complete what lies before you, and the deeper roads will open.
-        </p>
-
-        <div className={styles.imageFrame}>
-          <Image
-            src="/images/theworld/the-world-awaits.jpg"
-            width={1024}
-            height={1024}
-            sizes="(max-width: 860px) 100vw, 860px"
-            alt="The Wudlands Await"
-            className={styles.sectionImage}
-            />
-        </div>
-
-        {/* ── Death is not the end ───────────────────────────── */}
-        <h2 className={`${h.section} ${h.ruled}`}>Death Is Not the End</h2>
-
-        <p className={styles.body}>
-          In the Wudlands, dying does not erase you. You start out{" "}
-          <span className={styles.statusAlive}>alive</span>, but you may end up{" "}
-          <span className={styles.statusDead}>dead</span> or become something stranger: a{" "}
-          <span className={styles.statusVampire}>vampire</span>, or{" "}
-          <span className={styles.statusSoulless}>soulless</span>,{" "}
-          <span className={styles.statusMagicless}>magicless</span>,{" "}
-          <span className={styles.statusCursed}>cursed</span>,{" "}
-          <span className={styles.statusPetrified}>petrified</span> or{" "}
-          <span className={styles.statusIncorporal}>incorporal</span>.
-          Each status changes which ways lead forward, what the people around you say, what stories are available. An undead adventurer still walks. They simply walk differently. Redemption exists — but only when a future adventure offers it.
-        </p>
-
-        {/* ── The Eternal Record ─────────────────────────────── */}
-        <div className={styles.imageFrame}>
-          <Image
-            src="/images/theworld/the-world-eternal.jpg"
-            width={1024}
-            height={1024}
-            sizes="(max-width: 860px) 100vw, 860px"
-            alt="The Wudlands Eternal Record"
-            className={styles.sectionImage}
-          />
-        </div>
-
-        <p className={styles.body}>
-          What the world writes of you does not fade. Every choice, every scar, every name whispered
-          in taverns is recorded in the eternal ledger. Fame, notoriety, relationships — they follow
-          you from one adventure to the next. The innkeeper you helped remembers. The lord whose
-          son you failed does too. These tales shape how the world reads you before you have even spoken.
-        </p>
-
-        {/* ── Price of Play ──────────────────────────────────── */}
-        <div className={styles.imageFrame}>
-          <Image
-            src="/images/theworld/the-world-price.jpg"
-            width={1024}
-            height={1024}
-            sizes="(max-width: 860px) 100vw, 860px"
-            alt="The Wudlands Price of Play"
-            className={styles.sectionImage}
-          />
-        </div>
-
-        <p className={styles.body}>
-          Entering an adventure costs a small on-chain fee — approximately $1 for three attempts.
-          Think of it as the price of a seat at the storyteller&apos;s fire. Exhaust your plays
-          and wish to return? Pay again. The road is always open.
-        </p>
-
-        {/* ── Forged Together ────────────────────────────────── */}
-        <h2 className={`${h.section} ${h.ruled}`}>Forged Together</h2>
-
-        <p className={styles.body}>
-          Some of the greatest deeds cannot be accomplished alone. Building a bridge across the chasm, crafting a sky vessel, re-opening the ancient mines — these demand many hands working together. Gathering stone and timber, forging steel, binding magical essence. Only builders who have proven themselves gain access to these creations, carrying them into future adventures.
-        </p>
-
-        {/* ── Wallet ────────────────────────────────── */}
-        <h2 className={`${h.section} ${h.ruled}`}>How to Enter</h2>
-        <p className={styles.body}>
-          Connect a wallet to store your adventure progress on the blockchain. Your character, the deeds you have done,
-          and the choices you have made are permanently recorded — no one can take them from you.
-        </p>
-
-        <WalletGuide />
 
       </section>
       <PageVersionTag />

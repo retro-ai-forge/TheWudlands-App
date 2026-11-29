@@ -7,12 +7,20 @@ import styles from "./Header.module.css";
 import { useWallet } from "./WalletProvider";
 import { useHeaderVisibility } from "./HeaderVisibilityProvider";
 
+// Four links, one job each (strategy paper, "New site map"). `also` lists
+// other pages a link stands for, when they live outside its own address.
 const NAV = [
-  { label: "Play",       href: "/" },
-  { label: "Guide",      href: "/guide" },
-  { label: "The World",  href: "/theworld" },
-  { label: "Create",     href: "/create" },
+  { label: "Play",    href: "/",        also: [] },
+  { label: "Guide",   href: "/guide",   also: [] },
+  { label: "Create",  href: "/create",  also: [] },
+  { label: "Library", href: "/library", also: [] },
 ];
+
+function isActive(pathname: string | null, href: string, also: string[]): boolean {
+  if (!pathname) return false;
+  if (href === "/") return pathname === "/";
+  return [href, ...also].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
 
 function shortenAddress(address: string): string {
   if (!address || address.length < 6) return address;
@@ -152,9 +160,7 @@ export default function Header() {
     }
   };
 
-  const currentPage = NAV.find(({ href }) =>
-    href === "/" ? pathname === "/" : pathname?.startsWith(href)
-  );
+  const currentPage = NAV.find(({ href, also }) => isActive(pathname, href, also));
   const currentLabel = currentPage?.label ?? "The Wudlands";
 
   return (
@@ -169,13 +175,13 @@ export default function Header() {
 
       {/* Desktop nav — hidden below 1000px */}
       <nav ref={navRef} className={styles.nav}>
-        {NAV.map(({ label, href }) => {
-          const isActive = href === "/" ? pathname === "/" : (pathname ? pathname.startsWith(href) : false);
+        {NAV.map(({ label, href, also }) => {
+          const active = isActive(pathname, href, also);
           return (
             <Link
               key={href}
               href={href}
-              className={`${styles.link} ${isActive ? styles.linkActive : ""}`}
+              className={`${styles.link} ${active ? styles.linkActive : ""}`}
             >
               {label}
             </Link>
@@ -228,13 +234,13 @@ export default function Header() {
       {/* Mobile dropdown — full-width second row, hidden above 1000px */}
       {menuOpen && (
         <nav className={styles.mobileMenu}>
-          {NAV.map(({ label, href }) => {
-            const isActive = href === "/" ? pathname === "/" : (pathname ? pathname.startsWith(href) : false);
+          {NAV.map(({ label, href, also }) => {
+            const active = isActive(pathname, href, also);
             return (
               <Link
                 key={href}
                 href={href}
-                className={`${styles.mobileMenuLink} ${isActive ? styles.mobileMenuLinkActive : ""}`}
+                className={`${styles.mobileMenuLink} ${active ? styles.mobileMenuLinkActive : ""}`}
                 onClick={() => setMenuOpen(false)}
               >
                 {label}

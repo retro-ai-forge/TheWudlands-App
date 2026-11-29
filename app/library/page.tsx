@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PageVersionTag } from "../../main/PageVersionTag";
+import { PageVersionTag } from "../main/PageVersionTag";
 import h from "@/app/styles/headings.module.css";
-import storyGenres from "../../../backend/data/story-genres.json";
+import storyGenres from "../../backend/data/story-genres.json";
 
 // A story stays open for 7 days from its last submission. Resubmitting a story
 // refreshes submittedAt on the backend, which restarts this countdown. Once it
@@ -425,7 +425,7 @@ function RejectedList({ entries }: { entries: RejectedEntry[] }) {
   );
 }
 
-// The genre list; the tutorial links here (/create/review#story-tags).
+// The genre list; the tutorial links here (/library#story-tags).
 const STORY_TAGS_ANCHOR = "story-tags";
 
 function TagLegend() {
@@ -1244,8 +1244,9 @@ export default function ReviewStatus() {
     <div style={{ minHeight: "100vh", padding: "2rem 1rem", background: "#0a0a0a" }}>
       <section style={{ maxWidth: "800px", margin: "0 auto" }}>
         <h1 className={h.pageTitle}>
-          Submit Status
+          Library
         </h1>
+        <h2 className={h.section}>At the press</h2>
         <p style={{ fontFamily: mono, color: gold, fontSize: "0.85rem", marginBottom: "1.5rem" }}>
           Herein lie all tales submitted for judgement. Each is granted seven days&rsquo; grace — revise as you will, and the hourglass turns anew. When the last grain falls, the tale passes to the reviewers.
         </p>
@@ -1305,26 +1306,27 @@ export default function ReviewStatus() {
           const pending = rows.filter((r) => r.pending).sort(byRemaining);
           const listStyle: React.CSSProperties = { display: "flex", flexDirection: "column", gap: "0.9rem" };
           const sectionHeading = (title: string, first: boolean) => (
-            <h2
-              className={h.section}
+            <h3
+              className={h.sub}
               style={first ? { marginTop: 0 } : undefined}
             >
               {title}
-            </h2>
+            </h3>
           );
-          // Pending first: those are the ones the reviewers act on now.
+          // The press in its own order: newest in their days of grace first,
+          // then those before the reviewers (strategy paper, Library).
           return (
             <>
-              {pending.length > 0 && (
-                <>
-                  {sectionHeading("Before the Reviewers", true)}
-                  <div style={listStyle}>{pending.map(renderRow)}</div>
-                </>
-              )}
               {open.length > 0 && (
                 <>
-                  {sectionHeading("Days of Grace", pending.length === 0)}
+                  {sectionHeading("Days of Grace", true)}
                   <div style={listStyle}>{open.map(renderRow)}</div>
+                </>
+              )}
+              {pending.length > 0 && (
+                <>
+                  {sectionHeading("Before the Reviewers", open.length === 0)}
+                  <div style={listStyle}>{pending.map(renderRow)}</div>
                 </>
               )}
             </>

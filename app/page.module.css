@@ -941,6 +941,104 @@
   }
 }
 
+/* "Free to play. No wallet needed to start. I have a key" under the button. */
+.freeLine {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #a89968;
+  text-align: center;
+}
+
+.keyLink {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-left: 0.4rem;
+  cursor: pointer;
+  color: #c07a3a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.keyLink:hover {
+  color: #e6a55a;
+}
+
+/* "Don't like how it ends?" -> Create. */
+.writeCta {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #e6a55a;
+  border: 2px solid #7a6a3a;
+  border-radius: 999px;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.writeCta:hover {
+  border-color: #c07a3a;
+  color: #d4c9a8;
+}
+
+.keyLink:focus-visible,
+.writeCta:focus-visible {
+  outline: 2px solid #c07a3a;
+  outline-offset: 3px;
+}
+
+/* "Play on your phone": only on a computer with a mouse and a wide screen. */
+.phoneSection {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .phoneSection {
+    display: block;
+  }
+}
+
+.phoneBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1.5rem 1rem 1rem;
+  border: 1px solid #3a3020;
+  background: rgba(0, 0, 0, 0.4);
+  text-align: left;
+}
+
+/* A white frame keeps the code scannable on the dark page (dark on light). */
+.phoneQr {
+  display: block;
+  padding: 6px;
+  background: #ffffff;
+  border-radius: 4px;
+}
+
+.phoneText {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  color: #d4c9a8;
+}
+
+/* The last line above the last button. */
+.ledgerLine {
+  max-width: 32rem;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #a89968;
+  text-wrap: balance;
+}
+
 
 
 /* "<name> hasn't come back - lost in the dark." above the soul slots, after

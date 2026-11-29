@@ -1191,7 +1191,7 @@ export function SoulCreation({
               <h1 className={styles.headline}>Foundation</h1>
               <p className={styles.introText}>
                 Select the{" "}
-                <Link href="/characters" className={styles.inlineLink}>origins.</Link>
+                <Link href="/guide/origins" className={styles.inlineLink}>origins.</Link>
               </p>
               <div className={styles.nameRow}>
                 <input

@@ -7,6 +7,7 @@
  *   new     - a fresh key for a newcomer, Copy / Save as picture / Print, Enter
  *   enter   - type a key written down earlier
  *   show    - the account menu's "Show my key"
+ *   words   - "Move to a wallet": the key's 12 words, which a wallet imports
  *   signout - signing out of a key account removes the key from this device
  *   forget  - the account now has a wallet; offer to forget the old key here
  * The key is never put into a web address, a QR code, an email or a log.
@@ -14,11 +15,13 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { keyToWords, parseKey } from "@/app/lib/loginKey.mjs";
+import { NOVA_OPEN_WUDLANDS } from "@/app/lib/wallet";
 import styles from "./KeyPopup.module.css";
 
-export type KeyPopupView = "new" | "enter" | "show" | "signout" | "forget";
+export type KeyPopupView = "new" | "enter" | "show" | "words" | "signout" | "forget";
 
-const WALLET_GUIDE = "/guide#wallet-guide";
+const WALLET_GUIDE = "/guide/wallet";
 
 interface KeyPopupProps {
   view: KeyPopupView;
@@ -48,10 +51,25 @@ function KeyText({ value }: { value: string }) {
   );
 }
 
-function drawKeyCard(key: string, daysAway: number): string {
+/** The site's QR code (public/images/play-qr.png): the address only, never the key. */
+const QR_SRC = "/images/play-qr.png";
+
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+/** The saved key picture. The QR code under the text opens the site ("Scan to
+ *  come back"); without it (failed to load) the card is drawn without it. */
+async function drawKeyCard(key: string, daysAway: number): Promise<string> {
+  const qr = await loadImage(QR_SRC);
   const canvas = document.createElement("canvas");
   canvas.width = 1000;
-  canvas.height = 560;
+  canvas.height = qr ? 720 : 540;
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
   ctx.fillStyle = "#0a0a0a";
@@ -62,22 +80,36 @@ function drawKeyCard(key: string, daysAway: number): string {
   ctx.textAlign = "center";
   ctx.fillStyle = "#c07a3a";
   ctx.font = "bold 34px 'Courier New', Courier, monospace";
-  ctx.fillText("THE WUDLANDS", 500, 110);
+  ctx.fillText("THE WUDLANDS", 500, 100);
   ctx.fillStyle = "#d4c9a8";
   ctx.font = "26px 'Courier New', Courier, monospace";
-  ctx.fillText("Your key", 500, 165);
+  ctx.fillText("Your key", 500, 150);
   const parts = key.split("-");
   ctx.fillStyle = "#e6a55a";
   ctx.font = "bold 46px 'Courier New', Courier, monospace";
-  ctx.fillText(`${parts.slice(0, 4).join("-")}-`, 500, 260);
-  ctx.fillText(parts.slice(4).join("-"), 500, 325);
+  ctx.fillText(`${parts.slice(0, 4).join("-")}-`, 500, 240);
+  ctx.fillText(parts.slice(4).join("-"), 500, 305);
   ctx.fillStyle = "#d4c9a8";
   ctx.font = "24px 'Courier New', Courier, monospace";
-  ctx.fillText("Write it down. It is your way back in.", 500, 410);
+  ctx.fillText("Write it down. It is your way back in.", 500, 385);
   ctx.fillStyle = "#a89968";
   ctx.font = "20px 'Courier New', Courier, monospace";
-  ctx.fillText(`Key account: kept while you visit within ${daysAway} days.`, 500, 450);
-  ctx.fillText("thewudlands.eu", 500, 500);
+  ctx.fillText(`Key account: kept while you visit within ${daysAway} days.`, 500, 425);
+  if (qr) {
+    // A white frame: the code stays dark on light, whatever the picture's background.
+    const size = 170;
+    const x = 500 - size / 2;
+    const y = 460;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(x - 8, y - 8, size + 16, size + 16);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qr, x, y, size, size);
+    ctx.fillStyle = "#a89968";
+    ctx.font = "20px 'Courier New', Courier, monospace";
+    ctx.fillText("Scan to come back · thewudlands.eu", 500, 680);
+  } else {
+    ctx.fillText("thewudlands.eu", 500, 480);
+  }
   return canvas.toDataURL("image/png");
 }
 
@@ -100,8 +132,8 @@ function KeyActions({ value, daysAway }: { value: string; daysAway: number }) {
       window.getSelection()?.selectAllChildren(document.querySelector(`.${styles.key}`) as Node);
     }
   };
-  const savePicture = () => {
-    const url = drawKeyCard(value, daysAway);
+  const savePicture = async () => {
+    const url = await drawKeyCard(value, daysAway);
     if (!url) return;
     const link = document.createElement("a");
     link.href = url;
@@ -220,14 +252,38 @@ export default function KeyPopup({
             ) : (
               <p className={styles.line}>This device no longer keeps your key. Use the one you wrote down.</p>
             )}
-            <p className={styles.line}>
-              Key account: kept while you visit within {daysAway} days.{" "}
-              <a className={styles.link} href={WALLET_GUIDE} onClick={onClose}>Keep for good</a>
-            </p>
-            <button ref={mainButton} type="button" className={styles.secondary} onClick={onClose}>Close</button>
+            <p className={styles.line}>Key account: kept while you visit within {daysAway} days.</p>
+            <div className={styles.row}>
+              <button type="button" className={styles.secondary} onClick={() => setView("words")}>Move to a wallet</button>
+              <button ref={mainButton} type="button" className={styles.secondary} onClick={onClose}>Close</button>
+            </div>
             <p className={styles.links}>
               <button type="button" className={styles.link} onClick={() => setView("signout")}>Sign out</button>
             </p>
+          </>
+        )}
+
+        {view === "words" && (
+          <>
+            <h2 id={titleId} className={styles.title}>Move to a wallet</h2>
+            {savedKey ? (
+              <>
+                <p className={styles.line}>A wallet keeps your heroes for good. Import these 12 words into it:</p>
+                <ol className={styles.words}>
+                  {keyToWords(parseKey(savedKey)).split(" ").map((w, i) => <li key={i}>{w}</li>)}
+                </ol>
+                <p className={styles.error}>Anyone with these words holds your heroes. Type them only into your wallet app.</p>
+              </>
+            ) : (
+              <p className={styles.line}>
+                This device no longer keeps your key. Type the one you wrote down on the Keep your heroes page.
+              </p>
+            )}
+            <p className={styles.links}>
+              <a className={styles.link} href={NOVA_OPEN_WUDLANDS}>Open in Nova Wallet</a>
+              <a className={styles.link} href={WALLET_GUIDE} onClick={onClose}>How it works</a>
+            </p>
+            <button ref={mainButton} type="button" className={styles.secondary} onClick={() => setView("show")}>Back</button>
           </>
         )}
 
@@ -268,7 +324,10 @@ export default function KeyPopup({
             </p>
             <p>Write it down. It is your way back in.</p>
             <p>Key account: kept while you visit within {daysAway} days.</p>
-            <p>thewudlands.eu</p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- plain and eager: it must be
+                loaded before the print dialog, and print the code exactly as drawn */}
+            <img className={styles.printQr} src={QR_SRC} alt="" width={120} height={121} />
+            <p>Scan to come back · thewudlands.eu</p>
           </div>,
           document.body,
         )}

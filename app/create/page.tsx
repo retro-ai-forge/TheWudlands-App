@@ -98,8 +98,8 @@ export default function Create() {
           <Link href="/create/tutorial" className={styles.editorCta}>
             Tutorial
           </Link>
-          <Link href="/create/review" className={styles.editorCta}>
-            Submit Status
+          <Link href="/library" className={styles.editorCta}>
+            Library
           </Link>
         </div>
 
@@ -335,6 +335,9 @@ export default function Create() {
           </Link>
           <Link href="/create/tutorial" className={styles.editorCta}>
             Tutorial
+          </Link>
+          <Link href="/create/world" className={styles.editorCta}>
+            The World
           </Link>
         </div>
       </section>

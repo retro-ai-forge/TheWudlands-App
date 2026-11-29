@@ -194,16 +194,10 @@
   margin-bottom: 1.5rem;
 }
 
+/* Pictures fill the text column at every size (strategy paper: the 90% frame goes). */
 .imageFrame {
-  width: 90%;
-  margin: 2rem auto;
-}
-
-@media (max-width: 749px) {
-  .imageFrame {
-    width: 100%;
-    margin: 2rem 0;
-  }
+  width: 100%;
+  margin: 2rem 0;
 }
 
 .sectionImage {
@@ -219,16 +213,9 @@
 }
 
 .imageFrameClean {
-  width: 90%;
-  margin: 2rem auto 0.5rem auto;
+  width: 100%;
+  margin: 2rem 0 0.5rem 0;
   padding: 0;
-}
-
-@media (max-width: 749px) {
-  .imageFrameClean {
-    width: 100%;
-    margin: 2rem 0 0.5rem 0;
-  }
 }
 
 .sectionImageClean {

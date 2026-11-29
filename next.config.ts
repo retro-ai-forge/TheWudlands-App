@@ -3,6 +3,17 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   devIndicators: false,
+  // Pages moved by the website rework (strategy paper, "New site map"): old
+  // links and search results land on the new address. Permanent (308), so a
+  // #fragment such as #story-tags survives in the browser.
+  async redirects() {
+    return [
+      { source: "/create/review", destination: "/library", permanent: true },
+      { source: "/theworld", destination: "/guide", permanent: true },
+      { source: "/theworld/ancient", destination: "/create/world#ancient", permanent: true },
+      { source: "/characters", destination: "/guide/origins", permanent: true },
+    ];
+  },
   async rewrites() {
     const rewrites = [
       {
