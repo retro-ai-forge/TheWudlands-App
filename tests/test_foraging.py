@@ -147,6 +147,7 @@ async def db(mongodb_uri, monkeypatch):
     finally:
         for name in _COLLECTIONS:
             await db[name].delete_many({"address": ADDRESS})
+        await db.player_skies.delete_one({"_id": ADDRESS})
 
 
 async def _make(slot: int, *profs: str) -> str:

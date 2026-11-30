@@ -260,6 +260,55 @@ Foraging can move from today's foraging page into adventures, without moving its
 - **Characters age only on adventures, the hard way:** when a run starts, each member's `age_month` grows by the story's full weeks, also when it had fewer weeks left, and it never goes back, not even after `lastresort` (a start that fails changes nothing). `age_month` stays the age at creation (whole human-equivalent months, the same for every race); next to it the character counts the whole weeks lived on adventures, and its age is both together, a week being 12/52 of a month (stored in months, a 1-week adventure would round away). The race multiplier stays in the display (`app/lib/ageScaling.ts`, an elf about x8): an elf's shown age grows by the full weeks times its multiplier (a 4-week adventure: a human's shown age grows by 4 weeks, an elf's by about 33) and its lifespan is as many times longer, so nothing is multiplied when storing, and the displayed age is never stored.
 - **Shown in the character stats** as "Adventures: 17 weeks" (the weeks left), with a short popup: "Back to 52 weeks in 68 days. Each adventure uses its weeks; with any week left you can still start one of any length. Characters age only on adventures."
 
+### The sky of souls (decided 2026-12-03)
+
+**Built so far (2026-12-03):** the star file (`backend/data/sky.json`, read by `app/lib/sky.ts`, its rules in `tests/test_sky.py`) and the life stars (`backend/sky.py`, `GET /me/sky`), on one map (`app/main/welcome/SkyMap.tsx`) shown below a hero's stats and, for all heroes, in place of the soul slots; and the story stars (`sky.record`, `sky.free_star`; the last result, open figures, bright lines). Only an admin's test buttons call `record` so far (`SkyTest.tsx`, `/me/sky/test`, stories with ids `test-...`). Not built: `_finalize` calling it with the real results (it needs who died and the ending), the white star of a running story, giving a star back, a story's size and rays.
+
+A star map of the stories a player's heroes have lived. The same sky is shown twice: below a hero's stats with only that hero's results, and once for all heroes of the player. Points in brackets are assumptions, not decided.
+
+**One sky per player, the same for all of the player's heroes** (not one per hero, not one for all players). The figures are the same for everyone; which story lies on which star is each player's own:
+
+- **Two discs, eight regions.** Each region is a genre group of `story-genres.json`. Every disc has a circle in the centre and three curved regions ("bananas") around it. First disc: Uncharted in the centre, around it Roads & Ruins, Sea, Fire & Ice and Guile, Wits & Reward. Second disc: Crown & Song in the centre, around it Combat & Peril, Magic & the Uncanny and Heart & Blood. The centres hold fewer stars, so they are small groups.
+- **Figures are drawn by hand** and kept in one data file that ships with the page (a few KB): name, region, the star places in the order they are taken, the lines. A place is a longitude and a latitude, so a turning globe stays possible later without changing the data. The file only grows: a figure never loses a star or changes their order, because a story keeps its star in its figure.
+- **The first figure of every region is a birth sign:** Far-Sight Rune (Uncharted), Hearthfinder Sigil (Roads & Ruins), Legend Crest, drawn like a trident (Sea, Fire & Ice), Fortune's Thistle (Guile, Wits & Reward), Courtseer's Eye (Crown & Song), Grit Stitch Brand (Combat & Peril), Fatecoil Mark (Magic & the Uncanny), Glassvein Birthmark (Heart & Blood). The next ones come from the legends on the World page. A player's region opens its next figure when the last one is full; until then its stars are only loose stars.
+- **Rules a test checks on the file:** no line crosses another figure's line; every star after the first touches an earlier one of its figure; a star keeps its distance from other stars (it must be big enough to tap on a phone) and from lines it doesn't belong to. A star may lie a little inside a neighbouring region and still belongs to its own, so figures interlock like a puzzle.
+- **Like a real sky:** uneven steps, closed loops, small and long figures, one that winds around the centre. The first star of both centre figures is large and close to the centre, not on it. The draft has 22 figures and 148 places, measured against the real constellations, which is enough to start with (per player, not for all stories together). When more are needed, new figures are added and older ones may be drawn smaller as a whole: the stories stay on their stars, only the drawing changes. The limit is a phone, where two stars must stay far enough apart to tap; beyond that the sky needs a zoom.
+
+**A story's star:**
+
+- **It is given when a hero of the player first starts the story,** and the story keeps it for all the player's heroes. [The region is that of its first listed genre; with that region full, the next genre's, then any.]
+- **Always next to a lit star:** in the region's open figure it takes a free star that has a line to one already taken [one of them at random, so every player's figures grow their own way]. Only the first story of a figure takes the figure's first star. So what is lit is always connected. A test starts stories in random orders and checks it.
+- **Stored as the figure and the number of the star in it,** never as a position, in `player_skies`, as a write conditional on that star still being free (two heroes may start stories at the same moment). A start that fails or a run that ends with `lastresort` gives the star back, unless the story already had a result. [A gap left between lit stars that way is filled first.]
+- **Its values shape its look, not its place:** more scenes make it bigger, a larger party gives it more rays.
+
+**Its colour always shows the last result,** whatever came before:
+
+| Colour | Last run |
+|---|---|
+| white, pulsing | a hero is there now |
+| gold | `success`, and nobody died |
+| silver | came back alive without a success (a failure, running away) |
+| red, the most fatal look | a hero died there, also when the rest of the party succeeded |
+| grey | nobody from the last run is left (all deleted) |
+| faint | on a hero's own sky: only other heroes have lived it |
+
+- **All heroes or one:** the sky of all heroes shows the last run by any of them. A hero's own sky shows that hero's last run, so a survivor has gold where the player's sky is red. The player's sky is always connected, a single hero's own stars may have gaps, which the faint stars of the other heroes fill. A dead hero can't play again, so their star stays red.
+- **`lastresort` changes nothing.** A `fallen` run is red.
+- **Lines** get bright when both their stories have been lived, whatever the colour, so a figure is never lost again. A figure shines gold while all its stars are gold, which can be lost.
+- **Birth signs of living heroes glow** from the first day, so a new player's sky isn't empty.
+- **Every hero has a life star** (built), separate from the stories' stars and not part of a figure, at a fixed spot near their birth sign (`lifePlaces` in `sky.json`, 10 per sign, as many as there are soul slots): silver while the hero lives, gold while a story's last run was a success for them, red when dead, however the hero died. It stays for good: once the hero is deleted it is a small grey one that tells the name when tapped. When a sign has no free spot, several share one, the living last. The longest gone are forgotten beyond 60 deleted heroes.
+- **The sky rests.** Life stars are dim and nameless; every 8 seconds one hero's star wakes with their sign and name, and one region's name, and fades again. A tap wakes something at once: a hero, a figure with its name, or a region.
+- **The sky of all heroes** takes the place of the soul slots on their screen, with a switch between the two: first after a new login (when there is a hero), the soul slots first when a player comes back to a session that still runs (`takeNewLogin` in `app/lib/signIn.ts`). A tap on a hero's star there opens the hero. [Built like this from the user's wish of 2026-12-03.]
+- **Names:** lived stories show their name where there is room, a tap shows who was there and how it ended for each. The region names fade in faintly one at a time, also on a tap; with reduced motion they stay faintly visible.
+
+**What is stored:** one document per player, `player_skies`: per story its star, the last run (session id, when it ended, result, members) and each hero's own last result, plus every hero's life star: birth sign and place, and once deleted the name and when (the part that is built; `_id` is the address, so no index is needed).
+
+- **Written when a run ends,** in `_finalize`, only if the run ended later than the one stored (`record`'s `at`), so a repeated or late `_finalize` never overwrites a newer result. It needs to know who died in the run, so the red star comes with death in adventures (see "When characters die"), and success or failure with the ending records.
+- **A memory, not a history:** nothing reads it to decide anything. Deleting a character still wipes its endings, story history and Legend; `delete_character` only adds the name here, in its transaction (`sky.remember`). Nothing is rebuilt from `adventure_log`. `docs/STORY-RULES.md` "Endings" gets a sentence on it when it is built.
+- **Only the player sees it** (`GET /me/sky`). Key accounts that are cleaned up lose it too (`delete_abandoned_key_account`).
+
+**Later:** a follow-up story takes a free star next to the story it continues, with a thicker line; a long saga may get a figure of its own. A sky for all players together ("the sky of the Wudlands") can be added without changing this one: the same figures, each story's star given at Approve next to one already taken, its size and colour from how many heroes lived it and died in it (three counters per story, no names), and a way from a star in the player's sky to the same story there. Not decided.
+
 ### Test runs (decided 2026-11-21)
 
 - **Started from Submit:** there is no separate test copy. Testing plays the submitted copy; each resubmit restarts the 7 days, as today, and once the 7 days are over the story stays locked for the reviewers, with no time limit. A submission waiting there can still be test-played.
@@ -365,6 +414,7 @@ The Cloud Run step times include the network from the laptop and may include bui
 | Story memory | The size limit per story |
 | Foraging in a story | Which raw materials a scene's environment offers (a table from environment to raw families), and whether a party forages together (each member from its own soul-slot pool) |
 | Spells in the settings panel | Which spells, who may speak them (Soul attributes, professions), what they cost, when they count (from the next scene, like the other settings, or at once), and how a story can react to one |
+| The sky of souls | Whether a hero who dies and is turned in the same run counts as died (recommended: yes, the star is red); the colour of an `abandoned` run (recommended: silver) |
 | Several wallets in one adventure | Later: for now one wallet plays all characters of an adventure. Then it needs invitations, access for every member, a rule for who pays (and who picks a new lead when the lead falls), and polling; recommended: the lead chooses for the group |
 | Beta testers | None, or a list of wallets per story with effect-free test runs |
 
@@ -377,3 +427,4 @@ The Cloud Run step times include the network from the laptop and may include bui
 5. Skill checks, `<<pick_member>>`, consequence tags (injuries) and fights in Python, with their story commands and editor placeholders; fights as stack frames.
 6. Side stories as stack frames.
 7. Scene timers, leaving an adventure with the field camp open and story memory; then foraging in adventures and the travel adventure.
+8. The sky of souls: ~~the star file with its test and the sky with the birth signs~~ (2026-12-03); stars come with players starting adventures (step 4), gold and silver with the ending records, red with death in adventures.

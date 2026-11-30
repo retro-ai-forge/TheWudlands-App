@@ -5,6 +5,8 @@ import { getDisplayedAge } from "@/app/lib/ageScaling";
 import { Fragment, useEffect, useState } from "react";
 import { formatRemainingCompactLong, useCraftCountdown } from "../craftTimer";
 import type { SlotCharacterSummary } from "../types";
+import { SkyMap } from "../SkyMap";
+import { SkyTest } from "./SkyTest";
 import { IdList } from "./VaultTab";
 import type { BlueprintTierInfo, RawPlayerData } from "./VaultTab";
 import { getBlueprintCatalog } from "./catalogCache";
@@ -107,6 +109,8 @@ export function StatsTab({
 
   const [blueprintTierInfo, setBlueprintTierInfo] = useState<BlueprintTierInfo>({});
   const [blueprintsOpen, setBlueprintsOpen] = useState(false);
+  // Reads the star map again after a test outcome.
+  const [skyVersion, setSkyVersion] = useState(0);
 
   useEffect(() => {
     getBlueprintCatalog().then(setBlueprintTierInfo).catch(() => setBlueprintTierInfo({}));
@@ -535,6 +539,12 @@ export function StatsTab({
         </div>
 
       </div>
+
+      <SkyMap
+        hero={{ id: character.id, birthsign: character.birthsign, alive: !character.vitalStatus.includes("dead") }}
+        version={skyVersion}
+      />
+      <SkyTest characterId={character.id} onChange={() => setSkyVersion((v) => v + 1)} />
 
       {xpOverlay && (
         <>

@@ -196,7 +196,7 @@ The editor's Test refuses to start while the list has problems and says which. A
 <<set $meta_genres to ["adventure", "survival"]>>
 ```
 
-`$meta_endings` lists your story's endings (see "Endings"). `$meta_genres` lists 1 to 5 genres from the list on the Submit Status page (`backend/data/story-genres.json`), such as `adventure`, `horror` or `other`, each once; players find your story by them.
+`$meta_endings` lists your story's endings (see "Endings"). `$meta_genres` lists 1 to 5 genres from the "Story Tags" list at the end of the Library (`backend/data/story-genres.json`), such as `adventure`, `horror` or `other`, each once; players find your story by them.
 
 `$meta_allowRunAway` is always `true` in `StoryInit`: every adventure starts with the Run away button offered. A scene may switch it off with `<<set $meta_allowRunAway to false>>` (an ambush, a locked cell) and on again with `true`.
 
@@ -431,7 +431,7 @@ The platform insets the text 20px from both edges, and pictures span the full wi
 ## Special scenes
 
 - `StoryInit`, `Retreat` and `LastResort` are the only special scenes (see the submission rules for Retreat and LastResort), plus `TestCharacters`, the test party, which is stored apart from the scenes on submit (see "Test characters").
-- `StoryInit` only sets up values: `<<set>>`, `<<if>>` and `<<switch>>`, and at most one picture, the story's cover in the story list, like `[img[cover.webp]]`. The cover is optional; a story without one gets the platform's own.
+- `StoryInit` only sets up values: `<<set>>`, `<<if>>` and `<<switch>>`, and at most one picture, the story's cover in the story list, like `[img[cover.webp]]`. The cover is optional; a story without one gets the platform's own, with its title and `[placeholder]` on it. Paint the title on your cover: the Library shows the picture alone, with only the time left at the top and your short wallet address at the bottom, both in the middle. Everything else is on the back. Upright pictures (3:4 or 2:3) fit best; keep the title out of the top and bottom 100 px of a 600 px wide picture.
 - Refused: scenes tagged `script` or `stylesheet`, in any letter case. SugarCube plays such a scene as an ordinary scene in a Twine 2 story, so whatever is hidden in it - code in a link's text that would pass as CSS - runs; JavaScript goes in the Story JavaScript, styles in the Story Stylesheet. Also media scenes (`Twine.image`, `Twine.audio`, `Twine.video`, `Twine.vtt`).
 - The story waits for: `PassageReady`, `PassageDone`, `PassageHeader`, `PassageFooter`, `StoryInterface`, `StoryCaption`, `StoryMenu`, `StoryBanner`, `StorySubtitle`, `StoryAuthor`, `StoryShare`, `StoryDisplayTitle`, and scenes tagged `widget` or `init`.
 - The Story JavaScript may hold JavaScript, but then the story waits until there are rules for JavaScript; SugarCube's system names are refused there too. The platform adds what it needs, such as `<<area>>`, itself.

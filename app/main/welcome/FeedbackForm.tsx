@@ -64,7 +64,7 @@ export function FeedbackForm() {
             placeholder="Share your feedback, suggestions, bug reports, or reviews here..."
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
-            rows={5}
+            rows={10}
             disabled={status === "sending"}
           />
 

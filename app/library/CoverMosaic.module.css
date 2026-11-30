@@ -1,0 +1,349 @@
+/* The Library's covers (CoverMosaic.tsx): a mosaic whose covers fly to the
+   middle of the screen and turn to their details. Coming soon, On the shelf,
+   Days of Grace and Before the Reviewers all use it. */
+
+/* Columns side by side, covers stacked in each: no gaps anywhere. The columns
+   stretch to the longest; a filler tile takes up what's left in each. */
+.mosaic {
+  display: flex;
+  align-items: stretch;
+}
+
+.column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* One cover: the button keeps the cover's own proportions. */
+.tile {
+  flex: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: opacity 0.3s;
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--c-accent-hi);
+  outline-offset: -3px;
+  z-index: 1;
+}
+
+/* The cover that is open in the middle of the screen. */
+.tileOpen {
+  opacity: 0.35;
+}
+
+.coverImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The opened cover: fixed in the middle of the screen, above the page and the
+   header, while the page scrolls under it. It flies in from its place in the
+   mosaic (--from-x/-y/-scale, set by OpenCard) and turns to its back. */
+.openCard {
+  /* Centred with margins (not translate(-50%): a half-pixel shift blurs text);
+     a card as tall as the screen starts at its top. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  z-index: 900;
+  cursor: pointer;
+  perspective: 2000px;
+}
+
+/* The card is the cover's height, or taller when its back needs the room (at
+   most the screen's height; past that the back scrolls). The front keeps the
+   cover's own shape at the top of it, and the card grows out of the middle of
+   that: so the turn starts exactly on the cover in the mosaic. */
+.inner {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  transform-origin: 50% calc(var(--card-h) / 2);
+  animation: openTurn 0.7s ease both;
+}
+
+@keyframes openTurn {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale)) rotateY(0deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+/* After the turn: flat, only the back (see OpenCard). */
+.settled {
+  animation: none;
+  transform: none;
+  transform-style: flat;
+}
+
+.settled .front {
+  display: none;
+}
+
+.settled .back {
+  transform: none;
+}
+
+.front,
+.back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.front {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--card-h);
+  overflow: hidden;
+}
+
+/* The back of the opened card: the details, like a submitted story's card. */
+.back {
+  position: relative;
+  min-height: var(--card-h);
+  /* Over the header too (the card sits above it), up to the screen's full height. */
+  max-height: 100vh;
+  max-height: 100dvh;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  /* The cover itself, darkened, behind the words (set by OpenCard). */
+  background-color: var(--c-panel);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--c-line);
+  /* It takes the focus when the card opens, so the keyboard is in it. */
+  outline: none;
+  /* A shadow on the face, not a filter on the card: a filter redraws it all as
+     one picture, which blurred the text. */
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+}
+
+/* For the keyboard and screen readers; everyone else taps the card. */
+.close {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+.close:focus-visible {
+  position: static;
+  align-self: flex-end;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  clip-path: none;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--c-accent-hi);
+  background: var(--c-bg);
+  border: 1px solid var(--c-accent);
+  cursor: pointer;
+}
+
+.backTitle {
+  font-weight: bold;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--c-accent-hi);
+  text-shadow: var(--glow);
+}
+
+.backAuthor {
+  font-size: 0.85rem;
+  color: var(--c-text-2);
+}
+
+/* The author's wallet, on one line with its name. */
+.wallet {
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: var(--c-text);
+}
+
+/* The weeks tube and the party bubbles. */
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  align-items: center;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.7rem;
+  font-size: 0.8rem;
+  color: var(--c-text);
+}
+
+.factName {
+  color: var(--c-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.genre {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  color: var(--c-text);
+  background: rgba(var(--c-bg-rgb), 0.6);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-box);
+}
+
+.genreIcon {
+  width: 28px;
+  height: 28px;
+}
+
+.text {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--c-text);
+  /* A writer's own line breaks. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The cover again, the back's full width, at the top of the back. With it the
+   back is taller than most screens: it scrolls inside the card. */
+.backCover {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--c-line);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.backStamp {
+  margin-top: auto;
+  padding-top: 0.3rem;
+  font-size: 0.65rem;
+  font-weight: bold;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+/* Small phones: a little tighter, so the longest blurbs fit without scrolling. */
+@media (max-width: 400px) {
+  .back {
+    gap: 0.55rem;
+    padding: 0.5rem;
+  }
+
+  .text {
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner {
+    animation: none;
+  }
+}
+
+/* "Your story here?": fills a column to the longest one. */
+.filler {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.75rem;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 10px, rgba(var(--c-accent-rgb), 0.05) 10px 20px),
+    var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  text-align: center;
+}
+
+.fillerText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fillerTitle {
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-accent-hi);
+  text-shadow: var(--glow);
+}
+
+.fillerLink {
+  font-size: 0.85rem;
+  /* The arrow never drops to a line of its own. */
+  white-space: nowrap;
+  color: var(--c-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Bold in every font: not all have a heavier arrow. */
+.fillerArrow {
+  font-weight: bold;
+  -webkit-text-stroke: 0.07em currentColor;
+}
+
+/* On a narrow tile, or with the reader's text set larger, the line shrinks to fit. */
+@supports (width: 1cqw) {
+  .filler { container-type: inline-size; }
+  .fillerLink { font-size: min(0.85rem, 9cqw); }
+}
+
+.fillerLink:hover,
+.fillerLink:focus-visible {
+  color: var(--c-accent-hi);
+}

@@ -1,0 +1,23 @@
+/* The large first letter of an opening paragraph (class from
+   app/lib/initialFont.ts, IM Fell English). Sized in em of its paragraph, so
+   it grows with the text it opens: two lines tall on a phone, three on a
+   computer. Upright and floated beside the first lines, so it never runs into
+   the text. */
+.initial::first-letter {
+  float: left;
+  font-family: var(--font-initial), serif;
+  font-size: 3.8em;
+  line-height: 0.8;
+  margin: 0.08em 0.1em 0 0;
+  /* A deeper amber than the text with a soft, wide glow: the letter frames
+     the paragraph instead of shining over it. */
+  color: var(--c-accent-lo);
+  text-shadow: 0 0 8px rgba(var(--c-accent-rgb), 0.35);
+}
+
+@media (min-width: 900px) {
+  .initial::first-letter {
+    font-size: 6.2em;
+    margin-top: 0.04em;
+  }
+}

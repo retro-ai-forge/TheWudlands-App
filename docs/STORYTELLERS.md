@@ -76,23 +76,25 @@ The four numbers are `x y width height` as fractions (0–1) of the image, and t
 
 ## Story Tags
 
-Tag your passages in Twine to tell players what kind of experience your adventure offers. When you submit, the platform gathers every distinct tag across your passages and shows them on the review queue. (Engine tags — `stylesheet` and `script` — are ignored.)
+Your story's genres tell players what kind of tale awaits. List 1 to 5 of them in `StoryInit`, each once, such as `<<set $meta_genres to ["adventure", "mystery"]>>`. Only the genres below count; any other word is refused when you submit. Twine's own story and scene tags aren't read, so use them as you like for sorting your library.
 
-Each curated tag has its own illustrated icon (`/icons/tag-<name>.png`) and sits in a colour-themed category, so a story's tags read as a palette. Keep tags short and clear; a story can carry several. They are grouped below by theme (the review queue shows the same grouping in its tag legend).
+Each genre has its own icon (`/icons/tag-<name>.png`), shown on the back of your story's cover. The Library lists every genre with what it stands for, in the same groups as here:
 
-**Combat & Peril** (red) — `gore` (blood splatter), `combat` (crossed swords), `beast` (beast skull), `lycan` (werewolf), `evil` (demon mask), `undead` (skull)
+**Combat & Peril** — `gore` (blood splatter), `combat` (crossed swords), `beast` (beast skull), `lycan` (werewolf), `evil` (demon mask), `undead` (skull)
 
-**Magic & the Uncanny** (violet) — `magic` (rune sigil), `fate` (dice), `oracle` (crystal ball), `horror` (specter), `omen` (raven), `mystery` (magnifying glass)
+**Magic & the Uncanny** — `magic` (rune sigil), `fate` (dice), `oracle` (crystal ball), `horror` (specter), `omen` (raven), `mystery` (magnifying glass)
 
-**Guile, Wits & Reward** (teal) — `treasure` (gems), `puzzle` (lock & key), `trickster` (joker card), `armor` (breastplate), `stealth` (hooded dagger)
+**Guile, Wits & Reward** — `treasure` (gems), `puzzle` (lock & key), `trickster` (joker card), `armor` (breastplate), `stealth` (hooded dagger)
 
-**Journey & Setting** (green) — `adventure` (compass), `travel` (backpack), `survival` (tent & campfire), `dungeon` (torch), `relic` (ancient urn), `sea` (wave & ship), `mountain` (peak), `cave` (cave mouth), `island` (palm isle), `fire` (flame), `ice` (ice crystal)
+**Roads & Ruins** — `adventure` (compass), `travel` (backpack), `survival` (tent), `dungeon` (torch), `cave` (cave mouth), `relic` (ancient urn)
 
-**Tone** (gold + pink) — `comedy` (comedy mask), `court` (crown), `bard` (lute), `tragedy` (tragedy mask), `romance` (heart), `love` (two hearts), `erotic` (three hearts, adult), `vampire` (fangs)
+**Sea, Fire & Ice** — `sea` (wave & ship), `island` (palm isle), `mountain` (peak), `fire` (flame), `ice` (ice crystal)
 
-**Free** (silver) — `other` (spark): any theme you wish that no other tag captures.
+**Crown & Song** — `court` (crown), `bard` (lute), `comedy` (comedy mask), `tragedy` (tragedy mask)
 
-You can use **any** tag you like — tags outside this list still appear on the queue, just in a plain, dull colour. Tag names are matched case-insensitively.
+**Heart & Blood** — `romance` (heart), `love` (two hearts), `erotic` (three hearts, adult), `vampire` (fangs)
+
+**Uncharted** — `other` (star): a theme no other genre captures
 
 ## Submission
 

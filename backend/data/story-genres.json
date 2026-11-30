@@ -1,5 +1,5 @@
 {
-  "_comment": "Story genres: the curated story tags. A submitted story needs at least one of them (backend/story_genres.py); authors may add any other words too, which the story list shows under 'other'. The review page draws them with these colours and the icons in public/icons/tag-<id>.png.",
+  "_comment": "Story genres: the curated list. A story names 1 to 5 of them in its $meta_genres (checked by backend/story_rules.py, no other words). The Library shows them in these groups (app/library/GenreList.tsx) with the icons in public/icons/tag-<id>.png; the ids are written in stories, so only the groups may change. The colours aren't drawn at the moment.",
   "categories": [
     {
       "title": "Combat & Peril",
@@ -102,7 +102,7 @@
       ]
     },
     {
-      "title": "Journey & Setting",
+      "title": "Roads & Ruins",
       "genres": [
         {
           "id": "adventure",
@@ -125,29 +125,34 @@
           "desc": "Torch-lit crawls through crypts, caverns and the dark below."
         },
         {
+          "id": "cave",
+          "color": "#3c6346",
+          "desc": "Caverns and tunnels — tight, dark spaces beneath the world."
+        },
+        {
           "id": "relic",
           "color": "#5a8a5e",
           "desc": "Ancient artefacts — lost relics of power and the ruins that hide them."
-        },
+        }
+      ]
+    },
+    {
+      "title": "Sea, Fire & Ice",
+      "genres": [
         {
           "id": "sea",
           "color": "#3f9e7c",
           "desc": "Oceans, rivers and voyages — waves, ships and what swims beneath."
         },
         {
-          "id": "mountain",
-          "color": "#6f8c6f",
-          "desc": "Peaks, cliffs and high passes — thin air and long, hard climbs."
-        },
-        {
-          "id": "cave",
-          "color": "#3c6346",
-          "desc": "Caverns and tunnels — tight, dark spaces beneath the world."
-        },
-        {
           "id": "island",
           "color": "#46b56e",
           "desc": "Tropics, jungles and far shores — palm, sand and distant isles."
+        },
+        {
+          "id": "mountain",
+          "color": "#6f8c6f",
+          "desc": "Peaks, cliffs and high passes — thin air and long, hard climbs."
         },
         {
           "id": "fire",
@@ -162,13 +167,8 @@
       ]
     },
     {
-      "title": "Tone",
+      "title": "Crown & Song",
       "genres": [
-        {
-          "id": "comedy",
-          "color": "#d8b23a",
-          "desc": "Humour, wit and absurdity — a tale told with a grin."
-        },
         {
           "id": "court",
           "color": "#c6a23a",
@@ -180,10 +180,20 @@
           "desc": "Song and story — minstrels, legends and a tale well told."
         },
         {
+          "id": "comedy",
+          "color": "#d8b23a",
+          "desc": "Humour, wit and absurdity — a tale told with a grin."
+        },
+        {
           "id": "tragedy",
           "color": "#9c8a5e",
           "desc": "Loss, doom and sorrow; endings that are meant to hurt."
-        },
+        }
+      ]
+    },
+    {
+      "title": "Heart & Blood",
+      "genres": [
         {
           "id": "romance",
           "color": "#f179b2",
@@ -207,7 +217,7 @@
       ]
     },
     {
-      "title": "Free",
+      "title": "Uncharted",
       "genres": [
         {
           "id": "other",

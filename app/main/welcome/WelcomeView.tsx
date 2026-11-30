@@ -1,14 +1,25 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState } from "react";
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import styles from "../../page.module.css";
 import h from "@/app/styles/headings.module.css";
+import { takeNewLogin } from "@/app/lib/signIn";
 import { FeedbackForm } from "./FeedbackForm";
+import { SkyMap } from "./SkyMap";
 import { SoulCreation } from "./soul-creation/SoulCreation";
 import { CharacterPreview, type TabKey } from "./character-preview/CharacterPreview";
 import type { SlotCharacterSummary, SlotCharacterPreview } from "./types";
+
+/** The latest update, as a small note above the soul slots: change both with the next one. */
+const NEWS = { date: "2026-12-03", text: "star map added" };
+
+/** "Today" on the day itself, then its date. */
+function newsDay(): string {
+  const day = new Date(`${NEWS.date}T12:00:00`);
+  if (day.toDateString() === new Date().toDateString()) return "Today";
+  return day.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+}
 
 /** Milliseconds until an ISO time plus a second's grace (so the server's
  * clock has passed it too), or null if it's already past or too far off
@@ -79,6 +90,11 @@ export function WelcomeView() {
   const [previews, setPreviews] = useState<SlotCharacterPreview[] | null>(null);
   // True while fetching a full character doc after a grid click.
   const [loadingCharacter, setLoadingCharacter] = useState(false);
+  // The soul slots or the star map of all heroes; null until the roster is here.
+  const [showing, setShowing] = useState<"slots" | "sky" | null>(null);
+  // The grid loads when it is first shown and then stays, hidden behind the map:
+  // its look-ups (balances, NFTs) and its unlock animation shouldn't run again.
+  const [slotsShown, setSlotsShown] = useState(false);
   // The player's own shared resource vault (pooled across all characters in
   // previous versions) is now per-character. These states are kept for the
   // SoulCreation wizard which doesn't have a character context yet; vault
@@ -117,6 +133,18 @@ export function WelcomeView() {
   useEffect(() => {
     refreshPreviews();
   }, []);
+
+  const showView = (view: "slots" | "sky") => {
+    setShowing(view);
+    if (view === "slots") setSlotsShown(true);
+  };
+
+  // Right after a login the star map comes first, if there is a hero in it. A
+  // player who comes back to a session that still runs sees the soul slots.
+  useLayoutEffect(() => {
+    if (previews === null || showing !== null) return;
+    showView(takeNewLogin() && previews.length > 0 ? "sky" : "slots");
+  }, [previews, showing]);
 
   // Back on the soul slots (or into a character, or the creation wizard):
   // start at the top, not where the previous screen was scrolled to.
@@ -257,21 +285,11 @@ export function WelcomeView() {
 
   return (
     <>
-      <div className={styles.welcomeBody}>
-        <h1 className={h.hero}>Welcome to The Wudlands</h1>
-        <p className={styles.welcomeMessage}>
-          This is the <strong>beta</strong> version of
-          The Wudlands. Character creation and crafting is life. Check our{" "}
-          <Link href="/dev-section#roadmap" className={styles.welcomeLink}>roadmap</Link>{" "}
-          in the dev-section to see what&apos;s planned.
-        </p>
+      <h1 className={h.visuallyHidden}>The Wudlands</h1>
+      <p className={styles.news}>
+        <strong>{newsDay()}:</strong> {NEWS.text}
+      </p>
 
-      </div>
-
-      {/* Outside .welcomeBody deliberately - that wrapper caps at 34rem for
-          prose readability, which would squeeze the grid down to the same
-          narrow column instead of letting it use the full 900px the page
-          now allows. */}
       {lostNotice && (
         <div className={styles.lostNotice} role="status">
           <span>{lostNotice} hasn&apos;t come back &ndash; lost in the dark.</span>
@@ -285,32 +303,26 @@ export function WelcomeView() {
           </button>
         </div>
       )}
-      {(previews === null || loadingCharacter) && <SoulSlotGridSkeleton />}
-      {previews !== null && !loadingCharacter && (
-        <SoulSlotGrid
-          characters={previews}
-          onCreate={(slotNumber) => setCreatingSlot(slotNumber)}
-          onViewCharacter={openCharacter}
-        />
-      )}
-
-      <div className={styles.welcomeBody}>
-        <br/>
-        <p className={styles.welcomeMessage}>
-          We&apos;d love your feedback and ideas!
-          Submit them in the template below, or clone the repository
-          to contribute. For FAQ and release notes please join Telegram.
-        </p>
-        <br/>
-        <p className={styles.welcomeMessage}>
-          Nova wallet, Polkadot.js, Metamask, Talisman, and SubWallet extension have been tested. If you have any issues with wallet connection, please let us know.
-        </p>
-        <br/>
-        <p className={styles.welcomeMessage}>
-          No coins or assets can be spend before alpha version.
-        </p>
-
+      <div className={styles.viewSwap} role="group" aria-label="Show">
+        <button type="button" aria-pressed={showing !== "sky"} onClick={() => showView("slots")}>Soul slots</button>
+        <button type="button" aria-pressed={showing === "sky"} onClick={() => showView("sky")}>Star map</button>
       </div>
+      {showing === "sky" && (
+        <div className={styles.characterMatrix} aria-busy={loadingCharacter}>
+          <h2 className={`${h.hero} ${h.heroSmall}`}>Star Map</h2>
+          <SkyMap onOpen={openCharacter} />
+        </div>
+      )}
+      {showing !== "sky" && (previews === null || loadingCharacter) && <SoulSlotGridSkeleton />}
+      {previews !== null && slotsShown && !loadingCharacter && (
+        <div className={styles.slotsView} hidden={showing !== "slots"}>
+          <SoulSlotGrid
+            characters={previews}
+            onCreate={(slotNumber) => setCreatingSlot(slotNumber)}
+            onViewCharacter={openCharacter}
+          />
+        </div>
+      )}
 
       <FeedbackForm />
     </>

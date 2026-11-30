@@ -4,8 +4,9 @@
    .soulSlotsHeading's inline icon), never for size/colour/spacing.
 
    Levels: .hero (big welcome headline) > .pageTitle (one per page, <h1>) >
-   .section (<h2>) > .sub (<h3>). Modifiers: .heroSmall, .ruled (underline
-   for long text pages), .center, .muted (gold instead of orange).
+   .section (<h2>) > .sub (<h3>). Modifiers: .heroSmall, .opening (a section
+   that opens its page: larger on a wide screen), .ruled (underline for long
+   text pages), .center, .muted (gold instead of orange).
    The font comes from body (globals.css). */
 
 .hero,
@@ -42,6 +43,15 @@
   letter-spacing: 0.18em;
   margin-top: 2.5rem;
   margin-bottom: 1.25rem;
+}
+
+/* Beside a picture and larger text, a section's 1rem would be the smaller of the
+   two: it grows from 20px at 900px to 28px at 1280px. */
+@media (min-width: 900px) {
+  .opening {
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    letter-spacing: 0.16em;
+  }
 }
 
 .sub {

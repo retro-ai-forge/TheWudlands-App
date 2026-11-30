@@ -115,6 +115,7 @@ _PLAYER_COLLECTIONS = (
 async def _purge(db) -> None:
     for name in _PLAYER_COLLECTIONS:
         await db[name].delete_many({"address": ADDRESS})
+    await db.player_skies.delete_one({"_id": ADDRESS})
     await db.twine_review.delete_many({"address": AUTHOR})
     await db.twine_live.delete_many({"address": AUTHOR})
     await db.story_snapshots.delete_many({"storyAuthor": AUTHOR})

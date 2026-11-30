@@ -265,7 +265,7 @@ export default function KeyPopup({
               <button ref={mainButton} type="button" className={styles.secondary} onClick={onClose}>Close</button>
             </div>
             <p className={styles.links}>
-              <button type="button" className={styles.link} onClick={() => setView("signout")}>Sign out</button>
+              <button type="button" className={styles.link} onClick={() => setView("signout")}>Log out</button>
             </p>
           </>
         )}
@@ -308,14 +308,14 @@ export default function KeyPopup({
 
         {view === "signout" && (
           <>
-            <h2 id={titleId} className={styles.title}>Sign out?</h2>
+            <h2 id={titleId} className={styles.title}>Log out?</h2>
             <p className={styles.line}>
               This removes the key from this device. To come back, you need the key you wrote down.
             </p>
             {savedKey && <KeyText value={savedKey} />}
             <div className={styles.row}>
               <button ref={mainButton} type="button" className={styles.secondary} onClick={() => setView("show")}>Cancel</button>
-              <button type="button" className={styles.danger} disabled={busy} onClick={onSignOut}>Sign out</button>
+              <button type="button" className={styles.danger} disabled={busy} onClick={onSignOut}>Log out</button>
             </div>
           </>
         )}

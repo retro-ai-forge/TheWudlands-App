@@ -12,6 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Literal, Optional
+import hashlib
 import os
 import secrets
 import time
@@ -30,7 +31,7 @@ from backend.active_players import (
 )
 from backend.character import AttributeStats, Character, PortraitArea, ProfStats
 from backend.db import get_database, run_in_transaction
-from backend import adventures, character_creation, character_names, food, foraging, key_accounts, market, story_genres
+from backend import adventures, character_creation, character_names, food, foraging, key_accounts, market, sky, story_genres
 from backend.players import (
     _RECIPES_BY_FAMILY,
     _is_tracked_item,
@@ -919,6 +920,51 @@ async def get_my_character_full(character_id: str, address: str = Depends(get_cu
     if ((char.get("foraging") or {}).get("activeForage") or {}).get("lost"):
         raise HTTPException(status_code=423, detail=f"{char.get('firstName') or 'This character'} is lost")
     return char
+
+
+@player_router.get("/me/sky")
+async def get_my_sky(address: str = Depends(get_current_address)):
+    """The sky of souls: every hero's life star, the deleted ones too, and the story stars."""
+    return await sky.get_sky(address)
+
+
+class SkyTestRequest(BaseModel):
+    """A made-up outcome for the star map."""
+    characterId: str
+    # Which test story: the same id always means the same star. It is shown as the title.
+    storyId: str = Field(min_length=1, max_length=100)
+    # The region of a new one; a story that has its star keeps it.
+    genre: str
+    result: Literal["success", "alive", "died"]
+
+
+@player_router.post("/me/sky/test")
+async def add_my_sky_test(payload: SkyTestRequest, address: str = Depends(get_current_address)):
+    """Admins only: one of the caller's heroes "lives" a test story, so the star map can
+    be tried before adventures open. Changes nothing but the caller's own map."""
+    if not await roles.is_admin(address):
+        raise HTTPException(status_code=403, detail="Only admins can add test outcomes")
+    if not story_genres.is_genre(payload.genre):
+        raise HTTPException(status_code=400, detail="Unknown genre")
+    title = payload.storyId.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Enter an id")
+    if not await get_database().characters.find_one({"address": address, "id": payload.characterId}, {"_id": 1}):
+        raise HTTPException(status_code=404, detail="Character not found")
+    # Hashed: what is typed may hold dots or dollar signs, which a database key can't.
+    story_id = sky.TEST_PREFIX + hashlib.sha256(title.lower().encode()).hexdigest()[:16]
+    if not await sky.record(address, story_id, title, [payload.genre.strip().lower()], {payload.characterId: payload.result}):
+        raise HTTPException(status_code=409, detail="The sky is full")
+    return await sky.get_sky(address)
+
+
+@player_router.delete("/me/sky/test")
+async def clear_my_sky_tests(address: str = Depends(get_current_address)):
+    """Admins only: take the test stories off the caller's star map again."""
+    if not await roles.is_admin(address):
+        raise HTTPException(status_code=403, detail="Only admins can clear test outcomes")
+    await sky.forget_tests(address)
+    return await sky.get_sky(address)
 
 
 @player_router.get("/me/characters/{character_id}/home")
@@ -3794,8 +3840,8 @@ def _check_twine_syntax(doc: dict) -> dict:
         elif old_tags:
             hint = f" (Twine's story tags, such as '{old_tags[0]}', aren't read any more)"
         errors.append(
-            "StoryInit must list the story's genres, 1 to 5 from the genre list on the Submit Status "
-            f"page, like {story_rules.GENRES_EXAMPLE}" + hint
+            "StoryInit must list the story's genres, 1 to 5 from the Story Tags list in the "
+            f"Library, like {story_rules.GENRES_EXAMPLE}" + hint
         )
     findings: list = []  # warnings worked out here, besides rules.warnings
     non_scenes = {

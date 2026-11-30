@@ -8,10 +8,11 @@ import h from "@/app/styles/headings.module.css";
 import fold from "@/app/styles/fold.module.css";
 import GuideTable from "./GuideTable";
 import StatusCountdown from "./StatusCountdown";
+import { initialParagraph } from "@/app/lib/initialFont";
 
 // The Guide: the road, seen by an adventurer (strategy paper, "Page by page").
 // At most 40 words per section, one picture per topic. The longer world texts
-// live in Create > The World (/create/world), the rules sit in "Know the road".
+// live in Create > The World (/create/world), the rules sit under "Rules of the road".
 
 const CODE_URL = "https://github.com/retro-ai-forge/TheWudlands-App";
 const SIDE = "(max-width: 899px) 100vw, 520px";
@@ -40,8 +41,8 @@ function Topic({
   flip?: boolean;
   /** The first picture on the page: loaded at once, not lazily. */
   priority?: boolean;
-  /** The opening topic: on a wide screen it stays picture-beside-text above
-   *  the card grid, with larger text. */
+  /** The first card, above the others: from a tablet's width its picture stands
+   *  beside the text. */
   lead?: boolean;
   width?: number;
   height?: number;
@@ -62,12 +63,20 @@ export default function Guide() {
     <div className={styles.page}>
       <section className={`${styles.guidelines} ${styles.wide}`}>
 
-        <h1 className={h.pageTitle}>Guide</h1>
+        {/* The page's name for search engines and screen readers; everyone else
+            reads it on the picture. */}
+        <h1 className={h.visuallyHidden}>Guide</h1>
+
+        <p className={`${styles.body} ${styles.intro} ${initialParagraph}`}>
+          You are a wanderer in the Wudlands. This is the road as you will walk it: what waits for you, what it
+          costs, and what follows you from story to story.
+        </p>
 
         <Topic src="/images/guide/adventurer-guide.jpg" alt="The Adventurer's Guide" width={900} height={900} priority lead>
+          <h2 id="know-the-road" className={`${h.section} ${h.opening}`}>Know the road</h2>
           <p className={styles.body}>
-            You are a wanderer in the Wudlands. This is the road as you will walk it: what waits for you, what it
-            costs, and what follows you from story to story.
+            There is no right side of the road. White knight or black, healer or necromancer: each is a hero worth
+            playing. Your Legend keeps score; some doors open only to the kind, others only to the feared.
           </p>
         </Topic>
 
@@ -119,13 +128,16 @@ export default function Guide() {
           </p>
         </Topic>
 
-        <div className={`${styles.plain} ${styles.textCard}`}>
+        <Topic
+          src="/images/theworld/forged-together.jpg"
+          alt="Builders of every folk haul chains, beams and stone to raise a bridge across a chasm"
+        >
           <h2 className={h.section}>Forged together</h2>
           <p className={styles.body}>
             Some deeds need many hands: a bridge over the chasm, a ship for the sky, the old mines reopened. Only
             proven builders may carry such works into later stories.
           </p>
-        </div>
+        </Topic>
 
         </div>
 
@@ -140,20 +152,27 @@ export default function Guide() {
           />
         </div>
 
-        {/* On a wide screen: Know the road on the left, the two calls on the right. */}
+        {/* In reading order for a phone: the first call, the rules with their
+            fold-outs, the second call. On a wide screen the rules sit on the left
+            and the two calls stack on the right. */}
         <div className={styles.closing}>
-        <div className={`${styles.plain} ${styles.textCard} ${styles.closingSide}`}>
+        <div className={`${styles.plain} ${styles.textCard} ${styles.closingSide} ${styles.closingSideTop}`}>
           <h2 className={h.section}>Not your ending?</h2>
-          <p className={styles.body}>Write your own, and let other players live it.</p>
+          <p className={styles.body}>
+            Write your own, and let other players live it. The editor is free, and once reviewed, your tale joins
+            the Library.
+          </p>
           <Link href="/create" className={styles.cta}>[ Write your own ]</Link>
         </div>
 
-        <div className={`${styles.plain} ${styles.closingMain}`}>
-          <h2 id="know-the-road" className={h.section}>Know the road</h2>
-          <p className={styles.body}>
-            The rules of the road, for when you want them. What a hero is made of:{" "}
-            <Link href="/guide/origins" className={styles.externalLink}>Origins</Link>.
-          </p>
+        <div className={`${styles.plain} ${styles.closingRules}`}>
+          <div className={`${styles.textCard} ${styles.rulesCard}`}>
+            <h2 id="rules-of-the-road" className={h.section}>Rules of the road</h2>
+            <p className={styles.body}>
+              The rules are below, for when you want them. What a hero is made of: race, trade, body and soul.
+            </p>
+            <Link href="/guide/origins" className={styles.cta}>[ Origins ]</Link>
+          </div>
 
           <details className={fold.fold}>
             <summary className={fold.summary}>Survival and combat</summary>
@@ -193,7 +212,7 @@ export default function Guide() {
           </details>
         </div>
 
-        <div className={`${styles.plain} ${styles.textCard} ${styles.closingSide}`}>
+        <div className={`${styles.plain} ${styles.textCard} ${styles.closingSide} ${styles.closingSideBottom}`}>
           <h2 id="keep-your-heroes" className={h.section}>Keep your heroes</h2>
           <p className={styles.body}>
             A key account is kept while you visit within 30 days. A wallet keeps your heroes for good.

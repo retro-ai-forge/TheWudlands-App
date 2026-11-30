@@ -1,0 +1,95 @@
+/* "Story Tags": the genres in frames, as on the backs of the covers (the frame
+   itself is .genre in CoverMosaic.module.css). */
+
+.list {
+  /* As above every section (headings.module.css .section). */
+  margin-top: 2.5rem;
+  /* Below the page header when a link leads here. */
+  scroll-margin-top: 4rem;
+}
+
+/* The size of the other sections' notes, in a box like the groups under it. */
+.intro {
+  margin: 0 0 0.6rem;
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--c-text);
+  background: var(--bg-noble);
+  border: 1px solid var(--c-line);
+}
+
+/* As on the Guide and Create pages. */
+.code {
+  padding: 0.1em 0.35em;
+  color: var(--c-accent);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  /* Its box goes on where the line breaks. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The frame as a button. */
+button.genre {
+  margin: 0;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+/* Larger than on a cover's back: here the icons are what one looks through. */
+button.genre img {
+  width: 38px;
+  height: 38px;
+}
+
+button.genre:hover {
+  border-color: var(--c-muted);
+  color: var(--c-accent-hi);
+}
+
+button.genre:focus-visible {
+  outline: 2px solid var(--c-accent-hi);
+  outline-offset: 1px;
+}
+
+button.genre.open {
+  border-color: var(--c-accent);
+  color: var(--c-accent-hi);
+  background: rgba(var(--c-accent-rgb), 0.14);
+}
+
+/* Keeps the space below the frames, with or without a text. */
+.infoPlace {
+  padding: 0.75rem 0;
+}
+
+/* What the open genre stands for: dark, as a fold inside a fold is. */
+.info {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 1rem;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+}
+
+.infoIcon {
+  flex: none;
+  width: 60px;
+  height: 60px;
+}
+
+.infoText {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--c-text);
+}
+
+.infoName {
+  margin-right: 0.35em;
+  color: var(--c-accent-hi);
+}

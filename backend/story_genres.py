@@ -1,9 +1,8 @@
-"""Story genres: the curated story tags (data/story-genres.json).
+"""Story genres: the curated list (data/story-genres.json), in groups.
 
-A submitted story needs at least one of them (auth_routes._check_twine_syntax);
-authors may add any other words too, which the story list shows under "other".
-The review page reads the same file for its colours, descriptions and legend
-(app/library/page.tsx).
+A story names 1 to 5 of them in its $meta_genres (backend/story_rules.py); other
+words are refused, "other" is the catch-all. The Library reads the same file for
+its "Story Tags" list (app/library/GenreList.tsx).
 """
 
 import json
@@ -13,7 +12,7 @@ _DATA = json.loads(
     (Path(__file__).resolve().parent / "data" / "story-genres.json").read_text(encoding="utf-8")
 )
 
-# [{"title": ..., "genres": [{"id", "color", "desc"}, ...]}, ...] in legend order.
+# [{"title": ..., "genres": [{"id", "color", "desc"}, ...]}, ...] in the order shown.
 CATEGORIES: list = _DATA["categories"]
 
 GENRE_IDS: frozenset = frozenset(g["id"] for c in CATEGORIES for g in c["genres"])

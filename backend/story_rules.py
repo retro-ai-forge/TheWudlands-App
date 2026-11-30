@@ -824,7 +824,7 @@ class _Expression:
             genre = tok.value[1:-1].strip().lower()
             if not _story_genres.is_genre(genre):
                 raise _Refused(
-                    f'"{tok.value[1:-1]}" isn\'t on the genre list (the Submit Status page) - pick from it, '
+                    f'"{tok.value[1:-1]}" isn\'t on the genre list (Story Tags in the Library) - pick from it, '
                     f'or "other", like {GENRES_EXAMPLE}',
                     BLOCK,
                 )

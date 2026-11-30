@@ -268,6 +268,8 @@ async def delete_abandoned_key_account(address: str, cutoff: datetime) -> Option
     result = await db.market_offers.delete_many({"sellerAddress": address})
     if result.deleted_count:
         deleted["market_offers"] = result.deleted_count
+    if (await db.player_skies.delete_one({"_id": address})).deleted_count:
+        deleted["player_skies"] = 1
     await db.key_accounts.delete_one({"_id": address})
     deleted["key_accounts"] = 1
     return deleted

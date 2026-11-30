@@ -609,8 +609,9 @@ export function CharacterPreview({
             </p>
             <p>
               A new character in this soul slot won&apos;t receive a starter resource kit (this slot
-              already claimed one). Clicking Continue will first move this character&apos;s resources
-              and tools to your shared vault, then delete the character.
+              already claimed one). Clicking Eradicate will first move this character&apos;s resources
+              and tools to your shared vault, then delete the character. Only a grey star
+              with the name stays in your sky.
             </p>
             {deleteError && <p className={styles.submitError}>{deleteError}</p>}
             <div className={tabStyles.deleteWarningActions}>
@@ -620,7 +621,7 @@ export function CharacterPreview({
                 onClick={handleConfirmDelete}
                 disabled={isDeleting}
               >
-                {isDeleting ? "Deleting…" : "Continue"}
+                {isDeleting ? "Eradicating…" : "Eradicate"}
               </button>
               <button
                 type="button"

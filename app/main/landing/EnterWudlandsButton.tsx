@@ -1,26 +1,42 @@
 'use client';
 
 /**
- * Enter Wudlands button.
- * Flow:
- * 1. Click in the "Enter Wudlands" state -> tries a wallet connect, exactly like
- *    the header Connect button (shared wallet context).
- * 2. On a successful connect -> the address is stored in the shared context, so
- *    the header button updates to show the shortened address.
- * 3. On a failed connect -> the label toggles to "Select wallet in extension",
- *    same behaviour as the Connect button.
- * 4. Once connected -> sends an offline signing request so the user proves
- *    ownership of the private key, verifies it on the backend, then enters.
- * Without a wallet: a key this browser kept logs in at once; otherwise the
- * wallet picker hands over to the login key popup (WalletProvider).
+ * The front page's gate plaque: logs in exactly as the header's Log in button
+ * does (WalletProvider.logIn: a connected wallet signs, a session from another
+ * tab is taken over, a saved key logs in, otherwise the wallet picker - and
+ * without a wallet the key popup). Once logged in, the effect below enters.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useWallet } from '../WalletProvider';
-import { getSignerForAddress, type WalletAccount } from '@/app/lib/wallet';
-import { signIn } from '@/app/lib/signIn';
 import { readSavedKey } from '@/app/lib/keyStore';
+import { plaqueFont } from '@/app/lib/plaqueFont';
 import styles from './EnterWudlandsButton.module.css';
+
+// The plaque's words. A new visitor gets one of these, picked once per visit;
+// a player this browser knows (a saved key, an earlier login, a connected
+// wallet) is greeted as returning.
+const NEW_LABELS = [
+  'Begin your legend',
+  'I take the challenge',
+  'Walk the road',
+  'Make your choice',
+  'Open the gate',
+  'Heed the call',
+  'Enter the Wudlands',
+];
+const RETURNING_LABEL = 'Continue your legend';
+
+/** One diamond at the plaque's edge, with its two glints (pale and blood). */
+function Gem({ side }: { side: 'left' | 'right' }) {
+  return (
+    <span className={`${styles.gemSpot} ${styles[side]}`} aria-hidden="true">
+      <i className={styles.gem} />
+      <i className={`${styles.glint} ${styles.pale}`} />
+      <i className={`${styles.glint} ${styles.blood}`} />
+    </span>
+  );
+}
 
 export interface EnterWudlandsButtonProps {
   onEnter?: (address: string) => void;
@@ -47,10 +63,23 @@ export function EnterWudlandsButton({
   onPendingCancel,
   disabled = false,
 }: EnterWudlandsButtonProps) {
-  const { account, isConnecting, connectError, connect, setVerified, verified, loginWithSavedKey, afterLogin } = useWallet();
-  const [isSigning, setIsSigning] = useState(false);
+  const { account, isConnecting, isSigning, connectError, verified, logIn } = useWallet();
   const [showErrorHint, setShowErrorHint] = useState(false);
   const [attemptKey, setAttemptKey] = useState(0);
+  // Chosen after the first render: the server can't know the visitor, and a
+  // random pick there would differ from the browser's. Until then the words
+  // stay invisible (the plaque keeps its size), then fade in.
+  const [visitLabel, setVisitLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    let known = false;
+    try {
+      known = readSavedKey() !== null || localStorage.getItem('player_address') !== null;
+    } catch {
+      // No storage (private mode): a new visitor.
+    }
+    setVisitLabel(known ? RETURNING_LABEL : NEW_LABELS[Math.floor(Math.random() * NEW_LABELS.length)]);
+  }, []);
 
   // Auto-dismiss the error hint after 2 seconds.
   // Depend on attemptKey so the effect re-triggers on each new attempt even if
@@ -65,122 +94,66 @@ export function EnterWudlandsButton({
     }
   }, [connectError, attemptKey]);
 
-  // Auto-enter when session is restored and verified (e.g., navigating back after login).
+  // This button's own login enters itself (handleClick); the effect below
+  // must not enter a second time.
+  const enteredRef = useRef(false);
+
+  // Auto-enter when a login happened elsewhere while this button is on the
+  // page (the header's Log in, the key popup, a restored session).
   useEffect(() => {
-    if (verified && account && !disabled) {
+    if (verified && account && !disabled && !enteredRef.current) {
+      enteredRef.current = true;
       onPending?.();
       onEnter?.(account.address);
     }
   }, [verified, account, disabled, onEnter, onPending]);
 
-  /** Offline signing request -> backend verify -> enter the game. */
-  const signAndEnter = async (acct: WalletAccount) => {
-    setIsSigning(true);
-    try {
-      // Offline signature proving private-key ownership (no transaction); the
-      // session comes back as an HttpOnly cookie (app/lib/signIn.ts).
-      const signer = await getSignerForAddress();
-      await signIn(
-        acct.address,
-        async (message) => (await signer.signRaw({ address: acct.address, data: message, type: 'bytes' })).signature,
-        { keyAccount: false },
-      );
-      setVerified(true);
-      // A key account that now signs with a wallet: offer to forget the old key here.
-      void afterLogin(acct.address);
-      onEnter?.(acct.address);
-    } catch (err: unknown) {
-      let message = 'Authentication failed';
-      if (err instanceof Error) {
-        message = err.message;
-      }
-      onPendingCancel?.();
-      onError?.(message);
-    } finally {
-      setIsSigning(false);
-    }
-  };
-
   const handleClick = async () => {
     if (isSigning || isConnecting) return;
-
     // Increment attemptKey so the effect re-runs even if connectError is the same.
     setAttemptKey(k => k + 1);
-
-    // Already connected -> go straight to offline signing.
-    if (account) {
-      onPending?.();
-      await signAndEnter(account);
-      return;
-    }
-
-    // Check if there's an existing valid session (e.g., from another tab).
-    onPending?.();
     try {
-      const meRes = await fetch('/api/auth/me', {
-        credentials: 'include',
-      });
-      if (meRes.ok) {
-        const userData = await meRes.json();
-        const address = userData.address;
-        localStorage.setItem('player_address', address);
-        setVerified(true);
+      const address = await logIn({ onPending, onPendingCancel, onNoWallet });
+      // Enter here, not through the effect above: onPending swaps the landing
+      // page for the full-screen wait, which unmounts this button, so its
+      // effect would never run and the wait would never end.
+      if (address && !enteredRef.current) {
+        enteredRef.current = true;
         onEnter?.(address);
-        return;
       }
-    } catch {
-      // Continue to wallet connection if session check fails.
-    }
-
-    // A player who came in with a login key before: this browser kept it. On
-    // success the verified effect above enters; on failure the key popup asks
-    // for the written key, so no wallet picker on top of it.
-    if (readSavedKey()) {
-      if (!(await loginWithSavedKey())) onPendingCancel?.();
-      return;
-    }
-    onPendingCancel?.();
-
-    // First tap without a wallet connected -> notify parent (optional hint).
-    onNoWallet?.();
-
-    // Not connected -> try to connect (this also updates the header button).
-    // No wallet in this browser -> the picker hands over to the login key popup.
-    // On failure, connect() sets connectError and the effect will show the hint.
-    // Deliberately no onPending() here: the wallet extension's own popup
-    // needs the page (and the wallet hint) to stay visible while it's open.
-    const connected = await connect();
-    if (connected) {
-      onPending?.();
-      await signAndEnter(connected);
+    } catch (err: unknown) {
+      onError?.(err instanceof Error ? err.message : 'Authentication failed');
     }
   };
-
 
   const notConnected = !account;
   const showHint = showErrorHint && notConnected && !isConnecting && !isSigning;
 
   const label = isSigning
-    ? '[ SIGNING… ]'
+    ? 'Signing…'
     : isConnecting
-    ? '[ CONNECTING… ]'
+    ? 'Connecting…'
     : showHint
     ? 'Select wallet in extension'
     : verified
-    ? '[ ENTERING… ]'
-    : '[ ENTER THE WUDLANDS ]';
+    ? 'Entering…'
+    : account
+    ? RETURNING_LABEL
+    : visitLabel ?? NEW_LABELS[0];
 
   return (
     <div className={styles.container}>
       <button
-        className={`${styles.enterButton} ${
-          notConnected ? styles.enterButtonJelly : styles.enterButtonConnected
-        } ${showHint ? styles.enterButtonError : ''}`}
+        className={`${styles.plaque} ${plaqueFont} ${showHint ? styles.plaqueHint : ''}`}
         onClick={handleClick}
         disabled={disabled || isSigning || isConnecting}
         title={notConnected ? 'Begin — your progress is saved forever' : 'Sign to enter The Wudlands'}
       >
-        {label}
+        <Gem side="left" />
+        <span className={`${styles.plaqueLabel} ${visitLabel || account ? '' : styles.plaqueLabelWaiting}`}>
+          {label}
+        </span>
+        <Gem side="right" />
       </button>
 
     </div>

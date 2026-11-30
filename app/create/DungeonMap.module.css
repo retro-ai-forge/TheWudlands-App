@@ -1,0 +1,149 @@
+/* The dungeon map (DungeonMap.tsx): one drawing in two inks. */
+
+.map {
+  position: relative;
+  margin: 1.75rem 0 2rem;
+}
+
+/* Ink on old paper, the hero's way in red pencil. */
+.paper {
+  --rock: var(--c-paper);
+  --hatch: var(--c-ink-soft);
+  --floor: var(--c-paper-hi);
+  --squares: rgba(var(--c-ink-rgb), 0.16);
+  --wall: var(--c-ink);
+  --name: var(--c-ink);
+  --number: var(--c-ink-red);
+  --pencil: var(--c-ink-red);
+  --walked: rgba(var(--c-ink-red-rgb), 0.16);
+  --age: var(--c-ink-soft);
+}
+
+/* Gold on night blue. */
+.night {
+  --rock: var(--c-noble);
+  --hatch: var(--c-noble-hi);
+  --floor: var(--c-noble-lo);
+  --squares: rgba(var(--c-noble-hi-rgb), 0.3);
+  --wall: var(--c-text-2);
+  --name: var(--c-accent-hi);
+  --number: var(--c-text-3);
+  --pencil: var(--c-accent-hi);
+  --walked: rgba(var(--c-accent-rgb), 0.17);
+  --age: var(--c-bg);
+}
+
+/* Its place, kept free until the browser has drawn it (the sizes of drawDungeon). */
+.sheet {
+  aspect-ratio: 800 / 590;
+}
+
+.layer {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-initial), "IM Fell English", Georgia, serif;
+}
+
+/* A layer of its own, so the drawing under it isn't painted again at every step. */
+.above {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  touch-action: manipulation;
+}
+
+.above text {
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.hero {
+  pointer-events: none;
+}
+
+.room {
+  cursor: pointer;
+  outline: none;
+}
+
+.floor {
+  fill: transparent;
+  transition: fill 0.5s;
+}
+
+.been,
+.room:hover .floor {
+  fill: var(--walked);
+}
+
+.room:focus-visible .floor {
+  fill: var(--walked);
+  stroke: var(--pencil);
+  stroke-width: 3;
+}
+
+.name {
+  fill: var(--name);
+}
+
+.number {
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  fill: var(--number);
+}
+
+/* A rim in the floor's colour: the pencil line passes behind the words. */
+.overFloor {
+  stroke: var(--floor);
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+
+/* Where the hero goes, and what one story leaves for the next. One row each, always -
+   on a phone the letters follow the screen - so nothing below moves. */
+.line {
+  display: grid;
+  gap: 0.15rem;
+  min-height: 3.4rem;
+  margin: 0.8rem 0 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.from {
+  font-size: 0.85rem;
+  color: var(--c-text-2);
+}
+
+.from b {
+  color: var(--c-accent-hi);
+}
+
+.saying {
+  font-family: var(--font-initial), "IM Fell English", Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.3;
+  color: var(--c-text);
+}
+
+@media (max-width: 640px) {
+  .sheet {
+    aspect-ratio: 360 / 592;
+  }
+
+  .from {
+    font-size: min(0.85rem, 3.3vw);
+  }
+
+  .saying {
+    font-size: min(1.35rem, 5.5vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor {
+    transition: none;
+  }
+}

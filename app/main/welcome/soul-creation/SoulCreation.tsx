@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import localFont from "next/font/local";
+import { scriptFont } from "@/app/lib/scriptFont";
 import styles from "./SoulCreation.module.css";
 import {
   GENDERS,
@@ -30,18 +30,6 @@ import { useWallet } from "@/app/main/WalletProvider";
 import { PortraitEditor, type PortraitArea } from "../PortraitEditor";
 import { ItemInfoCard, formatResourceLabel, type BlueprintTierInfo } from "../character-preview/VaultTab";
 import { getItemCatalog } from "../character-preview/catalogCache";
-
-// Self-hosted rather than pulled from Google Fonts at build time: next/font/google
-// downloads the file during `next build`, so a momentary network blip failed the
-// whole Docker image build ("Failed to fetch `Pinyon Script`", ETIMEDOUT after
-// three quick retries). This is the same latin-subset woff2 Google serves, just
-// committed - see app/fonts/PinyonScript-Regular.woff2.
-const pinyonScript = localFont({
-  src: "../../../fonts/PinyonScript-Regular.woff2",
-  weight: "400",
-  style: "normal",
-  display: "swap",
-});
 
 const PAGE_COUNT = 7;
 
@@ -1761,11 +1749,11 @@ export function SoulCreation({
         {page === 1 && (
           <div className={styles.statBlockLeft} title={`Body + Soul = ${bodySoulSum}`}>
             <div className={styles.statItem}>
-              <span className={`${styles.statValue} ${pinyonScript.className}`}>{body}</span>
+              <span className={`${styles.statValue} ${scriptFont.className}`}>{body}</span>
               <span className={styles.statLabel}>Body</span>
             </div>
             <div className={styles.statItem}>
-              <span className={`${styles.statValue} ${pinyonScript.className}`}>{soul}</span>
+              <span className={`${styles.statValue} ${scriptFont.className}`}>{soul}</span>
               <span className={styles.statLabel}>Soul</span>
             </div>
           </div>
@@ -1774,7 +1762,7 @@ export function SoulCreation({
         {page === 1 && (
           <div className={styles.statBlockRight}>
             <div className={styles.statItem}>
-              <span className={`${styles.statValue} ${pinyonScript.className}`}>{displayedAge}</span>
+              <span className={`${styles.statValue} ${scriptFont.className}`}>{displayedAge}</span>
               <span className={styles.statLabel}>Age</span>
             </div>
           </div>

@@ -22,7 +22,7 @@ from typing import Dict, List, Optional
 
 from pymongo import ReturnDocument
 
-from backend import condition, food, foraging, item_condition, items_catalog, legend, recycling
+from backend import condition, food, foraging, item_condition, items_catalog, legend, recycling, sky
 from backend.character import Character, vital_status_list
 from backend.db import find_one_and_update_checked, get_database, run_in_transaction
 from backend.resources_catalog import PROFESSION_RAW_FAMILIES
@@ -776,7 +776,8 @@ async def delete_character(address: str, character_id: str) -> Optional[Player]:
     """
     Delete a character. Dumps all gear and home items into the shared vault
     first, then deletes blueprints, home doc, camp doc (discarded without
-    salvage), and the character doc.
+    salvage), and the character doc. Its name stays in the player's sky
+    (backend/sky.py).
     """
     db = get_database()
 
@@ -843,6 +844,9 @@ async def delete_character(address: str, character_id: str) -> Optional[Player]:
     await db.character_blueprints.delete_one(
         {"address": address, "characterId": character_id}
     )
+
+    # --- its life star stays in the player's sky, grey ---
+    await sky.remember(db, address, char_doc)
 
     # --- delete character doc ---
     await db.characters.delete_one({"address": address, "id": character_id})

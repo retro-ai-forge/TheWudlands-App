@@ -49,6 +49,7 @@ async def account(mongodb_uri):
     for name in ACCOUNT_COLLECTIONS:
         await db[name].insert_one({"address": address, "testCleanup": True})
     await db.market_offers.insert_one({"sellerAddress": address, "status": "taken", "testCleanup": True})
+    await db.player_skies.insert_one({"_id": address, "heroes": {}})
     log_id = f"{address}-log"
     await db.adventure_log.insert_one({"_id": log_id, "storyId": "test-cleanup", "members": [{"address": address}]})
     yield address
@@ -56,6 +57,7 @@ async def account(mongodb_uri):
     for name in ACCOUNT_COLLECTIONS:
         await db[name].delete_many({"address": address})
     await db.market_offers.delete_many({"sellerAddress": address})
+    await db.player_skies.delete_one({"_id": address})
     await db.adventure_log.delete_one({"_id": log_id})
     await db.twine_live.delete_many({"address": address})
 
@@ -65,6 +67,7 @@ async def _left(address) -> dict:
     counts = {name: await db[name].count_documents({"address": address}) for name in ACCOUNT_COLLECTIONS}
     counts["market_offers"] = await db.market_offers.count_documents({"sellerAddress": address})
     counts["key_accounts"] = await db.key_accounts.count_documents({"_id": address})
+    counts["player_skies"] = await db.player_skies.count_documents({"_id": address})
     return {k: v for k, v in counts.items() if v}
 
 
@@ -72,7 +75,7 @@ async def _left(address) -> dict:
 async def test_a_dry_run_lists_it_and_deletes_nothing(account):
     rows = await run_cleanup(False, _holds_nothing, only={account})
     assert [(r["address"], r["action"]) for r in rows] == [(account, "delete")]
-    assert len(await _left(account)) == len(ACCOUNT_COLLECTIONS) + 2
+    assert len(await _left(account)) == len(ACCOUNT_COLLECTIONS) + 3
 
 
 @pytest.mark.asyncio
@@ -82,6 +85,7 @@ async def test_apply_deletes_everything_it_owns_but_keeps_the_history(account):
     assert rows[0]["action"] == "deleted"
     assert rows[0]["deleted"]["key_accounts"] == 1
     assert rows[0]["deleted"]["market_offers"] == 1
+    assert rows[0]["deleted"]["player_skies"] == 1
     assert await _left(account) == {}
     assert await get_database().adventure_log.find_one({"_id": f"{account}-log"}) is not None
 

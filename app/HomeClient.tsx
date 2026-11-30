@@ -59,7 +59,7 @@ export default function HomeClient() {
   // or the on-page Sign Out button. Wallet/session/verified state is cleared
   // separately by the context's logout().
   function endGameSession() {
-    resetToJoin("You have signed out.");
+    resetToJoin("You have logged out.");
   }
 
   // Primary: tear down the game session when verified drops to false.

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Header.module.css";
+import { plaqueFont } from "@/app/lib/plaqueFont";
 import { useWallet } from "./WalletProvider";
 import { useHeaderVisibility } from "./HeaderVisibilityProvider";
 
@@ -38,9 +39,35 @@ export default function Header() {
   const [connectAttemptKey, setConnectAttemptKey] = useState(0);
   const lastScrollY = useRef(0);
   const menuOpenRef = useRef(false);
-  const { account: connectedAccount, isConnecting, connectError, verified, connect, disconnect, logout, isKeyAccount, openKeyPopup } =
+  const { account: connectedAccount, isConnecting, isSigning, connectError, verified, logIn, logout, isKeyAccount, openKeyPopup } =
     useWallet();
+  const loggedIn = verified && connectedAccount !== null;
+  // Logged in, the button slides into the right edge after 3 s, leaving its
+  // green diamond. Only a click on what is left brings it back for another 3 s
+  // (it never logs out from there) - not scrolling, unlike the version tag. A
+  // pointer resting on the full button keeps it out.
+  const [showAgain, setShowAgain] = useState(0);
+  const [held, setHeld] = useState(false);
+  const [shownByTime, setShownByTime] = useState(true);
+  useEffect(() => {
+    if (!loggedIn) return;
+    setShownByTime(true);
+    const timer = setTimeout(() => setShownByTime(false), 3000);
+    return () => clearTimeout(timer);
+  }, [loggedIn, showAgain]);
+  const walletTucked = loggedIn && !shownByTime && !held;
+  // The wallet refused or the signature wasn't accepted: said for 2 seconds.
+  const [loginFailed, setLoginFailed] = useState(false);
+
+  useEffect(() => {
+    if (!loginFailed) return;
+    const timer = setTimeout(() => setLoginFailed(false), 2000);
+    return () => clearTimeout(timer);
+  }, [loginFailed]);
   const { hidden } = useHeaderVisibility();
+  const errorText = loggedIn || isConnecting
+    ? null
+    : showConnectError ? connectError : loginFailed ? "Log in failed" : null;
 
   // Auto-dismiss the connect error hint after 2 seconds.
   // Depend on connectAttemptKey so the effect re-triggers on each new attempt.
@@ -99,19 +126,24 @@ export default function Header() {
     }
   }, [pathname]);
 
+  // Log in / log out, the same login as the front page's plaque (WalletProvider.logIn).
   const handleButtonClick = () => {
-    if (isConnecting) return;
-    if (connectedAccount) {
-      // A key account's button opens "Your key" (with Sign out there): signing
-      // out removes the key from this device, so it is never one tap away.
-      if (verified && isKeyAccount) openKeyPopup("show");
-      else if (verified) logout();
-      else disconnect();
-    } else {
-      // Increment the key so the effect re-runs even if connectError is the same.
-      setConnectAttemptKey(k => k + 1);
-      connect();
+    if (isConnecting || isSigning) return;
+    if (walletTucked) {
+      setShowAgain(k => k + 1);
+      return;
     }
+    if (loggedIn) {
+      // A key account's button opens "Your key" (with Log out there): logging
+      // out removes the key from this device, so it is never one tap away.
+      if (isKeyAccount) openKeyPopup("show");
+      else logout();
+      return;
+    }
+    // Increment the key so the effect re-runs even if connectError is the same.
+    setConnectAttemptKey(k => k + 1);
+    setLoginFailed(false);
+    logIn().catch(() => setLoginFailed(true));
   };
 
   // Left half of header → toggle menu. Right half → wallet action.
@@ -170,31 +202,54 @@ export default function Header() {
       {/* Mobile current page title — hidden above 1000px */}
       <span className={styles.mobilePageTitle}>{currentLabel}</span>
 
-      {/* Wallet connect button — pinned to top-right corner */}
+      {/* Log in / log out — pinned to the top-right corner. Logged in it shows
+          which account: the short wallet address, or "Key account". */}
       <div className={styles.walletArea}>
         <button
-          className={`${styles.walletButton} ${
-            connectedAccount
-              ? verified ? styles.walletButtonVerified : styles.walletButtonConnected
-              : ""
-          } ${showConnectError && !connectedAccount && !isConnecting ? styles.walletButtonError : ""}`}
+          className={`${styles.walletButton} ${styles.walletButtonPlaque} ${plaqueFont} ${
+            errorText ? styles.walletButtonError : ""
+          } ${walletTucked ? styles.walletButtonTucked : ""}`}
           onClick={handleButtonClick}
-          disabled={isConnecting}
+          // Keeps the full button out while a pointer rests on it (not when it
+          // only passes over the diamond: that click must not log out).
+          onMouseMove={() => { if (!walletTucked && !held) setHeld(true); }}
+          onMouseLeave={() => {
+            if (!held) return;
+            setHeld(false);
+            setShowAgain(k => k + 1);
+          }}
+          // Reached by the keyboard: out at once, so Enter never logs out unseen.
+          onFocus={(e) => { if (walletTucked && e.currentTarget.matches(":focus-visible")) setShowAgain(k => k + 1); }}
+          disabled={isConnecting || isSigning}
           title={
-            connectedAccount
-              ? verified
-                ? isKeyAccount ? "Key account — show my key" : "Verified — click to disconnect"
-                : "Click to disconnect"
-              : "Connect wallet"
+            walletTucked
+              ? "Show my account"
+              : loggedIn
+              ? isKeyAccount ? "Key account: show my key, or log out" : "Log out"
+              : "Log in"
+          }
+          aria-label={
+            walletTucked
+              ? "Show my account"
+              : loggedIn
+              ? isKeyAccount ? "Key account: show my key, or log out" : `Log out of ${shortenAddress(connectedAccount.address)}`
+              : undefined
           }
         >
-          {connectedAccount ? (
-            verified ? (
-              <><span className={styles.verifiedDot} /> {isKeyAccount ? "Key" : shortenAddress(connectedAccount.address)}</>
-            ) : (
-              shortenAddress(connectedAccount.address)
-            )
-          ) : isConnecting ? "Connecting…" : showConnectError ? connectError : "Connect"}
+          <span className={`${styles.statusGem} ${loggedIn ? styles.statusGemOn : ""}`} aria-hidden="true" />
+          {isConnecting ? "Connecting…" : isSigning ? "Signing…" : errorText ? errorText : loggedIn ? (
+            <>
+              {/* Both words in one cell, the resting one the wider (it sets the
+                  width, so no empty room beside it); a mouse over it shows what a
+                  click does, and the button keeps its width. */}
+              <span className={styles.swap}>
+                <span className={`${styles.swapRest} ${isKeyAccount ? "" : styles.walletAddress}`}>
+                  {isKeyAccount ? "Key account" : shortenAddress(connectedAccount.address)}
+                </span>
+                <span className={styles.swapHover}>{isKeyAccount ? "Your key" : "Log out"}</span>
+              </span>
+            </>
+          ) : "Log in"}
         </button>
       </div>
 

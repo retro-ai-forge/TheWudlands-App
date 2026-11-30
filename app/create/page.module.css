@@ -630,7 +630,8 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--c-accent-hi);
-  background: linear-gradient(180deg, var(--c-surface-2) 0%, var(--c-panel) 100%);
+  /* The night blue of the World cards below (the noble tone). */
+  background: var(--bg-noble);
   border: 2px solid var(--c-muted);
   position: relative;
   transition: all 0.3s ease;
@@ -649,7 +650,6 @@
 .editorCta:hover {
   color: var(--c-accent-hi);
   border-color: var(--c-accent);
-  background: linear-gradient(180deg, var(--c-surface-3) 0%, var(--c-surface) 100%);
   box-shadow: 0 0 20px rgba(var(--c-accent-rgb), 0.15), inset 0 0 20px rgba(var(--c-accent-rgb), 0.05);
 }
 
@@ -676,18 +676,62 @@
 }
 
 /* ── The Create page (strategy paper, step 5) ───────────────────────────── */
-.lead {
-  font-size: 1.15rem;
-  line-height: 1.7;
-  color: var(--c-accent-hi);
-  margin-bottom: 0.5rem;
-  text-shadow: var(--glow);
+/* The welcome under the headline: on a computer much larger; its first
+   letter is a large book initial (initialParagraph, app/lib/initialFont.ts). */
+@media (min-width: 900px) {
+  .welcome {
+    font-size: 1.45rem;
+    line-height: 1.65;
+    margin: 0 0 1.75rem;
+  }
 }
 
-/* The tagline under the headline (RotatingLine): every line in one grid cell,
-   so the tallest sets the height; only the shown one is visible. */
+/* The line under the headline, a motto on a band of its own: night blue that
+   fades out to both sides, a gold line above and below it. The headline leaves
+   2rem above it (headings.module.css), so it leaves 2rem below. */
+.lead {
+  --line: linear-gradient(90deg, transparent, rgba(var(--c-accent-rgb), 0.55) 50%, transparent);
+  margin: 0 0 2rem;
+  padding: 0.9rem 1.25rem;
+  font-family: var(--font-initial), "IM Fell English", Georgia, serif;
+  /* Smaller on a very narrow phone: no line needs three rows. */
+  font-size: clamp(1.1rem, 5.6vw, 1.35rem);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--c-accent-hi);
+  text-shadow: var(--glow);
+  background:
+    var(--line) top / 100% 1px no-repeat,
+    var(--line) bottom / 100% 1px no-repeat,
+    /* Several stops, so the fade has no visible edge. */
+    linear-gradient(
+      90deg,
+      rgba(var(--c-noble-rgb), 0),
+      rgba(var(--c-noble-rgb), 0.14) 8%,
+      rgba(var(--c-noble-rgb), 0.45) 18%,
+      rgba(var(--c-noble-rgb), 0.8) 30%,
+      rgba(var(--c-noble-rgb), 1) 45%,
+      rgba(var(--c-noble-rgb), 1) 55%,
+      rgba(var(--c-noble-rgb), 0.8) 70%,
+      rgba(var(--c-noble-rgb), 0.45) 82%,
+      rgba(var(--c-noble-rgb), 0.14) 92%,
+      rgba(var(--c-noble-rgb), 0)
+    );
+}
+
+@media (min-width: 900px) {
+  .lead {
+    padding: 1.1rem 2rem;
+    font-size: 1.75rem;
+  }
+}
+
+/* Every line in one grid cell (RotatingLine), so the tallest sets the height and
+   nothing below jumps; a shorter one stands in the middle of it. */
 .rotator {
   display: grid;
+  align-items: center;
 }
 
 .rotatorLine {
@@ -712,17 +756,24 @@
   margin-bottom: 2rem;
 }
 
-/* "PC only" on the tutorial and editor buttons, and the note on a phone. */
+/* "PC only" on the tutorial and editor buttons: dark letters on solid gold, no outline
+   (the buttons have two frames already). The note on a phone is below. */
 .pcTag {
   display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0 0.35rem;
-  font-size: 0.62rem;
+  /* The negative part keeps the button as tall as the one beside it. */
+  margin: -0.25rem 0 -0.25rem 0.75rem;
+  /* Less on the right: the last letter brings its own letter-spacing. Less
+     below: the capitals sit high in their line. */
+  padding: 0.4rem 0.42rem 0.2rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: bold;
+  line-height: 1;
   letter-spacing: 0.08em;
-  vertical-align: middle;
-  border: 1px solid currentColor;
+  white-space: nowrap;
+  color: var(--c-on-accent);
+  background: var(--c-accent);
   border-radius: var(--r-box);
-  opacity: 0.8;
+  text-shadow: none;
 }
 
 .pcOverlay {

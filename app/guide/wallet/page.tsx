@@ -86,7 +86,7 @@ export default function KeepYourHeroes() {
               ))}
             </div>
             <p className={styles.body}>
-              Then press <strong>Connect</strong> at the top of the page.
+              Then press <strong>Log in</strong> at the top of the page.
             </p>
           </div>
         )}
@@ -101,7 +101,7 @@ export default function KeepYourHeroes() {
           <li>
             {device === "phone"
               ? <>In Nova, open the <strong>Browser</strong> tab and type <strong>{NOVA_BROWSER_ADDRESS}</strong>.</>
-              : <>Come back here and press <strong>Connect</strong>.</>}
+              : <>Come back here and press <strong>Log in</strong>.</>}
           </li>
         </ol>
 

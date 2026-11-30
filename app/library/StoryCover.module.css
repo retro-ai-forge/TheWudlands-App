@@ -1,0 +1,196 @@
+/* A writer's story as a cover: what lies on the picture, and the drawn cover for
+   a story without one (StoryCover.tsx). */
+
+/* Sizes inside grow with the cover (cqw: 1% of its width), so the words keep
+   their place while the card flies out of the mosaic: all in the @supports block
+   at the end. A browser without cqw (iPhones before iOS 16) keeps the plain
+   sizes written here. Not one after the other in a rule: the minifier drops the
+   first of two paddings. */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: inline-size;
+  background: var(--c-panel);
+}
+
+/* The time left above, the wallet below, each in the middle on a soft dark
+   shadow, so it reads on a picture of any colour. */
+.label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin: 0 auto;
+  isolation: isolate;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* The shadow of a line without height, along the middle of the words: one piece.
+   A box with a shadow around it shows a hairline where the two meet. */
+.label::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 0.5em;
+  right: 0.5em;
+  height: 0;
+  box-shadow: 0 0 0.5em 1em rgba(var(--c-bg-rgb), 0.82);
+}
+
+/* The time left, or "In review". Green as the Library's "ready" states. */
+.top {
+  top: 0.6em;
+  font-size: 0.8rem;
+  color: #5fd06a;
+  text-shadow: 0 0 0.5em rgba(95, 208, 106, 0.55), 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* The digits keep their places while they count. */
+.digits {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #5fd06a;
+}
+
+.state {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wallet {
+  bottom: 0.6em;
+  font-size: 0.7rem;
+  color: var(--c-accent-hi);
+}
+
+/* ── The drawn cover ─────────────────────────────────────────────────────── */
+/* Its colour is set by StoryCover (a --c-cloth); the edges are worn dark. */
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: block;
+  box-shadow: inset 0 0 0 1px var(--c-line), inset 0 0 2.2rem rgba(var(--c-bg-rgb), 0.6);
+}
+
+/* Between the time above and the wallet below: the plaque's frame, upright. */
+.frame {
+  position: absolute;
+  inset: 2.1rem 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  text-align: center;
+  border: 1px solid rgba(var(--c-accent-hi-rgb), 0.7);
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(var(--c-accent-hi-rgb), 0.4);
+}
+
+.gem {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--c-accent-lo);
+  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 3px var(--c-accent-lo);
+}
+
+.gemLeft {
+  left: 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.gemRight {
+  right: 0;
+  transform: translate(50%, -50%) rotate(45deg);
+}
+
+/* The title and "[placeholder]" on a soft dark shadow across the cover, from
+   diamond to diamond: they read on every cloth. */
+.words {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 -1rem;
+  padding: 2rem 1rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(var(--c-bg-rgb), 0.72) 1.8rem,
+    rgba(var(--c-bg-rgb), 0.72) calc(100% - 1.8rem),
+    transparent
+  );
+}
+
+.placeholderTitle {
+  max-width: 100%;
+  font-family: var(--font-plaque), "IM Fell English", Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+  color: var(--c-accent-hi);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 6px rgba(var(--c-accent-rgb), 0.35);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Titles may have 80 characters. */
+.placeholderLong {
+  font-size: 0.95rem;
+}
+
+.placeholderNote {
+  margin-top: 0.4rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.66rem;
+  color: var(--c-text-2);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* The cover again on the back: its shape is known before it has loaded. */
+.backPicture {
+  object-fit: cover;
+}
+
+@supports (width: 1cqw) {
+  .top { font-size: clamp(0.72rem, 5.6cqw, 2.1rem); }
+  .wallet { font-size: clamp(0.66rem, 4.8cqw, 1.8rem); }
+
+  .frame {
+    inset: max(2.1rem, 14.5cqw) 6cqw;
+    padding: 0 7cqw;
+  }
+
+  .frame::before { inset: 1.8cqw; }
+
+  .gem {
+    width: 3.6cqw;
+    height: 3.6cqw;
+  }
+
+  .words {
+    margin: 0 -7cqw;
+    padding: 2rem 7cqw;
+  }
+
+  .placeholderTitle { font-size: 10.5cqw; }
+  .placeholderLong { font-size: 8.2cqw; }
+
+  .placeholderNote {
+    margin-top: 3cqw;
+    font-size: clamp(0.6rem, 4.6cqw, 1.6rem);
+  }
+}

@@ -15,7 +15,8 @@ My Wudlands Story
 <!-- StoryInit sets up the story. -->
 <!-- Players never see it. -->
 <!-- Optional: one picture from your Images list -->
-<!-- here becomes the story's cover. -->
+<!-- here becomes the story's cover. Paint the -->
+<!-- title on it: the Library shows it alone. -->
 
 <!-- ********* Required ********* -->
 <!-- The title in the story list -->

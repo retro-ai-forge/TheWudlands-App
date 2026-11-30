@@ -2,9 +2,8 @@
 
 /**
  * App-wide login state, for wallets and login keys.
- * The header's Connect button and the "Enter Wudlands" button both read the
- * same account from here, so the offline signing flow can reuse the address
- * that was connected in the header.
+ * The header's Log in / Log out button and the front page's plaque both log in
+ * through `logIn` here, so they always do the same thing.
  *
  * No wallet? The wallet picker hands over to the login key popup (KeyPopup):
  * a newcomer gets a key and is in one tap later; a returning player is let in
@@ -18,6 +17,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   enableSpecificWallet,
   getAccounts,
+  getSignerForAddress,
   resetWalletState,
   type WalletAccount,
 } from "@/app/lib/wallet";
@@ -36,9 +36,22 @@ export interface KeyAccountInfo {
   deleteAfterDaysAway: number;
 }
 
+/** Hooks into a login for the front page, which shows a full-screen wait
+ *  while the backend answers (not while a wallet's own popup is open). */
+export interface LogInSteps {
+  /** A backend round-trip starts. */
+  onPending?: () => void;
+  /** That round-trip didn't log in; the login goes on (or stops) without it. */
+  onPendingCancel?: () => void;
+  /** No session and no saved key: the wallet picker opens next. */
+  onNoWallet?: () => void;
+}
+
 interface WalletContextValue {
   account: WalletAccount | null;
   isConnecting: boolean;
+  /** A wallet is signing the login challenge. */
+  isSigning: boolean;
   connectError: string | null;
   /** True once the user has signed the challenge and the backend verified it. */
   verified: boolean;
@@ -48,6 +61,12 @@ interface WalletContextValue {
   disconnect: () => void;
   /** Full sign-out: disconnects the wallet and clears the verified session. */
   logout: () => void;
+  /** Logs in by whatever this browser has: a connected wallet signs; a
+   *  session from another tab is taken over; a saved key logs in; otherwise
+   *  the wallet picker opens (no wallet: the key popup). Resolves with the
+   *  address, or null when the player stopped or the key popup took over;
+   *  throws when the wallet's signature was not accepted. */
+  logIn: (steps?: LogInSteps) => Promise<string | null>;
   /** The logged-in account started with a login key and has no wallet yet. */
   isKeyAccount: boolean;
   /** Opens the login key popup in the given view (the account menu uses "show"). */
@@ -67,6 +86,7 @@ const SIGN_IN_FAILED = "Could not sign in. Please try again.";
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<WalletAccount | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [isSigning, setIsSigning] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -278,6 +298,78 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setKeyView("remind");
   }, [account, savedKey]);
 
+  /** Offline signature proving the wallet holds the key (no transaction);
+   *  the session comes back as an HttpOnly cookie (app/lib/signIn.ts). */
+  const signInWithWallet = async (acct: WalletAccount) => {
+    setIsSigning(true);
+    try {
+      const signer = await getSignerForAddress();
+      await signIn(
+        acct.address,
+        async (message) => (await signer.signRaw({ address: acct.address, data: message, type: "bytes" })).signature,
+        { keyAccount: false },
+      );
+      setVerified(true);
+      // A key account that now signs with a wallet: offer to forget the old key here.
+      void afterLogin(acct.address);
+    } finally {
+      setIsSigning(false);
+    }
+  };
+
+  const logIn = async (steps: LogInSteps = {}): Promise<string | null> => {
+    const signWith = async (acct: WalletAccount) => {
+      steps.onPending?.();
+      try {
+        await signInWithWallet(acct);
+        return acct.address;
+      } catch (e) {
+        steps.onPendingCancel?.();
+        throw e;
+      }
+    };
+
+    // A wallet connected earlier that hasn't signed yet.
+    if (account) return signWith(account);
+
+    // A session from another tab of this browser.
+    steps.onPending?.();
+    try {
+      const res = await fetch("/api/auth/me", { credentials: "include" });
+      if (res.ok) {
+        const me = await res.json();
+        const address: string = me.address;
+        try {
+          localStorage.setItem("player_address", address);
+        } catch {
+          // The cookie still holds the session.
+        }
+        const mine = await loadKeyInfo(address, me.keyAccount ?? null);
+        setAccount({ address, meta: mine ? { name: "Key account", source: "key" } : { source: "restored" } });
+        setVerified(true);
+        return address;
+      }
+    } catch {
+      // No session: on to the key or the wallet.
+    }
+
+    // A player who came with a login key before: this browser kept it. On
+    // failure the key popup asks for the written key.
+    const saved = readSavedKey();
+    if (saved) {
+      const ok = await loginWithSavedKey();
+      if (!ok) steps.onPendingCancel?.();
+      return ok ? saved.address : null;
+    }
+    steps.onPendingCancel?.();
+
+    // The wallet picker; without a wallet it hands over to the key popup.
+    // No onPending while it is open: the wallet's own popup needs the page.
+    steps.onNoWallet?.();
+    const connected = await connect();
+    return connected ? signWith(connected) : null;
+  };
+
   const connect = (): Promise<WalletAccount | null> => {
     setIsConnecting(true);
     setShowModal(true);
@@ -345,8 +437,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   return (
     <WalletContext.Provider
       value={{
-        account, isConnecting, connectError, verified, setVerified, connect, disconnect, logout,
-        isKeyAccount, openKeyPopup, loginWithSavedKey, afterLogin, remindKeyAfterHero,
+        account, isConnecting, isSigning, connectError, verified, setVerified, connect, disconnect, logout,
+        logIn, isKeyAccount, openKeyPopup, loginWithSavedKey, afterLogin, remindKeyAfterHero,
       }}
     >
       {children}

@@ -31,6 +31,7 @@ async def _purge(db) -> None:
     for name in COLLECTIONS:
         await db[name].delete_many({"address": {"$in": list(ADDRESSES)}})
     await db.market_offers.delete_many({"sellerAddress": {"$in": list(ADDRESSES)}})
+    await db.player_skies.delete_many({"_id": {"$in": list(ADDRESSES)}})
 
 
 async def _new_character(address: str, slot: int, name: str = "Trader") -> str:

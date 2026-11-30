@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { bookFont } from "@/app/lib/initialFont";
 import styles from "./page.module.css";
 
 // The line under the Create page's headline: fades from one tagline to the next.
@@ -36,7 +37,7 @@ export default function RotatingLine({ lines, className }: { lines: string[]; cl
   const shown = mounted ? lines : lines.slice(0, 1);
   return (
     <p
-      className={`${className ?? ""} ${styles.rotator}`}
+      className={`${className ?? ""} ${styles.rotator} ${bookFont}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

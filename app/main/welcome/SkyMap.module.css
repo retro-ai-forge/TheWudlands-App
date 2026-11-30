@@ -1,0 +1,332 @@
+/* The sky of souls (SkyMap.tsx): night blue and gold, also in the game's palette.
+   The stars' colours have a meaning, so they are written here. */
+
+.sky {
+  --silver: #cfd8ea;
+  --gold: #ffd36b;
+  --fatal: #e3101c;
+  --grey: #9a9aa2;
+}
+
+/* Below a hero's stats. */
+.below {
+  margin-top: 2rem;
+}
+
+/* As "Legend" above it (.attrGroupName). */
+.heading {
+  margin: 0 0 0.8rem;
+  font-size: 0.85rem;
+  font-weight: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+}
+
+.discs {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 680px) {
+  .discs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.disc {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.disc svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rim {
+  stroke: var(--c-gold);
+  stroke-width: 1.1;
+}
+
+.innerRim {
+  fill: none;
+  stroke: var(--c-gold);
+  stroke-width: 0.6;
+  stroke-opacity: 0.75;
+}
+
+/* Copperplate numbers in the ring, and the hemisphere's letter outside it. */
+.degree,
+.hemisphere {
+  font-family: var(--font-script), "Pinyon Script", cursive;
+  text-anchor: middle;
+  fill: var(--c-gold);
+}
+
+.degree {
+  font-size: 12px;
+}
+
+.hemisphere {
+  font-size: 62px;
+}
+
+.ecliptic {
+  fill: none;
+  stroke: var(--c-gold);
+  stroke-width: 0.9;
+  stroke-opacity: 0.6;
+  stroke-dasharray: 6 5;
+}
+
+.border {
+  fill: none;
+  stroke: var(--c-gold);
+  stroke-width: 0.6;
+  stroke-opacity: 0.5;
+  stroke-dasharray: 1.5 3.5;
+}
+
+.star {
+  fill: var(--c-paper-hi);
+}
+
+.line {
+  fill: none;
+  stroke: var(--c-noble-hi);
+  stroke-width: 0.9;
+}
+
+.disc .sign,
+.disc .above {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* What fades does it slowly by itself, at once after a tap. */
+.sign g,
+.life,
+.halo,
+.name,
+.region {
+  transition: opacity 2s;
+}
+
+.tapped :is(.sign g, .life, .halo, .name, .region) {
+  transition-duration: 0.3s;
+}
+
+/* The birth signs of the living. */
+.disc .sign {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.sign g {
+  opacity: 0.5;
+}
+
+.sign g.awake {
+  opacity: 1;
+}
+
+.glow {
+  stroke: var(--c-noble-hi);
+  stroke-width: 7;
+  stroke-opacity: 0.6;
+}
+
+.signLine {
+  stroke: var(--c-paper-hi);
+  stroke-width: 1.2;
+}
+
+.signStar {
+  fill: var(--c-paper-hi);
+}
+
+/* Between two lived stories, and a figure whose stories are all a success. */
+.livedLine {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.3;
+  stroke-opacity: 0.8;
+}
+
+.goldGlow {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 6;
+  stroke-opacity: 0.28;
+  stroke-linecap: round;
+}
+
+/* Stars, of heroes and of stories: dim at rest. A death stays easier to see than a life. */
+.life {
+  opacity: 0.55;
+}
+
+.life.dead,
+.life.gold {
+  opacity: 0.85;
+}
+
+.life.faint {
+  opacity: 0.4;
+}
+
+.halo {
+  opacity: 0.15;
+}
+
+.dead .halo {
+  opacity: 0.6;
+}
+
+.gold .halo {
+  opacity: 0.3;
+}
+
+.life.awake,
+.awake .halo {
+  opacity: 1;
+}
+
+.silver {
+  color: var(--silver);
+  fill: var(--silver);
+}
+
+.gold {
+  color: var(--gold);
+  fill: var(--gold);
+}
+
+.dead {
+  color: var(--fatal);
+  fill: var(--fatal);
+}
+
+.dead path {
+  stroke: #ff9a8c;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.heart {
+  fill: #1c0004;
+}
+
+.gone,
+.ring {
+  fill: var(--grey);
+}
+
+/* A deleted hero's. */
+.ring circle {
+  fill: none;
+  stroke: var(--grey);
+  stroke-width: 0.8;
+}
+
+/* A hero's or a figure's name, with a rim of sky so lines pass behind it. */
+.name,
+.figureName {
+  font-family: var(--font-initial), "IM Fell English", Georgia, serif;
+  font-size: 13.5px;
+  fill: var(--c-paper-hi);
+  stroke: var(--c-noble-lo);
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+
+.name {
+  opacity: 0;
+}
+
+.name.awake {
+  opacity: 1;
+}
+
+.figureName {
+  font-size: 16px;
+  text-anchor: middle;
+}
+
+.litLine {
+  fill: none;
+  stroke: var(--c-paper);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.aliveWord {
+  color: var(--silver);
+}
+
+.goldWord {
+  color: var(--gold);
+}
+
+.deadWord {
+  color: #ff6f5e;
+}
+
+.goneWord {
+  color: var(--grey);
+}
+
+/* A region's name, behind nothing and in front of nothing: hardly there. */
+.region {
+  font-family: var(--font-initial), "IM Fell English", Georgia, serif;
+  font-size: 21px;
+  letter-spacing: 0.12em;
+  text-anchor: middle;
+  fill: var(--c-paper);
+  opacity: 0;
+}
+
+.centre {
+  font-size: 15px;
+}
+
+.region.awake {
+  opacity: 0.42;
+}
+
+.note {
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--c-text-2);
+}
+
+/* Nothing fades: the heroes' names are there, the regions' faintly. */
+@media (prefers-reduced-motion: reduce) {
+  .sign g,
+  .life,
+  .halo,
+  .name,
+  .region {
+    transition: none;
+  }
+
+  .name {
+    opacity: 0.85;
+  }
+
+  .region {
+    opacity: 0.2;
+  }
+}

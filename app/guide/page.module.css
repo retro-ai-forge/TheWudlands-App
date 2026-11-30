@@ -256,9 +256,10 @@
 /* ── Cards (decided 2026-11-30) ─────────────────────────────────────────────
    The topics are cards - picture on top, text under it, on the noble
    background (--bg-noble): one per row on a phone, two from 700px, three from
-   1100px, so the picture-beside-text zigzag never shows. The opening topic
-   stays as it is; the map stays at content width; from 900px the end puts
-   Know the road beside the two calls. */
+   1100px, so the picture-beside-text zigzag never shows. The first card, Know
+   the road, stands alone above them (.opening): from 700px its picture is beside
+   the text. The map stays at content width; from 900px the end puts the rules
+   beside the two calls. */
 .cards {
   display: grid;
   gap: 1.25rem;
@@ -267,6 +268,7 @@
 }
 
 .cards > .topic,
+.opening,
 .textCard {
   display: block;
   margin: 0;
@@ -275,13 +277,22 @@
   background: var(--bg-noble);
 }
 
-.cards > .topic .sectionImage {
+.cards > .topic .sectionImage,
+.opening .sectionImage {
   border: 0;
   border-bottom: 1px solid var(--c-line);
 }
 
-.cards > .topic .topicText {
+.cards > .topic .topicText,
+.opening .topicText {
   padding: 1rem 1.1rem 1.2rem;
+}
+
+/* The page's first words, above the first card. No single word on the last line,
+   where the browser can help it. */
+.intro {
+  margin: 0 0 1.5rem;
+  text-wrap: pretty;
 }
 
 .textCard {
@@ -293,9 +304,34 @@
   margin-top: 0;
 }
 
+/* Rules of the road: a card like the calls, the fold-outs under it. */
+.rulesCard {
+  margin-bottom: 1rem;
+}
+
 /* The two calls at the end, as cards under each other until 900px. */
 .closing > .textCard {
   margin: 1.5rem 0;
+}
+
+/* The rules card and its fold-outs: as wide as the cards around them. */
+.closing > .closingRules {
+  max-width: none;
+  margin: 1.5rem 0;
+}
+
+/* One column: the cards' buttons stack under each other, so they share one
+   width - the longest label's (Keep your heroes), narrower on a small phone. */
+@media (max-width: 899px) {
+  .closing .cta {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 17rem;
+    /* Centred, so the label needs little side padding: one line at 320px. */
+    padding-inline: 0.5rem;
+    text-align: center;
+  }
 }
 
 @media (min-width: 700px) {
@@ -318,6 +354,24 @@
     font-size: 0.95rem;
     line-height: 1.7;
   }
+
+  /* The first card lies down: picture left, words right, one frame. */
+  .opening {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 0;
+    align-items: center;
+    margin: 0 0 2rem;
+  }
+
+  .opening .sectionImage {
+    border-bottom: 0;
+    border-right: 1px solid var(--c-line);
+  }
+
+  .opening .topicText {
+    padding: 1.5rem 2rem;
+  }
 }
 
 @media (min-width: 900px) {
@@ -335,13 +389,36 @@
     max-width: none;
   }
 
-  .closingMain {
+  /* The rules run down the left beside both calls; the last row takes up what
+     they are longer, so the calls keep close together. */
+  .closing {
+    grid-template-rows: auto auto 1fr;
+    row-gap: 1.25rem;
+  }
+
+  .closingRules {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
   }
 
   .closingSide {
     grid-column: 2;
+  }
+
+  .closingSideTop {
+    grid-row: 1;
+  }
+
+  .closingSideBottom {
+    grid-row: 2;
+  }
+
+  /* Larger, and narrow enough for three lines: as tall as the initial. */
+  .intro {
+    max-width: 54rem;
+    margin: 0.5rem auto 2.25rem;
+    font-size: 1.45rem;
+    line-height: 1.65;
   }
 }
 
@@ -356,10 +433,8 @@
     max-width: 1280px;
   }
 
-  .opening {
-    grid-template-columns: 2fr 3fr;
-    gap: 3rem;
-    margin: 2rem 0 3rem;
+  .opening .topicText {
+    padding: 2rem 3.5rem;
   }
 
   .opening .body {

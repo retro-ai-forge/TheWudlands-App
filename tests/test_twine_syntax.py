@@ -983,7 +983,7 @@ def test_the_genres_are_listed_in_story_init():
 def test_without_meta_genres_the_story_is_refused():
     errors = _check_twine_syntax(_story_with_init(NO_GENRES_INIT, story_tags=()))["errors"]
     assert errors == [
-        "StoryInit must list the story's genres, 1 to 5 from the genre list on the Submit Status page, "
+        "StoryInit must list the story's genres, 1 to 5 from the Story Tags list in the Library, "
         """like <<set $meta_genres to ["adventure", "mystery"]>>"""
     ]
 

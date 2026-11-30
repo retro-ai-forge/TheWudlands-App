@@ -1,4 +1,4 @@
-/* "On the shelf": live stories as book covers, in the website's amber look. */
+/* "On the shelf": the filters above the live stories' covers (CoverMosaic). */
 
 .shelf {
   margin-bottom: 3rem;
@@ -91,106 +91,12 @@
   border-radius: var(--r-box);
 }
 
-.group {
-  margin-bottom: 2rem;
+.live {
+  margin-bottom: 3rem;
 }
 
-.groupTitle {
-  margin: 0 0 0.9rem;
+.note {
+  margin: 0 0 1rem;
   font-size: 0.85rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--c-accent);
-  text-shadow: var(--glow);
-}
-
-.books {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 1.25rem 1rem;
-}
-
-.book {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  min-width: 0;
-}
-
-/* A book cover: portrait, 2:3. */
-.coverImg,
-.placeholder {
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  border: 1px solid var(--c-line);
-}
-
-.coverImg {
-  display: block;
-  object-fit: cover;
-  background: var(--c-panel);
-}
-
-.placeholder {
-  position: relative;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(45deg, transparent 0 10px, rgba(var(--c-accent-rgb), 0.05) 10px 20px),
-    var(--c-panel);
-}
-
-.placeholderText {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-35deg);
-  white-space: nowrap;
-  font-size: 0.95rem;
-  font-weight: bold;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--c-muted);
-}
-
-.bookText {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.bookTitle {
-  font-weight: bold;
-  line-height: 1.35;
-  color: var(--c-accent-hi);
-  overflow-wrap: anywhere;
-}
-
-.bookAuthor {
-  font-size: 0.8rem;
   color: var(--c-text-2);
-}
-
-.bookGenres {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-top: 0.15rem;
-}
-
-.genreIcon {
-  width: 22px;
-  height: 22px;
-}
-
-.bookFacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.75rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  color: var(--c-text-3);
 }

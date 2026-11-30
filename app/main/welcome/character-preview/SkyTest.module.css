@@ -1,0 +1,63 @@
+/* The admin's test buttons below a hero's star map (SkyTest.tsx). */
+
+.test {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 26rem;
+  margin: 1.5rem auto 0;
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  color: var(--c-text-2);
+  border: 1px dashed var(--c-line);
+}
+
+.heading {
+  margin: 0;
+  color: var(--c-accent);
+}
+
+.test label {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* From 16px on an iPhone doesn't zoom in on a field. */
+.test select,
+.test input {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.5rem;
+  font: 1rem "Courier New", Courier, monospace;
+  color: var(--c-text);
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+}
+
+.buttons {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.buttons button {
+  flex: 1;
+  min-height: 2.75rem;
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-accent-hi);
+  background: rgba(var(--c-accent-rgb), 0.12);
+  border: 1px solid var(--c-muted);
+  cursor: pointer;
+}
+
+.buttons button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.message {
+  margin: 0;
+  color: var(--c-danger);
+}

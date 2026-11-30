@@ -124,9 +124,19 @@
   border: 1px solid #c07a3a;
 }
 
+/* On a phone the box uses the width the page has. */
 @media (max-width: 600px) {
+  .feedbackContainer {
+    padding: 1.25rem 0;
+  }
+
   .feedbackSection {
-    padding: 1.5rem;
+    padding: 1rem 0.85rem;
+  }
+
+  /* From 16px on an iPhone doesn't zoom in on the field. */
+  .textarea {
+    font-size: 1rem;
   }
 
   .rewardInfo {

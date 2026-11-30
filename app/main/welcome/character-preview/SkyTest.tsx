@@ -1,0 +1,106 @@
+import { useEffect, useState, type FormEvent } from "react";
+import storyGenres from "../../../../backend/data/story-genres.json";
+import type { Sky, StoryStar } from "@/app/lib/sky";
+import styles from "./SkyTest.module.css";
+
+// Below a hero's star map, for admins only (the server checks again): let this hero
+// "live" a story, to try the map before adventures open. The same id updates the same
+// star. Only the player's own map changes - the hero doesn't die of it, nothing is won or lost (routes /me/sky/test).
+
+const RESULTS = [["success", "Success"], ["alive", "Came back without success"], ["died", "Died there"]] as const;
+const isTest = (story: StoryStar) => story.id.startsWith("test-");
+
+export function SkyTest({ characterId, onChange }: { characterId: string; onChange: () => void }) {
+  const [admin, setAdmin] = useState(false);
+  const [tests, setTests] = useState<StoryStar[]>([]);
+  const [storyId, setStoryId] = useState("");
+  const [genre, setGenre] = useState("adventure");
+  const [result, setResult] = useState<string>("success");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const read = (sky: Sky) => setTests((sky.stories ?? []).filter(isTest));
+  useEffect(() => {
+    let left = false;
+    (async () => {
+      const ask = async (url: string) => {
+        const res = await fetch(url, { credentials: "include" });
+        return res.ok ? res.json() : null;
+      };
+      const roles = await ask("/api/auth/me/roles");
+      if (left || !roles?.admin) return;
+      setAdmin(true);
+      const sky = await ask("/api/auth/me/sky");
+      if (!left && sky) read(sky);
+    })().catch(() => {});
+    return () => {
+      left = true;
+    };
+  }, []);
+
+  const send = async (method: "POST" | "DELETE") => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/auth/me/sky/test", {
+        method,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: method === "POST" ? JSON.stringify({ characterId, storyId, genre, result }) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That didn't work");
+      read(data);
+      onChange();
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "That didn't work");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // The same id is the same star, whatever its case.
+  const known = tests.some((s) => s.title.toLowerCase() === storyId.trim().toLowerCase());
+
+  if (!admin) return null;
+  return (
+    <form
+      className={styles.test}
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        void send("POST");
+      }}
+    >
+      <p className={styles.heading}>Test the star map (admins only)</p>
+      <label>
+        Story id
+        <input value={storyId} required maxLength={100} list="sky-tests" placeholder="The Salt Bell" onChange={(e) => setStoryId(e.target.value)} />
+      </label>
+      <datalist id="sky-tests">
+        {tests.map((s) => <option key={s.id} value={s.title} />)}
+      </datalist>
+      <label>
+        Genre
+        <select value={known ? "" : genre} disabled={known} onChange={(e) => setGenre(e.target.value)}>
+          {known && <option value="">keeps its star</option>}
+          {storyGenres.categories.map((c) => (
+            <optgroup key={c.title} label={c.title}>
+              {c.genres.map((g) => <option key={g.id} value={g.id}>{g.id}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <label>
+        Outcome
+        <select value={result} onChange={(e) => setResult(e.target.value)}>
+          {RESULTS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+      <div className={styles.buttons}>
+        <button type="submit" disabled={busy}>Send</button>
+        <button type="button" disabled={busy || !tests.length} onClick={() => void send("DELETE")}>Clear tests</button>
+      </div>
+      {message && <p role="alert" className={styles.message}>{message}</p>}
+    </form>
+  );
+}

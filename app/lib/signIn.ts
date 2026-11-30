@@ -39,6 +39,17 @@ async function requestChallenge(address: string): Promise<{ message: string; non
   return res.json();
 }
 
+// Set by a login, until someone asks: the game shows the star map after one, and
+// the soul slots when a player comes back to a session that still runs.
+let newLogin = false;
+
+/** Whether the player has just logged in - true once per login. */
+export function takeNewLogin(): boolean {
+  const was = newLogin;
+  newLogin = false;
+  return was;
+}
+
 export async function signIn(
   address: string,
   sign: SignMessage,
@@ -56,6 +67,7 @@ export async function signIn(
     const err = await res.json().catch(() => ({}));
     throw new SignInError(err.detail || "Signature verification failed", res.status);
   }
+  newLogin = true;
   try {
     localStorage.setItem("player_address", address);
   } catch {

@@ -171,7 +171,7 @@ export default function Storyteller() {
         </p>
 
         <div className={styles.ctaRow}>
-          <PcOnlyLink href={STORY_EDITOR_URL} what="story editor" newTab showTag={false} className={styles.editorCta}>
+          <PcOnlyLink href={STORY_EDITOR_URL} what="story editor" newTab className={styles.editorCta}>
             Open full editor
           </PcOnlyLink>
         </div>
@@ -497,6 +497,14 @@ export default function Storyteller() {
           <span className={styles.code}>600 × 340 px</span> so it stays sharp.
           Name files after scene ids (e.g. <span className={styles.code}>ruined-gate.jpg</span>).
           Dark, painterly, atmospheric — avoid bright renders or photographs. No embedded text.
+        </p>
+
+        <p className={styles.body}>
+          <span className={styles.highlight}>The one exception is your story&apos;s cover</span>, the picture in{" "}
+          <span className={styles.code}>StoryInit</span>: paint the title on it. The{" "}
+          <Link href="/library" className={styles.inlineLink}>Library</Link> shows the cover alone, upright (3:4 or 2:3)
+          fits best. Keep about <span className={styles.highlight}>100 px</span> free at the top and the bottom: the time left runs at the
+          top, your wallet address stands at the bottom.
         </p>
 
         <table className={styles.fieldTable}>

@@ -34,6 +34,7 @@ REFUSED = (CraftRefused, TransactionConflict)
 async def _purge(db) -> None:
     for name in COLLECTIONS:
         await db[name].delete_many({"address": ADDRESS})
+    await db.player_skies.delete_one({"_id": ADDRESS})
 
 
 @pytest.fixture

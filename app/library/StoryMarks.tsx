@@ -1,6 +1,6 @@
-// The small pictures for a story's numbers, shared by the Library's lists and the
-// Coming soon covers: the weeks as a 4-segment glass tube, the party size as
-// light purple bubbles.
+// The small pictures for a story's numbers on the backs of the Library's covers:
+// the weeks as a 4-segment glass tube, the party size as light purple bubbles,
+// the tier as its icon.
 
 const gold = "var(--c-muted)";
 
@@ -75,5 +75,24 @@ export function CharDots({ count }: { count?: number }): React.ReactNode {
         />
       ))}
     </span>
+  );
+}
+
+// Tier icons live at /icons/t{1..6}.png (same art the character screens use),
+// with the number beside them. Out of that range: the number alone.
+export function TierValue({ tier }: { tier?: number }): React.ReactNode {
+  if (tier == null) return null;
+  if (tier < 1 || tier > 6) return tier;
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- tiny fixed icons */}
+      <img
+        src={`/icons/t${tier}.png`}
+        alt=""
+        draggable={false}
+        style={{ width: "1.2em", height: "1.2em", objectFit: "contain", verticalAlign: "-0.25em" }}
+      />{" "}
+      {tier}
+    </>
   );
 }

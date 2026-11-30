@@ -18,7 +18,8 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  padding-right: 0.5rem;
+  /* None: the Log in plaque runs into the right edge. */
+  padding-right: 0;
 }
 
 
@@ -88,6 +89,18 @@
   position: relative;
   margin-right: 1.5rem;
   display: flex;
+  /* The logged-in button slides into the right edge (.walletButtonTucked): cut
+     off there, so the page never scrolls sideways. Room on the left for the
+     diamond and its glow. */
+  overflow-x: clip;
+  padding-left: 1.5rem;
+  margin-left: -1.5rem;
+}
+
+@supports not (overflow-x: clip) {
+  .walletArea {
+    overflow: hidden;
+  }
 }
 
 .walletButton {
@@ -136,80 +149,52 @@
     0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
-/* Connected: green outline with green text */
-.walletButtonConnected {
-  background: transparent;
-  color: var(--c-ok);
-  border: 1px solid var(--c-ok);
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: normal;
-  /* Smaller font keeps the address on one line at the same button size */
-  font-size: 0.72rem;
-  text-shadow: none;
-  box-shadow: 0 0 8px rgba(var(--c-ok-rgb), 0.3);
+/* The diamond on the plaque's left edge: gold like the front page's gems,
+   green and breathing a soft glow while logged in (green means "in", as the
+   game's status colours do). */
+.statusGem {
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--c-accent-lo);
+  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 3px rgba(var(--c-accent-lo-rgb), 0.65);
+  pointer-events: none;
+  transition: background 0.25s;
 }
 
-.walletButtonConnected:hover {
-  background: rgba(var(--c-ok-rgb), 0.15);
-  color: var(--c-ok-hi);
-  border-color: var(--c-ok-hi);
-  filter: none;
-  box-shadow: 0 0 12px rgba(var(--c-ok-rgb), 0.4);
+.walletButton:hover .statusGem {
+  background: var(--c-accent-hi);
 }
 
-.walletButtonConnected:active {
-  background: rgba(var(--c-ok-rgb), 0.25);
-  color: var(--c-ok-hi);
-  transform: none;
-  filter: none;
-  box-shadow: none;
+/* The stone a deeper green; its glow (below) stays bright. */
+.statusGemOn,
+.walletButton:hover .statusGemOn {
+  background: #3e9e4b;
+  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 3px rgba(62, 158, 75, 0.6);
 }
 
-/* Verified / signed-in (wallet or key account): green chip with a glow, on the website and in the game */
-.walletButtonVerified {
-  background: rgba(40, 90, 50, 0.18);
-  color: #7fd089;
-  border: 1px solid #3f8a4c;
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: normal;
-  font-size: 0.72rem;
-  text-shadow: none;
-  box-shadow: 0 0 8px rgba(90, 200, 110, 0.35);
+/* The glow: its own layer, swelling out and sinking back like breath - only
+   its opacity and size move. */
+.statusGemOn::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  background: radial-gradient(circle, rgba(95, 208, 106, 0.95) 0, rgba(95, 208, 106, 0.45) 30%, rgba(95, 208, 106, 0.12) 52%, transparent 70%);
+  animation: statusGlow 3.4s ease-in-out infinite;
 }
 
-.walletButtonVerified:hover {
-  background: rgba(60, 160, 80, 0.25);
-  color: #b6f0bb;
-  border-color: #5aa861;
-  filter: none;
-  box-shadow: 0 0 12px rgba(90, 200, 110, 0.5);
+/* A softer peak, then a long dark rest before the next breath. */
+@keyframes statusGlow {
+  0% { opacity: 0; transform: scale(0.55); }
+  35% { opacity: 0.8; transform: scale(1.45); }
+  65%, 100% { opacity: 0; transform: scale(0.55); }
 }
 
-.walletButtonVerified:active {
-  background: rgba(60, 160, 80, 0.35);
-  color: #b6f0bb;
-  transform: none;
-  filter: none;
-}
-
-/* Pulsing "online" dot shown before the verified address */
-.verifiedDot {
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.4rem;
-  border-radius: 50%;
-  background: #5fd06a;
-  box-shadow: 0 0 6px #5fd06a;
-  vertical-align: middle;
-  animation: verifiedPulse 2s ease-in-out infinite;
-}
-
-@keyframes verifiedPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+@media (prefers-reduced-motion: reduce) {
+  .statusGemOn::after { animation: none; opacity: 0.6; }
 }
 
 /* Failure state: longer label, smaller letters, wraps within the same button size */
@@ -220,6 +205,114 @@
   white-space: normal;
   color: var(--c-on-accent);
   border-color: var(--c-muted);
+}
+
+/* Logged in: the account's name, and on a mouse-over what a click does - both
+   in one grid cell, so the button keeps the wider one's width. */
+.swap {
+  display: inline-grid;
+  /* The address (smaller type) and "Log out" share the cell: centred, so the
+     address doesn't ride high beside the dot. */
+  align-items: center;
+}
+
+.swapRest,
+.swapHover {
+  grid-area: 1 / 1;
+  line-height: 1;
+  text-align: center;
+}
+
+.swapHover {
+  visibility: hidden;
+  /* Smaller than the address beside it, so the address sets the width. */
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+@media (hover: hover) {
+  .walletButton:hover .swapRest { visibility: hidden; }
+  .walletButton:hover .swapHover { visibility: visible; }
+}
+
+/* A wallet address keeps its letters' case: a typewriter face, not small
+   capitals. */
+.walletAddress {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+/* The left half of the front page's gate plaque (EnterWudlandsButton.module.css):
+   frame, fine inner line, night-blue face and the diamond on its left edge,
+   cut open on the right where it runs into the screen's edge. Logged in or
+   out, on the website and in the game (where the game palette makes the frame
+   copper). */
+.walletButton.walletButtonPlaque {
+  position: relative;
+  font-family: var(--font-plaque), "IM Fell English", Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: none;
+  color: var(--c-accent-hi);
+  text-shadow: 0 0 5px rgba(var(--c-accent-rgb), 0.35);
+  background: linear-gradient(180deg, var(--c-surface-2) 0%, var(--c-noble) 50%, var(--c-bg) 100%);
+  /* Three lines - outer ring, frame, inner line - each a little see-through. */
+  border: 1px solid rgba(var(--c-accent-lo-rgb), 0.65);
+  border-right: 0;
+  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 3px rgba(var(--c-accent-lo-rgb), 0.45);
+  /* The words keep clear of the diamond on the left. */
+  padding-left: 1.1rem;
+}
+
+/* The inner line, open on the right like the frame (it runs past the edge). */
+.walletButton.walletButtonPlaque::before {
+  content: "";
+  position: absolute;
+  inset: 2px -2px 2px 2px;
+  border: 1px solid rgba(var(--c-accent-rgb), 0.35);
+  pointer-events: none;
+}
+
+.walletButton.walletButtonPlaque:hover {
+  color: var(--c-ok-hi);
+  background: linear-gradient(180deg, var(--c-surface-2) 0%, var(--c-noble) 50%, var(--c-bg) 100%);
+  border-color: rgba(var(--c-accent-lo-rgb), 0.9);
+  filter: none;
+  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 3px rgba(var(--c-accent-rgb), 0.7), 0 0 14px rgba(var(--c-accent-rgb), 0.35);
+}
+
+.walletButton.walletButtonPlaque:active {
+  color: var(--c-ok-hi);
+  background: linear-gradient(180deg, var(--c-surface-2) 0%, var(--c-noble) 50%, var(--c-bg) 100%);
+  filter: none;
+  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 3px var(--c-accent-lo);
+}
+
+/* Tucked into the right edge: only the diamond and the frame's left lines
+   show. Out slowly, back a little quicker. */
+.walletButton.walletButtonPlaque {
+  transition: transform 0.6s ease-out, box-shadow 0.25s, color 0.25s;
+}
+
+.walletButton.walletButtonTucked {
+  transform: translateX(calc(100% - 0.9rem));
+  transition: transform 1.2s ease-in-out, box-shadow 0.25s, color 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walletButton.walletButtonPlaque,
+  .walletButton.walletButtonTucked {
+    transition: none;
+  }
+}
+
+/* The connect error's longer words on the plaque: light, not the amber
+   button's dark ink. */
+.walletButton.walletButtonPlaque.walletButtonError {
+  font-size: 0.6rem;
+  color: var(--c-accent-hi);
 }
 
 /* ── Hamburger / mobile page title ─────────────────── */
@@ -327,7 +420,7 @@
      doesn't shift it; button's own margin: 0.4rem centres it in the bar */
   .walletArea {
     position: absolute;
-    right: 0.75rem;
+    right: 0;
     top: 0;
     margin-right: 0;
     z-index: 1;

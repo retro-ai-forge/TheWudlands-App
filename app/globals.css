@@ -46,13 +46,39 @@
   --c-ok-hi-rgb: 255, 240, 196;
   --c-danger: #ff7a2e;
   --c-danger-rgb: 255, 122, 46;
-  /* The "noble" tone (first on the Developers roadmap): a cool, neutral dark
-     that reads as night blue next to the warm brown. --bg-noble fades a box
-     from the surface brown into it - for boxes that hold reading matter
-     (fold-outs, cards, contents lists). */
-  --c-noble: #0e0e0b;
-  --c-noble-rgb: 14, 14, 11;
+  /* Blood red: the rare red glint in the gate plaque's gems (front page). */
+  --c-blood: #c0111f;
+  --c-blood-rgb: 192, 17, 31;
+  --c-blood-hi: #ff483c;
+  --c-blood-hi-rgb: 255, 72, 60;
+  /* The "noble" tone (first on the Developers roadmap): a night blue.
+     --bg-noble fades a box from the surface brown into it and out again -
+     for boxes that hold reading matter (fold-outs, cards, contents lists). */
+  --c-noble: #14224e;
+  --c-noble-rgb: 20, 34, 78;
   --bg-noble: linear-gradient(to bottom, var(--c-surface) 0%, var(--c-noble) 45%, var(--c-bg) 100%);
+  /* A lighter and a darker step of it, and old paper with its inks: for drawings
+     (the dungeon map on Create, app/create/DungeonMap.tsx). */
+  --c-noble-hi: #3d5aa8;
+  --c-noble-hi-rgb: 61, 90, 168;
+  --c-noble-lo: #0a1130;
+  --c-paper: #dccba0;
+  --c-paper-hi: #f3e8cb;
+  --c-ink: #231a10;
+  --c-ink-rgb: 35, 26, 16;
+  --c-ink-soft: #4b3b25;
+  --c-ink-red: #b3261e;
+  --c-ink-red-rgb: 179, 38, 30;
+  /* Muted book cloths: a story without a cover picture gets one of them in the
+     Library, picked by its id (app/library/StoryCover.tsx, CLOTHS). */
+  --c-cloth-1: #6e3a46; /* wine */
+  --c-cloth-2: #5f7057; /* sage */
+  --c-cloth-3: #44696c; /* teal */
+  --c-cloth-4: #8a7040; /* ochre */
+  --c-cloth-5: #64506f; /* plum */
+  --c-cloth-6: #4f6079; /* slate */
+  --c-cloth-7: #85543a; /* rust */
+  --c-cloth-8: #85595f; /* dusty rose */
   --r-pill: 0;
   --r-box: 0;
   --glow: 0 0 3px rgba(255, 176, 0, 0.45);
