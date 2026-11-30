@@ -104,10 +104,10 @@ export default function Characters() {
           className={styles.introImage}
         />
         <p className={styles.introText}>
-          A class is not something you are born with. A blacksmith master
-          notices the way your hands know iron. A guild recognizes the cut of
-          your work. A mentor sees something worth teaching. This is how you
-          become more than you were.
+          Your trade comes with you onto the road: every hero starts with a
+          profession, and one who has lived longer may start with two or three.
+          A blacksmith master knows the way your hands work iron. A guild knows
+          the cut of your work. What you become from there is up to the road.
         </p>
       </section>
 

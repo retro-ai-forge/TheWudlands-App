@@ -60,7 +60,9 @@ export default function GTC() {
           <Link href="/create" className={styles.highlight}>Create</Link> page.
           This is entirely voluntary, not guaranteed, and does not create any employment relationship or legal entitlement.
           Revenue may be changed or discontinued at any time. Contributors may suggest a price, but The Wudlands
-          reserves final say on pricing. Each adventure allows 3 plays; further plays require paying the fee again.
+          reserves final say on pricing. A story is free to play, offers one free try, or is paid; a purchase gives
+          three runs. A run is used when an adventure starts, and given back if the platform has to end it because
+          something broke.
         </p>
 
         <h3 className={`${h.sub} ${h.muted}`}>4. Blockchain &amp; Wallet Addresses</h3>

@@ -9,6 +9,7 @@
 
 **Database & Google Cloud**
 - [On new firestore DB do](#on-new-firestore-db-do)
+- [Login keys (key accounts)](#login-keys-key-accounts)
 - [GCP help: service account & IAM API](#gcp-help-how-to-create-a-service-account-and-enable-the-iam-api)
 - [Twine story images (Firebase Storage / GCS)](#twine-story-images-firebase-storage--gcs)
   - [Reviewer / admin roles](#reviewer--admin-roles)
@@ -125,6 +126,27 @@ see .env-example
 ## On new firestore DB do
 The one-time index provisioning step, run manually, decoupled from every container boot
 scripts/setup_db_indexes.py 
+
+## Login keys (key accounts)
+Players without a wallet log in with a login key (backend/key_accounts.py, CLAUDE.md "Login keys and key accounts").
+Once per environment:
+
+1. Salt for the daily limit on new key accounts - create it once and keep it (changing it only restarts that day's counts):
+   ```bash
+   python3 -c "import secrets; print(secrets.token_hex(32))"
+   ```
+   Put it as `NETWORK_HASH_SALT=...` into your local `.env` and on the Cloud Run service (env var or the `py_env_file` secret). Never commit it.
+2. After deploying the version with key accounts, run `scripts/setup_db_indexes.py` once (index on `key_accounts.lastVisitAt`, TTL on `key_account_quota`).
+3. Check on the live site: make one key (Play page, no wallet) and look in the Cloud Run logs for
+   `[key-accounts] new key account, network seen`. "not seen" means the daily limit isn't counting.
+   If every visitor shows up with the same address (a load balancer in front), set `KEY_QUOTA_SKIP_HOPS=1`.
+
+Every week, delete key accounts nobody opened for 30 days (needs `SUBSCAN_API_KEY`: an account whose holdings can't be read is never deleted):
+```bash
+source .venv/bin/activate
+python scripts/cleanup_key_accounts.py           # dry run: lists what would go
+python scripts/cleanup_key_accounts.py --apply   # deletes it
+```
 
 ## GCP help, how to create a service account and enable the IAM API
 
@@ -520,6 +542,10 @@ gcloud auth print-access-token | docker login -u oauth2accesstoken --password-st
 rav run gcp_full
 # engines-test & engine-live
 rav run gcp_engine_deploy
+
+# run weekly to clean up, service needed:
+python scripts/cleanup_key_accounts.py --apply
+
 
 # or step by step 
 # build stuff 
