@@ -765,6 +765,33 @@
   z-index: 10;
 }
 
+/* On a computer the slideshow's pictures carry their own lines at the bottom
+   ("Explore, battle, and make decisions"): the whole picture shows, sized to
+   leave room for the button under it, instead of the button sitting over
+   those lines as on a phone. */
+@media (min-width: 900px) {
+  .slideshow {
+    height: max(28rem, calc(100vh - 10rem));
+  }
+
+  .slide {
+    width: auto;
+    max-width: none;
+    aspect-ratio: 1006 / 1563;
+    object-fit: contain;
+  }
+
+  /* The button group starts right at the picture's lower edge (the picture
+     has a dark strip under its frame, which the group overlaps). */
+  .hero {
+    margin-top: -6.5rem;
+  }
+
+  .heroCta {
+    padding-top: 1rem;
+  }
+}
+
 .ctaGroup {
   display: flex;
   flex-direction: column;

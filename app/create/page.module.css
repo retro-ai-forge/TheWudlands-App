@@ -596,110 +596,6 @@
   margin-bottom: 1.5rem;
 }
 
-.steps {
-  list-style: none;
-  margin: 0 0 2.5rem;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.step {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--c-line);
-  background: var(--c-panel);
-}
-
-.stepNum {
-  flex: 0 0 auto;
-  width: 1.9rem;
-  height: 1.9rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--c-muted);
-  border-radius: 50%;
-  color: var(--c-accent-hi);
-  font-family: "Courier New", Courier, monospace;
-  font-weight: bold;
-}
-
-.stepText {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.95rem;
-  line-height: 1.55;
-  color: var(--c-text);
-}
-
-.stepText strong {
-  color: var(--c-accent);
-}
-
-/* ── Top-level collapsible groups (progressive disclosure) ───────────── */
-.group {
-  border: 1px solid var(--c-line);
-  background: var(--c-panel);
-  margin-bottom: 0.4rem;
-}
-
-.groupSummary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.9rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-accent);
-  background: var(--c-surface-2);
-  padding: 0.65rem 1rem;
-  cursor: pointer;
-  user-select: none;
-  list-style: none;
-}
-
-.groupSummary::-webkit-details-marker {
-  display: none;
-}
-
-.groupSummary::after {
-  content: "▾";
-  font-size: 0.7rem;
-  color: var(--c-muted);
-}
-
-.group[open] .groupSummary::after {
-  content: "▴";
-}
-
-.groupSummary:hover {
-  color: var(--c-gold);
-  background: var(--c-surface-3);
-}
-
-.groupBody {
-  padding: 0.35rem 0.5rem;
-  border-top: 1px solid var(--c-line);
-  background: var(--c-panel);
-}
-
-@media (min-width: 720px) {
-  .steps {
-    flex-direction: row;
-  }
-
-  .step {
-    flex: 1;
-    /* Stack the number above the text paragraph on wide screens. */
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
 /* ── CTA button row (side-by-side pair) ─────────────── */
 .ctaRow {
   display: flex;
@@ -771,20 +667,6 @@
   transform: translateX(4px);
 }
 
-.ctaLabelSmall {
-  display: none;
-}
-
-@media (max-width: 999px) {
-  .ctaLabelFull {
-    display: none;
-  }
-
-  .ctaLabelSmall {
-    display: inline;
-  }
-}
-
 @media (max-width: 500px) {
   .table, .table thead, .table tbody, .table tr, .table th, .table td { display: block; width: 100%; }
   .table thead { display: none; }
@@ -802,59 +684,32 @@
   text-shadow: var(--glow);
 }
 
+/* The tagline under the headline (RotatingLine): every line in one grid cell,
+   so the tallest sets the height; only the shown one is visible. */
+.rotator {
+  display: grid;
+}
+
+.rotatorLine {
+  grid-area: 1 / 1;
+  transition: opacity 0.8s ease;
+}
+
+.rotatorHidden {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotatorLine {
+    transition: none;
+  }
+}
+
 .note {
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--c-text-2);
   margin-bottom: 2rem;
-}
-
-/* Three steps: a real order, so numbered. */
-.stepList {
-  list-style: none;
-  counter-reset: step;
-  display: grid;
-  gap: 1rem;
-  margin: 0 0 2.5rem;
-  padding: 0;
-}
-
-.stepItem {
-  counter-increment: step;
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 0.25rem 1rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--c-line);
-  background: var(--c-panel);
-}
-
-.stepItem::before {
-  content: counter(step);
-  grid-row: span 3;
-  font-size: 1.6rem;
-  font-weight: bold;
-  color: var(--c-accent);
-  text-shadow: var(--glow);
-}
-
-.stepName {
-  font-weight: bold;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-accent-hi);
-  text-shadow: var(--glow);
-}
-
-.stepLine {
-  margin: 0.2rem 0 0.75rem;
-  font-size: 0.92rem;
-  line-height: 1.6;
-  color: var(--c-text);
-}
-
-.stepButton {
-  justify-self: start;
 }
 
 /* "PC only" on the tutorial and editor buttons, and the note on a phone. */
@@ -935,18 +790,25 @@
 }
 
 /* The world behind your stories: cards into /create/world. */
+/* Two by two on a wider screen, so none of the four is left alone in a row. */
 .worldCards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: 1fr;
   gap: 0.75rem;
   margin-bottom: 2.5rem;
+}
+
+@media (min-width: 600px) {
+  .worldCards {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .worldCard {
   display: block;
   padding: 1rem 1.1rem;
   border: 1px solid var(--c-line);
-  background: var(--c-panel);
+  background: var(--bg-noble);
   text-decoration: none;
 }
 
@@ -973,7 +835,7 @@
   color: var(--c-text);
 }
 
-/* "Stuck? Ask the storytellers": the QR code only on a computer. */
+/* "Stuck? Ask the storytellers": the Telegram icon (a QR code itself) and the words. */
 .helpCard {
   display: flex;
   align-items: center;
@@ -992,6 +854,18 @@
   display: block;
   width: 72px;
   height: 72px;
+}
+
+/* The tutorial panel's card: words, then the larger icon (a QR code itself). */
+.helpCardStacked {
+  flex-direction: column;
+  text-align: center;
+}
+
+.helpIconLarge {
+  display: block;
+  width: 128px;
+  height: 128px;
 }
 
 .helpText {
@@ -1013,29 +887,6 @@
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--c-text);
-}
-
-.helpQrLink {
-  display: none;
-  flex-shrink: 0;
-}
-
-/* Light grey under the code: dark squares on light, so phones can read it.
-   Exactly half the image's 296 px, so every square stays a sharp 4 px. */
-.helpQr {
-  display: block;
-  width: 148px;
-  height: 148px;
-  padding: 6px;
-  box-sizing: content-box;
-  background: #d9d6cf;
-  image-rendering: pixelated;
-}
-
-@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
-  .helpQrLink {
-    display: block;
-  }
 }
 
 @media (max-width: 480px) {

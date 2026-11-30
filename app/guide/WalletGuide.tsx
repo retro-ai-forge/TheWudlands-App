@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import styles from "./page.module.css";
+import fold from "@/app/styles/fold.module.css";
 
 const STEPS = [
   { src: "/images/guide/wallet-01.jpg", title: "Download Nova Wallet" },
@@ -30,8 +31,8 @@ export default function WalletGuide() {
   return (
     <>
       <p className={styles.body}>Nova Wallet mobile app is recommended for the best experience.</p>
-      <details id="wallet-guide" ref={detailsRef} className={styles.walletGuide}>
-        <summary className={styles.walletGuideSummary}>[ Get started ]</summary>
+      <details id="wallet-guide" ref={detailsRef} className={fold.fold}>
+        <summary className={fold.summary}>Get started</summary>
         <div className={styles.walletGuideGrid}>
           {STEPS.map((item) => (
             <figure

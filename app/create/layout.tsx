@@ -3,8 +3,8 @@ import { pageMetadata } from "../lib/seo";
 
 // Metadata for the page (a client component, which can't export it itself).
 export const metadata: Metadata = pageMetadata({
-  title: "Call for Artists & Writers",
-  description: "Write interactive dark fantasy stories for The Wudlands and earn from every wanderer who plays them. How story submission, revenue share and artwork work.",
+  title: "Make Them Remember: Write Dark Fantasy",
+  description: "Write interactive dark fantasy for adult players: stories that change the characters who live them, and 80% of what players pay goes to you. How submission, revenue share and artwork work.",
   path: "/create",
 });
 

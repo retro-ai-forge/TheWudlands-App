@@ -2,12 +2,91 @@ import type { Metadata } from "next";
 import { pageMetadata } from "../lib/seo";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
+import { APP_VERSION } from "../main/appVersion";
 
 export const metadata: Metadata = pageMetadata({
   title: "Developers",
   description: "The Wudlands is open source: technical docs, GitHub, Telegram and the development roadmap.",
   path: "/dev-section",
 });
+
+type Status = "done" | "now" | "next";
+
+const STATUS_MARK: Record<Status, string> = { done: "✓", now: "◐", next: "▸" };
+const STATUS_LABEL: Record<Status, string> = { done: "Done", now: "In progress", next: "Planned" };
+
+// The roadmap. Beta 1.0 is out, Beta 2.0 is what the site runs now (APP_VERSION
+// in app/main/appVersion.ts), the releases are planned. Keep each item's status
+// true to what players can use today.
+const PHASES: { name: string; when: string; current?: boolean; warning?: string; items: [Status, string][] }[] = [
+  {
+    name: "Beta 1.0",
+    when: "Released August 2026",
+    items: [
+      ["done", "Wallet login"],
+      ["done", "Character creation"],
+      ["done", "Starter blueprints"],
+      ["done", "Crafting system"],
+      ["done", "XP for crafting"],
+      ["done", "Data storage"],
+      ["done", "Gathering feedback"],
+      ["now", "Rewards for participation"],
+      ["now", "Single-player adventures - limited content"],
+      ["done", "Free to play"],
+    ],
+  },
+  {
+    name: "Beta 2.0",
+    when: "In progress - now " + APP_VERSION,
+    current: true,
+    warning: "Major upgrades during the beta may reset progress.",
+    items: [
+      ["done", "Integrated story editor"],
+      ["done", "Tutorial for creators"],
+      ["done", "Submit stories & review"],
+      ["done", "Login keys - play without a wallet"],
+      ["done", "Equip items"],
+      ["done", "Carrying capacity"],
+      ["done", "Companions - pets, mounts"],
+      ["done", "Foraging for raw materials"],
+      ["done", "Food and healing"],
+      ["done", "Item wear and condition"],
+      ["done", "Salvage worn-out items"],
+      ["done", "Trade market - barter between players"],
+      ["now", "Your Legend - shown, stories will change it"],
+      ["now", "First submitted stories go live"],
+      ["now", "Weapon and armor stats"],
+      ["next", "Soul Attunement - bind runes"],
+      ["done", "Free to play"],
+    ],
+  },
+  {
+    name: "Release 1.0",
+    when: "Planned February 2027",
+    items: [
+      ["next", "DOT / WUD token payments"],
+      ["next", "Adventure entry fees"],
+      ["next", "Revenue share for writers"],
+      ["next", "On-chain character progression"],
+      ["next", "Persistent wallet integration"],
+      ["next", "Character classes through stories"],
+      ["next", "Adventure statistics and ranking"],
+      ["next", "Adventure group mode"],
+    ],
+  },
+  {
+    name: "Release 2.0",
+    when: "Planned end of 2027",
+    items: [
+      ["next", "Adventure multiplayer"],
+      ["next", "The Wudlands NFT"],
+      ["next", "WUD Universe show corner"],
+      ["next", "Market for Wudlands items (NFT)"],
+      ["next", "Party member rentals"],
+      ["next", "Wudlands mobile app"],
+    ],
+  },
+];
 
 export default function DevSection() {
   return (
@@ -47,77 +126,31 @@ export default function DevSection() {
         </div>
 
         <div id="roadmap" className={styles.roadmapSection}>
-          <h3 className={h.sub}>Development Roadmap</h3>
+          <h2 className={h.section}>Development Roadmap</h2>
+          <p className={styles.roadmapKey}>
+            <span className={styles.done}>✓</span> done · <span className={styles.now}>◐</span> in progress ·{" "}
+            <span className={styles.next}>▸</span> planned
+          </p>
 
           <div className={styles.timelineContainer}>
             <div className={styles.timelineLine}></div>
 
             <div className={styles.roadmapPhases}>
-              <div className={styles.roadmapPhase}>
-                <div className={styles.phaseName}>Beta 1.0 August 2026</div>
-                <ul className={styles.phaseDetails}>
-                  <li>Single-player mode</li>
-                  <li>Wallet login</li>
-                  <li>Gathering feedback</li>
-                  <li>Rewards for participation</li>
-                  <li>Characters creation</li>
-                  <li>Starter blueprints</li>
-                  <li>Crafting system</li>
-                  <li>XP for crafting</li>
-                  <li>Data storage</li>
-                  <li>Limited adventure content</li>
-                  <li>Starting in Beta &gt; 1.0 </li>
-                  <li>Free to play</li>
-                </ul>
-              </div>
-
-              <div className={styles.roadmapPhase}>
-                <div className={styles.phaseName}>Beta 2.0 October 2026</div>
-                <ul className={styles.phaseDetails}>
-                  <li>Progress <strong><span style={{fontSize: '1.2em'}}>loss</span></strong> on major upgrades!</li>
-                  <li>Integrated Story Editor</li>
-                  <li>Tutorial for creators</li>
-                  <li>Submit stories &amp; review</li>
-                  <li>Equip items</li>
-                  <li>Weapon and armor stats</li>
-                  <li>Carrying capacity</li>
-                  <li>Soul Attunement — bind runes</li>
-                  <li>Companion - pets, mounts</li>
-                  <li>Your legend stats</li>
-                  <li>First adventure addons</li>
-                  <li>Salvage worn out items</li>
-                  <li>Free to play</li>
-                </ul>
-              </div>
-
-              <div className={styles.roadmapPhase}>
-                <div className={styles.phaseName}>Alpha 1.0 February 2027</div>
-                <ul className={styles.phaseDetails}>
-                  <li>DOT / WUD token payments</li>
-                  <li>In-game Trading</li>
-                  <li>Adventure entry fees</li>
-                  <li>Revenue share distribution</li>
-                  <li>On-chain character progression</li>
-                  <li>Persistent wallet integration</li>
-                  <li>Character classes via stories</li>
-                  <li>Adventure statistics - ranking</li>
-                </ul>
-              </div>
-
-              <div className={styles.roadmapPhase}>
-                <div className={styles.phaseName}>Alpha 2.0 end of 2027</div>
-                <ul className={styles.phaseDetails}>
-                  <li>Adventure group mode</li>
-                  <li>Adventure multiplayer</li>
-                  <li>The Wudlands NFT</li>
-                  <li>WUD Universe show corner</li>
-                  <li>Market for Wudland items (nft)</li>
-                  <li>Party Member Rentals</li>
-                  <li>Wudlands Mobile App</li>
-                  <li>Ranking</li>
-                </ul>
-              </div>
-
+              {PHASES.map((phase) => (
+                <div key={phase.name} className={`${styles.roadmapPhase} ${phase.current ? styles.phaseCurrent : ""}`}>
+                  <div className={styles.phaseName}>{phase.name}</div>
+                  <div className={styles.phaseWhen}>{phase.when}</div>
+                  {phase.warning && <p className={styles.phaseWarning}>{phase.warning}</p>}
+                  <ul className={styles.phaseDetails}>
+                    {phase.items.map(([status, text]) => (
+                      <li key={text} className={styles[status]}>
+                        <span className={styles.mark} aria-label={STATUS_LABEL[status]}>{STATUS_MARK[status]}</span>
+                        <span className={styles.itemText}>{text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </div>
         </div>

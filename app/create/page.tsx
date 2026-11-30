@@ -6,17 +6,39 @@ import Image from "next/image";
 import { PageVersionTag } from "../main/PageVersionTag";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
-import StarterDownload from "./tutorial/StarterDownload";
 import PcOnlyLink from "./PcOnlyLink";
 import HelpCard from "./HelpCard";
+import RotatingLine from "./RotatingLine";
 
-// Create (strategy paper, step 5): an introduction for new authors, then the way
-// into the tutorial. The long world texts live in /create/world.
+// Create (strategy paper, step 5): a welcome for new authors, the 80% share, then
+// the way into the tutorial and the tools. The long world texts live in /create/world.
+// The line under the headline, one after another (RotatingLine); the first is
+// the one search engines and readers without JavaScript see.
+const TAGLINES = [
+  "Stories that change the characters who live them. You keep 80%.",
+  "Your words leave scars.",
+  "Let them fall in love. Then make them choose.",
+  "Write what they can't undo.",
+  "Desire is a door. You decide what waits behind it.",
+  "Every choice has a price. You set it.",
+  "Write the kiss they won't forget.",
+  "Forge the world they bleed in.",
+  "Some hearts are worth the risk. Make them earn it.",
+  "Author of their legend.",
+  "Longing, temptation, a promise in the dark.",
+  "Give them hope. Then take it away.",
+  "Lead them in. Decide who walks out.",
+  "Every hero has a breaking point. Find it.",
+  "Mercy is optional.",
+  "Some doors should stay closed. You hold the key.",
+]
+
+// In the order of the World page itself.
 const WORLD_CARDS = [
-  { href: "/create/world#ancient", title: "The Ancient Background", line: "Twenty chapters of history every story can lean on." },
-  { href: "/create/world#minne", title: "Minne", line: "Love, admiration and fame in the Wudlands." },
-  { href: "/create/world#inspirations", title: "Where it comes from", line: "The books and games the Wudlands grew from." },
   { href: "/create/world#legends", title: "The Wud Legends", line: "Gavun of Wud and his company." },
+  { href: "/create/world#inspirations", title: "Where it comes from", line: "The books and games the Wudlands grew from." },
+  { href: "/create/world#minne", title: "Minne", line: "Love, admiration and fame in the Wudlands." },
+  { href: "/create/world#ancient", title: "The Ancient Background", line: "Twenty chapters of history every story can lean on." },
 ];
 
 export default function Create() {
@@ -49,31 +71,13 @@ export default function Create() {
   return (
     <div className={styles.page}>
       <section className={styles.guidelines} style={{ maxWidth: "800px" }}>
-        <h1 className={h.pageTitle}>Write your own story</h1>
+        <h1 className={h.pageTitle}>Make them remember</h1>
 
-        <p className={styles.lead}>Write a story. Players live it. You keep 80%.</p>
-        <p className={styles.note}>Writing a story needs a computer. Reading about it works anywhere.</p>
-
-        <h2 className={h.section}>Three steps</h2>
-        <ol className={styles.stepList}>
-          <li className={styles.stepItem}>
-            <span className={styles.stepName}>Download the starter story</span>
-            <p className={styles.stepLine}>A small story with every rule already in place. Change it instead of starting from nothing.</p>
-            <StarterDownload className={`${styles.editorCta} ${styles.stepButton}`} />
-          </li>
-          <li className={styles.stepItem}>
-            <span className={styles.stepName}>Open the editor</span>
-            <p className={styles.stepLine}>Import the starter story into the editor and write your scenes.</p>
-            <PcOnlyLink href="/twine/" what="story editor" newTab className={`${styles.editorCta} ${styles.stepButton}`}>
-              Open the editor
-            </PcOnlyLink>
-          </li>
-          <li className={styles.stepItem}>
-            <span className={styles.stepName}>Submit it</span>
-            <p className={styles.stepLine}>Press Submit in the editor. Your story shows up in the Library, where the reviewers read it.</p>
-            <Link href="/library" className={`${styles.editorCta} ${styles.stepButton}`}>Library</Link>
-          </li>
-        </ol>
+        <RotatingLine lines={TAGLINES} className={styles.lead} />
+        <p className={styles.body}>
+          Welcome, storyteller. You build the world, its dangers and its choices; real players step inside with their
+          own characters.
+        </p>
 
         <div className={styles.imageFrame}>
           <Image
@@ -81,18 +85,31 @@ export default function Create() {
             width={800}
             height={800}
             sizes="(max-width: 860px) 100vw, 860px"
+            priority
             alt="Revenue share: 80% goes to writers and creators, 20% covers admin and platform costs."
             className={styles.sectionImage}
           />
         </div>
 
-        <div style={{ marginBottom: "1.5rem", padding: "2rem", background: "var(--c-bg)", border: "1px solid var(--c-muted)" }}>
-          <p className={styles.body}>
-            <strong>80% is yours.</strong> You keep 80% of the revenue your
-            adventure generates — only 20% covers admin and platform costs. Write
-            the story, add the images, submit for review. Once approved, it goes
-            live to players worldwide.
+        <div style={{ marginBottom: "1.5rem", padding: "1rem 1.25rem", background: "var(--c-bg)", border: "1px solid var(--c-muted)" }}>
+          <p className={styles.body} style={{ margin: 0 }}>
+            <strong>80% is yours.</strong> Every time a wanderer pays to enter your story, 80% goes to your wallet while
+            you write the next one. The other 20% keeps the Wudlands running.
           </p>
+        </div>
+
+        <h2 className={h.section}>Go deeper</h2>
+        <p className={styles.body}>
+          No programming needed, only a computer: the tutorial takes you from the starter story to your first test run
+          in about ten minutes.
+        </p>
+        <div className={styles.ctaRow}>
+          <PcOnlyLink href="/create/tutorial" what="tutorial" className={styles.editorCta}>
+            Tutorial
+          </PcOnlyLink>
+          <Link href="/create/tools" className={styles.editorCta}>
+            Creator Tools
+          </Link>
         </div>
 
         <div className={styles.imageFrame}>
@@ -105,6 +122,11 @@ export default function Create() {
             className={styles.sectionImage}
           />
         </div>
+
+        <p className={styles.body}>
+          Remember the gamebooks where one page opened the door and another made you run, or the nights you led
+          friends through a dungeon of your own making? Here every choice you write becomes a fork in the road.
+        </p>
 
         <div style={{ marginBottom: "1.5rem" }}>
           <p className={styles.body} style={{ textAlign: "center", marginBottom: "1.25rem" }}>
@@ -312,6 +334,10 @@ export default function Create() {
           })()}
         </div>
 
+        <p className={styles.body}>
+          Every ending stays with the characters who reach it, along with the name they make for themselves.
+        </p>
+
         <h2 className={h.section}>The world behind your stories</h2>
         <div className={styles.worldCards}>
           {WORLD_CARDS.map((c) => (
@@ -320,16 +346,6 @@ export default function Create() {
               <span className={styles.worldCardLine}>{c.line}</span>
             </Link>
           ))}
-        </div>
-
-        <h2 className={h.section}>Go deeper</h2>
-        <div className={styles.ctaRow}>
-          <PcOnlyLink href="/create/tutorial" what="tutorial" className={styles.editorCta}>
-            Tutorial
-          </PcOnlyLink>
-          <Link href="/create/tools" className={styles.editorCta}>
-            Creator Tools
-          </Link>
         </div>
 
         <HelpCard />

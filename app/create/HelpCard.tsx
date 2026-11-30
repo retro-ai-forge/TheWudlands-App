@@ -3,15 +3,24 @@ import { SOCIAL_LINKS } from "@/app/lib/seo";
 import styles from "./page.module.css";
 
 // "Stuck? Ask the storytellers" (strategy paper, Create and Tutorial): the
-// Telegram icon as on the developer page, a plain link, and the QR code only on
-// a computer - a phone can't scan its own screen. The code sits on light grey,
-// dark squares on light, so phones read it.
-export default function HelpCard() {
+// Telegram icon, which is itself a QR code of the link (scans from the screen),
+// and a plain link. `iconAtEnd` (the tutorial's narrow panel beside the
+// editor): the words first, then the icon larger.
+export default function HelpCard({ iconAtEnd = false }: { iconAtEnd?: boolean }) {
+  const icon = (
+    <a href={SOCIAL_LINKS.telegram} target="_blank" rel="noopener noreferrer" className={styles.helpIconLink}>
+      <Image
+        src="/icons/telegram-icon.webp"
+        alt="QR code to join the storytellers on Telegram"
+        width={iconAtEnd ? 128 : 72}
+        height={iconAtEnd ? 128 : 72}
+        className={iconAtEnd ? styles.helpIconLarge : styles.helpIcon}
+      />
+    </a>
+  );
   return (
-    <aside className={styles.helpCard} aria-label="Help from other writers">
-      <a href={SOCIAL_LINKS.telegram} target="_blank" rel="noopener noreferrer" className={styles.helpIconLink}>
-        <Image src="/icons/telegram-icon.webp" alt="" width={72} height={72} className={styles.helpIcon} />
-      </a>
+    <aside className={`${styles.helpCard} ${iconAtEnd ? styles.helpCardStacked : ""}`} aria-label="Help from other writers">
+      {!iconAtEnd && icon}
       <div className={styles.helpText}>
         <p className={styles.helpTitle}>Stuck? Ask the storytellers</p>
         <p className={styles.helpLine}>
@@ -19,17 +28,7 @@ export default function HelpCard() {
           <a href={SOCIAL_LINKS.telegram} target="_blank" rel="noopener noreferrer" className={styles.inlineLink}>Telegram</a>.
         </p>
       </div>
-      <a href={SOCIAL_LINKS.telegram} target="_blank" rel="noopener noreferrer" className={styles.helpQrLink}>
-        {/* Made from SOCIAL_LINKS.telegram; served as is, so the code stays sharp. */}
-        <Image
-          src="/images/create/telegram-qr.png"
-          width={148}
-          height={148}
-          alt="QR code to join the storytellers on Telegram"
-          className={styles.helpQr}
-          unoptimized
-        />
-      </a>
+      {iconAtEnd && icon}
     </aside>
   );
 }

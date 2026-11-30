@@ -1,0 +1,99 @@
+/* The website's fold-out sections, one look on every page (Guide, Origins,
+   Tutorial, Creator Tools): a <details> with a <summary> row - the name on the
+   left in capitals, ▾ on the right (▴ when open) - and the body under a line.
+   A heading inside the summary takes the row's look, so the page outline keeps
+   it without a second style.
+
+     <details className={fold.fold}>
+       <summary className={fold.summary}>Survival and combat</summary>
+       <div className={fold.body}>...</div>
+     </details>
+
+   `fold.inner` on a <details> inside another one: quieter, for lists of
+   groups (races, professions). */
+
+.fold {
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--c-line);
+  background: var(--bg-noble);
+}
+
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9rem;
+  font-weight: bold;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary::after {
+  content: "▾";
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--c-muted);
+}
+
+.fold[open] > .summary::after {
+  content: "▴";
+}
+
+.summary:hover {
+  color: var(--c-accent-hi);
+  background: var(--c-surface);
+}
+
+.summary:focus-visible {
+  outline: 1px solid var(--c-accent);
+  outline-offset: -1px;
+}
+
+.summary > :is(h2, h3, h4) {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-shadow: none;
+}
+
+.body {
+  padding: 1rem 1rem 0.25rem;
+  border-top: 1px solid var(--c-line);
+}
+
+/* A fold inside a fold. */
+.inner {
+  margin-bottom: 0.45rem;
+  background: var(--c-bg);
+}
+
+.inner > .summary {
+  padding: 0.6rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+}
+
+.inner > .body {
+  padding: 0.75rem 0.85rem 0.1rem;
+}
+
+@media (max-width: 480px) {
+  .body {
+    padding: 0.85rem 0.75rem 0.1rem;
+  }
+}

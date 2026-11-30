@@ -46,6 +46,13 @@
   --c-ok-hi-rgb: 255, 240, 196;
   --c-danger: #ff7a2e;
   --c-danger-rgb: 255, 122, 46;
+  /* The "noble" tone (first on the Developers roadmap): a cool, neutral dark
+     that reads as night blue next to the warm brown. --bg-noble fades a box
+     from the surface brown into it - for boxes that hold reading matter
+     (fold-outs, cards, contents lists). */
+  --c-noble: #0e0e0b;
+  --c-noble-rgb: 14, 14, 11;
+  --bg-noble: linear-gradient(to bottom, var(--c-surface) 0%, var(--c-noble) 45%, var(--c-bg) 100%);
   --r-pill: 0;
   --r-box: 0;
   --glow: 0 0 3px rgba(255, 176, 0, 0.45);
@@ -101,8 +108,13 @@
   --glow: none;
 }
 
+/* No sideways scrolling. clip, not hidden: hidden makes html and body scroll
+   boxes of their own, and the sticky header then sticks to the body instead
+   of the screen (it scrolled away and never came back). Browsers without clip
+   keep hidden. */
 html {
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 * {
@@ -132,6 +144,7 @@ body {
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }

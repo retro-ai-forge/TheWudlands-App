@@ -113,6 +113,24 @@ const INSPIRATIONS = [
   { href: "https://gavunwud.com", name: "the GAVUN WUD meme" },
 ];
 
+// A chapter's address on the page (#the-first-rising-of-the-world), from its
+// title without the number, so a link names the chapter it opens.
+function chapterId(title: string): string {
+  return title
+    .replace(/^\d+\.\s*/, "")
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const CONTENTS = [
+  { href: "#legends", name: "The Wud Legends" },
+  { href: "#inspirations", name: "Where it comes from" },
+  { href: "#minne", name: "Love, admiration and the art of Minne" },
+  { href: "#ancient", name: "The Ancient Background: twenty chapters" },
+];
+
 // The world behind the stories, for authors (strategy paper: Create > The world).
 // The player's short version lives in the Guide.
 export default function TheWorld() {
@@ -126,7 +144,18 @@ export default function TheWorld() {
           loves, and what happened here long before any hero arrived.
         </p>
 
-        <section id="legends" className={styles.wudSection}>
+        <nav className={styles.toc} aria-label="On this page">
+          <p className={styles.tocTitle}>On this page</p>
+          <ul className={styles.tocList}>
+            {CONTENTS.map((c) => (
+              <li key={c.href}>
+                <a href={c.href} className={styles.tocLink}>{c.name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <section id="legends" className={`${styles.wudSection} ${styles.anchor}`}>
           <p className={styles.wudTitle}>— The Wud Legends —</p>
           <div className={styles.wudGrid}>
             {LEGENDS.map((l) => (
@@ -138,7 +167,7 @@ export default function TheWorld() {
           </div>
         </section>
 
-        <h2 id="inspirations" className={h.section}>Where it comes from</h2>
+        <h2 id="inspirations" className={`${h.section} ${styles.anchor}`}>Where it comes from</h2>
         <p className={styles.body}>
           The Wudlands grew from the old choice-based books and games:{" "}
           {INSPIRATIONS.map((i, n) => (
@@ -149,7 +178,7 @@ export default function TheWorld() {
           ))}
         </p>
 
-        <h2 id="minne" className={h.section}>Love, admiration and the art of Minne</h2>
+        <h2 id="minne" className={`${h.section} ${styles.anchor}`}>Love, admiration and the art of Minne</h2>
         <p className={styles.body}>
           Gold buys a bed. Scars prove you survived. But neither will get you through a locked gate
           when the woman who holds the key has decided she is not interested.
@@ -177,19 +206,39 @@ export default function TheWorld() {
           your enemies exactly the leverage they needed. What you pursue is your choice — but the choice, once made,
           belongs to the story.
         </p>
+        <Image
+          src="/images/create/minne.jpg"
+          width={1536}
+          height={1024}
+          sizes="(max-width: 800px) 100vw, 800px"
+          alt="A noble lady sits at ease in a sunlit castle hall while a cloaked warrior kneels before her - courtly love in the tradition of Minne."
+          className={styles.sectionImage}
+        />
 
-        <h2 id="ancient" className={h.section}>The Ancient Background</h2>
+        <h2 id="ancient" className={`${h.section} ${styles.anchor}`}>The Ancient Background</h2>
+
+        <nav id="chapters" className={`${styles.toc} ${styles.anchor}`} aria-label="Chapters of the Ancient Background">
+          <p className={styles.tocTitle}>Chapters</p>
+          <ul className={`${styles.tocList} ${styles.tocColumns}`}>
+            {SECTIONS.map((section) => (
+              <li key={section.title}>
+                <a href={`#${chapterId(section.title)}`} className={styles.tocLink}>{section.title}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {SECTIONS.map((section, i) => (
           <div key={section.title}>
             {i > 0 && <div className={styles.divider}>~ ~ ~</div>}
-            <h3 className={h.sub}>{section.title}</h3>
+            <h3 id={chapterId(section.title)} className={`${h.sub} ${styles.anchor}`}>{section.title}</h3>
             <p className={styles.body}>{section.text}</p>
+            <a href="#chapters" className={styles.toChapters}>&uarr; Chapters</a>
           </div>
         ))}
 
-        <Link href="/create/tutorial#world-history" className={styles.backLink}>
-          &larr; Back to the Tutorial
+        <Link href="/create" className={styles.backLink}>
+          &larr; Back to Create
         </Link>
       </section>
       <PageVersionTag />

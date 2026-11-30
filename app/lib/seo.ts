@@ -9,7 +9,7 @@ export const SITE_URL = "https://thewudlands.eu";
 export const SITE_NAME = "The Wudlands";
 export const SITE_TAGLINE = "Old-School Fantasy RPG";
 export const SITE_DESCRIPTION =
-  "A choice-driven narrative RPG with fatal consequences. Old-school, round-based adventures in the tradition of Fighting Fantasy and EverQuest - played in your browser, with character progression that is yours to keep.";
+  "A choice-driven narrative RPG with fatal consequences. Old-school, round-based adventures in the tradition of Fighting Fantasy and Lone Wolf - played in your browser, with character progression that is yours to keep.";
 
 export const SOCIAL_LINKS = {
   telegram: "https://t.me/+GNokB3Y-FllhNjBi",

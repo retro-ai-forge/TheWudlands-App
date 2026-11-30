@@ -47,6 +47,10 @@
   gap: 0.6rem;
 }
 
+.afterSteps {
+  margin-top: 0.9rem;
+}
+
 /* The buttons share the frame's width, on one line or wrapped. */
 .downloadActions > .downloadButton {
   flex: 1 1 auto;
@@ -175,54 +179,6 @@
 }
 
 /* ── Folded section (the item list) ── */
-.fold {
-  border: 1px solid var(--c-line);
-  background: var(--c-panel);
-}
-
-.foldSummary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.foldSummary::-webkit-details-marker {
-  display: none;
-}
-
-.foldSummary::after {
-  content: "▾";
-  font-size: 0.8rem;
-  color: var(--c-muted);
-}
-
-.fold[open] > .foldSummary::after {
-  content: "▴";
-}
-
-.foldSummary:hover {
-  background: var(--c-surface);
-}
-
-.foldSummary:focus-visible {
-  outline: 1px solid var(--c-accent);
-  outline-offset: -1px;
-}
-
-/* The heading is the summary's whole row. */
-.foldSummary > h2 {
-  margin: 0;
-}
-
-.foldBody {
-  padding: 1rem 1rem 0.25rem;
-  border-top: 1px solid var(--c-line);
-}
-
 .itemJump {
   font-family: "Courier New", Courier, monospace;
   font-size: 0.85rem;
@@ -252,12 +208,6 @@
   color: var(--c-accent);
   white-space: normal;
   overflow-wrap: normal;
-}
-
-@media (max-width: 749px) {
-  .foldBody {
-    padding: 0.75rem 0.5rem 0.25rem;
-  }
 }
 
 @media (max-width: 749px) {
@@ -318,21 +268,6 @@
   font-size: 0.95rem;
   line-height: 1.7;
   color: var(--c-text);
-}
-
-/* The rules as fold-outs: one per old chapter, its id kept. */
-.fold + .fold,
-.download + .fold {
-  margin-top: 0.75rem;
-}
-
-.fold {
-  padding-bottom: 0.25rem;
-}
-
-.fold > :not(summary):not(.foldBody) {
-  margin-left: 1rem;
-  margin-right: 1rem;
 }
 
 .foldTitle {

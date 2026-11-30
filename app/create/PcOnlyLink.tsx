@@ -5,20 +5,23 @@ import styles from "./page.module.css";
 
 // The tutorial and the story editor need a wide screen (strategy paper, Create).
 // Under 950 px a tap opens a note instead: "Open this page on your PC", with
-// Copy link and Back. The button carries a small "PC only" tag everywhere.
+// Copy link and Back. The button carries a small "PC only" tag unless
+// showTag is false (the editor button says what it opens on its own).
 const MIN_WIDTH = 950;
 
 export default function PcOnlyLink({
   href,
   what,
   newTab = false,
+  showTag = true,
   className,
   children,
 }: {
   href: string;
-  /** "tutorial" or "editor": named in the note. */
+  /** What the button opens ("tutorial", "story editor"): named in the note. */
   what: string;
   newTab?: boolean;
+  showTag?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -53,7 +56,8 @@ export default function PcOnlyLink({
           }
         }}
       >
-        {children} <span className={styles.pcTag}>PC only</span>
+        {children}
+        {showTag && <> <span className={styles.pcTag}>PC only</span></>}
       </a>
       {open && (
         <div className={styles.pcOverlay} onClick={() => setOpen(false)}>

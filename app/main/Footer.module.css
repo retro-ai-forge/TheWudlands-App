@@ -1,66 +1,80 @@
-/* Secondary site footer — intentionally quieter than the header so it does not
-   compete with the player-first primary nav. Mobile-first: links stack
-   vertically, then sit in a row on wider screens. */
+/* The site footer: quieter than the header. Two rows - the main sections,
+   then the rest - each link at least 44px tall on a phone (an easy tap) and
+   36px on a computer. */
 .footer {
   border-top: 1px solid var(--c-line);
   background: var(--c-bg);
-  padding: 1.75rem 1.25rem 2rem;
+  padding: 1.25rem 1rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
-.links {
+.nav {
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  gap: 0.1rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.25rem;
 }
 
 .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.6rem;
   font-family: "Courier New", Courier, monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #c0a96a;
   text-decoration: none;
-  padding: 0.15rem 0.35rem;
   transition: color 0.15s;
 }
 
-@media (min-width: 600px) {
-  .link {
-    font-size: 0.62rem;
-    letter-spacing: 0.12em;
-    padding: 0.2rem 0.5rem;
-  }
+/* The second row: a step quieter than the main sections. */
+.quiet {
+  font-size: 0.72rem;
 }
 
 @media (min-width: 680px) {
   .link {
+    min-height: 36px;
+    padding: 0 0.75rem;
     font-size: 0.85rem;
     letter-spacing: 0.12em;
-    padding: 0.25rem 0.6rem;
+  }
+
+  .quiet {
+    font-size: 0.75rem;
   }
 }
 
-.link:hover {
+.link:hover,
+.link:focus-visible {
   color: var(--c-accent);
 }
 
 .copy {
+  margin: 0;
   font-family: "Courier New", Courier, monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--c-line);
+  color: var(--c-text-3);
 }
-
 
 /* Amber on the website; the game keeps the colour above. */
 :global(:root:not([data-view="game"])) .link {
   color: var(--c-text-2);
+}
+
+:global(:root:not([data-view="game"])) .quiet {
+  color: var(--c-text-3);
 }

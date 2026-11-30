@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PageVersionTag } from "../main/PageVersionTag";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
+import fold from "@/app/styles/fold.module.css";
 import GuideTable from "./GuideTable";
 import StatusCountdown from "./StatusCountdown";
 
@@ -32,19 +33,24 @@ const CHARACTER_ROWS = [
 ];
 
 function Topic({
-  src, alt, flip = false, width = 1024, height = 1024, children,
+  src, alt, flip = false, priority = false, lead = false, width = 1024, height = 1024, children,
 }: {
   src: string;
   alt: string;
   flip?: boolean;
+  /** The first picture on the page: loaded at once, not lazily. */
+  priority?: boolean;
+  /** The opening topic: on a wide screen it stays picture-beside-text above
+   *  the card grid, with larger text. */
+  lead?: boolean;
   width?: number;
   height?: number;
   children: React.ReactNode;
 }) {
   return (
-    <div className={`${styles.topic} ${flip ? styles.topicFlip : ""}`}>
+    <div className={`${styles.topic} ${flip ? styles.topicFlip : ""} ${lead ? styles.opening : ""}`}>
       <div className={styles.topicPicture}>
-        <Image src={src} width={width} height={height} sizes={SIDE} alt={alt} className={styles.sectionImage} />
+        <Image src={src} width={width} height={height} sizes={SIDE} priority={priority} alt={alt} className={styles.sectionImage} />
       </div>
       <div className={styles.topicText}>{children}</div>
     </div>
@@ -58,25 +64,28 @@ export default function Guide() {
 
         <h1 className={h.pageTitle}>Guide</h1>
 
-        <Topic src="/images/guide/adventurer-guide.jpg" alt="The Adventurer's Guide" width={900} height={900}>
+        <Topic src="/images/guide/adventurer-guide.jpg" alt="The Adventurer's Guide" width={900} height={900} priority lead>
           <p className={styles.body}>
             You are a wanderer in the Wudlands. This is the road as you will walk it: what waits for you, what it
             costs, and what follows you from story to story.
           </p>
         </Topic>
 
+        {/* On a wide screen the topics become cards, three in a row. */}
+        <div className={styles.cards}>
         <Topic src="/images/theworld/the-world-adventures.jpg" alt="The Wudlands Adventures" flip>
-          <h2 className={h.section}>A universe, not one game</h2>
+          <h2 className={h.section}>A universe of tales</h2>
           <p className={styles.body}>
             Every story here has its own author and its own flavour: dark fantasy, court intrigue, a vampire&apos;s
-            hunger. Throw yourself in.
+            hunger, a crown long lost. Pick one and throw yourself in.
           </p>
         </Topic>
 
         <Topic src="/images/theworld/the-world-locked.jpg" alt="The Wudlands Locked Gates">
-          <h2 className={h.section}>Some gates are locked</h2>
+          <h2 className={h.section}>Locked gates</h2>
           <p className={styles.body}>
-            Some stories open only after another one. Live through what lies before you, and the deeper roads open.
+            Some stories open only after another one. Live through what lies before you, see it to its end without
+            running, and the deeper roads open, one gate at a time.
           </p>
         </Topic>
 
@@ -87,20 +96,38 @@ export default function Guide() {
             <span className={styles.statusDead}>dead</span>, a <span className={styles.statusVampire}>vampire</span>,{" "}
             <span className={styles.statusSoulless}>soulless</span>, <span className={styles.statusMagicless}>magicless</span>,{" "}
             <span className={styles.statusCursed}>cursed</span>, <span className={styles.statusPetrified}>petrified</span> or{" "}
-            <span className={styles.statusIncorporal}>incorporal</span>, and each changes which roads open to you.
-            Only a later story can lift it.
+            <span className={styles.statusIncorporal}>incorporeal</span>. Each changes which roads open to you, until a
+            later story lifts it.
           </p>
         </Topic>
 
         <Topic src="/images/theworld/the-world-eternal.jpg" alt="The Wudlands Eternal Record">
-          <h2 className={h.section}>Your legend follows you</h2>
+          <h2 className={h.section}>Legend follows you</h2>
           <p className={styles.body}>
-            Fame, infamy and the people you met travel with you from story to story. They are written in the eternal
-            ledger, and the Wudlands is{" "}
+            Fame, infamy and the people you met travel with you from story to story. Written in the eternal ledger
+            and{" "}
             <Link href={CODE_URL} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>open source</Link>,
-            so your legend can outlive any one server or team.
+            your legend can outlive any one server.
           </p>
         </Topic>
+
+        <Topic src="/images/theworld/the-world-price.jpg" alt="The Wudlands Price of Play" flip>
+          <h2 className={h.section}>What it costs</h2>
+          <p className={styles.body}>
+            Some stories are free, some give you one free try. Others ask a small price for three runs, like a seat
+            at the storyteller&apos;s fire. A run broken off by the platform comes back.
+          </p>
+        </Topic>
+
+        <div className={`${styles.plain} ${styles.textCard}`}>
+          <h2 className={h.section}>Forged together</h2>
+          <p className={styles.body}>
+            Some deeds need many hands: a bridge over the chasm, a ship for the sky, the old mines reopened. Only
+            proven builders may carry such works into later stories.
+          </p>
+        </div>
+
+        </div>
 
         <div className={styles.bleed}>
           <Image
@@ -113,52 +140,38 @@ export default function Guide() {
           />
         </div>
 
-        <div className={styles.plain}>
-          <h2 className={h.section}>Forged together</h2>
-          <p className={styles.body}>
-            Some deeds need many hands: a bridge over the chasm, a ship for the sky, the old mines reopened. Only
-            builders who proved themselves may carry such works into later stories.
-          </p>
-        </div>
-
-        <Topic src="/images/theworld/the-world-price.jpg" alt="The Wudlands Price of Play" flip>
-          <h2 className={h.section}>What it costs</h2>
-          <p className={styles.body}>
-            Some stories are free. Some give you one free try. Others ask a small price for a few runs, like a seat
-            at the storyteller&apos;s fire.
-          </p>
-        </Topic>
-
-        <div className={styles.plain}>
-          <h2 className={h.section}>Don&apos;t like the ending?</h2>
+        {/* On a wide screen: Know the road on the left, the two calls on the right. */}
+        <div className={styles.closing}>
+        <div className={`${styles.plain} ${styles.textCard} ${styles.closingSide}`}>
+          <h2 className={h.section}>Not your ending?</h2>
           <p className={styles.body}>Write your own, and let other players live it.</p>
           <Link href="/create" className={styles.cta}>[ Write your own ]</Link>
         </div>
 
-        <div className={styles.plain}>
+        <div className={`${styles.plain} ${styles.closingMain}`}>
           <h2 id="know-the-road" className={h.section}>Know the road</h2>
           <p className={styles.body}>
             The rules of the road, for when you want them. What a hero is made of:{" "}
             <Link href="/guide/origins" className={styles.externalLink}>Origins</Link>.
           </p>
 
-          <details className={styles.fold}>
-            <summary className={styles.foldSummary}>Survival and combat</summary>
-            <div className={styles.foldBody}>
+          <details className={fold.fold}>
+            <summary className={fold.summary}>Survival and combat</summary>
+            <div className={fold.body}>
               <GuideTable rows={SURVIVAL_ROWS} />
             </div>
           </details>
 
-          <details className={styles.fold}>
-            <summary className={styles.foldSummary}>Character and party</summary>
-            <div className={styles.foldBody}>
+          <details className={fold.fold}>
+            <summary className={fold.summary}>Character and party</summary>
+            <div className={fold.body}>
               <GuideTable rows={CHARACTER_ROWS} />
             </div>
           </details>
 
-          <details className={styles.fold}>
-            <summary className={styles.foldSummary}>Availability</summary>
-            <div className={styles.foldBody}>
+          <details className={fold.fold}>
+            <summary className={fold.summary}>Availability</summary>
+            <div className={fold.body}>
               <p className={styles.body}>
                 A hero is <span className={styles.statusFree}>ready now</span> or busy for a while:{" "}
                 <StatusCountdown status="crafting" initialSeconds={45} />,{" "}
@@ -170,9 +183,9 @@ export default function Guide() {
             </div>
           </details>
 
-          <details className={styles.fold}>
-            <summary className={styles.foldSummary}>Story effects</summary>
-            <div className={styles.foldBody}>
+          <details className={fold.fold}>
+            <summary className={fold.summary}>Story effects</summary>
+            <div className={fold.body}>
               <p className={styles.body}>
                 Hunger, thirst, cold, blessings: they last while you are inside a story and fade when you leave it.
               </p>
@@ -180,12 +193,13 @@ export default function Guide() {
           </details>
         </div>
 
-        <div className={styles.plain}>
+        <div className={`${styles.plain} ${styles.textCard} ${styles.closingSide}`}>
           <h2 id="keep-your-heroes" className={h.section}>Keep your heroes</h2>
           <p className={styles.body}>
             A key account is kept while you visit within 30 days. A wallet keeps your heroes for good.
           </p>
           <Link href="/guide/wallet" className={styles.cta}>[ Keep your heroes ]</Link>
+        </div>
         </div>
 
       </section>

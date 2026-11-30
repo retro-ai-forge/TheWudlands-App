@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import styles from "./GuideTable.module.css";
 
 interface Row {
@@ -12,18 +9,12 @@ interface GuideTableProps {
   rows: Row[];
 }
 
+// The rules inside a Guide fold-out: a table on a computer, on a phone the
+// same rows one under another (name, then its text) - already inside a
+// fold-out, so no second one to open.
 export default function GuideTable({ rows }: GuideTableProps) {
-  const [openSingle, setOpenSingle] = useState<number | null>(null);
-
-  const toggle = (i: number) => {
-    setOpenSingle(prev => prev === i ? null : i);
-  };
-
-  const isOpen = (i: number) => openSingle === i;
-
   return (
     <>
-      {/* Desktop: normal table */}
       <table className={styles.table}>
         <thead>
           <tr>
@@ -32,8 +23,8 @@ export default function GuideTable({ rows }: GuideTableProps) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, i) => (
-            <tr key={i}>
+          {rows.map((row) => (
+            <tr key={row.key}>
               <td className={styles.key}>{row.key}</td>
               <td>{row.value}</td>
             </tr>
@@ -41,19 +32,11 @@ export default function GuideTable({ rows }: GuideTableProps) {
         </tbody>
       </table>
 
-      {/* Mobile: collapsible rows */}
       <dl className={styles.list}>
-        {rows.map((row, i) => (
-          <div key={i} className={styles.item}>
-            <dt
-              className={styles.term}
-              onClick={() => toggle(i)}
-              aria-expanded={isOpen(i)}
-            >
-              <span>{row.key}</span>
-              <span className={styles.chevron}>{isOpen(i) ? "▴" : "▾"}</span>
-            </dt>
-            {isOpen(i) && <dd className={styles.desc}>{row.value}</dd>}
+        {rows.map((row) => (
+          <div key={row.key} className={styles.item}>
+            <dt className={styles.term}>{row.key}</dt>
+            <dd className={styles.desc}>{row.value}</dd>
           </div>
         ))}
       </dl>

@@ -52,8 +52,10 @@ function KeyText({ value }: { value: string }) {
   );
 }
 
-/** The site's QR code (public/images/play-qr.png): the address only, never the key. */
-const QR_SRC = "/images/play-qr.png";
+/** The Telegram QR code (public/icons/telegram-icon.webp, the storytellers' group):
+ *  never the key. The site's address is printed beside it as text. */
+const QR_SRC = "/icons/telegram-icon.webp";
+const QR_LINE = "Scan for help on Telegram · thewudlands.eu";
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -64,8 +66,8 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** The saved key picture. The QR code under the text opens the site ("Scan to
- *  come back"); without it (failed to load) the card is drawn without it. */
+/** The saved key picture. The QR code under the text opens the Telegram group;
+ *  without it (failed to load) the card is drawn without it. */
 async function drawKeyCard(key: string, daysAway: number): Promise<string> {
   const qr = await loadImage(QR_SRC);
   const canvas = document.createElement("canvas");
@@ -73,27 +75,31 @@ async function drawKeyCard(key: string, daysAway: number): Promise<string> {
   canvas.height = qr ? 720 : 540;
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
-  ctx.fillStyle = "var(--c-bg)";
+  // A canvas can't read CSS variables (color("--c-bg") is ignored and the colour
+  // stays black), so take each colour's value from the page.
+  const page = getComputedStyle(document.documentElement);
+  const color = (name: string) => page.getPropertyValue(name).trim() || "#d4c9a8";
+  ctx.fillStyle = color("--c-bg");
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "var(--c-muted)";
+  ctx.strokeStyle = color("--c-muted");
   ctx.lineWidth = 4;
   ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
   ctx.textAlign = "center";
-  ctx.fillStyle = "var(--c-accent)";
+  ctx.fillStyle = color("--c-accent");
   ctx.font = "bold 34px 'Courier New', Courier, monospace";
   ctx.fillText("THE WUDLANDS", 500, 100);
-  ctx.fillStyle = "var(--c-text)";
+  ctx.fillStyle = color("--c-text");
   ctx.font = "26px 'Courier New', Courier, monospace";
   ctx.fillText("Your key", 500, 150);
   const parts = key.split("-");
-  ctx.fillStyle = "var(--c-accent-hi)";
+  ctx.fillStyle = color("--c-accent-hi");
   ctx.font = "bold 46px 'Courier New', Courier, monospace";
   ctx.fillText(`${parts.slice(0, 4).join("-")}-`, 500, 240);
   ctx.fillText(parts.slice(4).join("-"), 500, 305);
-  ctx.fillStyle = "var(--c-text)";
+  ctx.fillStyle = color("--c-text");
   ctx.font = "24px 'Courier New', Courier, monospace";
   ctx.fillText("Write it down. It is your way back in.", 500, 385);
-  ctx.fillStyle = "var(--c-text-2)";
+  ctx.fillStyle = color("--c-text-2");
   ctx.font = "20px 'Courier New', Courier, monospace";
   ctx.fillText(`Key account: kept while you visit within ${daysAway} days.`, 500, 425);
   if (qr) {
@@ -103,11 +109,11 @@ async function drawKeyCard(key: string, daysAway: number): Promise<string> {
     const y = 460;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(x - 8, y - 8, size + 16, size + 16);
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(qr, x, y, size, size);
-    ctx.fillStyle = "var(--c-text-2)";
+    ctx.fillStyle = color("--c-text-2");
     ctx.font = "20px 'Courier New', Courier, monospace";
-    ctx.fillText("Scan to come back · thewudlands.eu", 500, 680);
+    ctx.fillText(QR_LINE, 500, 680);
   } else {
     ctx.fillText("thewudlands.eu", 500, 480);
   }
@@ -339,8 +345,8 @@ export default function KeyPopup({
             <p>Key account: kept while you visit within {daysAway} days.</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- plain and eager: it must be
                 loaded before the print dialog, and print the code exactly as drawn */}
-            <img className={styles.printQr} src={QR_SRC} alt="" width={120} height={121} />
-            <p>Scan to come back · thewudlands.eu</p>
+            <img className={styles.printQr} src={QR_SRC} alt="" width={120} height={120} />
+            <p>{QR_LINE}</p>
           </div>,
           document.body,
         )}

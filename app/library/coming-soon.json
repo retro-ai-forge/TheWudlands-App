@@ -1,5 +1,5 @@
 {
-  "_comment": "Stories shown on the Library shelf as 'Coming soon' (app/library/ComingSoon.tsx), not playable yet. Images in public/images/library/coming-soon/, width/height as the files are. Title, author, facts and text are read from the covers; the genres are suggestions (ids from backend/data/story-genres.json) - change them freely. Remove a story here once its real one is live.",
+  "_comment": "Stories shown on the Library shelf as 'Coming soon' (app/library/ComingSoon.tsx), not playable yet. Images in public/images/library/coming-soon/, width/height as the files are. Title, author, facts and text are read from the covers; the genres are suggestions (ids from backend/data/story-genres.json) - change them freely. Remove a story here once its real one is live. 'weeks' (1-4, the glass tube) and 'characters' (the largest party, 1-4, the purple bubbles) are suggestions too, except 'characters' where a cover names it - set them to the real stories' $meta_durationWeeks and $meta_maxCharNum. 'gear' is a suggested packing list (item family ids; icons from public/images/items/<id>_t1.png) - also only a suggestion until the real story names its own. 'legend' names up to 2 Legend pairs the story may change, by their first name (app/lib/legend.ts LEGEND_PAIRS) - a suggestion too. 'scenes' is a placeholder number of scenes (120-430) until the real story is submitted.",
   "stories": [
     {
       "id": "nether",
@@ -20,13 +20,31 @@
         [
           "Module",
           "Y12"
+        ],
+        [
+          "No.",
+          "9187"
         ]
       ],
       "genres": [
         "magic",
         "mystery"
       ],
-      "text": "No one in the Wudlands will teach you until you find the woman they call Needle. At the lightning-split stone, you hear the tap of her cane from inside. ‘Well?’ she calls. ‘What have you come to learn?’"
+      "text": "No one in the Wudlands will teach you until you find the woman they call Needle. At the lightning-split stone, you hear the tap of her cane from inside. ‘Well?’ she calls. ‘What have you come to learn?’",
+      "weeks": 2,
+      "characters": 3,
+      "gear": [
+        "candle",
+        "chalk",
+        "parchment",
+        "quill",
+        "waterskin"
+      ],
+      "legend": [
+        "purity",
+        "renown"
+      ],
+      "scenes": 285
     },
     {
       "id": "spurs",
@@ -45,6 +63,10 @@
           "Fighter"
         ],
         [
+          "Seal",
+          "Two Oaths"
+        ],
+        [
           "Module",
           "K01"
         ]
@@ -53,7 +75,20 @@
         "combat",
         "court"
       ],
-      "text": "You came to the gate to earn your spurs. The Silver Knight asks you to take the old man’s arm. From high in the saddle, the Black Knight offers you the keys instead. By nightfall, your own family will reach this bridge without a penny for the toll. Whose lesson will you have learned?"
+      "text": "You’ve chosen fighter. Now choose your teacher. At the castle gate, the Silver Knight kneels beside a fallen toll collector. “Give me a hand.” The Black Knight holds out the keys. “Take them. Next time, you decide who pays.” Light or darkness? Both oaths begin a story. Whose spurs will you wear, and what will that oath cost when your own family comes through the gate?",
+      "weeks": 1,
+      "characters": 1,
+      "gear": [
+        "whetstone",
+        "rope",
+        "bedroll",
+        "waterskin"
+      ],
+      "legend": [
+        "honor",
+        "mercy"
+      ],
+      "scenes": 197
     },
     {
       "id": "maze",
@@ -67,7 +102,21 @@
         "dungeon",
         "puzzle"
       ],
-      "text": "One key. One turn."
+      "text": "One cracked key. Two locks. Do you open the bronze door or free the prisoner? Open the door, and the Hall of Measures will teach you to read a pressure plate by the dust around its edge. Free the prisoner, and she’ll show you how to read the map upside down. Either choice moves you forward. The difference is what you learn, and who’s beside you at the next fork.",
+      "weeks": 1,
+      "characters": 2,
+      "gear": [
+        "chalk",
+        "torch",
+        "tinderbox",
+        "rope",
+        "mirror"
+      ],
+      "legend": [
+        "courage",
+        "loyalty"
+      ],
+      "scenes": 322
     },
     {
       "id": "wanderer",
@@ -84,13 +133,30 @@
         [
           "Module",
           "P7"
+        ],
+        [
+          "No.",
+          "0104"
         ]
       ],
       "genres": [
         "travel",
         "adventure"
       ],
-      "text": "The road is his home. He knows which inns trade supper for a story and which bargains are worth a day’s detour. Beyond the marsh lives a mentor who might teach him a harder thing: where to settle."
+      "text": "The road is his home. He knows which inns trade supper for a story and which bargains are worth a day’s detour. Beyond the marsh lives a mentor who might teach him a harder thing: where to settle.",
+      "weeks": 2,
+      "characters": 1,
+      "gear": [
+        "bedroll",
+        "tent",
+        "waterskin",
+        "fishing_pole"
+      ],
+      "legend": [
+        "renown",
+        "favour"
+      ],
+      "scenes": 144
     },
     {
       "id": "anvil",
@@ -113,7 +179,19 @@
         "court",
         "combat"
       ],
-      "text": "No name goes on the starting roll until its bearer lifts the gate anvil and carries it across the smithy threshold unaided. At dawn, those who earn the royal stamp must carry their anvils from the outer forge to the red ribbon. The first across wins the favor of Gwineth, the king’s daughter—and the right to ask one boon before the assembled court."
+      "text": "No name goes on the starting roll until its bearer lifts the gate anvil and carries it across the smithy threshold unaided. At dawn, those who earn the royal stamp must carry their anvils from the outer forge to the red ribbon. The first across wins the favor of Gwineth, the king’s daughter—and the right to ask one boon before the assembled court.",
+      "weeks": 1,
+      "characters": 2,
+      "gear": [
+        "rope",
+        "waterskin",
+        "healing_potion"
+      ],
+      "legend": [
+        "fame",
+        "favour"
+      ],
+      "scenes": 157
     },
     {
       "id": "primal-root",
@@ -121,7 +199,7 @@
       "width": 600,
       "height": 800,
       "title": "Into the Primal Root of the Elder Wood",
-      "author": "A. Vance & J. R. Sterling",
+      "author": "A. Vaterling",
       "facts": [
         [
           "Tier",
@@ -140,7 +218,21 @@
         "beast",
         "dungeon"
       ],
-      "text": "Can legendary heroes survive the rotting heart of the primordial wild where ancient forest gods die, or will they be reclaimed by the roots? Includes detailed regional maps, the Elder Grove dungeon, and Tier 4 monster lore."
+      "text": "Can legendary heroes survive the rotting heart of the primordial wild where ancient forest gods die, or will they be reclaimed by the roots? Includes detailed regional maps, the Elder Grove dungeon, and Tier 4 monster lore.",
+      "weeks": 3,
+      "characters": 4,
+      "gear": [
+        "glass_lantern",
+        "antidote_potion",
+        "healing_potion",
+        "net",
+        "monster_trap"
+      ],
+      "legend": [
+        "wildkin",
+        "purity"
+      ],
+      "scenes": 394
     },
     {
       "id": "greenzahn",
@@ -163,7 +255,22 @@
         "dungeon",
         "treasure"
       ],
-      "text": "The entrance to the underworld was once a place of traders and wanderers, until the trade house GreenZahn took it over and fortified it with traps to secure their wealth. The entrance was rediscovered, and rumors spread. Deadly inside."
+      "text": "The entrance to the underworld was once a place of traders and wanderers, until the trade house GreenZahn took it over and fortified it with traps to secure their wealth. The entrance was rediscovered, and rumors spread. Deadly inside.",
+      "weeks": 2,
+      "characters": 3,
+      "gear": [
+        "torch",
+        "tinderbox",
+        "grappling_hook",
+        "rope",
+        "crowbar",
+        "metal_spikes"
+      ],
+      "legend": [
+        "courage",
+        "fame"
+      ],
+      "scenes": 168
     },
     {
       "id": "lost-scroll",
@@ -194,7 +301,21 @@
         "stealth",
         "relic"
       ],
-      "text": "Whispers in the tavern speak of the lost ‘Wudlands Engine’ and the catastrophic power it holds. Seeking this forbidden knowledge, a trio of daring adventurers—a cunning Rogue, a scholarly Wizard, and a stalwart Ranger—must infiltrate the guarded Library of Storytellers. Their goal: to find a single, specific scroll that contains the secret location of the Engine, before the library’s guardians awaken."
+      "text": "Whispers in the tavern speak of the lost ‘Wudlands Engine’ and the catastrophic power it holds. Seeking this forbidden knowledge, a trio of daring adventurers—a cunning Rogue, a scholarly Wizard, and a stalwart Ranger—must infiltrate the guarded Library of Storytellers. Their goal: to find a single, specific scroll that contains the secret location of the Engine, before the library’s guardians awaken. A Tier 1 adventure.",
+      "weeks": 2,
+      "characters": 3,
+      "gear": [
+        "candle",
+        "chalk",
+        "mirror",
+        "crowbar",
+        "signal_whistle"
+      ],
+      "legend": [
+        "loyalty",
+        "renown"
+      ],
+      "scenes": 307
     },
     {
       "id": "shadows",
@@ -205,6 +326,10 @@
       "author": "",
       "facts": [
         [
+          "Series",
+          "Valuable Digital Assets"
+        ],
+        [
           "Soul level",
           "3–6"
         ]
@@ -213,7 +338,21 @@
         "cave",
         "evil"
       ],
-      "text": "A dangerous expedition into the forgotten dwarven mines of Eldrin Mountain. Uncover ancient secrets, battle nefarious cultists, and stop a rising darkness before it consumes the realm."
+      "text": "A dangerous expedition into the forgotten dwarven mines of Eldrin Mountain. Uncover ancient secrets, battle nefarious cultists, and stop a rising darkness before it consumes the realm.",
+      "weeks": 2,
+      "characters": 2,
+      "gear": [
+        "glass_lantern",
+        "oil",
+        "rope",
+        "pickaxe",
+        "manacles"
+      ],
+      "legend": [
+        "faith",
+        "courage"
+      ],
+      "scenes": 418
     },
     {
       "id": "stormy-night",
@@ -234,13 +373,30 @@
         [
           "Series",
           "The Wudlands Epics, 2"
+        ],
+        [
+          "Edition",
+          "Signed & limited, 3 of 5"
         ]
       ],
       "genres": [
         "magic",
         "relic"
       ],
-      "text": "You’ve always had a weakness for old magic. You even taught yourself a spell or two. The less said about the last one, the better. Rumor puts the one relic that can undo your curse in the wizard’s tower. That was 280 years ago. Tonight, you’ll find out if it’s still there."
+      "text": "You’ve always had a weakness for old magic. You even taught yourself a spell or two. The less said about the last one, the better. Rumor puts the one relic that can undo your curse in the wizard’s tower. That was 280 years ago. Tonight, you’ll find out if it’s still there.",
+      "weeks": 4,
+      "characters": 1,
+      "gear": [
+        "grappling_hook",
+        "rope",
+        "metal_spikes",
+        "holy_symbol"
+      ],
+      "legend": [
+        "purity",
+        "renown"
+      ],
+      "scenes": 149
     },
     {
       "id": "wud-wants-you",
@@ -248,7 +404,7 @@
       "width": 600,
       "height": 1075,
       "title": "WUD wants you",
-      "author": "Elara Swiftwind",
+      "author": "Elawi Lorewind",
       "facts": [
         [
           "Levels",
@@ -263,7 +419,20 @@
         "magic",
         "adventure"
       ],
-      "text": "Within the whispering boughs of the ancient Wudlands, secrets slumber and danger stirs. Will you answer the call? Master the lost arts of inscribing and publishing powerful magic scrolls, protect the forest’s mysteries, or fall to its ancient guardians. Adventure awaits those who dare."
+      "text": "Within the whispering boughs of the ancient Wudlands, secrets slumber and danger stirs. Will you answer the call? Master the lost arts of inscribing and publishing powerful magic scrolls, protect the forest’s mysteries, or fall to its ancient guardians. Adventure awaits those who dare.",
+      "weeks": 1,
+      "characters": 2,
+      "gear": [
+        "parchment",
+        "quill",
+        "ink",
+        "candle"
+      ],
+      "legend": [
+        "wildkin",
+        "honor"
+      ],
+      "scenes": 379
     }
   ]
 }

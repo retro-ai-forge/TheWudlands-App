@@ -1,8 +1,18 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
   devIndicators: false,
+  // The minifier turns a line of @scure/sr25519 (the key login's signing) into
+  // a script no browser loads; see scripts/next-build/sr25519-null-byte-loader.cjs.
+  webpack(config) {
+    config.module.rules.push({
+      test: /[\\/]node_modules[\\/]@scure[\\/]sr25519[\\/].*\.js$/,
+      use: [{ loader: path.join(process.cwd(), "scripts/next-build/sr25519-null-byte-loader.cjs") }],
+    });
+    return config;
+  },
   // Pages moved by the website rework (strategy paper, "New site map"): old
   // links and search results land on the new address. Permanent (308), so a
   // #fragment such as #story-tags survives in the browser.

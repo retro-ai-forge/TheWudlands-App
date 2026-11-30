@@ -17,7 +17,7 @@ export default function GTC() {
         <h1 className={h.pageTitle}>Terms &amp; Conditions</h1>
 
         <p className={styles.body}>
-          By submitting an adventure addon to The Wudlands, you agree to the terms set out on this page in full.
+          By submitting a story to The Wudlands, you agree to the terms set out on this page in full.
           Please read carefully before contributing any content. These terms exist to keep The Wudlands running,
           growing, and free to evolve as the project develops. If you do not agree, please do not submit content.
         </p>
@@ -49,7 +49,7 @@ export default function GTC() {
           narrative device: structured NPC-affection mechanics, quest triggers tied to social status, and
           consequence-bearing reward paths. These conventions are retained for aesthetic fidelity to legacy
           fantasy gamebooks, but are implemented as optional mechanics and not prescriptive social guidance.
-          Creators must label significant romantic content in addon metadata; explicit romance must comply with
+          Creators must label significant romantic content in the story&apos;s genres; explicit romance must comply with
           platform content policies (see Section 5).
         </p>
 
@@ -79,7 +79,7 @@ export default function GTC() {
         <p className={styles.body}>
           The Wudlands is a dark fantasy adventure platform. By its nature it contains mature themes including
           violence, death, horror, moral ambiguity, and psychological distress. The platform is intended for users
-          aged <span className={styles.highlight}>16 and above</span> as a baseline. Certain content sections or addons
+          aged <span className={styles.highlight}>16 and above</span> as a baseline. Certain content sections or submitted stories
           marked as adult may only be appropriate for users aged <span className={styles.highlight}>18 and above</span>.
           By using The Wudlands you confirm that you meet the age requirement for the content you are accessing.
           It is the responsibility of parents and guardians to ensure that minors do not access content beyond their age rating.
@@ -96,7 +96,7 @@ export default function GTC() {
         </p>
 
         <p className={styles.body}>
-          The following content is <span className={styles.highlight}>absolutely prohibited</span> in all submitted addons
+          The following content is <span className={styles.highlight}>absolutely prohibited</span> in all submitted stories
           regardless of age flag or context, with zero tolerance and immediate removal:
           any sexual content involving characters who are minors or described as minors;
           sexual violence presented approvingly or without clear narrative consequence;
@@ -104,7 +104,7 @@ export default function GTC() {
           content that glorifies, celebrates, or incites real-world hatred based on race, ethnicity, gender, sexuality,
           religion, disability, or national origin; content that reproduces or promotes real-world atrocities, genocide,
           or war crimes in a positive light; and any content designed to harass, threaten, or target real individuals.
-          Violations will result in immediate removal of the addon and permanent exclusion from the platform.
+          Violations will result in immediate removal of the story and permanent exclusion from the platform.
         </p>
 
         <p className={styles.body}>
@@ -113,14 +113,14 @@ export default function GTC() {
           Monsters are dangerous. Villains may be cruel. Innocents may suffer. These things can appear in a story
           if they carry weight and meaning. What is never acceptable is cruelty presented as entertainment without
           narrative purpose — scenes that exist only to degrade, shock, or harm without any consequence or context
-          within the story. Addon creators are trusted to understand the difference. The Wudlands team will remove
+          within the story. Story authors are trusted to understand the difference. The Wudlands team will remove
           content that crosses this line without warning or appeal.
         </p>
 
         <h3 className={`${h.sub} ${h.muted}`}>6. Erotic Content</h3>
 
         <p className={styles.body}>
-          Erotic content is permitted exclusively in addons that have been explicitly flagged as adult content
+          Erotic content is permitted exclusively in submitted stories that have been explicitly flagged as adult content
           by the creator and reviewed by The Wudlands. All characters involved in any erotic scene must be
           unambiguously adult. No ambiguous ages are acceptable — if the age of a character is unclear,
           they must be written and described as adults, and the platform reserves the right to remove any content
@@ -144,9 +144,9 @@ export default function GTC() {
         </p>
 
         <p className={styles.body}>
-          The Wudlands is a living platform. The game experience — including story content, available addons,
+          The Wudlands is a living platform. The game experience — including story content, available stories,
           mechanics, reward structures, and platform features — <span className={styles.highlight}>may change at any time
-          without prior notice</span>. Addons may be modified, rebalanced, retired, or removed. New content
+          without prior notice</span>. Submitted stories may be modified, rebalanced, retired, or removed. New content
           restrictions or moderation standards may be introduced as the platform evolves and as legal or community
           requirements change. Players and contributors should not assume that the experience they encounter today
           will remain identical in the future. The Wudlands does not guarantee continuity of any specific story,

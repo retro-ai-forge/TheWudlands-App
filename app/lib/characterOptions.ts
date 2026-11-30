@@ -106,6 +106,14 @@ export const professionsByCategory = PROFESSIONS.reduce((acc, profession) => {
   return acc;
 }, {} as Record<string, typeof PROFESSIONS>);
 
+/** A profession group as people read it: "CraftWeapon" -> "Weapon crafts".
+ *  The ids stay as they are - the backend checks them
+ *  (professions_catalog.py). */
+export function professionCategoryLabel(category: string): string {
+  const craft = /^Craft([A-Z][a-z]+)$/.exec(category);
+  return craft ? `${craft[1]} crafts` : category;
+}
+
 // Mirror of backend/data/profession-raw-families.json - the 3 raw
 // resource families each profession works with: what its soul slot forages,
 // its crafting XP and its Trappings starter-material pool. The backend has

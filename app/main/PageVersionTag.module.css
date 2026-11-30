@@ -11,4 +11,15 @@
   border: 1px solid var(--c-line);
   border-radius: var(--r-box);
   pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag {
+    transition: none;
+  }
 }

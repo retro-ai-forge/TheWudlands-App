@@ -25,6 +25,77 @@
   user-select: none;
 }
 
+/* "On this page" and the chapter list: links to the parts of this long page. */
+.toc {
+  margin: 2rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--c-line);
+  background: var(--bg-noble);
+}
+
+.tocTitle {
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.tocList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.tocList li + li {
+  margin-top: 0.45rem;
+}
+
+@media (min-width: 750px) {
+  .tocColumns {
+    columns: 2;
+    column-gap: 2rem;
+  }
+
+  .tocColumns li {
+    break-inside: avoid;
+  }
+}
+
+.tocLink {
+  color: var(--c-accent);
+  text-decoration: none;
+}
+
+.tocLink:hover,
+.tocLink:focus-visible {
+  color: var(--c-accent-hi);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* A part reached by a link stops below the header, which slides back in. */
+.anchor {
+  scroll-margin-top: 4rem;
+}
+
+/* After each chapter: back up to the chapter list. */
+.toChapters {
+  display: inline-block;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.8rem;
+  color: var(--c-muted);
+  text-decoration: none;
+}
+
+.toChapters:hover,
+.toChapters:focus-visible {
+  color: var(--c-accent);
+}
+
 .backLink {
   display: inline-block;
   margin-top: 2.5rem;

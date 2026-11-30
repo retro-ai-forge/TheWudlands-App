@@ -1,214 +1,83 @@
-.screen {
-  min-height: 100vh;
-  width: 100%;
+/* Origins (/guide/origins): the Guide's layout (../page.module.css) and the
+   shared fold-outs (app/styles/fold.module.css); here only what is its own. */
+
+/* The hero's outline beside the opening text, at a modest size. */
+.silhouette {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1rem 1.5rem 8vh;
-  background: var(--c-bg);
-  box-sizing: border-box;
-  overflow-x: hidden;
+  justify-content: center;
 }
 
-.header {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-
-.divider {
-  color: var(--c-muted);
-  letter-spacing: 0.05em;
-  font-size: 0.85rem;
-  margin-bottom: 0;
-  text-align: center;
-}
-
-.intro {
-  max-width: 38rem;
-  text-align: center;
-  margin-bottom: 3.5rem;
-}
-
-.introText {
-  font-size: 1rem;
-  line-height: 1.75;
-  color: var(--c-text);
-  margin-bottom: 0.75rem;
-}
-
-.introText + .introText {
-  color: var(--c-text);
-}
-
-.introImage {
+.silhouetteImage {
   display: block;
   width: 100%;
-  max-width: 14rem;
+  max-width: 16rem;
   height: auto;
-  margin: 1.5rem auto;
 }
 
+/* Race, former profession, class: side by side on a computer. */
 .panels {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  max-width: 38rem;
-  margin: 0 auto 3rem auto;
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+@media (min-width: 900px) {
+  .panels {
+    grid-template-columns: repeat(3, 1fr);
+    margin: 3rem 0;
+  }
 }
 
 .panel {
-  border: 1px solid var(--c-muted);
-  padding: 1.5rem 2rem;
-  background: #0f0f0f;
-}
-
-.panelLabel {
-  font-size: 0.8rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: var(--c-muted);
-  margin-bottom: 0.6rem;
-  text-align: center;
-}
-
-.panelTitle {
-  font-size: 1.1rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c-accent);
-  margin-bottom: 0.75rem;
-  text-align: center;
-}
-
-.panelText {
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--c-text);
-  text-align: center;
-}
-
-.panelNote {
-  margin-top: 0.6rem;
-  font-size: 0.8rem;
-  color: var(--c-muted);
-  font-style: italic;
-  text-align: center;
-}
-
-/* Sits right under .sectionIntro's own 1.75rem margin-bottom - a smaller
-   negative pull tightens the gap above (partially offsetting the collapse
-   with .sectionIntro), a larger explicit margin-bottom widens the gap below
-   before the Body/Soul breakdown that follows. */
-.carryNote {
-  composes: panelNote;
-  margin-top: -0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.sectionWrap {
-  width: 100%;
-  max-width: 56rem;
-  margin: 0 auto;
-}
-
-/* ── Outer accordion (Gender / Race / Profession / Impact / Classes) ── */
-.accordionItem {
+  padding: 1.25rem;
   border: 1px solid var(--c-line);
-  margin-bottom: 0.4rem;
-  background: var(--c-panel);
+  background: var(--bg-noble);
 }
 
-.accordionHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: 0.65rem 1rem;
-  background: var(--c-surface-2);
-  color: var(--c-accent);
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.9rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  user-select: none;
-  border: none;
-  text-align: left;
-}
-
-.accordionHeader:hover {
-  background: var(--c-surface-3);
-  color: var(--c-gold);
-}
-
-.accordionChevron {
-  font-size: 0.7rem;
-  color: var(--c-muted);
-  flex-shrink: 0;
-}
-
-.accordionBody {
-  padding: 0.75rem 1rem;
-  border-top: 1px solid var(--c-line);
-  background: var(--c-panel);
-}
-
-/* ── Nested accordion (race categories) ───────────────────────────── */
-.subAccordionItem {
-  border: 1px solid var(--c-line);
+.panel h2 {
   margin-bottom: 0.3rem;
 }
 
-.subAccordionHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: 0.5rem 0.85rem;
-  background: var(--c-surface);
-  color: var(--c-text-2);
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.9rem;
-  letter-spacing: 0.12em;
+.panelLabel {
+  margin: 0 0 0.9rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  cursor: pointer;
-  user-select: none;
-  border: none;
-  text-align: left;
+  color: var(--c-muted);
 }
 
-.subAccordionHeader:hover {
-  background: var(--c-surface-2);
-  color: var(--c-accent);
-}
-
-.subAccordionBody {
-  border-top: 1px solid var(--c-line);
-  background: var(--c-bg);
-}
-
-.attributeEntry {
-  padding: 0.55rem 0.85rem;
-  border-bottom: 1px solid var(--c-line-soft);
-  font-family: "Courier New", Courier, monospace;
-}
-
-.attributeEntry:last-child {
-  border-bottom: none;
-}
-
-.attributeEntry p:first-child {
-  font-size: 0.75rem !important;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c-accent);
-  margin-bottom: 0.5rem;
-}
-
-.attributeEntry p:last-child {
-  font-size: 0.85rem !important;
-  line-height: 1.5;
+.panelText {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
   color: var(--c-text);
+}
+
+.panelNote {
+  margin: 0.75rem 0 1rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--c-text-2);
+}
+
+.panel > .panelNote:last-child {
+  margin-bottom: 0;
+}
+
+/* A fold reached by a link (#race) stops below the header. */
+.anchor {
+  scroll-margin-top: 4rem;
+}
+
+/* The list inside a group fold: entries under a line, no extra padding. */
+.entries {
+  border-top: 1px solid var(--c-line);
+}
+
+.back {
+  margin: 2rem 0 0;
+  font-size: 0.9rem;
 }
 
 .raceEntry {
@@ -221,13 +90,12 @@
   border-bottom: none;
 }
 
+/* The text at the top of a fold. */
 .sectionIntro {
-  font-size: 1rem;
+  font-size: 0.95rem;
   line-height: 1.7;
   color: var(--c-text);
-  margin: 0 auto 1.75rem auto;
-  max-width: 90%;
-  text-align: center;
+  margin: 0 0 1rem;
 }
 
 .raceName {
@@ -282,10 +150,6 @@
 }
 
 @media (max-width: 340px) {
-  .accordionBody {
-    padding: 0.6rem 0.4rem;
-  }
-
   .raceEntry {
     padding: 0.5rem 0.45rem;
   }

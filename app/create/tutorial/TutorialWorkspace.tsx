@@ -52,7 +52,7 @@ function Notice() {
   );
 }
 
-function LevelView({ level, index }: { level: Level; index: number }) {
+function LevelView({ level, index, picture }: { level: Level; index: number; picture?: React.ReactNode }) {
   return (
     <section id={level.id} className={styles.level} aria-labelledby={`${level.id}-title`}>
       <p className={styles.levelNum}>Level {index + 1}</p>
@@ -62,6 +62,7 @@ function LevelView({ level, index }: { level: Level; index: number }) {
         <span className={styles.tryItLabel}>Try it</span>
         <div className={styles.tryItText}>{level.tryIt}</div>
       </div>
+      {picture}
       {level.body}
     </section>
   );
@@ -84,7 +85,16 @@ function reveal(id: string, root: HTMLElement | null) {
   target.scrollIntoView({ block: "start" });
 }
 
-export default function TutorialWorkspace({ intro, levels }: { intro: React.ReactNode; levels: Level[] }) {
+export default function TutorialWorkspace({
+  intro,
+  levels,
+  banner,
+}: {
+  intro: React.ReactNode;
+  levels: Level[];
+  /** The intro's picture, shown beside the editor after level 1's Try it. */
+  banner?: React.ReactNode;
+}) {
   const [wide, setWide] = useState<boolean | null>(null);
   const [active, setActive] = useState(0);
   const [panelOpen, setPanelOpen] = useState(true);
@@ -179,7 +189,7 @@ export default function TutorialWorkspace({ intro, levels }: { intro: React.Reac
             </button>
           </div>
           <div ref={panelRef} className={styles.panelScroll}>
-            <LevelView level={level} index={active} />
+            <LevelView level={level} index={active} picture={active === 0 ? banner : undefined} />
             <div className={styles.levelNav}>
               <button type="button" className={styles.downloadButton} disabled={active === 0} onClick={() => go(active - 1)}>
                 &larr; Back
@@ -193,7 +203,7 @@ export default function TutorialWorkspace({ intro, levels }: { intro: React.Reac
                 Next step &rarr;
               </button>
             </div>
-            <HelpCard />
+            <HelpCard iconAtEnd />
           </div>
         </aside>
       ) : (

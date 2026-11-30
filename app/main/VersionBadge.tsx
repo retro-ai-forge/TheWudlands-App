@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useWallet } from "./WalletProvider";
 import { useHeaderVisibility } from "./HeaderVisibilityProvider";
 import { APP_VERSION } from "./appVersion";
+import { useShownWhileScrolling } from "./useShownWhileScrolling";
 import styles from "./VersionBadge.module.css";
 
 const POLL_MS = 5 * 60 * 1000;
@@ -13,6 +14,9 @@ export function VersionBadge() {
   const { verified } = useWallet();
   const { hidden: headerHidden } = useHeaderVisibility();
   const [playerCount, setPlayerCount] = useState<number | null>(null);
+  // Both the version and the online count fade out 3 s after the last scroll;
+  // the count shows its full 3 s once it has arrived.
+  const shown = useShownWhileScrolling(true, playerCount !== null);
 
   // Asked again every few minutes while the tab is visible. The request also
   // keeps this player counted as online (backend/active_players.py: 15 min
@@ -63,10 +67,10 @@ export function VersionBadge() {
     <div className={styles.wrapper}>
       {verified ? (
         !headerHidden && playerCount !== null && (
-          <div className={styles.playerCount}>{playerCount} online</div>
+          <div className={`${styles.playerCount} ${shown ? "" : styles.badgeHidden}`}>{playerCount} online</div>
         )
       ) : (
-        <div className={styles.badge}>{APP_VERSION}</div>
+        <div className={`${styles.badge} ${shown ? "" : styles.badgeHidden}`}>{APP_VERSION}</div>
       )}
     </div>
   );

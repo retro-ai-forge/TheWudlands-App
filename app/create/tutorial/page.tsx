@@ -3,6 +3,7 @@ import { pageMetadata } from "../../lib/seo";
 import Link from "next/link";
 import { PageVersionTag } from "../../main/PageVersionTag";
 import styles from "./page.module.css";
+import fold from "@/app/styles/fold.module.css";
 import h from "@/app/styles/headings.module.css";
 import { LEGEND_PAIRS } from "@/app/lib/legend";
 import { storyItemGroups } from "./storyItems";
@@ -202,12 +203,6 @@ export default function Tutorial() {
           </p>
           <div className={styles.downloadActions}>
             <StarterDownload className={styles.downloadButton} />
-            <a href="/twine/" target="_blank" rel="noopener noreferrer" className={styles.downloadButton}>
-              Open Editor on PC
-            </a>
-            <Link href="/library" className={styles.downloadButton}>
-              Library
-            </Link>
           </div>
 
           <h4 className={`${h.sub} ${h.muted}`}>How to start</h4>
@@ -226,6 +221,11 @@ export default function Tutorial() {
             <li>Write: replace the scenes with your own and add as many as your story needs.</li>
             <li>Submit: Will upload the story to the Days of Grace. You have 7 days to make changes and reset the timer. Once the timer expires, the story will be reviewed.</li>
           </ol>
+          <div className={`${styles.downloadActions} ${styles.afterSteps}`}>
+            <Link href="/library" className={styles.downloadButton}>
+              Library
+            </Link>
+          </div>
 
           <h4 className={`${h.sub} ${h.muted}`}>What&apos;s inside</h4>
           <ul className={styles.downloadList}>
@@ -239,17 +239,19 @@ export default function Tutorial() {
             <li><span className={styles.code}>LastResort</span>: where the platform sends a run when something breaks.</li>
           </ul>
         </div>
-          <details id="world-history" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>The World Behind Your Story</h3>
+          <details id="world-history" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>The World Behind Your Story</h3>
             </summary>
+            <div className={fold.body}>
 
-          <p className={styles.body}>
-            Every adventure takes place in a world with a long memory: the Chain-Lord, the drowned thrones,
-            the occupied woods, the broken sky and the old powers that still shape the land.
-            Read <Link href="/create/world#ancient" className={styles.inlineLink}>The Ancient Background of Wudlands</Link> before
-            you write, so your ruins, rumours and villains fit the history players already know.
-          </p>
+            <p className={styles.body}>
+              Every adventure takes place in a world with a long memory: the Chain-Lord, the drowned thrones,
+              the occupied woods, the broken sky and the old powers that still shape the land.
+              Read <Link href="/create/world#ancient" className={styles.inlineLink}>The Ancient Background of Wudlands</Link> before
+              you write, so your ruins, rumours and villains fit the history players already know.
+            </p>
+            </div>
           </details>
         </>
       ),
@@ -265,89 +267,93 @@ export default function Tutorial() {
       ),
       body: (
         <>
-          <details id="choices" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Choices the Player Picks</h3>
+          <details id="choices" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Choices the Player Picks</h3>
             </summary>
+            <div className={fold.body}>
 
-          <p className={styles.body}>
-            Besides links and buttons, a scene can ask the player to pick before going on: one entry from a
-            drop-down (<span className={styles.code}>&lt;&lt;listbox&gt;&gt;</span>), one of several radio buttons, or a
-            checkbox to tick. Each pick is stored in a variable of your own, and the next scene reads it.
-          </p>
-          <pre className={styles.codeBlock}>{CHOICES_EXAMPLE}</pre>
-          <ul className={styles.ruleList}>
-            <li>
-              A drop-down gets its entries from <span className={styles.code}>&lt;&lt;option &quot;Sword&quot; &quot;sword&quot;&gt;&gt;</span>:
-              the first text is what the player sees, the second what your variable stores. Write every entry out.
-              A <span className={styles.code}>&lt;&lt;cycle&gt;&gt;</span>, a word that changes to the next entry with each tap,
-              works the same way.
-            </li>
-            <li>
-              Each radio button and checkbox sits inside its own <span className={styles.code}>&lt;label&gt;</span>, with plain
-              words as its text and nothing else in it. Radio buttons with the same variable belong together: the
-              player picks one of them.
-            </li>
-            <li>
-              Every text a player can pick appears only once in a scene: link and button texts, labels and
-              options, also across different drop-downs and in different branches of an <span className={styles.code}>&lt;&lt;if&gt;&gt;</span>.
-              The player&apos;s pick comes back to the game as its text, so two equal texts couldn&apos;t be told apart.
-            </li>
-            <li>
-              Players only pick from what you wrote; they never type anything. Store a pick in your own
-              variable, never in <span className={styles.code}>$char</span>, <span className={styles.code}>$lead</span> or
-              a <span className={styles.code}>$meta_</span> value.
-            </li>
-          </ul>
-          <p className={styles.body}>
-            For choices that change during the story, put radio buttons inside <span className={styles.code}>&lt;&lt;if&gt;&gt;</span>:
-          </p>
-          <pre className={styles.codeBlock}>{CHANGING_CHOICES_EXAMPLE}</pre>
-          <p className={styles.body}>
-            <span className={styles.code}>&lt;&lt;optionsfrom&gt;&gt;</span>, which fills a drop-down from a variable, isn&apos;t
-            accepted: its entries would only exist while the story is played, so the submit check couldn&apos;t read them.
-          </p>
+            <p className={styles.body}>
+              Besides links and buttons, a scene can ask the player to pick before going on: one entry from a
+              drop-down (<span className={styles.code}>&lt;&lt;listbox&gt;&gt;</span>), one of several radio buttons, or a
+              checkbox to tick. Each pick is stored in a variable of your own, and the next scene reads it.
+            </p>
+            <pre className={styles.codeBlock}>{CHOICES_EXAMPLE}</pre>
+            <ul className={styles.ruleList}>
+              <li>
+                A drop-down gets its entries from <span className={styles.code}>&lt;&lt;option &quot;Sword&quot; &quot;sword&quot;&gt;&gt;</span>:
+                the first text is what the player sees, the second what your variable stores. Write every entry out.
+                A <span className={styles.code}>&lt;&lt;cycle&gt;&gt;</span>, a word that changes to the next entry with each tap,
+                works the same way.
+              </li>
+              <li>
+                Each radio button and checkbox sits inside its own <span className={styles.code}>&lt;label&gt;</span>, with plain
+                words as its text and nothing else in it. Radio buttons with the same variable belong together: the
+                player picks one of them.
+              </li>
+              <li>
+                Every text a player can pick appears only once in a scene: link and button texts, labels and
+                options, also across different drop-downs and in different branches of an <span className={styles.code}>&lt;&lt;if&gt;&gt;</span>.
+                The player&apos;s pick comes back to the game as its text, so two equal texts couldn&apos;t be told apart.
+              </li>
+              <li>
+                Players only pick from what you wrote; they never type anything. Store a pick in your own
+                variable, never in <span className={styles.code}>$char</span>, <span className={styles.code}>$lead</span> or
+                a <span className={styles.code}>$meta_</span> value.
+              </li>
+            </ul>
+            <p className={styles.body}>
+              For choices that change during the story, put radio buttons inside <span className={styles.code}>&lt;&lt;if&gt;&gt;</span>:
+            </p>
+            <pre className={styles.codeBlock}>{CHANGING_CHOICES_EXAMPLE}</pre>
+            <p className={styles.body}>
+              <span className={styles.code}>&lt;&lt;optionsfrom&gt;&gt;</span>, which fills a drop-down from a variable, isn&apos;t
+              accepted: its entries would only exist while the story is played, so the submit check couldn&apos;t read them.
+            </p>
+            </div>
           </details>
-          <details id="random-jumps" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Random Jumps</h3>
+          <details id="random-jumps" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Random Jumps</h3>
             </summary>
+            <div className={fold.body}>
 
-          <p className={styles.body}>
-            A button can send the player to a scene chosen at random. To one of a few scenes you list, each
-            equally likely:
-          </p>
-          <pre className={styles.codeBlock}>{RANDOM_EITHER_EXAMPLE}</pre>
-          <p className={styles.body}>
-            Or to one of a numbered row of scenes, here <span className={styles.code}>Page1</span> to <span className={styles.code}>Page30</span>,
-            each equally likely, like a gamebook&apos;s &quot;turn to 17&quot;:
-          </p>
-          <pre className={styles.codeBlock}>{RANDOM_RANGE_EXAMPLE}</pre>
-          <p className={styles.body}>
-            For uneven odds, roll a number and choose the scene with <span className={styles.code}>&lt;&lt;if&gt;&gt;</span>.
-            Here one dive in five finds the pearl:
-          </p>
-          <pre className={styles.codeBlock}>{RANDOM_ODDS_EXAMPLE}</pre>
-          <ul className={styles.ruleList}>
-            <li>
-              Keep the backquotes (<span className={styles.code}>`</span>) around <span className={styles.code}>either(...)</span> and
-              around <span className={styles.code}>&quot;Page&quot; + random(1, 30)</span>. Without them SugarCube reads the pick as a
-              scene name and never jumps; the submit check tells you so.
-            </li>
-            <li>
-              Write the scene names out. <span className={styles.code}>either</span> lists each scene once, and with
-              {" "}<span className={styles.code}>random</span> every scene of the row must exist, at most 200 of them. A variable
-              in the pick, like <span className={styles.code}>&quot;Page&quot; + $page</span>, isn&apos;t accepted.
-            </li>
-            <li>
-              A random jump sits between a button&apos;s or link&apos;s tags, like every
-              {" "}<span className={styles.code}>&lt;&lt;goto&gt;&gt;</span>, so the dice are rolled when the player clicks. A scene
-              never jumps on its own.
-            </li>
-            <li>
-              The player never sees the number, only the scene they end up in.
-            </li>
-          </ul>
+            <p className={styles.body}>
+              A button can send the player to a scene chosen at random. To one of a few scenes you list, each
+              equally likely:
+            </p>
+            <pre className={styles.codeBlock}>{RANDOM_EITHER_EXAMPLE}</pre>
+            <p className={styles.body}>
+              Or to one of a numbered row of scenes, here <span className={styles.code}>Page1</span> to <span className={styles.code}>Page30</span>,
+              each equally likely, like a gamebook&apos;s &quot;turn to 17&quot;:
+            </p>
+            <pre className={styles.codeBlock}>{RANDOM_RANGE_EXAMPLE}</pre>
+            <p className={styles.body}>
+              For uneven odds, roll a number and choose the scene with <span className={styles.code}>&lt;&lt;if&gt;&gt;</span>.
+              Here one dive in five finds the pearl:
+            </p>
+            <pre className={styles.codeBlock}>{RANDOM_ODDS_EXAMPLE}</pre>
+            <ul className={styles.ruleList}>
+              <li>
+                Keep the backquotes (<span className={styles.code}>`</span>) around <span className={styles.code}>either(...)</span> and
+                around <span className={styles.code}>&quot;Page&quot; + random(1, 30)</span>. Without them SugarCube reads the pick as a
+                scene name and never jumps; the submit check tells you so.
+              </li>
+              <li>
+                Write the scene names out. <span className={styles.code}>either</span> lists each scene once, and with
+                {" "}<span className={styles.code}>random</span> every scene of the row must exist, at most 200 of them. A variable
+                in the pick, like <span className={styles.code}>&quot;Page&quot; + $page</span>, isn&apos;t accepted.
+              </li>
+              <li>
+                A random jump sits between a button&apos;s or link&apos;s tags, like every
+                {" "}<span className={styles.code}>&lt;&lt;goto&gt;&gt;</span>, so the dice are rolled when the player clicks. A scene
+                never jumps on its own.
+              </li>
+              <li>
+                The player never sees the number, only the scene they end up in.
+              </li>
+            </ul>
+            </div>
           </details>
         </>
       ),
@@ -364,37 +370,39 @@ export default function Tutorial() {
       ),
       body: (
         <>
-          <details id="text-and-pictures" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Text and Pictures</h3>
+          <details id="text-and-pictures" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Text and Pictures</h3>
             </summary>
+            <div className={fold.body}>
 
-          <p className={styles.body}>
-            The platform insets your text 20px from both edges of the scene. Pictures still span the whole width, and
-            the clickable areas on a picture always stay exactly on it, on a phone as on a wide screen.
-          </p>
-          <p className={styles.body}>
-            To change the inset, set <span className={styles.code}>--scene-gutter</span> in your Story Stylesheet (Story &gt; Stylesheet in
-            the editor). This puts the text flush with the edges:
-          </p>
-          <pre className={styles.codeBlock}>{GUTTER_EXAMPLE}</pre>
-          <ul className={styles.ruleList}>
-            <li>Anything from <span className={styles.code}>0px</span> to <span className={styles.code}>48px</span> works; a larger value counts as 48px.</li>
-            <li>
-              You need no <span className={styles.code}>.passage {"{"} padding {"}"}</span> or <span className={styles.code}>.passage img</span> rules for it.
-              Old ones do no harm, but the side padding always follows <span className={styles.code}>--scene-gutter</span>.
-            </li>
-            <li>
-              Clickable areas (<span className={styles.code}>&lt;&lt;area&gt;&gt;</span>) belong to the top-most picture of a scene, and
-              that picture always spans the full width.
-            </li>
-          </ul>
-          <p className={styles.body}>
-            Plain pictures you may lay out with your own classes, such as two side by side:
-          </p>
-          <pre className={styles.codeBlock}>{PICTURE_ROW_EXAMPLE}</pre>
-          <p className={styles.body}>and in the Story Stylesheet:</p>
-          <pre className={styles.codeBlock}>{PICTURE_ROW_CSS}</pre>
+            <p className={styles.body}>
+              The platform insets your text 20px from both edges of the scene. Pictures still span the whole width, and
+              the clickable areas on a picture always stay exactly on it, on a phone as on a wide screen.
+            </p>
+            <p className={styles.body}>
+              To change the inset, set <span className={styles.code}>--scene-gutter</span> in your Story Stylesheet (Story &gt; Stylesheet in
+              the editor). This puts the text flush with the edges:
+            </p>
+            <pre className={styles.codeBlock}>{GUTTER_EXAMPLE}</pre>
+            <ul className={styles.ruleList}>
+              <li>Anything from <span className={styles.code}>0px</span> to <span className={styles.code}>48px</span> works; a larger value counts as 48px.</li>
+              <li>
+                You need no <span className={styles.code}>.passage {"{"} padding {"}"}</span> or <span className={styles.code}>.passage img</span> rules for it.
+                Old ones do no harm, but the side padding always follows <span className={styles.code}>--scene-gutter</span>.
+              </li>
+              <li>
+                Clickable areas (<span className={styles.code}>&lt;&lt;area&gt;&gt;</span>) belong to the top-most picture of a scene, and
+                that picture always spans the full width.
+              </li>
+            </ul>
+            <p className={styles.body}>
+              Plain pictures you may lay out with your own classes, such as two side by side:
+            </p>
+            <pre className={styles.codeBlock}>{PICTURE_ROW_EXAMPLE}</pre>
+            <p className={styles.body}>and in the Story Stylesheet:</p>
+            <pre className={styles.codeBlock}>{PICTURE_ROW_CSS}</pre>
+            </div>
           </details>
         </>
       ),
@@ -410,100 +418,102 @@ export default function Tutorial() {
       ),
       body: (
         <>
-          <details id="legend" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Your Legend in Adventures</h3>
+          <details id="legend" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Your Legend in Adventures</h3>
             </summary>
+            <div className={fold.body}>
 
-          <p className={styles.body}>
-            Over many adventures each character builds a legend: Fame, Mercy, Courage and the rest
-            (see <Link href="/create/tools?section=storyimpact" className={styles.inlineLink}>Your Legend</Link>).
-            These values belong to each character, not to your story, and they outlive the adventure.
-            That is why you reach them through the characters: <span className={styles.code}>$lead.mercy</span> for
-            the party lead, <span className={styles.code}>$char[1].mercy</span> for the second in line.
-          </p>
+            <p className={styles.body}>
+              Over many adventures each character builds a legend: Fame, Mercy, Courage and the rest
+              (see <Link href="/create/tools?section=storyimpact" className={styles.inlineLink}>Your Legend</Link>).
+              These values belong to each character, not to your story, and they outlive the adventure.
+              That is why you reach them through the characters: <span className={styles.code}>$lead.mercy</span> for
+              the party lead, <span className={styles.code}>$char[1].mercy</span> for the second in line.
+            </p>
 
-          <p className={styles.body}>
-            A story changes at most <span className={styles.highlight}>two pairs</span>, its main levers:
-            for example Mercy and Courage for a siege, or Favour and Corruption for a vampire court.
-            Build the important decisions around those two. Reading other values is always fine.
-            A story that pulls on everything leaves no clear mark.
-          </p>
+            <p className={styles.body}>
+              A story changes at most <span className={styles.highlight}>two pairs</span>, its main levers:
+              for example Mercy and Courage for a siege, or Favour and Corruption for a vampire court.
+              Build the important decisions around those two. Reading other values is always fine.
+              A story that pulls on everything leaves no clear mark.
+            </p>
 
-          <h4 className={`${h.sub} ${h.muted}`}>The variables</h4>
-          <p className={styles.body}>
-            Every character carries each name as its own value, from 0 to 100. Use whichever side of a pair fits your scene:
-          </p>
-          <ul className={styles.pairList}>
-            {LEGEND_PAIRS.map(([a, b]) => (
-              <li key={a}>
-                <span className={styles.code}>{a}</span> / <span className={styles.code}>{b}</span>
-              </li>
-            ))}
-          </ul>
-          <p className={styles.body}>
-            The two sides of a pair are one scale: a character is either merciful or cruel, so only one of them
-            is ever above 0. Fame and Infamy are the exception, both can be above 0 at the same time.
-          </p>
-
-          <h4 className={`${h.sub} ${h.muted}`}>Levels</h4>
-          <p className={styles.body}>
-            Decide with levels, not exact numbers. Each value falls into one of five levels:
-          </p>
-          <table className={styles.table}>
-            <thead>
-              <tr><th>Value</th><th>Level</th><th>What it means</th></tr>
-            </thead>
-            <tbody>
-              {LEGEND_BANDS.map((band) => (
-                <tr key={band.name}>
-                  <td>{band.range}</td>
-                  <td className={styles.highlight}>{band.name}</td>
-                  <td>{band.use}</td>
-                </tr>
+            <h4 className={`${h.sub} ${h.muted}`}>The variables</h4>
+            <p className={styles.body}>
+              Every character carries each name as its own value, from 0 to 100. Use whichever side of a pair fits your scene:
+            </p>
+            <ul className={styles.pairList}>
+              {LEGEND_PAIRS.map(([a, b]) => (
+                <li key={a}>
+                  <span className={styles.code}>{a}</span> / <span className={styles.code}>{b}</span>
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+            <p className={styles.body}>
+              The two sides of a pair are one scale: a character is either merciful or cruel, so only one of them
+              is ever above 0. Fame and Infamy are the exception, both can be above 0 at the same time.
+            </p>
 
-          <h4 className={`${h.sub} ${h.muted}`}>Reading the legend</h4>
-          <p className={styles.body}>
-            Before every scene the engine fills in each character&apos;s current values.
-            Never set them in <span className={styles.code}>StoryInit</span>. Check a level with
-            the lower edge of its range, for example <span className={styles.code}>gte 30</span> for known:
-          </p>
-          <pre className={styles.codeBlock}>{READ_EXAMPLE}</pre>
+            <h4 className={`${h.sub} ${h.muted}`}>Levels</h4>
+            <p className={styles.body}>
+              Decide with levels, not exact numbers. Each value falls into one of five levels:
+            </p>
+            <table className={styles.table}>
+              <thead>
+                <tr><th>Value</th><th>Level</th><th>What it means</th></tr>
+              </thead>
+              <tbody>
+                {LEGEND_BANDS.map((band) => (
+                  <tr key={band.name}>
+                    <td>{band.range}</td>
+                    <td className={styles.highlight}>{band.name}</td>
+                    <td>{band.use}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
-          <h4 className={`${h.sub} ${h.muted}`}>Changing the legend</h4>
-          <p className={styles.body}>
-            Change one character at a time. Only add with <span className={styles.code}>+=</span> (or take away with <span className={styles.code}>-=</span>),
-            never set a value with <span className={styles.code}>to</span>: each change is added to that character
-            the moment its scene plays. You don&apos;t need to lower the other side of a pair, the engine does that.
-          </p>
-          <pre className={styles.codeBlock}>{CHANGE_EXAMPLE}</pre>
-          <p className={styles.body}>
-            To mark the whole party, loop over <span className={styles.code}>$char</span>:
-          </p>
-          <pre className={styles.codeBlock}>{PARTY_EXAMPLE}</pre>
-          <ul className={styles.ruleList}>
-            <li>Mark only decisions that should leave a lasting mark. Small deeds 1–3, great deeds 5 or more.</li>
-            <li>A story changes at most two pairs; the submit check refuses a third. Echoes don&apos;t count. It moves each pair at most as far as its changes to that pair add up to, and never more than 10 points per character.</li>
-            <li>Replays don&apos;t add up: the first time a character plays your story, those points are set aside for it, and every change uses them up. Once they are spent, your story no longer changes that character&apos;s Legend, however often it is played again.</li>
-            <li>A change counts as soon as its scene plays and is never taken back, even if the adventure later ends in <span className={styles.code}>Retreat</span> or <span className={styles.code}>LastResort</span>. Like everything in the Wudlands, deeds are final.</li>
-            <li>Renown fades slowly over time, about one point a week, unless new deeds feed it.</li>
-            <li>With every change the engine applies the rules from Your Legend: opposites, Fame against Infamy, and echoes such as Cruelty raising Infamy.</li>
-          </ul>
+            <h4 className={`${h.sub} ${h.muted}`}>Reading the legend</h4>
+            <p className={styles.body}>
+              Before every scene the engine fills in each character&apos;s current values.
+              Never set them in <span className={styles.code}>StoryInit</span>. Check a level with
+              the lower edge of its range, for example <span className={styles.code}>gte 30</span> for known:
+            </p>
+            <pre className={styles.codeBlock}>{READ_EXAMPLE}</pre>
 
-          <h4 className={`${h.sub} ${h.muted}`}>Running away</h4>
-          <p className={styles.body}>
-            Running away costs no Legend. If fleeing your story should leave a mark, your Retreat story may set a small price, such as 1 Cowardice. It counts like any other change, also toward your two pairs.
-          </p>
-          <pre className={styles.codeBlock}>{RETREAT_EXAMPLE}</pre>
+            <h4 className={`${h.sub} ${h.muted}`}>Changing the legend</h4>
+            <p className={styles.body}>
+              Change one character at a time. Only add with <span className={styles.code}>+=</span> (or take away with <span className={styles.code}>-=</span>),
+              never set a value with <span className={styles.code}>to</span>: each change is added to that character
+              the moment its scene plays. You don&apos;t need to lower the other side of a pair, the engine does that.
+            </p>
+            <pre className={styles.codeBlock}>{CHANGE_EXAMPLE}</pre>
+            <p className={styles.body}>
+              To mark the whole party, loop over <span className={styles.code}>$char</span>:
+            </p>
+            <pre className={styles.codeBlock}>{PARTY_EXAMPLE}</pre>
+            <ul className={styles.ruleList}>
+              <li>Mark only decisions that should leave a lasting mark. Small deeds 1–3, great deeds 5 or more.</li>
+              <li>A story changes at most two pairs; the submit check refuses a third. Echoes don&apos;t count. It moves each pair at most as far as its changes to that pair add up to, and never more than 10 points per character.</li>
+              <li>Replays don&apos;t add up: the first time a character plays your story, those points are set aside for it, and every change uses them up. Once they are spent, your story no longer changes that character&apos;s Legend, however often it is played again.</li>
+              <li>A change counts as soon as its scene plays and is never taken back, even if the adventure later ends in <span className={styles.code}>Retreat</span> or <span className={styles.code}>LastResort</span>. Like everything in the Wudlands, deeds are final.</li>
+              <li>Renown fades slowly over time, about one point a week, unless new deeds feed it.</li>
+              <li>With every change the engine applies the rules from Your Legend: opposites, Fame against Infamy, and echoes such as Cruelty raising Infamy.</li>
+            </ul>
+
+            <h4 className={`${h.sub} ${h.muted}`}>Running away</h4>
+            <p className={styles.body}>
+              Running away costs no Legend. If fleeing your story should leave a mark, your Retreat story may set a small price, such as 1 Cowardice. It counts like any other change, also toward your two pairs.
+            </p>
+            <pre className={styles.codeBlock}>{RETREAT_EXAMPLE}</pre>
+            </div>
           </details>
-          <details id="items" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Items the Characters Carry</h3>
+          <details id="items" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Items the Characters Carry</h3>
             </summary>
-            <div className={styles.foldBody}>
+            <div className={fold.body}>
               <p className={styles.body}>
                 A story can ask what the characters carry: <span className={styles.code}>equipment</span> with
                 {" "}<span className={styles.code}>.includes()</span> and an item&apos;s family id, for one character or the whole party.
@@ -552,62 +562,64 @@ export default function Tutorial() {
               ))}
             </div>
           </details>
-          <details id="pick-member" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Letting the Player Choose a Character</h3>
+          <details id="pick-member" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Letting the Player Choose a Character</h3>
             </summary>
+            <div className={fold.body}>
 
-          <p className={styles.soon}>
-            <span className={styles.soonLabel}>Coming soon:</span> <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span> is
-            planned. The editor and the submit check don&apos;t accept it yet, and details may still change.
-          </p>
+            <p className={styles.soon}>
+              <span className={styles.soonLabel}>Coming soon:</span> <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span> is
+              planned. The editor and the submit check don&apos;t accept it yet, and details may still change.
+            </p>
 
-          <p className={styles.body}>
-            Sometimes one character has to step forward: climb the cliff, speak to the queen, taste the potion.
-            Let the player decide who with <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span>. The game
-            shows one button per party member who can still act, labelled with the character&apos;s name, and the click goes on to
-            the scene you name. From then on the chosen character is <span className={styles.code}>$picked</span>,
-            read the same way as <span className={styles.code}>$lead</span>.
-          </p>
-          <pre className={styles.codeBlock}>{PICK_EXAMPLE}</pre>
-          <p className={styles.body}>With a party of three, the player sees:</p>
-          <pre className={styles.codeBlock}>{PICK_SEEN}</pre>
-          <ul className={styles.ruleList}>
-            <li>
-              <span className={styles.code}>$picked</span> stays the chosen character through any number of scenes,
-              until it is picked again: with the next <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span>, or
-              by the player in the settings. Before the first pick it is the lead, and if the chosen character falls,
-              it is the lead again.
-            </li>
-            <li>
-              Read <span className={styles.code}>$picked</span> and change its Legend with <span className={styles.code}>+=</span> and <span className={styles.code}>-=</span>,
-              like <span className={styles.code}>$lead</span>, but never set it: only <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span> changes who it is.
-            </li>
-            <li>
-              The player can choose another lead at any time with the settings button; the new lead counts from the
-              next scene on. If the lead falls, the game steps in before your next scene and lets the player choose a
-              new lead from the characters who can still act. From then on <span className={styles.code}>$lead</span> is that character, so
-              don&apos;t count on <span className={styles.code}>$lead</span> being the same character from start to end.
-            </li>
-            <li>
-              A character can still act while alive, or as a vampire or other undead: it can lead,
-              be chosen, and keep the adventure going. A character who is dead and not undead has fallen: it stays
-              in the party until the adventure ends, but gets no button and never leads. When every character has
-              fallen, the adventure ends at once, and everything in camp is lost.
-            </li>
-            <li>
-              Your story will be able to say who may enter: only some (say, only vampires), everyone except some
-              (no undead), and who must be there (one living and one dead character). The names of these settings
-              are still to come.
-            </li>
-            <li>
-              Don&apos;t build these buttons yourself with a <span className={styles.code}>&lt;&lt;for&gt;&gt;</span> loop:
-              links and buttons inside a loop are refused. A click only tells the game the button&apos;s text, so three
-              &quot;Help&quot; buttons would look the same, and each would act on the last character of the loop.
-            </li>
-            <li>Two characters with the same name are no problem: the game knows which character each button stands for.</li>
-            <li>In the editor&apos;s Test, the buttons show the names of your test party.</li>
-          </ul>
+            <p className={styles.body}>
+              Sometimes one character has to step forward: climb the cliff, speak to the queen, taste the potion.
+              Let the player decide who with <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span>. The game
+              shows one button per party member who can still act, labelled with the character&apos;s name, and the click goes on to
+              the scene you name. From then on the chosen character is <span className={styles.code}>$picked</span>,
+              read the same way as <span className={styles.code}>$lead</span>.
+            </p>
+            <pre className={styles.codeBlock}>{PICK_EXAMPLE}</pre>
+            <p className={styles.body}>With a party of three, the player sees:</p>
+            <pre className={styles.codeBlock}>{PICK_SEEN}</pre>
+            <ul className={styles.ruleList}>
+              <li>
+                <span className={styles.code}>$picked</span> stays the chosen character through any number of scenes,
+                until it is picked again: with the next <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span>, or
+                by the player in the settings. Before the first pick it is the lead, and if the chosen character falls,
+                it is the lead again.
+              </li>
+              <li>
+                Read <span className={styles.code}>$picked</span> and change its Legend with <span className={styles.code}>+=</span> and <span className={styles.code}>-=</span>,
+                like <span className={styles.code}>$lead</span>, but never set it: only <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span> changes who it is.
+              </li>
+              <li>
+                The player can choose another lead at any time with the settings button; the new lead counts from the
+                next scene on. If the lead falls, the game steps in before your next scene and lets the player choose a
+                new lead from the characters who can still act. From then on <span className={styles.code}>$lead</span> is that character, so
+                don&apos;t count on <span className={styles.code}>$lead</span> being the same character from start to end.
+              </li>
+              <li>
+                A character can still act while alive, or as a vampire or other undead: it can lead,
+                be chosen, and keep the adventure going. A character who is dead and not undead has fallen: it stays
+                in the party until the adventure ends, but gets no button and never leads. When every character has
+                fallen, the adventure ends at once, and everything in camp is lost.
+              </li>
+              <li>
+                Your story will be able to say who may enter: only some (say, only vampires), everyone except some
+                (no undead), and who must be there (one living and one dead character). The names of these settings
+                are still to come.
+              </li>
+              <li>
+                Don&apos;t build these buttons yourself with a <span className={styles.code}>&lt;&lt;for&gt;&gt;</span> loop:
+                links and buttons inside a loop are refused. A click only tells the game the button&apos;s text, so three
+                &quot;Help&quot; buttons would look the same, and each would act on the last character of the loop.
+              </li>
+              <li>Two characters with the same name are no problem: the game knows which character each button stands for.</li>
+              <li>In the editor&apos;s Test, the buttons show the names of your test party.</li>
+            </ul>
+            </div>
           </details>
         </>
       ),
@@ -623,160 +635,164 @@ export default function Tutorial() {
       ),
       body: (
         <>
-          <details id="endings" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>How Your Story Ends</h3>
+          <details id="endings" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>How Your Story Ends</h3>
             </summary>
+            <div className={fold.body}>
 
-          <p className={styles.body}>
-            Every scene without a way on ends the story. It says how the run ended by setting
-            {" "}<span className={styles.code}>$isEnding</span>, and the platform keeps that ending for every character who played it.
-          </p>
-          <pre className={styles.codeBlock}>{ENDING_EXAMPLE}</pre>
+            <p className={styles.body}>
+              Every scene without a way on ends the story. It says how the run ended by setting
+              {" "}<span className={styles.code}>$isEnding</span>, and the platform keeps that ending for every character who played it.
+            </p>
+            <pre className={styles.codeBlock}>{ENDING_EXAMPLE}</pre>
 
-          <h4 className={`${h.sub} ${h.muted}`}>The values</h4>
-          <table className={styles.table}>
-            <thead>
-              <tr><th>Value</th><th>Where</th><th>The run</th></tr>
-            </thead>
-            <tbody>
-              {ENDING_VALUES.map((row) => (
-                <tr key={row.value}>
-                  <td className={styles.highlight}>{row.value}</td>
-                  <td>{row.where}</td>
-                  <td>{row.run}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <ul className={styles.ruleList}>
-            <li>
-              Give an ending a name after a colon, like <span className={styles.code}>{`"failure:captured"`}</span>, or a group and a
-              name, like <span className={styles.code}>{`"success:queen:met_queen"`}</span>, to tell your endings apart. Each part is a
-              word: a letter first, then letters, digits, <span className={styles.code}>_</span> or <span className={styles.code}>-</span>, at most 40 characters.
-              Both are optional: <span className={styles.code}>{`"success"`}</span> on its own is fine too.
-            </li>
-            <li>
-              An ending scene has no links or buttons. A scene that sets <span className={styles.code}>$isEnding</span> and still leads on
-              is refused, and so is a scene without a way on that doesn&apos;t set it.
-            </li>
-            <li>
-              Set it in the ending scene&apos;s own text, so it counts the moment the scene is shown (an
-              {" "}<span className={styles.code}>&lt;&lt;if&gt;&gt;</span> is fine). Never by a click: not in a link&apos;s <span className={styles.code}>[ ]</span> part
-              and not between a link&apos;s or button&apos;s tags. Until the ending scene it isn&apos;t set at all, and
-              nothing may remove it.
-            </li>
-            <li>
-              <span className={styles.code}>true</span> and <span className={styles.code}>false</span> aren&apos;t used any more, and <span className={styles.code}>StoryInit</span> never
-              sets <span className={styles.code}>$isEnding</span>.
-            </li>
-          </ul>
+            <h4 className={`${h.sub} ${h.muted}`}>The values</h4>
+            <table className={styles.table}>
+              <thead>
+                <tr><th>Value</th><th>Where</th><th>The run</th></tr>
+              </thead>
+              <tbody>
+                {ENDING_VALUES.map((row) => (
+                  <tr key={row.value}>
+                    <td className={styles.highlight}>{row.value}</td>
+                    <td>{row.where}</td>
+                    <td>{row.run}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className={styles.ruleList}>
+              <li>
+                Give an ending a name after a colon, like <span className={styles.code}>{`"failure:captured"`}</span>, or a group and a
+                name, like <span className={styles.code}>{`"success:queen:met_queen"`}</span>, to tell your endings apart. Each part is a
+                word: a letter first, then letters, digits, <span className={styles.code}>_</span> or <span className={styles.code}>-</span>, at most 40 characters.
+                Both are optional: <span className={styles.code}>{`"success"`}</span> on its own is fine too.
+              </li>
+              <li>
+                An ending scene has no links or buttons. A scene that sets <span className={styles.code}>$isEnding</span> and still leads on
+                is refused, and so is a scene without a way on that doesn&apos;t set it.
+              </li>
+              <li>
+                Set it in the ending scene&apos;s own text, so it counts the moment the scene is shown (an
+                {" "}<span className={styles.code}>&lt;&lt;if&gt;&gt;</span> is fine). Never by a click: not in a link&apos;s <span className={styles.code}>[ ]</span> part
+                and not between a link&apos;s or button&apos;s tags. Until the ending scene it isn&apos;t set at all, and
+                nothing may remove it.
+              </li>
+              <li>
+                <span className={styles.code}>true</span> and <span className={styles.code}>false</span> aren&apos;t used any more, and <span className={styles.code}>StoryInit</span> never
+                sets <span className={styles.code}>$isEnding</span>.
+              </li>
+            </ul>
 
-          <h4 className={`${h.sub} ${h.muted}`}>Your endings in StoryInit</h4>
-          <p className={styles.body}>
-            List every success and failure once in <span className={styles.code}>StoryInit</span>, as words, no sentences:
-          </p>
-          <pre className={styles.codeBlock}>{ENDINGS_LIST_EXAMPLE}</pre>
-          <ul className={styles.ruleList}>
-            <li>
-              Every ending your scenes set must be in the list, or the submit check refuses it. The ending scene
-              sets exactly the same text: <span className={styles.code}>{`<<set $isEnding to "success:queen:met_queen">>`}</span>.
-            </li>
-            <li>
-              A group gathers endings that belong together: a follow-up story can open after any ending of the
-              group <span className={styles.code}>queen</span>. So a name is never also a group:
-              {" "}<span className={styles.code}>{`"success:queen"`}</span> and <span className={styles.code}>{`"success:queen:met_queen"`}</span> can&apos;t both be listed.
-            </li>
-            <li><span className={styles.code}>{`"lastresort"`}</span> isn&apos;t listed. An ending in the list that no scene sets is a note for the reviewer.</li>
-          </ul>
-          <p className={styles.soon}>
-            <span className={styles.soonLabel}>Coming soon:</span> the story list shows each character the endings
-            it reached, and follow-up stories can open on them. Only the characters who reached an ending ever
-            see it.
-          </p>
+            <h4 className={`${h.sub} ${h.muted}`}>Your endings in StoryInit</h4>
+            <p className={styles.body}>
+              List every success and failure once in <span className={styles.code}>StoryInit</span>, as words, no sentences:
+            </p>
+            <pre className={styles.codeBlock}>{ENDINGS_LIST_EXAMPLE}</pre>
+            <ul className={styles.ruleList}>
+              <li>
+                Every ending your scenes set must be in the list, or the submit check refuses it. The ending scene
+                sets exactly the same text: <span className={styles.code}>{`<<set $isEnding to "success:queen:met_queen">>`}</span>.
+              </li>
+              <li>
+                A group gathers endings that belong together: a follow-up story can open after any ending of the
+                group <span className={styles.code}>queen</span>. So a name is never also a group:
+                {" "}<span className={styles.code}>{`"success:queen"`}</span> and <span className={styles.code}>{`"success:queen:met_queen"`}</span> can&apos;t both be listed.
+              </li>
+              <li><span className={styles.code}>{`"lastresort"`}</span> isn&apos;t listed. An ending in the list that no scene sets is a note for the reviewer.</li>
+            </ul>
+            <p className={styles.soon}>
+              <span className={styles.soonLabel}>Coming soon:</span> the story list shows each character the endings
+              it reached, and follow-up stories can open on them. Only the characters who reached an ending ever
+              see it.
+            </p>
 
-          <h4 className={`${h.sub} ${h.muted}`}>Ending by a condition</h4>
-          <p className={styles.body}>
-            One scene may end differently, depending on what happened before:
-          </p>
-          <pre className={styles.codeBlock}>{ENDING_BY_CONDITION_EXAMPLE}</pre>
+            <h4 className={`${h.sub} ${h.muted}`}>Ending by a condition</h4>
+            <p className={styles.body}>
+              One scene may end differently, depending on what happened before:
+            </p>
+            <pre className={styles.codeBlock}>{ENDING_BY_CONDITION_EXAMPLE}</pre>
 
-          <h4 className={`${h.sub} ${h.muted}`}>When the party runs away</h4>
-          <p className={styles.body}>
-            Running away is a failure like any other. The platform&apos;s Run away button opens your
-            {" "}<span className={styles.code}>Retreat</span> scene, and every ending of the Retreat story is a failure. If your Retreat is a
-            single scene, it sets the failure itself:
-          </p>
-          <pre className={styles.codeBlock}>{ENDING_RETREAT_EXAMPLE}</pre>
-          <ul className={styles.ruleList}>
-            <li>
-              Only the Run away button opens <span className={styles.code}>Retreat</span>: no scene of yours may lead there, not even one of
-              the Retreat story.
-            </li>
-            <li>
-              A success in the Retreat story is refused. Name its failures apart, like
-              {" "}<span className={styles.code}>{`"failure:fled"`}</span>, if a follow-up story should open only for those who fled.
-            </li>
-            <li>
-              Running away counts once in the character&apos;s run-away record, the moment the button is
-              clicked, even if something goes wrong afterwards.
-            </li>
-          </ul>
+            <h4 className={`${h.sub} ${h.muted}`}>When the party runs away</h4>
+            <p className={styles.body}>
+              Running away is a failure like any other. The platform&apos;s Run away button opens your
+              {" "}<span className={styles.code}>Retreat</span> scene, and every ending of the Retreat story is a failure. If your Retreat is a
+              single scene, it sets the failure itself:
+            </p>
+            <pre className={styles.codeBlock}>{ENDING_RETREAT_EXAMPLE}</pre>
+            <ul className={styles.ruleList}>
+              <li>
+                Only the Run away button opens <span className={styles.code}>Retreat</span>: no scene of yours may lead there, not even one of
+                the Retreat story.
+              </li>
+              <li>
+                A success in the Retreat story is refused. Name its failures apart, like
+                {" "}<span className={styles.code}>{`"failure:fled"`}</span>, if a follow-up story should open only for those who fled.
+              </li>
+              <li>
+                Running away counts once in the character&apos;s run-away record, the moment the button is
+                clicked, even if something goes wrong afterwards.
+              </li>
+            </ul>
 
-          <h4 className={`${h.sub} ${h.muted}`}>When something breaks</h4>
-          <p className={styles.body}>
-            If a scene can&apos;t be shown, the platform sends the run to your <span className={styles.code}>LastResort</span> scene and
-            the player gets the run back. Give it a short, fitting end:
-          </p>
-          <pre className={styles.codeBlock}>{ENDING_LAST_RESORT_EXAMPLE}</pre>
-          <ul className={styles.ruleList}>
-            <li>
-              <span className={styles.code}>LastResort</span> must set <span className={styles.code}>{`"lastresort"`}</span>, and no other scene may.
-            </li>
-            <li>Nothing links to it, and it links nowhere.</li>
-          </ul>
+            <h4 className={`${h.sub} ${h.muted}`}>When something breaks</h4>
+            <p className={styles.body}>
+              If a scene can&apos;t be shown, the platform sends the run to your <span className={styles.code}>LastResort</span> scene and
+              the player gets the run back. Give it a short, fitting end:
+            </p>
+            <pre className={styles.codeBlock}>{ENDING_LAST_RESORT_EXAMPLE}</pre>
+            <ul className={styles.ruleList}>
+              <li>
+                <span className={styles.code}>LastResort</span> must set <span className={styles.code}>{`"lastresort"`}</span>, and no other scene may.
+              </li>
+              <li>Nothing links to it, and it links nowhere.</li>
+            </ul>
+            </div>
           </details>
-          <details id="story-memory" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Remembering Earlier Runs</h3>
+          <details id="story-memory" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Remembering Earlier Runs</h3>
             </summary>
+            <div className={fold.body}>
 
-          <p className={styles.soon}>
-            <span className={styles.soonLabel}>Coming soon:</span> story memory is planned. Until then,
-            {" "}<span className={styles.code}>$keep_</span> variables work like any other variable and are forgotten
-            when the adventure ends.
-          </p>
+            <p className={styles.soon}>
+              <span className={styles.soonLabel}>Coming soon:</span> story memory is planned. Until then,
+              {" "}<span className={styles.code}>$keep_</span> variables work like any other variable and are forgotten
+              when the adventure ends.
+            </p>
 
-          <p className={styles.body}>
-            Characters remember your story. Start a variable&apos;s name with <span className={styles.code}>$keep_</span> and
-            its value is kept, saved the moment your story changes it. The next time those characters play your story,
-            the value is there again: a door already opened, a hermit who knows them, a debt still unpaid.
-          </p>
-          <pre className={styles.codeBlock}>{KEEP_EXAMPLE}</pre>
-          <ul className={styles.ruleList}>
-            <li>
-              Only variables starting with <span className={styles.code}>$keep_</span> are kept. Everything else
-              starts fresh with every run.
-            </li>
-            <li>
-              Give each one its first-time value in <span className={styles.code}>StoryInit</span>. On a replay the
-              remembered value replaces it.
-            </li>
-            <li>
-              Keep plain values only: numbers, <span className={styles.code}>true</span> or <span className={styles.code}>false</span>,
-              and quoted words. Keep only what matters; there will be a limit per story.
-            </li>
-            <li>
-              The memory belongs to the characters: every member of the party remembers what happened. When an
-              adventure starts, the values come from the lead&apos;s memory, and a lead who never played your story
-              starts with your <span className={styles.code}>StoryInit</span> values. Choosing another lead later
-              doesn&apos;t change them.
-            </li>
-            <li>Only your story reads its memory. Other stories never see it.</li>
-            <li>
-              A changed version of your story goes out under a new id and starts with no memories.
-            </li>
-          </ul>
+            <p className={styles.body}>
+              Characters remember your story. Start a variable&apos;s name with <span className={styles.code}>$keep_</span> and
+              its value is kept, saved the moment your story changes it. The next time those characters play your story,
+              the value is there again: a door already opened, a hermit who knows them, a debt still unpaid.
+            </p>
+            <pre className={styles.codeBlock}>{KEEP_EXAMPLE}</pre>
+            <ul className={styles.ruleList}>
+              <li>
+                Only variables starting with <span className={styles.code}>$keep_</span> are kept. Everything else
+                starts fresh with every run.
+              </li>
+              <li>
+                Give each one its first-time value in <span className={styles.code}>StoryInit</span>. On a replay the
+                remembered value replaces it.
+              </li>
+              <li>
+                Keep plain values only: numbers, <span className={styles.code}>true</span> or <span className={styles.code}>false</span>,
+                and quoted words. Keep only what matters; there will be a limit per story.
+              </li>
+              <li>
+                The memory belongs to the characters: every member of the party remembers what happened. When an
+                adventure starts, the values come from the lead&apos;s memory, and a lead who never played your story
+                starts with your <span className={styles.code}>StoryInit</span> values. Choosing another lead later
+                doesn&apos;t change them.
+              </li>
+              <li>Only your story reads its memory. Other stories never see it.</li>
+              <li>
+                A changed version of your story goes out under a new id and starts with no memories.
+              </li>
+            </ul>
+            </div>
           </details>
         </>
       ),
@@ -792,43 +808,59 @@ export default function Tutorial() {
       ),
       body: (
         <>
-          <details id="submit-check" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Submit and the story check</h3>
+          <details id="submit-check" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Submit and the story check</h3>
             </summary>
-            <p className={styles.body}>
-              Press Submit in the editor. The story check reads your story first: a refusal names the scene and what to
-              fix, and nothing is handed in until it passes. Warnings let the story in, but code or anything the engine
-              can&apos;t play yet keeps it waiting for the reviewers. Submitting needs a wallet: a key account moves its
-              key into one first (<Link href="/guide/wallet" className={styles.inlineLink}>Keep your heroes</Link>).
-            </p>
+            <div className={fold.body}>
+              <p className={styles.body}>
+                Press Submit in the editor. The story check reads your story first: a refusal names the scene and what to
+                fix, and nothing is handed in until it passes. Warnings let the story in, but code or anything the engine
+                can&apos;t play yet keeps it waiting for the reviewers. Submitting needs a wallet: a key account moves its
+                key into one first (<Link href="/guide/wallet" className={styles.inlineLink}>Keep your heroes</Link>).
+              </p>
+            </div>
           </details>
-          <details id="days-of-grace" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Days of Grace</h3>
+          <details id="days-of-grace" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Days of Grace</h3>
             </summary>
-            <p className={styles.body}>
-              For seven days after you submit, the story is yours to change: submit again and the seven days start anew.
-              You may also take it back in that time. When they run out, it is locked and waits for the reviewers, with
-              no time limit. You can watch it in the{" "}
-              <Link href="/library" className={styles.inlineLink}>Library</Link>, under At the press.
-            </p>
+            <div className={fold.body}>
+              <p className={styles.body}>
+                For seven days after you submit, the story is yours to change: submit again and the seven days start anew.
+                You may also take it back in that time. When they run out, it is locked and waits for the reviewers, with
+                no time limit. You can watch it in the{" "}
+                <Link href="/library" className={styles.inlineLink}>Library</Link>, under At the press.
+              </p>
+            </div>
           </details>
-          <details id="review" className={styles.fold}>
-            <summary className={styles.foldSummary}>
-              <h3 className={styles.foldTitle}>Review, and after</h3>
+          <details id="review" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h3>Review, and after</h3>
             </summary>
-            <p className={styles.body}>
-              A reviewer plays your story, may fix small things, and then approves it or returns it with a reason that
-              everyone can read under Returned to the Quill. A returned story can be submitted again. An approved story
-              goes live on the shelf and stays as it is: to change it, make a copy in the editor (Duplicate) and submit
-              that as a new story.
-            </p>
+            <div className={fold.body}>
+              <p className={styles.body}>
+                A reviewer plays your story, may fix small things, and then approves it or returns it with a reason that
+                everyone can read under Returned to the Quill. A returned story can be submitted again. An approved story
+                goes live on the shelf and stays as it is: to change it, make a copy in the editor (Duplicate) and submit
+                that as a new story.
+              </p>
+            </div>
           </details>
         </>
       ),
     },
   ];
+
+  // In the readable page under the intro; beside the editor after level 1's Try it.
+  const banner = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/images/tutorial/groupline.jpg"
+      alt="A party of adventurers setting out on the road"
+      className={styles.banner}
+    />
+  );
 
   const intro = (
     <>
@@ -840,18 +872,13 @@ export default function Tutorial() {
           from writing your first scene to submitting a finished story.
         </p>
 
-       {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/tutorial/groupline.jpg"
-          alt="A party of adventurers setting out on the road"
-          className={styles.banner}
-        />
+        {banner}
     </>
   );
 
   return (
     <div className={styles.page}>
-      <TutorialWorkspace intro={intro} levels={levels} />
+      <TutorialWorkspace intro={intro} levels={levels} banner={banner} />
       <PageVersionTag />
     </div>
   );

@@ -9,6 +9,7 @@ import {
   RACES,
   racesByCategory,
   professionsByCategory,
+  professionCategoryLabel,
   PROFESSIONS,
   BIRTHSIGNS,
   BODY_ATTRIBUTES,
@@ -1823,7 +1824,7 @@ export function SoulCreation({
               >
                 <option value="" disabled>Profession 1</option>
                 {Object.entries(professionsByCategory).map(([category, professions]) => (
-                  <optgroup key={category} label={category}>
+                  <optgroup key={category} label={professionCategoryLabel(category)}>
                     {professions.map((p) => (
                       <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
@@ -1838,7 +1839,7 @@ export function SoulCreation({
               >
                 <option value="" disabled>Profession 2</option>
                 {Object.entries(professionsByCategory).map(([category, professions]) => (
-                  <optgroup key={category} label={category}>
+                  <optgroup key={category} label={professionCategoryLabel(category)}>
                     {professions.map((p) => (
                       <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
@@ -1853,7 +1854,7 @@ export function SoulCreation({
               >
                 <option value="" disabled>Profession 3</option>
                 {Object.entries(professionsByCategory).map(([category, professions]) => (
-                  <optgroup key={category} label={category}>
+                  <optgroup key={category} label={professionCategoryLabel(category)}>
                     {professions.map((p) => (
                       <option key={p.id} value={p.id}>{p.name}</option>
                     ))}

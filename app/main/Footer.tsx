@@ -1,9 +1,17 @@
 import Link from "next/link";
 import styles from "./Footer.module.css";
 
-// De-emphasised, secondary links — separated from the player-first primary nav.
-const INTERNAL = [
-  { label: "Home",       href: "/" },
+// The site footer, quieter than the header. The header slides away while
+// scrolling down, so the footer carries the main sections too: a reader at
+// the bottom of a long page gets on without scrolling back up.
+const SECTIONS = [
+  { label: "Home",    href: "/" },
+  { label: "Guide",   href: "/guide" },
+  { label: "Create",  href: "/create" },
+  { label: "Library", href: "/library" },
+];
+
+const MORE = [
   { label: "Developers", href: "/dev-section" },
   { label: "Terms",      href: "/gtc" },
 ];
@@ -16,25 +24,34 @@ const EXTERNAL = [
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <nav className={styles.links}>
-        {INTERNAL.map(({ label, href }) => (
-          <Link key={href} href={href} className={styles.link}>
-            {label}
-          </Link>
-        ))}
-        {EXTERNAL.map(({ label, href }) => (
-          <a
-            key={href}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.link}
-          >
-            {label}
-          </a>
-        ))}
+      <nav className={styles.nav} aria-label="Site">
+        <div className={styles.row}>
+          {SECTIONS.map(({ label, href }) => (
+            <Link key={href} href={href} className={styles.link}>
+              {label}
+            </Link>
+          ))}
+        </div>
+        <div className={styles.row}>
+          {MORE.map(({ label, href }) => (
+            <Link key={href} href={href} className={`${styles.link} ${styles.quiet}`}>
+              {label}
+            </Link>
+          ))}
+          {EXTERNAL.map(({ label, href }) => (
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${styles.link} ${styles.quiet}`}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
       </nav>
-      <p className={styles.copy}>The Wudlands</p>
+      <p className={styles.copy}>&copy; {new Date().getFullYear()} The Wudlands</p>
     </footer>
   );
 }

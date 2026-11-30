@@ -34,6 +34,10 @@ COPY app ./app
 COPY public ./public
 COPY tsconfig.json next.config.ts eslint.config.mjs ./
 
+# Build helpers: the sr25519 loader next.config.ts uses and the check that
+# every browser script parses (run by build:app)
+COPY scripts/next-build ./scripts/next-build
+
 # Copy backend data files referenced by the frontend build
 COPY backend/data ./backend/data
 

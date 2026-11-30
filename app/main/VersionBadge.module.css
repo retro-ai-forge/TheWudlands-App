@@ -16,6 +16,11 @@
   font-family: monospace;
   border: 1px solid #444444;
   border-radius: var(--r-box);
+  transition: opacity 0.6s ease;
+}
+
+.badgeHidden {
+  opacity: 0;
 }
 
 .playerCount {
@@ -29,6 +34,7 @@
   font-family: monospace;
   border: 1px solid #444444;
   border-radius: var(--r-box);
+  transition: opacity 0.6s ease;
 }
 
 /* Amber on the website; the game keeps the grey above. */
@@ -36,4 +42,11 @@
 :global(:root:not([data-view="game"])) .playerCount {
   color: var(--c-text-3);
   border-color: var(--c-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .playerCount {
+    transition: none;
+  }
 }

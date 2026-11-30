@@ -186,7 +186,7 @@ export function StoriesTab({
         )}
       </div>
       <p className={styles.placeholderNote}>
-        Adventures {character.firstName} can enter will be listed here once addon selection
+        Adventures {character.firstName} can enter will be listed here once story selection
         is wired up to the character sheet.
       </p>
       <ForagingSection character={character} isCrafting={isCrafting} onCharacterChanged={refreshAfterToggle} />

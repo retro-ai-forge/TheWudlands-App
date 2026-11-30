@@ -61,47 +61,13 @@
   margin: 2rem 0;
 }
 
+/* A light warm tint, as on the Create page: the cards' cool noble tone made
+   the night-blue pictures look very blue; this leans them back to amber. */
 .sectionImage {
   width: 100%;
   height: auto;
   display: block;
-}
-
-.walletGuide {
-  border: 1px solid var(--c-muted);
-  background: var(--c-panel);
-  margin-bottom: 1.75rem;
-}
-
-.walletGuideSummary {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.82rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--c-accent);
-  padding: 0.75rem 1rem;
-  cursor: pointer;
-  user-select: none;
-  list-style: none;
-}
-
-.walletGuideSummary::-webkit-details-marker {
-  display: none;
-}
-
-.walletGuideSummary::before {
-  content: "▶ ";
-  font-size: 0.65rem;
-  vertical-align: middle;
-}
-
-.walletGuide[open] .walletGuideSummary::before {
-  content: "▼ ";
-}
-
-.walletGuideSummary:hover {
-  color: var(--c-gold);
-  background: var(--c-surface);
+  filter: sepia(0.2) brightness(0.95);
 }
 
 .walletGuideGrid {
@@ -220,7 +186,7 @@
 .topic {
   display: grid;
   gap: 1.25rem;
-  margin: 2.5rem 0;
+  margin: 1.5rem 0;
 }
 
 .topic .sectionImage {
@@ -233,6 +199,12 @@
 
 .topicText h2 {
   margin-top: 0;
+}
+
+/* No paragraph margin after the last line: on a phone it added to the space
+   before the next picture. */
+.topicText > :last-child {
+  margin-bottom: 0;
 }
 
 @media (min-width: 900px) {
@@ -248,26 +220,152 @@
   }
 }
 
-/* The one edge-to-edge moment: a wide picture across the whole window. */
+/* The wide map between the parts: as wide as the cards above it, framed like
+   them (it ran edge to edge before - too much on a wide screen). */
 .bleed {
-  margin: 3rem 0;
-}
-
-.bleed .sectionImage {
-  border-block: 1px solid var(--c-line);
+  margin: 1.5rem 0;
 }
 
 @media (min-width: 900px) {
   .bleed {
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
+    margin: 3rem 0;
   }
+}
+
+.bleed .sectionImage {
+  border: 1px solid var(--c-line);
 }
 
 /* A section without a picture keeps to a reading column. */
 .plain {
   max-width: 680px;
-  margin: 3rem auto;
+  margin: 1.5rem auto;
+}
+
+/* As in a topic: no paragraph margin after the last line. */
+.plain > :last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 900px) {
+  .plain {
+    margin: 3rem auto;
+  }
+}
+
+/* ── Cards (decided 2026-11-30) ─────────────────────────────────────────────
+   The topics are cards - picture on top, text under it, on the noble
+   background (--bg-noble): one per row on a phone, two from 700px, three from
+   1100px, so the picture-beside-text zigzag never shows. The opening topic
+   stays as it is; the map stays at content width; from 900px the end puts
+   Know the road beside the two calls. */
+.cards {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+  margin: 1.5rem 0 2rem;
+}
+
+.cards > .topic,
+.textCard {
+  display: block;
+  margin: 0;
+  max-width: none;
+  border: 1px solid var(--c-line);
+  background: var(--bg-noble);
+}
+
+.cards > .topic .sectionImage {
+  border: 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.cards > .topic .topicText {
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.textCard {
+  padding: 1.1rem;
+}
+
+.cards h2,
+.textCard h2 {
+  margin-top: 0;
+}
+
+/* The two calls at the end, as cards under each other until 900px. */
+.closing > .textCard {
+  margin: 1.5rem 0;
+}
+
+@media (min-width: 700px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin: 2rem 0 3rem;
+  }
+
+  .cards > .topic .topicText {
+    padding: 1.25rem 1.4rem 1.4rem;
+  }
+
+  .textCard {
+    padding: 1.4rem;
+  }
+
+  .cards .body,
+  .closing .body {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+}
+
+@media (min-width: 900px) {
+  .closing {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem 3rem;
+    align-items: start;
+    margin: 3rem 0;
+  }
+
+  .closing > .plain,
+  .closing > .textCard {
+    margin: 0;
+    max-width: none;
+  }
+
+  .closingMain {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .closingSide {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 1100px) {
+  .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .wide {
+    max-width: 1280px;
+  }
+
+  .opening {
+    grid-template-columns: 2fr 3fr;
+    gap: 3rem;
+    margin: 2rem 0 3rem;
+  }
+
+  .opening .body {
+    font-size: 1.2rem;
+    line-height: 1.75;
+  }
 }
 
 .cta {
@@ -293,44 +391,6 @@
 .cta:focus-visible {
   outline: 2px solid var(--c-accent);
   outline-offset: 3px;
-}
-
-/* "Know the road": the rules as fold-outs, closed at first. */
-.fold {
-  border: 1px solid var(--c-line);
-  background: var(--c-panel);
-  margin-bottom: 0.75rem;
-}
-
-.foldSummary {
-  cursor: pointer;
-  list-style: none;
-  padding: 0.85rem 1.1rem;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.9rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c-accent);
-}
-
-.foldSummary::-webkit-details-marker {
-  display: none;
-}
-
-.foldSummary::before {
-  content: "▸ ";
-}
-
-.fold[open] .foldSummary::before {
-  content: "▾ ";
-}
-
-.foldSummary:hover {
-  color: var(--c-accent-hi);
-}
-
-.foldBody {
-  padding: 0 1.1rem 1rem;
 }
 
 /* Busy statuses with a countdown, as the game shows them. */

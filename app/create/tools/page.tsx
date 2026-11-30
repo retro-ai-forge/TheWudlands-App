@@ -5,7 +5,9 @@ import Link from "next/link";
 import { PageVersionTag } from "../../main/PageVersionTag";
 import styles from "../page.module.css";
 import h from "@/app/styles/headings.module.css";
+import fold from "@/app/styles/fold.module.css";
 import ImageGallery from "../ImageGallery";
+import PcOnlyLink from "../PcOnlyLink";
 
 // The integrated Twine editor, served under /twine/ in both dev (Next proxies to
 // the vite dev server started by `npm run dev`) and production (static build).
@@ -168,53 +170,10 @@ export default function Storyteller() {
           Everything you need to know is below. Open a section when you&apos;re ready.
         </p>
 
-        <div style={{ marginBottom: "1.5rem", padding: "1rem 1.5rem", background: "var(--c-surface)", border: "1px solid var(--c-muted)" }}>
-          <p className={styles.body} style={{ margin: 0 }}>
-            <strong style={{ color: "var(--c-accent-hi)" }}>Note:</strong> the Story Editor is built for large screens.
-            Create your adventure on a desktop or laptop — it is not suited to mobile devices.
-          </p>
-        </div>
-
-        <ol className={styles.steps}>
-          <li className={styles.step}>
-            <span className={styles.stepNum}>1</span>
-            <span className={styles.stepText}>
-              <strong>Write your scenes as choices.</strong> Describe each scene and the choices that
-              lead out of it — branching paths, loops, and dead ends that circle back.
-            </span>
-          </li>
-          <li className={styles.step}>
-            <span className={styles.stepNum}>2</span>
-            <span className={styles.stepText}>
-              <strong>Add images.</strong> Give scenes a dark, atmospheric picture. Optional, but
-              they bring the world to life.
-            </span>
-          </li>
-          <li className={styles.step}>
-            <span className={styles.stepNum}>3</span>
-            <span className={styles.stepText}>
-              <strong>Submit for review.</strong> Send in your story and images. Once validated and
-              approved, your adventure goes live to players worldwide.
-            </span>
-          </li>
-        </ol>
-
         <div className={styles.ctaRow}>
-          <a
-            href={STORY_EDITOR_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.editorCta}
-          >
-            <span className={styles.ctaLabelFull}>Open the Story Editor</span>
-            <span className={styles.ctaLabelSmall}>Open Editor on PC</span>
-          </a>
-          <Link href="/create/tutorial" className={styles.editorCta}>
-            Tutorial
-          </Link>
-          <Link href="/library" className={styles.editorCta}>
-            Library
-          </Link>
+          <PcOnlyLink href={STORY_EDITOR_URL} what="story editor" newTab showTag={false} className={styles.editorCta}>
+            Open full editor
+          </PcOnlyLink>
         </div>
 
         <p className={styles.body}>
@@ -232,16 +191,16 @@ export default function Storyteller() {
         </div>
 
 
-        <details ref={guidelinesRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "guidelines"}>
-          <summary className={styles.groupSummary} onClick={(e) => {
+        <details ref={guidelinesRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "guidelines"}>
+          <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "guidelines" ? null : "guidelines");
-          }}>[ Story Guidelines ]</summary>
-          <div className={styles.groupBody}>
+          }}>Story Guidelines</summary>
+          <div className={fold.body}>
 
         <p className={styles.body}>
           The Wudlands is a dark, story-driven fantasy adventure rooted in Fighting Fantasy gamebooks
-          and old-school dungeon crawling. Anyone can contribute an addon — invent monsters, ancient ruins,
+          and old-school dungeon crawling. Anyone can contribute a story — invent monsters, ancient ruins,
           secret factions, forbidden magic, cursed artefacts, and whatever horrors they imagine.
           The only rule is that everything must serve the story.
         </p>
@@ -272,7 +231,7 @@ export default function Storyteller() {
         </p>
 
         <p className={styles.body}>
-          Every addon must include at least one ending and a retreat. When a player is overwhelmed or lost,
+          Every story must include at least one ending and a retreat. When a player is overwhelmed or lost,
           there must always be a valid path to retreat. A story without a retreat is an incomplete story.
         </p>
 
@@ -298,7 +257,7 @@ export default function Storyteller() {
             </tr>
             <tr>
               <td>Core Focus</td>
-              <td>Every addon must center on a clear, driven storyline. Open sandboxes without narrative direction are not accepted.</td>
+              <td>Every story must center on a clear, driven storyline. Open sandboxes without narrative direction are not accepted.</td>
             </tr>
             <tr>
               <td>Player Experience</td>
@@ -322,7 +281,7 @@ export default function Storyteller() {
             </tr>
             <tr>
               <td>Adventure Dependencies</td>
-              <td>Addons may require other adventures to be completed first. Finishing one adventure (reaching one of its own endings, not running away) can unlock one or more others, as declared by the creator.</td>
+              <td>Stories may require other adventures to be completed first. Finishing one adventure (reaching one of its own endings, not running away) can unlock one or more others, as declared by the creator.</td>
             </tr>
             <tr>
               <td>Default Entry</td>
@@ -342,7 +301,7 @@ export default function Storyteller() {
             </tr>
             <tr>
               <td>Missing Scene Fallback</td>
-              <td>If a scene cannot be found, the engine redirects to the addon&apos;s <span className={styles.code}>LastResort</span> scene. 
+              <td>If a scene cannot be found, the engine redirects to the story&apos;s <span className={styles.code}>LastResort</span> scene. 
               It must be marked <span className={styles.code}>{`<<set $isEnding to "lastresort">>`}</span>, which gives the player the run back.</td>
             </tr>
             <tr>
@@ -351,7 +310,7 @@ export default function Storyteller() {
             </tr>
 
             <tr>
-              <td>Addon Freedom</td>
+              <td>Creative Freedom</td>
               <td>Creators may invent anything — monsters, factions, magic systems, strange worlds — as long as it serves the adventure.</td>
             </tr>
             <tr>
@@ -364,12 +323,12 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <details ref={romanceRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "romance"}>
-          <summary className={styles.groupSummary} onClick={(e) => {
+        <details ref={romanceRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "romance"}>
+          <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "romance" ? null : "romance");
-          }}>[ Romance &amp; Minne ]</summary>
-          <div className={styles.groupBody}>
+          }}>Romance &amp; Minne</summary>
+          <div className={fold.body}>
 
         {/* ── Story Elements ─────────────────────────────────────── */}
 
@@ -410,14 +369,14 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <details ref={writingRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "writing"}>
-          <summary className={styles.groupSummary} onClick={(e) => {
+        <details ref={writingRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "writing"}>
+          <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "writing" ? null : "writing");
-          }}>[ 1 Story scenes ]</summary>
+          }}>Story scenes</summary>
 
         {/* ── Story Elements ─────────────────────────────────────── */}
-        <div className={styles.groupBody}>
+        <div className={fold.body}>
           <p className={styles.body}>
             Every story is a <span className={styles.code}>.twee</span> file defining scenes and choices, plus images that give them visual presence. Submitted stories are listed as unapproved until they pass validation. Once approved, they go live worldwide.
           </p>
@@ -433,12 +392,12 @@ export default function Storyteller() {
         </div>
         </details>
 
-        <details ref={imagesRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "images"}>
-          <summary className={styles.groupSummary} onClick={(e) => {
+        <details ref={imagesRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "images"}>
+          <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "images" ? null : "images");
-          }}>[ 2 Images sets ]</summary>
-          <div className={styles.groupBody}>
+          }}>Image sets</summary>
+          <div className={fold.body}>
 
         <p className={styles.body}>
           Each scene may reference one image, displayed above the scene text. Not required for every scene,
@@ -528,12 +487,14 @@ export default function Storyteller() {
         <p className={styles.body}>
           <span className={styles.highlight}>Landscape (16:9, 3:2)</span> — best for narrative passages, complex choices, vast vistas.
           <span className={styles.highlight}> Portrait (1:1, 2:3, 4:5)</span> — prioritizes the image for character moments, close-ups, intimate encounters.
-          Vary ratios throughout your addon to pace the visual rhythm.
+          Vary ratios throughout your story to pace the visual rhythm.
         </p>
 
         <p className={styles.body}>
-          Submit as <span className={styles.code}>.jpg, .png</span> or <span className={styles.code}>.webp</span>,
-          min <span className={styles.code}>600 × 340 px</span>, max <span className={styles.code}>400 KB</span>.
+          Upload <span className={styles.code}>.jpg, .png</span> or <span className={styles.code}>.webp</span> at any
+          file size: the editor scales each picture to <span className={styles.code}>600 px</span> wide and stores it as
+          a small WebP of about <span className={styles.code}>200 KB</span>. Use at least{" "}
+          <span className={styles.code}>600 × 340 px</span> so it stays sharp.
           Name files after scene ids (e.g. <span className={styles.code}>ruined-gate.jpg</span>).
           Dark, painterly, atmospheric — avoid bright renders or photographs. No embedded text.
         </p>
@@ -543,9 +504,9 @@ export default function Storyteller() {
             <tr><th>Type</th><th>Value</th><th>Notes</th></tr>
           </thead>
           <tbody>
-            <tr><td>Format</td><td>.jpg / .webp / .png</td><td>Other types not supported</td></tr>
-            <tr><td>Width</td><td>600 px</td><td>any format</td></tr>
-            <tr><td>Max file size</td><td>400 KB</td><td>compressed after submit</td></tr>
+            <tr><td>Format</td><td>.jpg / .webp / .png</td><td>Stored as WebP; other types not supported</td></tr>
+            <tr><td>Width</td><td>600 px</td><td>Larger pictures are scaled down, smaller ones are not enlarged</td></tr>
+            <tr><td>File size</td><td>No limit to worry about</td><td>The editor shrinks each picture to about 200 KB on upload</td></tr>
             <tr><td>Naming</td><td>scene_num.jpg / id.jpg</td><td>free naming choice</td></tr>
             <tr><td>Style</td><td>Dark fantasy art</td><td>Painterly, desaturated, atmospheric</td></tr>
             <tr><td>Required</td><td>No</td><td>Images are optional per scene but at least a title image is strongly recommended.</td></tr>
@@ -566,16 +527,16 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <details ref={exampleRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "example"}>
-          <summary className={styles.groupSummary} onClick={(e) => {
+        <details ref={exampleRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "example"}>
+          <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "example" ? null : "example");
-          }}>[ 3 Story example ]</summary>
-          <div className={styles.groupBody}>
+          }}>Story example</summary>
+          <div className={fold.body}>
 
         <p className={styles.body}>
-          A minimal addon with three scenes: a starting scene, a deeper scene, and a retreat ending.
-          This is the smallest valid structure. Published addons typically contain 60–500 scenes with
+          A minimal story with three scenes: a starting scene, a deeper scene, and a retreat ending.
+          This is the smallest valid structure. Published stories typically contain 60–500 scenes with
           multiple branching paths and several distinct endings.
         </p>
 
@@ -641,7 +602,7 @@ export default function Storyteller() {
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
               <img src="/images/create/feature-progress.png" alt="Idea" title="idea" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Availablility</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Track character status with countdown timers in characer preview — free, ready, working, travelling, or imprisoned — showing when they are available again.</span>
+                <strong>Availability</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Track character status with countdown timers in character preview — free, ready, working, travelling, or imprisoned — showing when they are available again.</span>
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
@@ -699,12 +660,12 @@ export default function Storyteller() {
           style={{ width: "100%", height: "auto", display: "block", border: "1px solid var(--c-muted)", margin: "1.5rem 0", filter: "sepia(0.2) brightness(0.9)" }}
         />
 
-        <details id="the-legend" ref={storyimpactRef} className={styles.group} style={{ scrollMarginTop: "4rem" }} open={openSection === "storyimpact"}>
-          <summary className={styles.groupSummary} onClick={(e) => {
+        <details id="the-legend" ref={storyimpactRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "storyimpact"}>
+          <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "storyimpact" ? null : "storyimpact");
-          }}>[ Your Legend ]</summary>
-          <div className={styles.groupBody}>
+          }}>Your Legend</summary>
+          <div className={fold.body}>
 
         <p className={styles.body}>
           Every decision leaves a permanent mark. Over many adventures each character forms a legend of its own:
@@ -846,12 +807,12 @@ export default function Storyteller() {
           </div>
         </details>
 
-    <details id="echoes" ref={echoesRef} className={styles.group} open={openSection === "echoes"} style={{ scrollMarginTop: "4rem" }}>
-          <summary className={styles.groupSummary} onClick={(e) => {
+    <details id="echoes" ref={echoesRef} className={fold.fold} open={openSection === "echoes"} style={{ scrollMarginTop: "4rem" }}>
+          <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "echoes" ? null : "echoes");
-          }}>[ Echoes of the Past ]</summary>
-          <div className={styles.groupBody}>
+          }}>Echoes of the Past</summary>
+          <div className={fold.body}>
 
         <p className={styles.body}>
           Relationships persist across adventures. When your story introduces an <strong>important character</strong> —

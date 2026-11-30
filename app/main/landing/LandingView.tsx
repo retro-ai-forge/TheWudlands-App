@@ -102,19 +102,19 @@ export function LandingView({ status, joining, onEnter, onError, onPending, onPe
         <Link href="/create" className={styles.writeCta}>[ Write your own ]</Link>
       </section>
 
-      {/* 4b — PLAY ON YOUR PHONE: computers only (a phone can't scan its own
-          screen). The code holds the site's address, never a key. */}
+      {/* 4b — TELEGRAM: computers only (a phone can't scan its own screen).
+          The code opens the storytellers' Telegram group. */}
       <section className={`${styles.section} ${styles.phoneSection}`}>
         <div className={styles.phoneBox}>
           <Image
-            src="/images/play-qr.png"
-            alt="QR code that opens thewudlands.eu"
+            src="/icons/telegram-icon.webp"
+            alt="QR code to join the Wudlands on Telegram"
             width={140}
-            height={141}
+            height={140}
             className={styles.phoneQr}
           />
           <p className={styles.phoneText}>
-            <span className={styles.stepTitle}>Play on your phone</span>
+            <span className={styles.stepTitle}>Join us on Telegram</span>
             <br />
             Scan with your phone&apos;s camera.
           </p>

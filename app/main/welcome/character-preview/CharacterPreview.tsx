@@ -76,7 +76,7 @@ const TABS: { key: TabKey; label: string; icon: string; secondIcon?: string; emo
 // Opened by clicking an active soul slot's character. Five subpages - Stats
 // (attributes + face), Body (equipment slots + soul equipment),
 // Home (this character's home items), Vault (the player's shared vault),
-// and Stories (addon selection) - reached by tapping one of TABS' icons,
+// and Stories (story selection) - reached by tapping one of TABS' icons,
 // laid out in a row above the character's name; the current one is
 // highlighted, the rest greyed out. Close sits fixed top-right, always
 // visible regardless of which page is showing. Delete only shows on Stats,

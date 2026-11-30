@@ -1,10 +1,11 @@
-/* Desktop table — hidden on mobile */
+/* A computer gets the table, a phone the list. Both sit in a fold-out's body
+   (app/styles/fold.module.css), which gives the padding above. */
 .table {
   width: 100%;
   border-collapse: collapse;
   font-family: "Courier New", Courier, monospace;
-  font-size: 1rem;
-  margin-top: 2.5rem;
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
 }
 
 .table th {
@@ -13,7 +14,7 @@
   text-transform: uppercase;
   letter-spacing: 0.15em;
   padding: 0.65rem 1rem;
-  border: 1px solid var(--c-muted);
+  border: 1px solid var(--c-line);
   text-align: left;
 }
 
@@ -24,17 +25,16 @@
   vertical-align: top;
 }
 
+.table th:first-child {
+  white-space: nowrap;
+}
+
 .key {
   color: var(--c-accent);
   white-space: nowrap;
   width: 1%;
 }
 
-.table tr:hover td {
-  background: var(--c-surface);
-}
-
-/* Mobile collapsible list — hidden on desktop */
 .list {
   display: none;
 }
@@ -46,46 +46,27 @@
 
   .list {
     display: block;
-    margin-top: 2rem;
+    margin: 0 0 0.75rem;
   }
 
-  .item {
-    border: 1px solid var(--c-line);
-    margin-bottom: 0.4rem;
+  .item + .item {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--c-line-soft);
   }
 
   .term {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.65rem 1rem;
-    background: var(--c-surface-2);
-    color: var(--c-accent);
-    font-family: "Courier New", Courier, monospace;
-    font-size: 0.9rem;
-    letter-spacing: 0.1em;
+    margin-bottom: 0.3rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .term:hover {
-    background: var(--c-surface-3);
-  }
-
-  .chevron {
-    font-size: 0.7rem;
-    color: var(--c-muted);
+    color: var(--c-accent);
   }
 
   .desc {
     margin: 0;
-    padding: 0.75rem 1rem;
-    background: var(--c-panel);
+    font-size: 0.9rem;
+    line-height: 1.65;
     color: var(--c-text);
-    font-family: "Courier New", Courier, monospace;
-    font-size: 0.88rem;
-    line-height: 1.7;
-    border-top: 1px solid var(--c-line);
   }
 }

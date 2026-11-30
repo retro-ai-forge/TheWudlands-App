@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PageVersionTag } from "../main/PageVersionTag";
+import { useWallet } from "../main/WalletProvider";
 import h from "@/app/styles/headings.module.css";
 import storyGenres from "../../backend/data/story-genres.json";
 import Shelf from "./Shelf";
+import { CharDots, DurationTube } from "./StoryMarks";
 
 // A story stays open for 7 days from its last submission. Resubmitting a story
 // refreshes submittedAt on the backend, which restarts this countdown. Once it
@@ -537,80 +539,6 @@ function AccessValue({ access }: { access?: string }): React.ReactNode {
   );
 }
 
-// Duration shown as a 4-segment "thermometer" glass tube — one lit segment per
-// week (1–4). Clamped to the 1–4 range the author picks.
-function DurationTube({ weeks }: { weeks?: number }): React.ReactNode {
-  if (weeks == null) return null;
-  const filled = Math.max(0, Math.min(4, weeks));
-  return (
-    <span
-      title={`${weeks} week${weeks === 1 ? "" : "s"}`}
-      style={{
-        position: "relative",
-        display: "inline-flex",
-        width: "72px",
-        height: "7px",
-        border: `1px solid ${gold}`,
-        borderRadius: "var(--r-box)",
-        overflow: "hidden",
-        background: "var(--c-panel)",
-        verticalAlign: "middle",
-        boxShadow: "inset 0 1px 2px rgba(0,0,0,0.6)",
-      }}
-    >
-      {[0, 1, 2, 3].map((i) => (
-        <span
-          key={i}
-          style={{
-            flex: 1,
-            borderRight: i < 3 ? `1px solid ${gold}` : undefined,
-            background:
-              i < filled
-                ? "linear-gradient(180deg, #8fd16a 0%, #5fae3f 45%, #3c7a26 100%)"
-                : "transparent",
-          }}
-        />
-      ))}
-      {/* Glass glare across the top. */}
-      <span
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: "var(--r-box)",
-          pointerEvents: "none",
-          background:
-            "linear-gradient(180deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.06) 42%, rgba(255,255,255,0) 55%)",
-        }}
-      />
-    </span>
-  );
-}
-
-// Max party size shown as filled circles — one per allowed character (1–4).
-function CharDots({ count }: { count?: number }): React.ReactNode {
-  if (count == null) return null;
-  const n = Math.max(1, Math.min(4, count));
-  return (
-    <span
-      title={`${count} character${count === 1 ? "" : "s"}`}
-      style={{ display: "inline-flex", gap: "3px", verticalAlign: "middle" }}
-    >
-      {Array.from({ length: n }, (_, i) => (
-        <span
-          key={i}
-          style={{
-            width: "9px",
-            height: "9px",
-            borderRadius: "50%",
-            background: "radial-gradient(circle at 35% 30%, #d9b8f0, #9b6fc9)",
-            border: "1px solid #7a5aa0",
-          }}
-        />
-      ))}
-    </span>
-  );
-}
-
 function MetaItem({
   label,
   value,
@@ -1135,6 +1063,7 @@ export default function ReviewStatus() {
   const [error, setError] = useState<string>();
   const [now, setNow] = useState(() => Date.now());
   const [wide, setWide] = useState(false);
+  const { verified } = useWallet();
   const [reviewer, setReviewer] = useState(false);
   const [admin, setAdmin] = useState(false);
   // The signed-in wallet: its own submissions get a Delete button in their days of grace.
@@ -1166,7 +1095,14 @@ export default function ReviewStatus() {
   }
 
   // Reviewer tools only show for reviewers; the backend checks the role again.
+  // Logged out there are no roles to ask for (the request would only fail).
   useEffect(() => {
+    if (!verified) {
+      setReviewer(false);
+      setAdmin(false);
+      setMe(undefined);
+      return;
+    }
     let cancelled = false;
     (async () => {
       try {
@@ -1184,7 +1120,7 @@ export default function ReviewStatus() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [verified]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);

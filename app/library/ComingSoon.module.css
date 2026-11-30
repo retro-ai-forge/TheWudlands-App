@@ -33,7 +33,7 @@
   flex-direction: column;
 }
 
-/* One cover: the button keeps the cover's own proportions; inside it the card turns. */
+/* One cover: the button keeps the cover's own proportions. */
 .tile {
   position: relative;
   display: block;
@@ -45,7 +45,8 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
-  perspective: 1400px;
+  overflow: hidden;
+  transition: opacity 0.3s;
 }
 
 .tile:focus-visible {
@@ -54,27 +55,9 @@
   z-index: 1;
 }
 
-.inner {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transition: transform 0.6s ease;
-}
-
-.turned .inner {
-  transform: rotateY(180deg);
-}
-
-.front,
-.back {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.front {
-  overflow: hidden;
+/* The cover that is open in the middle of the screen. */
+.tileOpen {
+  opacity: 0.35;
 }
 
 .coverImg {
@@ -82,6 +65,74 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* The opened cover: fixed in the middle of the screen, above the page and the
+   header, while the page scrolls under it. It flies in from its place in the
+   mosaic (--from-x/-y/-scale, set by OpenCard) and turns to its back. */
+.openCard {
+  /* From the top of the screen, centred across with margins (not
+     translate(-50%): a half-pixel shift blurs text). */
+  position: fixed;
+  inset: 0 0 auto;
+  margin: 0 auto;
+  height: fit-content;
+  z-index: 900;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  perspective: 2000px;
+}
+
+/* The card is the cover's height, or taller when its back needs the room (at
+   most the screen's height; past that the back scrolls). The back sets the
+   height, the front covers it. */
+.inner {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  animation: openTurn 0.7s ease both;
+}
+
+@keyframes openTurn {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale)) rotateY(0deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+/* After the turn: flat, only the back (see OpenCard). */
+.settled {
+  animation: none;
+  transform: none;
+  transform-style: flat;
+}
+
+.settled .front {
+  display: none;
+}
+
+.settled .back {
+  transform: none;
+}
+
+.front,
+.back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
 /* The diagonal "Coming soon" band across every cover. */
@@ -92,7 +143,7 @@
   width: 150%;
   padding: 0.45rem 0;
   transform: translateY(-50%) rotate(-32deg);
-  background: rgba(var(--c-bg-rgb), 0.78);
+  background: rgba(var(--c-bg-rgb), 0.55);
   border-block: 1px solid var(--c-accent);
   color: var(--c-accent-hi);
   font-size: clamp(0.7rem, 2.6vw, 1rem);
@@ -104,38 +155,61 @@
   pointer-events: none;
 }
 
-/* The back: the details, like a submitted story's card. */
+/* The back of the opened card: the details, like a submitted story's card. */
 .back {
+  position: relative;
+  min-height: var(--card-h);
+  /* Over the header too (the card sits above it), up to the screen's full height. */
+  max-height: 100dvh;
   transform: rotateY(180deg);
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.85rem 0.8rem;
+  gap: 0.7rem;
+  padding: 0.75rem;
   overflow-y: auto;
-  background:
-    repeating-linear-gradient(45deg, transparent 0 10px, rgba(var(--c-accent-rgb), 0.04) 10px 20px),
-    var(--c-panel);
+  /* The cover itself, darkened, behind the words (set by OpenCard). */
+  background-color: var(--c-panel);
+  background-size: cover;
+  background-position: center;
   border: 1px solid var(--c-line);
+  /* A shadow on the face, not a filter on the card: a filter redraws it all as
+     one picture, which blurred the text. */
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
 }
 
 .backTitle {
   font-weight: bold;
-  font-size: 0.92rem;
+  font-size: 1.15rem;
   line-height: 1.3;
   color: var(--c-accent-hi);
   text-shadow: var(--glow);
 }
 
 .backAuthor {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   color: var(--c-text-2);
+}
+
+/* The weeks tube and the party bubbles, as in the Library's lists. */
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  align-items: center;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
 }
 
 .facts {
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem 0.7rem;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   color: var(--c-text);
 }
 
@@ -148,30 +222,80 @@
 .genres {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: 0.45rem;
 }
 
 .genre {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.1rem 0.4rem 0.1rem 0.15rem;
-  font-size: 0.68rem;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  font-size: 0.92rem;
   letter-spacing: 0.04em;
   color: var(--c-text);
+  background: rgba(var(--c-bg-rgb), 0.6);
   border: 1px solid var(--c-line);
   border-radius: var(--r-box);
 }
 
 .genreIcon {
-  width: 16px;
-  height: 16px;
+  width: 28px;
+  height: 28px;
 }
 
 .text {
-  font-size: 0.74rem;
-  line-height: 1.5;
+  font-size: 0.92rem;
+  line-height: 1.6;
   color: var(--c-text);
+}
+
+/* The Legend pairs the story may change. */
+.legend {
+  font-size: 0.85rem;
+  color: var(--c-accent-hi);
+}
+
+/* The cover again, the back's full width, at the top of the back. With it the
+   back is taller than most screens: it scrolls inside the card. */
+.backCover {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--c-line);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+/* "Pack for it": the suggested gear, each with its item icon. */
+.pack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.gearList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.gear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem 0.1rem 0.15rem;
+  font-size: 0.8rem;
+  color: var(--c-text);
+  background: rgba(var(--c-bg-rgb), 0.6);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-box);
+}
+
+.gearIcon {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
 }
 
 .backStamp {
@@ -184,31 +308,22 @@
   color: var(--c-muted);
 }
 
-/* On a phone the back is too small for the blurb, which the cover shows anyway:
-   the details only. */
-@media (max-width: 699px) {
-  .text {
-    display: none;
-  }
-}
-
-@media (min-width: 700px) {
+/* Small phones: a little tighter, so the longest blurbs fit without scrolling. */
+@media (max-width: 400px) {
   .back {
-    padding: 1rem;
-  }
-
-  .backTitle {
-    font-size: 1rem;
+    gap: 0.55rem;
+    padding: 0.5rem;
   }
 
   .text {
-    font-size: 0.8rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .inner {
-    transition: none;
+    animation: none;
   }
 }
 

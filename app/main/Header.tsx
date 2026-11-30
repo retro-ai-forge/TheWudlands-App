@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./Header.module.css";
 import { useWallet } from "./WalletProvider";
 import { useHeaderVisibility } from "./HeaderVisibilityProvider";
@@ -31,11 +31,12 @@ export default function Header() {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [faded, setFaded] = useState(false);
+  // Scrolled out of view (slid up) while the page scrolls down; back in on the
+  // way up and at the top. No fading.
+  const [tucked, setTucked] = useState(false);
   const [showConnectError, setShowConnectError] = useState(false);
   const [connectAttemptKey, setConnectAttemptKey] = useState(0);
   const lastScrollY = useRef(0);
-  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuOpenRef = useRef(false);
   const { account: connectedAccount, isConnecting, connectError, verified, connect, disconnect, logout, isKeyAccount, openKeyPopup } =
     useWallet();
@@ -53,73 +54,34 @@ export default function Header() {
     }
   }, [connectError, connectAttemptKey]);
 
-  const clearIdle = useCallback(() => {
-    if (idleTimer.current) clearTimeout(idleTimer.current);
-  }, []);
-
-  const startIdle = useCallback(() => {
-    clearIdle();
-    if (!menuOpenRef.current && window.scrollY > 0) {
-      idleTimer.current = setTimeout(() => setFaded(true), 4000);
-    }
-  }, [clearIdle]);
-
-  const show = useCallback(() => {
-    setFaded(false);
-    startIdle();
-  }, [startIdle]);
-
-  // Keep ref in sync; pause idle timer while menu is open.
+  // Keep ref in sync; an open menu keeps the header in view.
   useEffect(() => {
     menuOpenRef.current = menuOpen;
-    if (menuOpen) {
-      clearIdle();
-      setFaded(false);
-    } else {
-      startIdle();
-    }
-  }, [menuOpen, clearIdle, startIdle]);
+    if (menuOpen) setTucked(false);
+  }, [menuOpen]);
 
   useEffect(() => {
     lastScrollY.current = window.scrollY;
-
-    // At top on load → stay visible without idle timer
-    if (window.scrollY === 0) {
-      setFaded(false);
-    } else {
-      startIdle();
-    }
 
     const handleScroll = () => {
       const currentY = window.scrollY;
       const delta = currentY - lastScrollY.current;
       if (Math.abs(delta) < 5) return;
-      if (currentY === 0) {
-        // At the very top → always keep visible, no idle timer
-        setFaded(false);
-        clearIdle();
+      if (currentY <= 0) {
+        setTucked(false);
       } else if (delta > 0) {
-        // Scrolling down → fade out
-        setFaded(true);
-        clearIdle();
+        // Scrolling down: slide out, unless the menu is open.
+        if (!menuOpenRef.current) setTucked(true);
       } else {
-        // Scrolling up → fade in
-        show();
+        // Scrolling up: slide back in.
+        setTucked(false);
       }
       lastScrollY.current = currentY;
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("mousemove", show, { passive: true });
-    window.addEventListener("touchstart", show, { passive: true });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("mousemove", show);
-      window.removeEventListener("touchstart", show);
-      clearIdle();
-    };
-  }, [show, startIdle, clearIdle]);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Close menu on navigation.
   useEffect(() => {
@@ -174,7 +136,7 @@ export default function Header() {
       <div className={styles.menuBackdrop} onClick={() => setMenuOpen(false)} />
     )}
     <header
-      className={`${styles.header} ${hidden ? styles.headerHidden : faded ? styles.headerFaded : ""}`}
+      className={`${styles.header} ${hidden ? styles.headerHidden : tucked ? styles.headerTucked : ""}`}
       onClick={hidden ? undefined : handleHeaderClick}
     >
 
@@ -228,7 +190,7 @@ export default function Header() {
         >
           {connectedAccount ? (
             verified ? (
-              <><span className={styles.verifiedDot} /> {isKeyAccount ? "Key account" : shortenAddress(connectedAccount.address)}</>
+              <><span className={styles.verifiedDot} /> {isKeyAccount ? "Key" : shortenAddress(connectedAccount.address)}</>
             ) : (
               shortenAddress(connectedAccount.address)
             )
