@@ -419,6 +419,14 @@ class CharacterResponse(BaseModel):
         default_factory=dict,
         description="Your Legend reputation values, {name: 0-100} as floats, e.g. {'mercy': 12.25, 'cruelty': 0} (backend.legend)",
     )
+    weeksUsed: int = Field(
+        0,
+        description="Adventure weeks used of the hero's 52 a year - only the admins' sky test buttons count them so far",
+    )
+    recentRuns: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="The hero's last 10 runs, oldest first: {result: success|alive|ran|died, at, test?} - only the admins' sky test buttons write them so far",
+    )
     vault: PlayerVaultResponse = Field(
         default_factory=PlayerVaultResponse,
         description="This character's personal vault (items, itemBalances)",
@@ -935,7 +943,8 @@ class SkyTestRequest(BaseModel):
     storyId: str = Field(min_length=1, max_length=100)
     # The region of a new one; a story that has its star keeps it.
     genre: str
-    result: Literal["success", "alive", "died"]
+    # "ran": ran away - the star map shows it like any return without success ("alive").
+    result: Literal["success", "alive", "ran", "died"]
 
 
 @player_router.post("/me/sky/test")
@@ -953,9 +962,31 @@ async def add_my_sky_test(payload: SkyTestRequest, address: str = Depends(get_cu
         raise HTTPException(status_code=404, detail="Character not found")
     # Hashed: what is typed may hold dots or dollar signs, which a database key can't.
     story_id = sky.TEST_PREFIX + hashlib.sha256(title.lower().encode()).hexdigest()[:16]
-    if not await sky.record(address, story_id, title, [payload.genre.strip().lower()], {payload.characterId: payload.result}):
+    sky_result = "alive" if payload.result == "ran" else payload.result
+    if not await sky.record(address, story_id, title, [payload.genre.strip().lower()], {payload.characterId: sky_result}):
         raise HTTPException(status_code=409, detail="The sky is full")
-    return await sky.get_sky(address)
+    # Each test outcome also uses one of the hero's 52 adventure weeks and joins their last
+    # runs, so the stats page's weeks bar and run dots can be tried. Nothing else writes
+    # `weeksUsed` or `recentRuns` yet: adventures will once they count weeks and record their
+    # endings (ARCHITECTURE.md). A test, so no transaction.
+    hero = await _record_test_run(address, payload.characterId, payload.result)
+    return {**await sky.get_sky(address), **hero}
+
+
+TEST_WEEKS_PER_YEAR = 52
+RECENT_RUNS = 10
+
+
+async def _record_test_run(address: str, character_id: str, result: str) -> dict:
+    characters = get_database().characters
+    doc = await characters.find_one({"address": address, "id": character_id}, {"weeksUsed": 1, "recentRuns": 1}) or {}
+    weeks = min(TEST_WEEKS_PER_YEAR, int(doc.get("weeksUsed") or 0) + 1)
+    run = {"result": result, "at": datetime.now(timezone.utc).isoformat(), "test": True}
+    runs = (list(doc.get("recentRuns") or []) + [run])[-RECENT_RUNS:]
+    await characters.update_one(
+        {"address": address, "id": character_id}, {"$set": {"weeksUsed": weeks, "recentRuns": runs}}
+    )
+    return {"weeksUsed": weeks, "recentRuns": runs}
 
 
 @player_router.delete("/me/sky/test")
@@ -964,7 +995,15 @@ async def clear_my_sky_tests(address: str = Depends(get_current_address)):
     if not await roles.is_admin(address):
         raise HTTPException(status_code=403, detail="Only admins can clear test outcomes")
     await sky.forget_tests(address)
-    return await sky.get_sky(address)
+    # And gives the test weeks back and drops the test runs (only the test buttons write them so far).
+    characters = get_database().characters
+    async for doc in characters.find({"address": address}, {"id": 1, "weeksUsed": 1, "recentRuns": 1}):
+        runs = [run for run in doc.get("recentRuns") or [] if not run.get("test")]
+        if doc.get("weeksUsed") or runs != (doc.get("recentRuns") or []):
+            await characters.update_one(
+                {"address": address, "id": doc["id"]}, {"$set": {"weeksUsed": 0, "recentRuns": runs}}
+            )
+    return {**await sky.get_sky(address), "weeksUsed": 0}
 
 
 @player_router.get("/me/characters/{character_id}/home")

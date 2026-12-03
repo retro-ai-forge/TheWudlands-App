@@ -13,6 +13,64 @@
   margin-top: 2rem;
 }
 
+/* Over the whole screen: two discs side by side when it is wider than high, else one
+   above the other; each as large as the height allows. */
+.full {
+  width: 100%;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.full .heading {
+  text-align: center;
+}
+
+.full .discs {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.full .disc {
+  max-width: none;
+  width: min(100%, 46svh);
+}
+
+@media (orientation: landscape) {
+  .full .discs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .full .disc {
+    width: min(100%, calc(100svh - 7rem));
+  }
+}
+
+/* The soul slots screen on a desktop: as large as over the whole screen (WelcomeView
+   lets its panel out of the page's 900px). Phones keep the default. */
+@media (min-width: 900px) {
+  .large .disc {
+    max-width: none;
+    width: min(100%, calc(100svh - 7rem));
+  }
+}
+
+/* The small one beside the portrait. */
+.thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A dark rim, so the disc in front stands off the one behind. */
+.thumbEdge {
+  fill: #05070f;
+}
+
+.thumbSign {
+  fill: none;
+  stroke-linecap: round;
+}
+
 /* As "Legend" above it (.attrGroupName). */
 .heading {
   margin: 0 0 0.8rem;
@@ -49,6 +107,32 @@
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* The ground, the dashed ecliptic and the small stars, under everything else (the rim
+   and its numbers stay): one turn in 7 minutes, the
+   north disc against the clock, the south with it. The browser turns it as a picture. */
+.disc .turning {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: turn 420s linear infinite reverse;
+  will-change: transform;
+}
+
+.disc .turning.south {
+  animation-direction: normal;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Positioned, so it lies above the turning layer. */
+.disc .base {
+  position: relative;
 }
 
 .rim {
@@ -105,6 +189,14 @@
   stroke-width: 0.9;
 }
 
+/* A life star's thin line to a star of its sign (sky.json "lifeLinks"), beneath
+   the stars: it fades from the hero's colour to that star's (FadeLine). */
+.lifeLine {
+  fill: none;
+  stroke-width: 0.5;
+  opacity: 0.45;
+}
+
 .disc .sign,
 .disc .above {
   position: absolute;
@@ -154,12 +246,70 @@
   fill: var(--c-paper-hi);
 }
 
+/* A figure's star sparkles, faintly, once (Sparkles). */
+.glint {
+  fill: var(--c-paper-hi);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glint 1.6s ease-in-out;
+}
+
+@keyframes glint {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+
+  50% {
+    opacity: 0.55;
+    transform: scale(1) rotate(20deg);
+  }
+}
+
+/* A star one can tap glows a little, once. */
+.glowOnce {
+  opacity: 0;
+  animation: glowOnce 2.6s ease-in-out;
+}
+
+@keyframes glowOnce {
+  0%, 100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
 /* Between two lived stories, and a figure whose stories are all a success. */
+/* Its stroke fades from one star's colour to the other's (FadeLine). */
 .livedLine {
   fill: none;
-  stroke: var(--gold);
   stroke-width: 1.3;
   stroke-opacity: 0.8;
+}
+
+/* A line's colour at each end (SkyMap.tsx FADE): the star's own. */
+.fadeSilver {
+  stop-color: var(--silver);
+}
+
+.fadeGold {
+  stop-color: var(--gold);
+}
+
+.fadeDead {
+  stop-color: var(--fatal);
+}
+
+.fadeGrey {
+  stop-color: var(--grey);
+}
+
+.fadeSign {
+  stop-color: var(--c-paper-hi);
 }
 
 .goldGlow {
@@ -312,8 +462,89 @@
   color: var(--c-text-2);
 }
 
+/* Under the map over the whole screen (SkyKey): what the colours mean. */
+.key {
+  width: 100%;
+  max-width: 54rem;
+  margin: 1.4rem auto 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--c-text-2);
+}
+
+.keyTitle {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-initial), "IM Fell English", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: normal;
+  text-align: center;
+  color: var(--c-paper-hi);
+}
+
+.keyList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.45rem 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keyList li,
+.gifts {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.keyList svg {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.key b {
+  font-weight: normal;
+}
+
+.gifts {
+  grid-template-columns: 4.4rem minmax(0, 1fr);
+  max-width: 40rem;
+  margin: 1.2rem auto 0;
+  font-size: 0.85rem;
+}
+
+.gifts svg,
+.keyList svg {
+  overflow: visible;
+}
+
+.gifts svg {
+  width: 4.4rem;
+  height: 2.2rem;
+}
+
+.gifts .halo {
+  opacity: 0.4;
+}
+
+.keyFigureLine {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  stroke-opacity: 0.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Nothing fades: the heroes' names are there, the regions' faintly. */
 @media (prefers-reduced-motion: reduce) {
+  .glint,
+  .glowOnce,
+  .disc .turning {
+    animation: none;
+  }
+
   .sign g,
   .life,
   .halo,

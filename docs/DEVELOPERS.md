@@ -19,7 +19,7 @@ The Wudlands platform is built on a **Next.js** frontend and a **FastAPI** backe
 | Session State | Stored in a shared persistence layer. Holds current scene id, play count, completed adventure record, and player identity. |
 | Addon Validation | Schema-checked on contribution. Required fields, scene existence, choice targets, and ending flags are all verified before an addon is made available to players. |
 | Dependencies | Resolved per player at adventure entry. Completed addons are recorded. Unlocks are evaluated on completion and made available immediately. |
-| Revenue Share | Applied at transaction time. 80% to the contributor's declared wallet address, 20% to the platform. Polkadot primary, Ethereum fallback. |
+| Revenue Share | Applied at transaction time. 80% to the contributor's wallet address, 20% to the platform. Polkadot; on an Ethereum-compatible network the address the same recovery phrase makes, confirmed with the contributor first. |
 | Blockchain | Currently Polkadot. Migration to another chain might happen. |
 | Soul Slots | Ten welcome-page creation slots. One free, nine gated on wallet holdings — NFT collections, token balances, and Grid Miner stars. Checked per wallet and cached, re-verified on roughly one login in thirty-three, or immediately via the Reload button. |
 
@@ -219,7 +219,7 @@ Each addon may declare a list of prerequisite addon ids in its `requires` field 
 
 ## Blockchain & Revenue Share
 
-The platform operates on a blockchain environment, currently targeting Polkadot with an optional Ethereum fallback address per contributor. Note that Nova Wallets already feature both addresses with a single seed. When a player pays the entry fee for an adventure, the revenue split is applied at transaction time: 80% is routed to the wallet address declared in the addon's `polkadot_address` field, and 20% is retained by the platform.
+The platform operates on a blockchain environment, currently targeting Polkadot. No separate Ethereum address is collected: a payment on an Ethereum-compatible network would go to the Ethereum address the contributor's wallet makes from the same recovery phrase (Nova Wallet, Talisman and SubWallet show it), confirmed with the contributor first - the server can't work it out from the Polkadot address, and Polkadot Hub's mapped contract address is a different one that only works there. When a player pays the entry fee for an adventure, the revenue split is applied at transaction time: 80% is routed to the wallet address declared in the addon's `polkadot_address` field, and 20% is retained by the platform.
 
 ## Image Rendering & Style Presets
 
@@ -246,4 +246,4 @@ The Wudlands ecosystem is built with open and creative tools. Here's what powers
 **[Google Cloud Run](https://cloud.google.com/run)** — serverless deployment. Scales horizontally to handle concurrent player sessions without the overhead of traditional infrastructure.
 
 ### Wallet Integration
-**[Polkadot SDK](https://polkadot.js.org/)** — blockchain wallet connection. Players authenticate and transact directly from their wallets. The platform ships with Polkadot support and an optional Ethereum fallback address per contributor.
+**[Polkadot SDK](https://polkadot.js.org/)** — blockchain wallet connection. Players authenticate and transact directly from their wallets. The platform ships with Polkadot support; an Ethereum address, if ever needed, is the one the same recovery phrase makes (see Blockchain & Revenue Share).

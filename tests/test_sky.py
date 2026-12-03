@@ -141,6 +141,66 @@ def test_life_places_lie_near_their_sign_clear_of_everything():
                 assert min(to_line(p, f["stars"][a], f["stars"][b]) for a, b in f["lines"]) >= 0.07, (n, i, f["name"])
 
 
+# A hero's life star hangs from one star of their sign by a thin line, which never
+# changes: "lifeLinks" names that star for each life place, fixed once. New places
+# may add a line; the ones below may never be changed.
+FIXED_LIFE_LINKS = {
+    "far_sight_rune": [4, 2, 4, 1, 4, 3, 3, 1, 1, 4],
+    "hearthfinder_sigil": [0, 0, 2, 2, 1, 1, 5, 2, 5, 1],
+    "legend_crest": [0, 0, 1, 2, 3, 4, 4, 6, 3, 4],
+    "fortunes_thistle": [0, 0, 0, 1, 3, 2, 3, 5, 5, 0],
+    "courtseers_eye": [0, 1, 1, 5, 5, 4, 3, 2, 4, 6],
+    "grit_stitch_brand": [0, 0, 4, 3, 4, 3, 2, 6, 4, 1],
+    "fatecoil_mark": [0, 1, 0, 1, 3, 2, 6, 5, 5, 6],
+    "glassvein_birthmark": [0, 1, 0, 1, 3, 2, 7, 6, 2, 7],
+}
+LIFE_LINE_LONGEST = 0.25
+# How close a life line may pass a star or another life star: about 4 drawing units
+# clear of its rays (SkyMap.tsx draws a disc 179 units wide).
+LIFE_LINE_STAR_GAP = 0.05
+LIFE_LINE_PLACE_GAP = 0.055
+
+
+def life_lines(d):
+    lines = []
+    for f in SKY["figures"]:
+        if "birthsign" in f and disc(f) == d:
+            own = next(g for g in FIGURES if g["name"] == f["birthsign"])
+            for i, (p, k) in enumerate(zip(f["lifePlaces"], f["lifeLinks"])):
+                lines.append((f["birthsign"], i, k, place(p), own["stars"][k]))
+    return lines
+
+
+def test_every_life_place_has_its_line_and_none_ever_changes():
+    for f in SKY["figures"]:
+        if "birthsign" not in f:
+            assert "lifeLinks" not in f, name(f)
+            continue
+        links = f["lifeLinks"]
+        assert len(links) == len(f["lifePlaces"]), f["birthsign"]
+        assert all(0 <= k < len(f["stars"]) for k in links), f["birthsign"]
+        fixed = FIXED_LIFE_LINKS[f["birthsign"]]
+        assert links[: len(fixed)] == fixed, f"{f['birthsign']}: a hero's line may never change"
+
+
+def test_life_lines_cross_nothing_and_pass_clear_of_every_star():
+    for d in (0, 1):
+        lines = life_lines(d)
+        same = [f for f in FIGURES if f["disc"] == d]
+        for n, i, k, a, b in lines:
+            assert math.dist(a, b) <= LIFE_LINE_LONGEST, (n, i)
+            for f in same:
+                for x, y in f["lines"]:
+                    assert not cross(a, b, f["stars"][x], f["stars"][y]), (n, i, f["name"])
+                for j, star in enumerate(f["stars"]):
+                    if not (f["name"] == n and j == k):
+                        assert to_line(star, a, b) >= LIFE_LINE_STAR_GAP, (n, i, f["name"], j)
+            for m, j, _, c, e in lines:
+                if (m, j) != (n, i):
+                    assert not cross(a, b, c, e), (n, i, m, j)
+                    assert to_line(c, a, b) >= LIFE_LINE_PLACE_GAP, (n, i, m, j)
+
+
 def test_the_centre_figures_begin_near_the_centre_but_not_on_it():
     for group, region in REGIONS.items():
         if region["from"] is None:

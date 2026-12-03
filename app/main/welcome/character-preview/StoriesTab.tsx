@@ -3,6 +3,7 @@ import styles from "./CharacterTabs.module.css";
 import type { RawPlayerData } from "./VaultTab";
 import type { SlotCharacterSummary } from "../types";
 import { ForagingSection } from "./ForagingSection";
+import { addTryRun, addTryWeek } from "./tryOut";
 
 const BLOCKED_FLASH_MS = 2500;
 export const REST_LOCATIONS = ["cave", "forest", "prairie", "ruin", "dungeon"] as const;
@@ -131,7 +132,7 @@ export function StoriesTab({
             <button
               type="button"
               className={`${styles.adventureToggleButton} ${styles.adventureToggleButtonOn}`}
-              onClick={() => endAdventure("stop")}
+              onClick={() => { addTryWeek(character.id); addTryRun(character.id, "alive"); endAdventure("stop"); }}
               disabled={pending}
             >
               Stop Adventure
@@ -139,7 +140,7 @@ export function StoriesTab({
             <button
               type="button"
               className={`${styles.adventureToggleButton} ${styles.adventureToggleButtonRun}`}
-              onClick={() => endAdventure("run_away")}
+              onClick={() => { addTryWeek(character.id); addTryRun(character.id, "ran"); endAdventure("run_away"); }}
               disabled={pending}
             >
               Run Away
@@ -149,7 +150,7 @@ export function StoriesTab({
           <button
             type="button"
             className={`${styles.adventureToggleButton} ${styles.adventureToggleButtonOff}`}
-            onClick={startAdventure}
+            onClick={() => { addTryWeek(character.id); startAdventure(); }}
             disabled={pending}
           >
             Start Adventure

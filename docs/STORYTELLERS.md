@@ -109,7 +109,7 @@ Adventures that fail validation are not published. You can update a submitted st
 
 ## Revenue Share
 
-When a player pays the entry fee for your adventure, the revenue split is applied at transaction time: **80%** is routed to the wallet address you declare in your adventure, and **20%** is retained by the platform. The platform operates on Polkadot with an optional Ethereum fallback address per contributor. For details look up GTC in the app.
+When a player pays the entry fee for your adventure, the revenue split is applied at transaction time: **80%** is routed to the wallet address you declare in your adventure, and **20%** is retained by the platform. The platform operates on Polkadot. You need no separate Ethereum address: should a payment ever be made on an Ethereum-compatible network, it goes to the Ethereum address your wallet makes from the same recovery phrase (Nova Wallet, Talisman and SubWallet show it), and we confirm it with you first. For details see the terms (GTC) in the app.
 
 ## Play Count Model
 

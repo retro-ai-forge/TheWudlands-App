@@ -64,8 +64,9 @@ def test_float_noise_does_not_pile_up():
 
 
 def test_levels():
-    assert [legend.level(v) for v in (0, 9.75, 10, 29.9, 30, 60, 89.99, 90, 100)] == [
-        "none", "none", "whispered", "whispered", "known", "renowned", "renowned", "legendary", "legendary"]
+    assert [legend.level(v) for v in (0, 9.75, 10, 29.9, 30, 49.9, 50, 69.99, 70, 89.99, 90, 100)] == [
+        "none", "none", "whispered", "whispered", "known", "known", "renowned", "renowned",
+        "storied", "storied", "legendary", "legendary"]
 
 
 def test_renown_fades_with_time_since_the_last_write():

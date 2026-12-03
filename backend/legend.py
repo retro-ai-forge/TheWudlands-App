@@ -157,7 +157,7 @@ def decayed(legend, updated_at, now=None) -> dict:
 
 def level(value: float) -> str:
     """The level name of a value (the whole part counts)."""
-    for low, name in ((90, "legendary"), (60, "renowned"), (30, "known"), (10, "whispered")):
+    for low, name in ((90, "legendary"), (70, "storied"), (50, "renowned"), (30, "known"), (10, "whispered")):
         if value >= low:
             return name
     return "none"

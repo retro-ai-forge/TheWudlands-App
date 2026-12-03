@@ -63,6 +63,14 @@ export interface CharacterClasses {
   lvl2: number;
 }
 
+/** One finished run: success, came back without one ("alive"), ran away, or died there. */
+export interface RecentRun {
+  result: "success" | "alive" | "ran" | "died";
+  at: string;
+  /** Made by the admins' test buttons; Clear tests takes it away. */
+  test?: boolean;
+}
+
 export interface CharacterProfessions {
   prof1: string;
   lvl1: number;
@@ -190,6 +198,11 @@ export interface SlotCharacterSummary {
   /** When the next point heals (ISO), or null: nothing to heal, a drained group, or out foraging/crafting/adventuring. */
   nextHealAt?: string | null;
   stats: { adventureFinished: number; adventureRunAway: number };
+  /** Adventure weeks used in the hero's current year, of 52 (ARCHITECTURE.md "52 adventure weeks
+   *  per character year"): so far only the admins' sky test buttons count them, one per Send. */
+  weeksUsed?: number;
+  /** The hero's last 10 runs, oldest first - so far only the admins' sky test buttons write them. */
+  recentRuns?: RecentRun[];
   /** Your Legend reputation values, {name: 0-100} (backend/legend.py), e.g. { mercy: 12, cruelty: 0 }. */
   legend?: Record<string, number>;
   pcStatus?: string[];

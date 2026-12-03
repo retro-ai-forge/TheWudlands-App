@@ -1,7 +1,7 @@
 /* Shared heading styles for the website pages (landing, guide, the world,
    create, gtc, dev section, soul page). Use these instead of a page-local
    heading rule; a page only adds a local class for real layout needs (e.g.
-   .soulSlotsHeading's inline icon), never for size/colour/spacing.
+   the soul slots screen's .viewTabs row), never for size/colour/spacing.
 
    Levels: .hero (big welcome headline) > .pageTitle (one per page, <h1>) >
    .section (<h2>) > .sub (<h3>). Modifiers: .heroSmall, .opening (a section

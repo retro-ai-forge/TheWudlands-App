@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useState, type KeyboardEvent } from "react";
 import dynamic from "next/dynamic";
 import styles from "../../page.module.css";
 import h from "@/app/styles/headings.module.css";
 import { takeNewLogin } from "@/app/lib/signIn";
+import { useSound } from "../SoundProvider";
 import { FeedbackForm } from "./FeedbackForm";
 import { SkyMap } from "./SkyMap";
 import { SoulCreation } from "./soul-creation/SoulCreation";
@@ -12,7 +13,7 @@ import { CharacterPreview, type TabKey } from "./character-preview/CharacterPrev
 import type { SlotCharacterSummary, SlotCharacterPreview } from "./types";
 
 /** The latest update, as a small note above the soul slots: change both with the next one. */
-const NEWS = { date: "2026-12-03", text: "star map added" };
+const NEWS = { date: "2026-12-03", text: "Sky of Souls added" };
 
 /** "Today" on the day itself, then its date. */
 function newsDay(): string {
@@ -50,19 +51,12 @@ const SoulSlotGrid = dynamic(
   { ssr: false, loading: SoulSlotGridSkeleton }
 );
 
+// The two views, as the headline names them.
+const VIEWS = [["slots", "Souls"], ["sky", "Stars"]] as const;
+
 function SoulSlotGridSkeleton() {
   return (
     <div className={styles.characterMatrix}>
-      <h2 className={`${h.hero} ${h.heroSmall} ${styles.soulSlotsHeading}`}>
-        Soul Slots
-        {/* Static placeholder matching the real SoulSlotGrid's sound
-            toggle (see there) - same footprint so nothing shifts once
-            that dynamic import resolves, disabled since this skeleton has
-            no SoundProvider-reading logic of its own. */}
-        <button type="button" className={styles.soundToggleButton} disabled aria-hidden="true">
-          🔊
-        </button>
-      </h2>
       <div className={styles.characterGrid}>
         {Array.from({ length: 10 }, (_, i) => (
           <div key={i} className={styles.slotCell}>
@@ -79,6 +73,7 @@ function SoulSlotGridSkeleton() {
 }
 
 export function WelcomeView() {
+  const { muted, toggleMuted } = useSound();
   // The soul slot clicked to start the wizard; null means not creating.
   const [creatingSlot, setCreatingSlot] = useState<number | null>(null);
   // The character whose preview is open; null means not viewing one.
@@ -137,6 +132,15 @@ export function WelcomeView() {
   const showView = (view: "slots" | "sky") => {
     setShowing(view);
     if (view === "slots") setSlotsShown(true);
+  };
+
+  // The two names are tabs: the arrow keys move to the other one and open it.
+  const onTabKey = (e: KeyboardEvent) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const next = e.key === "Home" ? "slots" : e.key === "End" ? "sky" : showing === "sky" ? "slots" : "sky";
+    showView(next);
+    document.getElementById(`view-tab-${next}`)?.focus();
   };
 
   // Right after a login the star map comes first, if there is a hero in it. A
@@ -303,19 +307,49 @@ export function WelcomeView() {
           </button>
         </div>
       )}
-      <div className={styles.viewSwap} role="group" aria-label="Show">
-        <button type="button" aria-pressed={showing !== "sky"} onClick={() => showView("slots")}>Soul slots</button>
-        <button type="button" aria-pressed={showing === "sky"} onClick={() => showView("sky")}>Star map</button>
+      {/* The headline is the switch: the open view's name large, the other small
+          and dim beside it, then the game's sound for both. */}
+      <div className={`${h.hero} ${h.heroSmall} ${styles.viewTabs}`}>
+        <div role="tablist" aria-label="Show" className={styles.viewTabList} onKeyDown={onTabKey}>
+          {VIEWS.map(([view, name], i) => {
+            const open = view === "sky" ? showing === "sky" : showing !== "sky";
+            return (
+              <Fragment key={view}>
+                {i > 0 && <span className={styles.viewTabDot} aria-hidden="true">&middot;</span>}
+                <button
+                  type="button"
+                  role="tab"
+                  id={`view-tab-${view}`}
+                  aria-selected={open}
+                  tabIndex={open ? 0 : -1}
+                  className={styles.viewTab}
+                  onClick={() => showView(view)}
+                >
+                  {name}
+                </button>
+              </Fragment>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          className={styles.soundToggleButton}
+          onClick={toggleMuted}
+          aria-label={muted ? "Unmute sound" : "Mute sound"}
+          title={muted ? "Unmute sound" : "Mute sound"}
+          aria-pressed={muted}
+        >
+          {muted ? "🔇" : "🔊"}
+        </button>
       </div>
       {showing === "sky" && (
-        <div className={styles.characterMatrix} aria-busy={loadingCharacter}>
-          <h2 className={`${h.hero} ${h.heroSmall}`}>Star Map</h2>
-          <SkyMap onOpen={openCharacter} />
+        <div role="tabpanel" aria-labelledby="view-tab-sky" className={`${styles.characterMatrix} ${styles.skyView}`} aria-busy={loadingCharacter}>
+          <SkyMap onOpen={openCharacter} large />
         </div>
       )}
       {showing !== "sky" && (previews === null || loadingCharacter) && <SoulSlotGridSkeleton />}
       {previews !== null && slotsShown && !loadingCharacter && (
-        <div className={styles.slotsView} hidden={showing !== "slots"}>
+        <div role="tabpanel" aria-labelledby="view-tab-slots" className={styles.slotsView} hidden={showing !== "slots"}>
           <SoulSlotGrid
             characters={previews}
             onCreate={(slotNumber) => setCreatingSlot(slotNumber)}

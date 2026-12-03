@@ -178,8 +178,22 @@
 .characterMatrix {
   width: 100%;
   max-width: 900px;
-  margin: 2rem auto 0;
+  margin: 0 auto;
   text-align: center;
+}
+
+/* The star map in place of the soul slots: on a desktop it leaves the page's 900px and
+   takes the screen's width up to 1500px, as the hero's full-screen map does. Centred by
+   equal negative margins on both sides: a box wider than the page would otherwise hang
+   out to the right. */
+@media (min-width: 900px) {
+  .skyView {
+    --sky-width: min(1500px, calc(100vw - 3rem));
+    width: var(--sky-width);
+    max-width: none;
+    margin-left: calc((100% - var(--sky-width)) / 2);
+    margin-right: calc((100% - var(--sky-width)) / 2);
+  }
 }
 
 /* Around the soul slots, which can hide behind the star map: as wide as the page
@@ -188,57 +202,76 @@
   width: 100%;
 }
 
-/* Soul slots or star map, above both. */
-.viewSwap {
+/* Souls · Stars (WelcomeView): the headline is the switch between the soul
+   slots and the sky. The row has the headline look (headings.module.css .hero
+   .heroSmall, which sets its size and the space below); the open view's name is
+   that size and underlined, the other small and dim on the same baseline. */
+.viewTabs {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: center;
-  margin: 1.25rem auto -0.5rem;
+  gap: 0.25rem 0.75rem;
+  margin-top: 1.25rem;
 }
 
-.viewSwap button {
-  min-height: 2.75rem;
-  padding: 0.5rem 1.25rem;
-  font-family: inherit;
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-text-2);
-  background: var(--c-surface);
-  border: 1px solid var(--c-line);
+.viewTabList {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.viewTab {
+  padding: 0.35rem 0.1rem;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  background: none;
+  border: 0;
   cursor: pointer;
+  transition: font-size 0.2s ease, color 0.2s ease;
 }
 
-.viewSwap button + button {
-  border-left: 0;
+.viewTab[aria-selected="true"] {
+  cursor: default;
 }
 
-.viewSwap button:hover {
+/* The other view: small, dim, and still a good size to tap. */
+.viewTab[aria-selected="false"] {
+  padding: 0.9rem 0.25rem;
+  font-size: 0.6em;
+  color: var(--c-text-2);
+  text-shadow: none;
+  text-decoration: none;
+}
+
+.viewTab[aria-selected="false"]:hover {
   color: var(--c-accent-hi);
 }
 
-.viewSwap button:focus-visible {
+.viewTab:focus-visible {
   outline: 2px solid var(--c-accent-hi);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-.viewSwap button[aria-pressed="true"] {
-  color: var(--c-accent-hi);
-  background: rgba(var(--c-accent-rgb), 0.16);
-  box-shadow: inset 0 -2px 0 var(--c-accent);
+.viewTabDot {
+  font-size: 0.6em;
+  color: var(--c-text-3);
+  text-shadow: none;
 }
 
-/* "Soul Slots" heading above the slot grid - the look comes from
-   headings.module.css (.hero .heroSmall); this only adds the layout.
-   inline-flex (not block) so the heading text + sound-toggle button stay
-   centered as one group under .characterMatrix's own text-align:center -
-   an inline-level box is still subject to that, a block-level one
-   wouldn't be. */
-.soulSlotsHeading {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+@media (prefers-reduced-motion: reduce) {
+  .viewTab {
+    transition: none;
+  }
 }
 
+/* The speaker at the end of the Souls · Stars row: the game's sound, muted or not. */
 .soundToggleButton {
   background: none;
   border: none;
@@ -251,6 +284,7 @@
   text-transform: none;
   letter-spacing: normal;
   color: inherit;
+  text-shadow: none;
   opacity: 0.85;
 }
 

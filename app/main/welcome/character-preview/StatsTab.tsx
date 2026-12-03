@@ -1,89 +1,90 @@
 import styles from "./CharacterTabs.module.css";
+import sheet from "./StatsSheet.module.css";
 import { getPortraitCropImgStyle } from "@/app/lib/portraitCrop";
-import { RACES, PROFESSIONS, BIRTHSIGNS, professionRawFamiliesLabel } from "@/app/lib/characterOptions";
+import { RACES, BIRTHSIGNS, GENDERS } from "@/app/lib/characterOptions";
 import { getDisplayedAge } from "@/app/lib/ageScaling";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { formatRemainingCompactLong, useCraftCountdown } from "../craftTimer";
-import type { SlotCharacterSummary } from "../types";
-import { SkyMap } from "../SkyMap";
-import { SkyTest } from "./SkyTest";
+import type { RecentRun, SlotCharacterSummary } from "../types";
+import { SkyThumb } from "../SkyMap";
+import { SkyDialog } from "./SkyDialog";
+import { ProfessionsDialog } from "./ProfessionsDialog";
+import { VitalBars } from "./VitalBars";
+import { LegendCircles } from "./LegendCircles";
 import { IdList } from "./VaultTab";
 import type { BlueprintTierInfo, RawPlayerData } from "./VaultTab";
 import { getBlueprintCatalog } from "./catalogCache";
+import { tryRuns, tryWeeks } from "./tryOut";
 
-import { LEGEND_PAIRS, legendLevel, legendSide } from "@/app/lib/legend";
-import baseLevelsData from "../../../../backend/data/base-levels.json";
+// A hero's page, drawn more than listed: under the name race, age and the gender's icon in
+// one line; on the portrait a seal per vital state, under it a ribbon (ready or busy); beside it
+// three picture buttons (Sky of Souls, Professions, the birth sign card); then the deeds
+// as tiles, the last 10 runs, the Legend folded, the year's weeks (the weeks left at its
+// end), Body and Soul folded, the burden.
 
-// Vital status -> its color class (same colors as the guide / world pages).
-const VITAL_CLASS: Record<string, string | undefined> = {
-  alive: styles.vitalAlive,
-  dead: styles.vitalDead,
-  vampire: styles.vitalVampire,
-  soulless: styles.vitalSoulless,
-  magicless: styles.vitalMagicless,
-  cursed: styles.vitalCursed,
-  petrified: styles.vitalPetrified,
-  incorporal: styles.vitalIncorporal,
+// Vital status -> its color class (same colors as the guide / world pages) and its seal.
+const VITAL: Record<string, { className?: string; mark: string }> = {
+  alive: { className: styles.vitalAlive, mark: "♥" },
+  dead: { className: styles.vitalDead, mark: "✝" },
+  vampire: { className: styles.vitalVampire, mark: "▾" },
+  undead: { className: styles.vitalVampire, mark: "☠" },
+  soulless: { className: styles.vitalSoulless, mark: "○" },
+  magicless: { className: styles.vitalMagicless, mark: "◇" },
+  cursed: { className: styles.vitalCursed, mark: "✶" },
+  petrified: { className: styles.vitalPetrified, mark: "▲" },
+  incorporal: { className: styles.vitalIncorporal, mark: "◌" },
 };
 
-const XP_LEVELS = baseLevelsData.levels;
+// Drawn until there are pictures for the deeds.
+const ICON = {
+  map: <path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3zM12 5v19M20 8v19" />,
+  hammer: <path d="M6 26l11-11M14 8l6-3 7 7-3 6-4-4-3 3-3-3 3-3zM4 28h12" />,
+  scroll: <path d="M8 6h16v18a3 3 0 0 1-3 3H8M8 6a3 3 0 0 0 0 6h3M8 27a3 3 0 0 1 0-6h13M14 11h7M14 15h7" />,
+  chest: <path d="M5 13h22v13H5zM5 13a6 6 0 0 1 6-6h10a6 6 0 0 1 6 6M14 16h4v4h-4zM5 18h9M18 18h9" />,
+  blades: <path d="M6 6l16 16M26 6L10 22M19 25l6-6M7 19l6 6M5 27l3-3M27 27l-3-3" />,
+  grave: <path d="M9 27V12a7 7 0 0 1 14 0v15M5 27h22M16 11v8M13 14h6" />,
+};
 
+/** Too heavy to move above 130% of what the hero can carry (backend items_catalog);
+ *  the gauge runs to 150%. */
+const HEAVY_AT = 1.3;
+const GAUGE_TOP = 1.5;
 
-const BODY_ATTRS = [
-  ["migh", "Might"],
-  ["agil", "Agility"],
-  ["endu", "Endurance"],
-  ["prec", "Precision"],
-] as const;
+/** The runs shown as dots, and how each ended (told on hover and to screen readers). */
+const RECENT_RUNS = 10;
+const RUN_WORD: Record<RecentRun["result"], string> = {
+  success: "success",
+  alive: "back without success",
+  ran: "ran away",
+  died: "died",
+};
 
-const SOUL_ATTRS = [
-  ["will", "Will"],
-  ["insi", "Insight"],
-  ["lore", "Lore"],
-  ["pres", "Presence"],
-] as const;
+/** Adventure weeks in a hero's year, shown as 13 moons of 4 weeks. */
+const WEEKS = 52;
+const MOON = 4;
 
 function raceName(id: string): string {
   return RACES.find((r) => r.id === id)?.name ?? id;
 }
 
-function professionName(id: string): string {
-  if (!id || id === "none") return "";
-  return PROFESSIONS.find((p) => p.id === id)?.name ?? id;
+function Deed({ icon, n, label, onClick, open }: { icon: keyof typeof ICON; n: number; label: string; onClick?: () => void; open?: boolean }) {
+  const inner = (
+    <>
+      <svg viewBox="0 0 32 32" aria-hidden="true">{ICON[icon]}</svg>
+      <b>{n}</b>
+      <span>{label}</span>
+    </>
+  );
+  return onClick ? (
+    <button type="button" className={`${sheet.deed} ${open ? sheet.deedOpen : ""}`} onClick={onClick} aria-expanded={open}>
+      {inner}
+    </button>
+  ) : (
+    <div className={sheet.deed}>{inner}</div>
+  );
 }
 
-function professionDescription(id: string): string {
-  if (!id || id === "none") return "";
-  return PROFESSIONS.find((p) => p.id === id)?.description ?? "";
-}
-
-function professionResourceFamilies(id: string): string {
-  if (!id || id === "none") return "";
-  return professionRawFamiliesLabel(id);
-}
-
-function birthsignName(id: string): string {
-  return BIRTHSIGNS.find((b) => b.id === id)?.name ?? id;
-}
-
-/** Green at full, red while reduced. */
-function attrTone(now: number, max: number): string {
-  return now < max ? styles.attrReduced : styles.attrFull;
-}
-
-/** "3/5" - the current value over the maximum. */
-function AttrValue({ now, max }: { now: number; max: number }) {
-  return <span className={`${styles.attrDisplayValue} ${attrTone(now, max)}`}>{now}/{max}</span>;
-}
-
-function sumAttrs(
-  keys: readonly (readonly [keyof SlotCharacterSummary["attr"], string])[],
-  attr: SlotCharacterSummary["attr"]
-): number {
-  return keys.reduce((total, [key]) => total + attr[key], 0);
-}
-
-/** Preview page: face portrait, identity, and the full attribute/profession sheet. */
+/** Preview page: the hero sheet. */
 export function StatsTab({
   character,
   onEditPortrait,
@@ -95,7 +96,8 @@ export function StatsTab({
   onOpenBirthsign?: () => void;
   onPlayerDataUpdated?: (data: RawPlayerData) => void;
 }) {
-  const birthsignInfo = BIRTHSIGNS.find((b) => b.id === character.birthsign) ?? null;
+  const birthsign = BIRTHSIGNS.find((b) => b.id === character.birthsign) ?? null;
+  const gender = GENDERS.find((g) => g.id === character.gender);
 
   const craftRemainingSeconds = useCraftCountdown(character.crafting.activeCraft?.readyAt);
   // Out foraging (see ForagingSection) - counts down to the trip's return;
@@ -109,511 +111,293 @@ export function StatsTab({
 
   const [blueprintTierInfo, setBlueprintTierInfo] = useState<BlueprintTierInfo>({});
   const [blueprintsOpen, setBlueprintsOpen] = useState(false);
-  // Reads the star map again after a test outcome.
+  // The Sky of Souls, opened by the small map beside the portrait; read again after a test outcome.
+  const [skyOpen, setSkyOpen] = useState(false);
   const [skyVersion, setSkyVersion] = useState(0);
+  // The admins' sky test buttons use weeks too: their answer shows at once.
+  const [testWeeks, setTestWeeks] = useState<number | undefined>(undefined);
+  const [testRuns, setTestRuns] = useState<RecentRun[] | undefined>(undefined);
+  const [runsTold, setRunsTold] = useState(false);
+  // Weeks the Stories tab's buttons added in this browser tab, for trying the bar.
+  const [triedWeeks] = useState(() => tryWeeks(character.id));
+  const [triedRuns] = useState(() => tryRuns(character.id));
+  const closeSky = useCallback(() => setSkyOpen(false), []);
+  // The professions, opened by the picture button beside the star map.
+  const [professionsOpen, setProfessionsOpen] = useState(false);
+  const closeProfessions = useCallback(() => setProfessionsOpen(false), []);
+  const alive = !character.vitalStatus.includes("dead");
+  const hero = useMemo(
+    () => ({ id: character.id, birthsign: character.birthsign, alive }),
+    [character.id, character.birthsign, alive],
+  );
+  const [carryOverlay, setCarryOverlay] = useState<{ top: number; left: number } | null>(null);
 
   useEffect(() => {
     getBlueprintCatalog().then(setBlueprintTierInfo).catch(() => setBlueprintTierInfo({}));
   }, []);
 
-  // --- Profession / prime state ---
+  // The ribbon across the portrait: ready, or what keeps the hero busy.
+  const ribbon = craftRemainingSeconds
+    ? { text: `Crafting · ${formatRemainingCompactLong(craftRemainingSeconds)}`, className: sheet.ribbonBusy }
+    : forageRemainingSeconds
+    ? { text: `Foraging · ${formatRemainingCompactLong(forageRemainingSeconds)}`, className: sheet.ribbonBusy }
+    : forageRemainingSeconds === 0
+    ? { text: "Back from foraging", className: sheet.ribbonReady }
+    : inAdventure
+    ? { text: "On the road", className: sheet.ribbonAway }
+    : { text: "Ready", className: sheet.ribbonReady };
 
-  const [settingPrime, setSettingPrime] = useState(false);
-  const [xpOverlay, setXpOverlay] = useState<{
-    slot: "prof1" | "prof2" | "prof3";
-    lvl: number;
-    top: number;
-    right: number;
-  } | null>(null);
-  const [descOverlay, setDescOverlay] = useState<{
-    slot: "prof1" | "prof2" | "prof3";
-    name: string;
-    description: string;
-    isPrime: boolean;
-    top: number;
-    left: number;
-  } | null>(null);
-  const [birthsignOverlay, setBirthsignOverlay] = useState<{
-    top: number;
-    left: number;
-  } | null>(null);
-  const [carryOverlay, setCarryOverlay] = useState<{ top: number; left: number } | null>(null);
-  const openXpOverlay = (
-    p: { slot: "prof1" | "prof2" | "prof3"; lvl: number },
-    e: React.MouseEvent<HTMLButtonElement>
-  ) => {
-    if (p.lvl >= 30) return;
-    setDescOverlay(null);
-    if (xpOverlay?.slot === p.slot) { setXpOverlay(null); return; }
-    const rect = e.currentTarget.getBoundingClientRect();
-    setXpOverlay({ slot: p.slot, lvl: p.lvl, top: window.innerHeight - rect.top + 6, right: window.innerWidth - rect.right });
-  };
-  const openDescOverlay = (
-    p: { slot: "prof1" | "prof2" | "prof3"; name: string; description: string; isPrime: boolean },
-    e: React.MouseEvent<HTMLButtonElement>
-  ) => {
-    setXpOverlay(null);
-    if (descOverlay?.slot === p.slot) { setDescOverlay(null); return; }
-    const rect = e.currentTarget.getBoundingClientRect();
-    setDescOverlay({ slot: p.slot, name: p.name, description: p.description, isPrime: p.isPrime, top: window.innerHeight - rect.top + 6, left: rect.left });
-  };
-  const setPrimeProfession = async (slot: "prof1" | "prof2" | "prof3") => {
-    if (settingPrime) return;
-    setSettingPrime(true);
-    try {
-      const res = await fetch(`/api/auth/me/characters/${character.id}/profession/prime`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slot }),
-      });
-      if (res.ok) {
-        const data: RawPlayerData = await res.json();
-        onPlayerDataUpdated?.(data);
-      }
-    } catch {
-      // Best-effort - the row just stays clickable to try again.
-    } finally {
-      setSettingPrime(false);
-    }
-  };
+  const capacity = character.gear.carryWeightCapacity ?? 10 + Math.floor((character.attr.migh + character.attr.endu) / 3);
+  const carried = character.gear.carryWeightUsed ?? 0;
+  const burden = character.gear.encumbranceState === "immobile"
+    ? { word: "Crushed", className: sheet.crushed }
+    : character.gear.encumbranceState === "encumbered"
+    ? { word: "Encumbered", className: sheet.encumbered }
+    : { word: "Light", className: sheet.light };
+  const gaugeTop = Math.max(capacity, 1) * GAUGE_TOP;
 
-  const effectivePrime = ["prof1", "prof2", "prof3"].includes(character.profession.prime)
-    ? character.profession.prime
-    : "prof1";
-
-  const professions = (
-    [
-      {
-        slot: "prof1" as const,
-        name: professionName(character.profession.prof1),
-        description: professionDescription(character.profession.prof1),
-        lvl: character.profession.lvl1,
-        exp: character.profession.exp1,
-        resourceFamilies: professionResourceFamilies(character.profession.prof1),
-      },
-      {
-        slot: "prof2" as const,
-        name: professionName(character.profession.prof2),
-        description: professionDescription(character.profession.prof2),
-        lvl: character.profession.lvl2,
-        exp: character.profession.exp2,
-        resourceFamilies: professionResourceFamilies(character.profession.prof2),
-      },
-      {
-        slot: "prof3" as const,
-        name: professionName(character.profession.prof3),
-        description: professionDescription(character.profession.prof3),
-        lvl: character.profession.lvl3,
-        exp: character.profession.exp3,
-        resourceFamilies: professionResourceFamilies(character.profession.prof3),
-      },
-    ]
-      .filter((p) => p.name)
-      .map((p) => ({ ...p, isPrime: p.slot === effectivePrime }))
-      .sort((a, b) => (a.isPrime === b.isPrime ? 0 : a.isPrime ? -1 : 1))
-  );
-
-  const classes = [
-    { name: character.classes.class1, lvl: character.classes.lvl1 },
-    { name: character.classes.class2, lvl: character.classes.lvl2 },
-  ].filter((c) => c.name && c.name !== "none");
+  const stood = character.stats?.adventureFinished ?? 0;
+  const ran = character.stats?.adventureRunAway ?? 0;
+  const adventures = stood + ran;
+  const blueprints = character.blueprints?.length ?? 0;
+  const weeksUsed = Math.min(WEEKS, Math.max(0, (testWeeks ?? character.weeksUsed ?? 0) + triedWeeks));
+  const runs = [...(testRuns ?? character.recentRuns ?? []), ...triedRuns].slice(-RECENT_RUNS);
+  const ranRuns = runs.filter((r) => r.result === "ran").length;
+  // Only running away counts against the hero: a death counts as standing (decided 2026-12-04).
+  const lean = runs.length === 0 ? null : ranRuns * 2 > runs.length ? "craven" : "stalwart";
 
   return (
     <div className={styles.panel}>
+      <p className={sheet.who}>
+        {raceName(character.race)} · {getDisplayedAge(character.age_month, character.race)} years
+        {gender && (
+          <>
+            {" · "}
+            <span className={sheet.gender} role="img" aria-label={gender.name} title={gender.name}>{gender.symbol}</span>
+          </>
+        )}
+      </p>
       <div className={styles.statsLayout}>
         <div className={styles.portraitStatsGroup}>
-          <button
-            type="button"
-            className={styles.faceFrame}
-            onClick={onEditPortrait}
-            title="Edit portrait"
-            aria-label="Edit portrait"
-          >
-            {character.portraitUrl && character.portraitUrl !== "empty" ? (
-              character.portraitFaceArea ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={character.portraitUrl}
-                  alt={character.firstName}
-                  style={getPortraitCropImgStyle(character.portraitFaceArea)}
-                />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={character.portraitUrl}
-                  alt={character.firstName}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              )
-            ) : (
-              <span className={styles.noPortraitPlaceholder} aria-label="No portrait">
-                no
-                <br />
-                portrait
-              </span>
-            )}
-          </button>
-
-          <div className={styles.characterStatsFrame}>
-            {(() => {
-              const f = character.stats?.adventureFinished ?? 0;
-              const r = character.stats?.adventureRunAway ?? 0;
-              const total = f + r;
-              const fPct = total > 0 ? (f / total) * 100 : 100;
-              const rPct = total > 0 ? (r / total) * 100 : 0;
-              return (
-                <>
-                  <div className={styles.characterStatsHeading}>
-                  {fPct >= 50 ? (
-                    <><span>Stalwart</span><span className={styles.stalwartPct}>{Math.round(fPct)}%</span></>
-                  ) : (
-                    <><span>Craven</span><span className={styles.cravenPct}>{Math.round(rPct)}%</span></>
-                  )}
-                </div>
-                  <div className={styles.storyBar}>
-                    <div
-                      className={styles.storyBarFinished}
-                      style={{ width: `${fPct}%` }}
-                    >
-                      <span className={styles.storyBarLabel}>STOOD</span>
-                    </div>
-                    <div
-                      className={styles.storyBarRunAway}
-                      style={{ width: `${rPct}%` }}
-                    >
-                      <span className={styles.storyBarLabel}>RUN</span>
-                    </div>
-                  </div>
-                  <div className={styles.miniStatsGrid}>
-                    <span>Adventures</span><span>{total}</span>
-                    <span>Crafted</span><span>0</span>
-                    <span>Blueprints</span><span>{character.blueprints?.length ?? 0}</span>
-                    <span>Items</span><span>{character.gear?.items?.length ?? 0}</span>
-                    <span>Slain</span><span>0</span>
-                    <span>Deaths</span><span>0</span>
-                  </div>
-                </>
-              );
-            })()}
+          <div className={styles.faceWrap}>
+            <div className={sheet.portraitBox}>
+              <button
+                type="button"
+                className={styles.faceFrame}
+                onClick={onEditPortrait}
+                title="Edit portrait"
+                aria-label="Edit portrait"
+              >
+                {character.portraitUrl && character.portraitUrl !== "empty" ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={character.portraitUrl}
+                    alt={character.firstName}
+                    style={character.portraitFaceArea
+                      ? getPortraitCropImgStyle(character.portraitFaceArea)
+                      : { width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                ) : (
+                  <span className={styles.noPortraitPlaceholder} aria-label="No portrait">
+                    no
+                    <br />
+                    portrait
+                  </span>
+                )}
+              </button>
+              {/* [life state, ...conditions], e.g. alive and soulless: a seal each. */}
+              <ul className={sheet.seals} aria-label="Vital">
+                {character.vitalStatus.map((status) => (
+                  <li key={status} className={`${sheet.seal} ${VITAL[status]?.className ?? ""}`} title={status}>
+                    <span aria-hidden="true">{VITAL[status]?.mark ?? status.charAt(0).toUpperCase()}</span>
+                    <span className={sheet.srOnly}>{status}</span>
+                  </li>
+                ))}
+              </ul>
+              <span className={`${sheet.ribbon} ${ribbon.className}`}>{ribbon.text}</span>
+            </div>
+            {/* Beside the portrait, never on it. */}
+            <div className={styles.faceButtons}>
+              <button
+                type="button"
+                className={styles.skyThumb}
+                onClick={() => setSkyOpen(true)}
+                aria-haspopup="dialog"
+                aria-label="Open the Sky of Souls"
+                title="Sky of Souls"
+              >
+                <SkyThumb birthsign={character.birthsign} alive={alive} />
+                <span className={styles.faceButtonLabel}>Sky</span>
+              </button>
+              <button
+                type="button"
+                className={styles.professionsButton}
+                onClick={() => setProfessionsOpen(true)}
+                aria-haspopup="dialog"
+                aria-label="Open the professions"
+                title="Professions"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/character/crafting.png" alt="" />
+                <span className={styles.faceButtonLabel}>Guild</span>
+              </button>
+              {birthsign && (
+                <button
+                  type="button"
+                  className={`${styles.professionsButton} ${sheet.signButton}`}
+                  onClick={onOpenBirthsign}
+                  aria-label={`Open the birth sign card: ${birthsign.name}`}
+                  title={birthsign.name}
+                >
+                  {/* The sign itself, square: its picture's title stays outside the frame. */}
+                  <span className={sheet.signFrame}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={birthsign.image} alt="" />
+                  </span>
+                  {/* Each word on its own line. */}
+                  <span className={styles.faceButtonLabel}>
+                    {birthsign.name.split(" ").map((word, i) => <Fragment key={i}>{i > 0 && <br />}{word}</Fragment>)}
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
+
+          <section className={sheet.deeds} aria-labelledby="deeds-title">
+            <h3 id="deeds-title" className={sheet.label}>Deeds</h3>
+            <div className={sheet.deedTiles}>
+              <Deed icon="map" n={adventures} label="Adventures" />
+              <Deed icon="hammer" n={0} label="Crafted" />
+              <Deed
+                icon="scroll"
+                n={blueprints}
+                label="Blueprints"
+                onClick={blueprints ? () => setBlueprintsOpen((o) => !o) : undefined}
+                open={blueprintsOpen}
+              />
+              <Deed icon="chest" n={character.gear?.items?.length ?? 0} label="Items" />
+              <Deed icon="blades" n={0} label="Slain" />
+              <Deed icon="grave" n={0} label="Deaths" />
+            </div>
+            {blueprintsOpen && blueprints > 0 && (
+              <div className={sheet.blueprints}>
+                <IdList
+                  ids={character.blueprints}
+                  emptyLabel=""
+                  tierInfo={blueprintTierInfo}
+                  sortByTier
+                  textColor="#7eb8ff"
+                  dividerClassName={styles.toolsResourceDivider}
+                />
+              </div>
+            )}
+          </section>
         </div>
 
         <div className={styles.identityColumn}>
-          <div className={styles.identityRow}>
-            <span>Race</span>
-            <span>{raceName(character.race)}</span>
-          </div>
-          <div className={styles.identityRow}>
-            <span>Age</span>
-            <span>{getDisplayedAge(character.age_month, character.race)} years</span>
-          </div>
-          {birthsignInfo ? (
-            <div className={styles.identityRow}>
-              <button
-                type="button"
-                className={styles.birthsignLabelBtn}
-                onClick={(e) => {
-                  if (birthsignOverlay) { setBirthsignOverlay(null); return; }
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  setBirthsignOverlay({ top: window.innerHeight - rect.top + 6, left: rect.left });
-                }}
-              >
-                Birthsign
-              </button>
-              <button
-                type="button"
-                className={styles.birthsignNameBtn}
-                onClick={onOpenBirthsign}
-              >
-                {birthsignInfo.name}
-              </button>
-            </div>
-          ) : (
-            <div className={styles.identityRow}>
-              <span>Birthsign</span>
-              <span>{birthsignName(character.birthsign)}</span>
-            </div>
-          )}
-          <div className={styles.identityRow}>
-            <span>Vital</span>
-            {/* [life state, ...conditions], e.g. "alive, soulless" - each word in its own color. */}
-            <span>
-              {character.vitalStatus.map((status, i) => (
-                <Fragment key={status}>
-                  {i > 0 && ", "}
-                  <span className={VITAL_CLASS[status]}>{status}</span>
-                </Fragment>
-              ))}
-            </span>
-          </div>
-          <div className={styles.identityRow}>
-            <span>
-              {craftRemainingSeconds
-                ? "Crafting"
-                : forageRemainingSeconds !== null
-                ? "Foraging"
-                : inAdventure
-                ? "ON THE ROAD"
-                : "Ready"}
-            </span>
-            <span
-              className={
-                craftRemainingSeconds || forageRemainingSeconds
-                  ? styles.readyTimerValue
-                  : forageRemainingSeconds === 0
-                  ? styles.readyNowValue
-                  : inAdventure
-                  ? styles.readyAwayValue
-                  : styles.readyNowValue
-              }
-            >
-              {craftRemainingSeconds
-                ? formatRemainingCompactLong(craftRemainingSeconds)
-                : forageRemainingSeconds
-                ? formatRemainingCompactLong(forageRemainingSeconds)
-                : forageRemainingSeconds === 0
-                ? "back"
-                : inAdventure
-                ? "away"
-                : "now"}
-            </span>
-          </div>
+          {/* The last 10 runs, oldest first: bronze where the hero stood (any ending, a death
+              too), ash where they ran away; the word and the row's tint say how the hero stands
+              now: Craven when more than half of them ran. */}
           <button
             type="button"
-            className={`${styles.identityRow} ${styles.carryCapacityRow} ${
-              character.gear.encumbranceState === "immobile"
-                ? styles.carryOverloaded
-                : character.gear.encumbranceState === "encumbered"
-                ? styles.carryEncumbered
-                : styles.carryNormal
-            }`}
+            className={`${sheet.runs} ${lean ? sheet[lean] : ""}`}
+            onClick={() => setRunsTold((t) => !t)}
+            aria-expanded={runsTold}
+          >
+            <span className={sheet.label}>{lean === "craven" ? "Craven" : lean === "stalwart" ? "Stalwart" : "Untested"}</span>
+            <span className={sheet.runDots} role="img" aria-label={runs.length ? `Last runs: ${runs.map((r) => RUN_WORD[r.result]).join(", ")}` : "No runs yet"}>
+              {Array.from({ length: RECENT_RUNS }, (_, i) => (
+                <i key={i} className={runs[i] ? (runs[i].result === "ran" ? sheet.ran : sheet.stood) : undefined} title={runs[i] ? RUN_WORD[runs[i].result] : undefined} />
+              ))}
+            </span>
+          </button>
+          {runsTold && (
+            <p className={sheet.runsTold}>
+              {runs.length
+                ? <>Last {runs.length === 1 ? "run" : `${runs.length} runs`}: stood {runs.length - ranRuns}, ran {ranRuns}. </>
+                : <>No runs yet. </>}
+              Bronze: stood to the end, ash: ran away.
+            </p>
+          )}
+
+          <LegendCircles legend={character.legend} />
+
+          {/* The year's 52 adventure weeks as 13 moons of 4 weeks, each filling a quarter per
+              week used (sky blue, the colour of time). */}
+          <div className={sheet.weeks}>
+            <span className={sheet.label}>Weeks</span>
+            <span className={sheet.moons} role="img" aria-label={`${weeksUsed} of ${WEEKS} weeks used this year`}>
+              {Array.from({ length: WEEKS / MOON }, (_, m) => (
+                <span key={m} className={sheet.pill}>
+                  <i className={sheet.weeksUsed} style={{ width: `${(Math.min(MOON, Math.max(0, weeksUsed - m * MOON)) / MOON) * 100}%` }} />
+                </span>
+              ))}
+            </span>
+            <span aria-hidden="true">{WEEKS - weeksUsed}</span>
+          </div>
+
+          <VitalBars max={character.attr} now={attrNow}>
+            {character.nextHealAt && healSeconds !== null
+              ? `Next point heals in ${formatRemainingCompactLong(healSeconds)}`
+              : !character.nextHealAt && hasLoss && character.vitalStatus.length === 1 && character.vitalStatus[0] === "alive"
+              ? "Heals only while free (not foraging, crafting or adventuring)."
+              : null}
+          </VitalBars>
+
+          <button
+            type="button"
+            className={sheet.burden}
             onClick={(e) => {
               if (carryOverlay) { setCarryOverlay(null); return; }
               const rect = e.currentTarget.getBoundingClientRect();
               setCarryOverlay({ top: window.innerHeight - rect.top + 6, left: rect.left });
             }}
           >
-            <span>Burden {character.gear.encumbranceState === "immobile" ? "— Crushed" : character.gear.encumbranceState === "encumbered" ? "— Encumbered" : "— Light"}</span>
-            <span>{character.gear.carryWeightUsed ?? 0}/{character.gear.carryWeightCapacity ?? (10 + Math.floor((character.attr.migh + character.attr.endu) / 3))}</span>
+            <span className={sheet.label}>Burden</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/items/backpack_t1.png" alt="" />
+            <span className={sheet.pill} aria-hidden="true">
+              <i className={burden.className} style={{ width: `${Math.min(1, carried / gaugeTop) * 100}%` }} />
+              <s style={{ left: `${(100 / GAUGE_TOP).toFixed(2)}%` }} />
+              <s style={{ left: `${((100 * HEAVY_AT) / GAUGE_TOP).toFixed(2)}%` }} />
+            </span>
+            <span className={`${sheet.burdenWord} ${burden.className}`}>
+              {carried}/{capacity} {burden.word}
+            </span>
           </button>
-          <div className={styles.professionDivider} />
-          {classes.map((c) => (
-            <div className={styles.professionRow} key={c.name}>
-              <div className={styles.professionRowMain}>
-                <span>{c.name}</span>
-                <span>Level {c.lvl}</span>
-              </div>
-            </div>
-          ))}
-          {professions.map((p, i) => (
-            <div className={`${styles.professionRow}${i === professions.length - 1 ? ` ${styles.professionRowLast}` : ""}`} key={p.name}>
-              <div className={styles.professionRowSplit}>
-                <button
-                  type="button"
-                  className={styles.professionLeftZone}
-                  onClick={(e) => openDescOverlay(p, e)}
-                  disabled={settingPrime}
-                  title={p.isPrime ? undefined : "Click to make this the prime profession"}
-                >
-                  <span className={p.isPrime ? styles.professionPrime : undefined}>
-                    {p.name}
-                    {p.isPrime && <span className={styles.professionPrimeTag}> (prime)</span>}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.professionRightZone}${xpOverlay?.slot === p.slot ? ` ${styles.professionRightZoneActive}` : ""}`}
-                  onClick={(e) => openXpOverlay(p, e)}
-                  title="View XP table"
-                >
-                  Lvl {p.lvl} — {p.exp.toLocaleString()} XP
-                </button>
-              </div>
-              {p.resourceFamilies && (
-                <span className={styles.professionResourceFamilies}>{p.resourceFamilies}</span>
-              )}
-            </div>
-          ))}
-
-          <div className={styles.attrColumns}>
-            <table className={styles.attrTable}>
-              <thead>
-                <tr>
-                  <th scope="col" className={styles.attrGroupName}>Body</th>
-                  <th scope="col" className={styles.attrValueCell}>
-                    <span className={`${styles.attrGroupTotal} ${attrTone(sumAttrs(BODY_ATTRS, attrNow), sumAttrs(BODY_ATTRS, character.attr))}`}>
-                      {sumAttrs(BODY_ATTRS, attrNow)}/{sumAttrs(BODY_ATTRS, character.attr)}
-                    </span>
-                  </th>
-                  <th className={styles.attrGapCell} aria-hidden="true" />
-                  <th scope="col" className={styles.attrGroupName}>Soul</th>
-                  <th scope="col" className={styles.attrValueCell}>
-                    <span className={`${styles.attrGroupTotal} ${attrTone(sumAttrs(SOUL_ATTRS, attrNow), sumAttrs(SOUL_ATTRS, character.attr))}`}>
-                      {sumAttrs(SOUL_ATTRS, attrNow)}/{sumAttrs(SOUL_ATTRS, character.attr)}
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {BODY_ATTRS.map(([key, label], i) => {
-                  const [sKey, sLabel] = SOUL_ATTRS[i];
-                  return (
-                    <tr key={key}>
-                      <th scope="row" className={attrNow[key] <= 0 ? `${styles.attrLabel} ${styles.attrReduced}` : styles.attrLabel}>{label}</th>
-                      <td className={styles.attrValueCell}>
-                        <AttrValue now={attrNow[key]} max={character.attr[key]} />
-                      </td>
-                      <td className={styles.attrGapCell} aria-hidden="true" />
-                      <th scope="row" className={attrNow[sKey] <= 0 ? `${styles.attrLabel} ${styles.attrReduced}` : styles.attrLabel}>{sLabel}</th>
-                      <td className={styles.attrValueCell}>
-                        <AttrValue now={attrNow[sKey]} max={character.attr[sKey]} />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            {character.nextHealAt && healSeconds !== null && (
-              <p className={styles.attrHealNote}>
-                Next point heals in {formatRemainingCompactLong(healSeconds)}
-              </p>
-            )}
-            {!character.nextHealAt && hasLoss && character.vitalStatus.length === 1 && character.vitalStatus[0] === "alive" && (
-              <p className={styles.attrHealNote}>Heals only while free (not foraging, crafting or adventuring).</p>
-            )}
-          </div>
-
-          {/* Your Legend: one side per pair (the higher one) and its level name. */}
-          <table className={`${styles.attrTable} ${styles.legendTable}`}>
-            <thead>
-              <tr>
-                <th scope="col" colSpan={5} className={styles.attrGroupName}>Legend</th>
-              </tr>
-            </thead>
-            <tbody>
-              {LEGEND_PAIRS.slice(0, 5).map((pair, i) => {
-                const left = legendSide(character.legend, pair);
-                const right = legendSide(character.legend, LEGEND_PAIRS[i + 5]);
-                const cells = (side: { name: string; value: number }) => {
-                  const level = legendLevel(side.value);
-                  return (
-                    <>
-                      <th scope="row" className={styles.legendName}>{side.name}</th>
-                      <td className={level === "none" ? `${styles.legendLevel} ${styles.legendLevelNone}` : styles.legendLevel}>{level}</td>
-                    </>
-                  );
-                };
-                return (
-                  <tr key={pair[0]}>
-                    {cells(left)}
-                    <td className={styles.attrGapCell} aria-hidden="true" />
-                    {cells(right)}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-
-          {(character.blueprints?.length ?? 0) > 0 && (
-            <div className={`${styles.accordionItem} ${styles.accordionItemWide}`}>
-              <button className={styles.accordionHeader} onClick={() => setBlueprintsOpen(!blueprintsOpen)}>
-                <span>Blueprints</span>
-                <span className={styles.accordionChevron}>{blueprintsOpen ? "▴" : "▾"}</span>
-              </button>
-              {blueprintsOpen && (
-                <div className={styles.accordionBody}>
-                  <IdList
-                    ids={character.blueprints}
-                    emptyLabel=""
-                    tierInfo={blueprintTierInfo}
-                    sortByTier
-                    textColor="#7eb8ff"
-                    dividerClassName={styles.toolsResourceDivider}
-                  />
-                </div>
-              )}
-            </div>
-          )}
 
         </div>
-
       </div>
 
-      <SkyMap
-        hero={{ id: character.id, birthsign: character.birthsign, alive: !character.vitalStatus.includes("dead") }}
-        version={skyVersion}
-      />
-      <SkyTest characterId={character.id} onChange={() => setSkyVersion((v) => v + 1)} />
-
-      {xpOverlay && (
-        <>
-          <div className={styles.xpOverlayBackdrop} onClick={() => setXpOverlay(null)} />
-          <div
-            className={styles.xpOverlayPanel}
-            style={{ bottom: xpOverlay.top, right: xpOverlay.right }}
-          >
-            {XP_LEVELS.filter((l) => l.level >= xpOverlay.lvl - 2 && l.level <= xpOverlay.lvl + 2).map((entry) => (
-              <div
-                key={entry.level}
-                className={`${styles.xpOverlayRow}${entry.level === xpOverlay.lvl ? ` ${styles.xpOverlayCurrentRow}` : ""}`}
-              >
-                Lvl {entry.level} — {entry.XP.toLocaleString()} XP
-              </div>
-            ))}
-          </div>
-        </>
+      {skyOpen && (
+        <SkyDialog
+          hero={hero}
+          version={skyVersion}
+          onTested={({ weeksUsed: weeks, recentRuns }) => {
+            setSkyVersion((v) => v + 1);
+            if (weeks !== undefined) setTestWeeks(weeks);
+            setTestRuns(recentRuns ?? (weeks === 0 ? (character.recentRuns ?? []).filter((r) => !r.test) : testRuns));
+          }}
+          onClose={closeSky}
+        />
       )}
-      {descOverlay && (
-        <>
-          <div className={styles.xpOverlayBackdrop} onClick={() => setDescOverlay(null)} />
-          <div
-            className={styles.descOverlayPanel}
-            style={{ bottom: descOverlay.top, left: descOverlay.left }}
-          >
-            <div className={styles.descOverlayHeader}>
-              <div className={styles.descOverlayName}>{descOverlay.name}</div>
-              {descOverlay.isPrime ? (
-                <span className={styles.descOverlayPrimeTag}>(prime)</span>
-              ) : (
-                <button
-                  type="button"
-                  className={styles.descOverlayMakePrimeBtn}
-                  disabled={settingPrime}
-                  onClick={() => { setPrimeProfession(descOverlay.slot); setDescOverlay(null); }}
-                >
-                  (make prime)
-                </button>
-              )}
-            </div>
-            <div className={styles.descOverlayText}>{descOverlay.description}</div>
-          </div>
-        </>
+      {professionsOpen && (
+        <ProfessionsDialog
+          character={character}
+          onPlayerDataUpdated={onPlayerDataUpdated}
+          onClose={closeProfessions}
+        />
       )}
       {carryOverlay && (
         <>
-          <div className={styles.xpOverlayBackdrop} onClick={() => setCarryOverlay(null)} />
+          <div className={styles.noteBackdrop} onClick={() => setCarryOverlay(null)} />
           <div
             className={styles.descOverlayPanel}
             style={{ bottom: carryOverlay.top, left: carryOverlay.left }}
           >
             <div className={styles.descOverlayText}>
-              {character.gear.carryWeightCapacity ?? (10 + Math.floor((character.attr.migh + character.attr.endu) / 3))} = 10 + (might {character.attr.migh} + endur {character.attr.endu})/3
-            </div>
-          </div>
-        </>
-      )}
-      {birthsignOverlay && (
-        <>
-          <div className={styles.xpOverlayBackdrop} onClick={() => setBirthsignOverlay(null)} />
-          <div
-            className={styles.descOverlayPanel}
-            style={{ bottom: birthsignOverlay.top, left: birthsignOverlay.left }}
-          >
-            <div className={styles.descOverlayText}>
-              Your birth sign is permanent once chosen. It grants one charge per adventure — rare
-              events like death and revival, or regaining a lost soul, may grant a second or third
-              charge.
+              {capacity} = 10 + (might {character.attr.migh} + endur {character.attr.endu})/3.
+              Heavy above {capacity}, too heavy to move above {Math.floor(capacity * HEAVY_AT)}.
             </div>
           </div>
         </>

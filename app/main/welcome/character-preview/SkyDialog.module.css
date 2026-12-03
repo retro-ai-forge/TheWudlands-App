@@ -1,0 +1,45 @@
+/* The Sky of Souls over the whole screen (SkyDialog.tsx). */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0.75rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgb(3, 5, 12);
+  outline: none;
+  cursor: pointer;
+}
+
+/* The map itself isn't "outside". */
+.backdrop section {
+  cursor: default;
+}
+
+/* Only for the keyboard: a click outside the discs closes it. */
+.close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.close:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tests {
+  width: 100%;
+  cursor: default;
+}

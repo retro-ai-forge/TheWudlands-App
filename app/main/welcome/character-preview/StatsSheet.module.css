@@ -1,0 +1,394 @@
+/* The hero sheet's own parts (StatsTab.tsx): a game screen, so the game's colours.
+   Four text sizes on the whole sheet, nothing under 11px: 18px the deed numbers, 14px
+   capitals for every section and row name, 13px values, 11px capitals for small labels. */
+
+/* Race · age · gender's icon, under the name. */
+.who {
+  margin: -0.2rem 0 0.9rem;
+  text-align: center;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  color: #a89968;
+}
+
+.gender {
+  font-size: 1rem;
+  color: #d4c9a8;
+}
+
+.label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a89968;
+}
+
+/* The portrait with its seals laid on it and its ribbon attached below. */
+.portraitBox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.ribbon {
+  display: block;
+  width: 10rem;
+  padding: 0.15rem 0.3rem;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #0a0a0a;
+  pointer-events: none;
+}
+
+.ribbonReady {
+  background: rgba(76, 175, 80, 0.92);
+}
+
+.ribbonBusy {
+  background: rgba(212, 160, 36, 0.94);
+}
+
+/* On the road: sky blue, the colour of time. */
+.ribbonAway {
+  background: rgba(169, 196, 240, 0.94);
+}
+
+.seals {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.seal {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  line-height: 1;
+  background: rgba(10, 8, 4, 0.85);
+  border: 2px solid currentColor;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* The birth sign card's button: a square cut of the sign's picture (360 x 420, its title
+   in the top sixth) around the mark, in a thin gold frame. */
+.signFrame {
+  position: relative;
+  justify-self: center;
+  width: 3.7rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #d4a060;
+  border-radius: 3px;
+  box-shadow: 0 0 8px rgba(212, 160, 96, 0.2);
+}
+
+.signButton .signFrame img {
+  position: absolute;
+  left: -14%;
+  top: -30%;
+  width: 129%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: fill;
+}
+
+/* Deeds: six tiles, Stood/Ran and the year's weeks under them. */
+.deeds {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+/* Two rows of three: each label stays whole at 11px. */
+.deedTiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.deed {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: 0.45rem 0.1rem 0.35rem;
+  font: inherit;
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #7d7256;
+  background: #111108;
+  border: 1px solid rgba(168, 153, 104, 0.2);
+}
+
+button.deed {
+  cursor: pointer;
+}
+
+button.deed:hover,
+.deedOpen {
+  border-color: #c07a3a;
+}
+
+.deed svg {
+  width: 1.7rem;
+  height: 1.7rem;
+  fill: none;
+  stroke: #d4a060;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.deed b {
+  font-size: 1.125rem;
+  font-weight: normal;
+  color: #e8dfc0;
+}
+
+.deed span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blueprints {
+  margin-top: 0.5rem;
+}
+
+/* Stalwart, Legend, Weeks, Body and Soul, Burden: every name the same distance from the
+   next. Legend and Body and Soul are 2.6rem rows between lines; the rows without lines
+   (Stalwart, Weeks, Burden) are 1.375rem, so with the column's gaps (2 x 0.625rem) they
+   take the same room. The runs and Weeks: a name, then bar and value. Burden and Weeks share a name column as
+   wide as "BURDEN", so the backpack and the weeks start right after it. */
+.runs,
+.weeks {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(2rem, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 1.375rem;
+  padding: 0 0.1rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: #a89968;
+}
+
+/* Every bar but Body and Soul: thin and round, like the Legend's scale. */
+.pill {
+  position: relative;
+  display: block;
+  height: 0.45rem;
+  border-radius: 1rem;
+  background: #1a1a14;
+  box-shadow: inset 0 0 0 1px #000;
+}
+
+.pill i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 1rem;
+}
+
+.pill i:first-child {
+  left: 0;
+}
+
+.pill s {
+  position: absolute;
+  top: -0.15rem;
+  bottom: -0.15rem;
+  width: 1px;
+  background: #7d7256;
+}
+
+/* The last 10 runs: bronze where the hero stood, a faded ash dot where they ran,
+   hollow until run. */
+.runs {
+  width: 100%;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+
+.runs:focus-visible {
+  outline: 1px solid #c07a3a;
+  outline-offset: 2px;
+}
+
+/* The row takes the colour of how the hero stands: bronze Stalwart, ash Craven - a band
+   drawn behind it and a little taller than it, so the row keeps its height. */
+.runs {
+  position: relative;
+  isolation: isolate;
+}
+
+.runs::before {
+  content: "";
+  position: absolute;
+  inset: -0.55rem -0.15rem;
+  z-index: -1;
+  border-radius: 4px;
+  /* Fades out above and below, like a glow, instead of ending in a straight edge. */
+  -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+}
+
+.runs.stalwart::before {
+  background: linear-gradient(90deg, rgba(205, 127, 50, 0.26), rgba(205, 127, 50, 0.04));
+}
+
+.runs.craven::before {
+  background: linear-gradient(90deg, rgba(138, 132, 120, 0.26), rgba(138, 132, 120, 0.04));
+}
+
+.runs.stalwart .label {
+  color: #cd7f32;
+}
+
+/* The same grey as an ash dot. */
+.runs.craven .label {
+  color: #8a8478;
+}
+
+.runDots {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  justify-items: center;
+  grid-column: 2 / -1;
+}
+
+.runDots i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #5d5134;
+}
+
+.runDots .stood {
+  background: radial-gradient(circle at 38% 32%, #f6c48a, #cd7f32 55%, #6e3f14);
+  box-shadow: 0 0 4px rgba(205, 127, 50, 0.55);
+}
+
+.runDots .ran {
+  background: radial-gradient(circle at 38% 32%, #c9c3b6, #8a8478 55%, #3e3a33);
+  opacity: 0.7;
+}
+
+.runsTold {
+  margin: -0.2rem 0 0;
+  padding: 0 0.1rem;
+  font-size: 0.8125rem;
+  color: #a89968;
+}
+
+/* 13 moons of 4 weeks. */
+.moons {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.moons .pill {
+  overflow: hidden;
+}
+
+/* Weeks used: sky blue, the colour of time. */
+.weeksUsed {
+  background: linear-gradient(#a9c4f0, #4a6aa8);
+}
+
+/* Burden: the backpack, a gauge with marks at heavy and at too heavy, the numbers. */
+.weeks {
+  grid-template-columns: 3.9rem minmax(2rem, 1fr) auto;
+}
+
+.burden {
+  display: grid;
+  grid-template-columns: 3.9rem 2rem minmax(3rem, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  min-height: 1.375rem;
+  padding: 0 0.1rem;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.burden img {
+  width: 2rem;
+  height: 1.8rem;
+  margin: -0.22rem 0;
+  object-fit: contain;
+}
+
+.burden:focus-visible {
+  outline: 1px solid #c07a3a;
+  outline-offset: 2px;
+}
+
+/* The load: leather while light, orange when heavy, red when too heavy to move. */
+.pill .light {
+  background: linear-gradient(#c49a6c, #6e4a28);
+}
+
+.pill .encumbered {
+  background: linear-gradient(#f5a654, #9a5414);
+}
+
+.pill .crushed {
+  background: linear-gradient(#ef6a5c, #8e241b);
+}
+
+.burdenWord {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.burdenWord.light {
+  color: #c49a6c;
+}
+
+.burdenWord.encumbered {
+  color: #f5a654;
+}
+
+.burdenWord.crushed {
+  color: #e05252;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

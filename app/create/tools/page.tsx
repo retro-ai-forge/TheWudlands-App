@@ -713,7 +713,7 @@ export default function Storyteller() {
           <li><strong>Some deeds echo.</strong> A quarter of a change carries over: Fame and Infamy raise Renown, Cruelty raises Infamy, Treachery brings Shame, Corruption brings Heresy, Courage brings Fame. An echo never echoes again.</li>
           <li><strong>Focus, and no farming.</strong> A story changes at most two pairs (echoes don&apos;t count), each by at most 10 points per character over all its runs together; once those points are spent, replaying it changes nothing. Foraging only touches Wildkin, by 1 per trip, and never past 25.</li>
           <li><strong>Out of sight, out of mind.</strong> Renown fades slowly, about one point a week, unless new deeds feed it.</li>
-          <li><strong>Bands, not numbers.</strong> 10 whispered, 30 known, 60 renowned, 90 legendary, on either side of a scale.</li>
+          <li><strong>Bands, not numbers.</strong> 10 whispered, 30 known, 50 renowned, 70 storied, 90 legendary, on either side of a scale.</li>
           <li><strong>Running away is free.</strong> Retreat costs no Legend by default. A story may set a small price there, for example 1 Cowardice; it counts like any other change.</li>
         </ul>
 

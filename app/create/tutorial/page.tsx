@@ -19,8 +19,9 @@ export const metadata: Metadata = pageMetadata({
 const LEGEND_BANDS = [
   { range: "0–9", name: "none", use: "Nobody has heard of it." },
   { range: "10–29", name: "whispered", use: "Rumours. A few people wonder." },
-  { range: "30–59", name: "known", use: "People recognise it and react." },
-  { range: "60–89", name: "renowned", use: "It opens or closes doors on its own." },
+  { range: "30–49", name: "known", use: "People recognise it and react." },
+  { range: "50–69", name: "renowned", use: "It opens or closes doors on its own." },
+  { range: "70–89", name: "storied", use: "Told in tales far from where it happened." },
   { range: "90–100", name: "legendary", use: "Songs, statues, and bounties." },
 ];
 

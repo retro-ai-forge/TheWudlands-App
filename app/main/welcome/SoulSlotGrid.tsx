@@ -26,9 +26,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "../../page.module.css";
-import h from "@/app/styles/headings.module.css";
 import { useWallet } from "../WalletProvider";
-import { useSound } from "../SoundProvider";
 import { formatRemainingCompactLong, useCraftCountdown } from "./craftTimer";
 import { getPortraitCropImgStyle } from "@/app/lib/portraitCrop";
 import type { SlotCharacterPreview } from "./types";
@@ -122,7 +120,6 @@ export function SoulSlotGrid({
   characters: SlotCharacterPreview[];
 }) {
   const { account } = useWallet();
-  const { muted, toggleMuted } = useSound();
   const address = account?.address ?? null;
   // WalletProvider only confirms `account` after an awaited fetch, so
   // `address` is still null on this component's very first render even for
@@ -280,19 +277,6 @@ export function SoulSlotGrid({
         </defs>
       </svg>
 
-      <h2 className={`${h.hero} ${h.heroSmall} ${styles.soulSlotsHeading}`}>
-        Soul Slots
-        <button
-          type="button"
-          className={styles.soundToggleButton}
-          onClick={toggleMuted}
-          aria-label={muted ? "Unmute sound" : "Mute sound"}
-          title={muted ? "Unmute sound" : "Mute sound"}
-          aria-pressed={muted}
-        >
-          {muted ? "🔇" : "🔊"}
-        </button>
-      </h2>
       <div className={styles.characterGrid}>
         {slots.map((slot) => {
           const isFree = slot.kind === "free";

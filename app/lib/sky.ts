@@ -16,6 +16,8 @@ export interface Figure {
   lines: number[][];
   /** A birth sign's places for the life stars of the heroes born under it. */
   lifePlaces: Point[];
+  /** For each life place, the star of the sign its thin line goes to; never changes. */
+  lifeLinks: number[];
 }
 
 /** A hero's life star, as GET /api/auth/me/sky sends it (backend/sky.py). */
@@ -80,7 +82,7 @@ export const onDisc = (lon: number, lat: number): Point => {
   return [Math.sin(lon * RAD) * r, -Math.cos(lon * RAD) * r];
 };
 
-export const FIGURES: Figure[] = (skyData.figures as { region: string; birthsign?: string; name?: string; stars: number[][]; lines: number[][]; lifePlaces?: number[][] }[])
+export const FIGURES: Figure[] = (skyData.figures as { region: string; birthsign?: string; name?: string; stars: number[][]; lines: number[][]; lifePlaces?: number[][]; lifeLinks?: number[] }[])
   .map((f, index) => {
     const region = REGIONS.findIndex((r) => r.group === f.region);
     return {
@@ -92,6 +94,7 @@ export const FIGURES: Figure[] = (skyData.figures as { region: string; birthsign
       stars: f.stars.map(([lon, lat]) => onDisc(lon, lat)),
       lines: f.lines,
       lifePlaces: (f.lifePlaces ?? []).map(([lon, lat]) => onDisc(lon, lat)),
+      lifeLinks: f.lifeLinks ?? [],
     };
   });
 

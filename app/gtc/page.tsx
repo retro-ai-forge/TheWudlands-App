@@ -68,8 +68,11 @@ export default function GTC() {
         <h3 className={`${h.sub} ${h.muted}`}>4. Blockchain &amp; Wallet Addresses</h3>
 
         <p className={styles.body}>
-          The Wudlands currently uses Polkadot with optional Ethereum addresses for revenue distribution.
-          The platform may migrate to a different blockchain at any time. Wallet addresses are stored securely
+          The Wudlands currently pays contributors on Polkadot, to the address they submit their story with.
+          No separate Ethereum address is needed: should a payment ever be made on an Ethereum-compatible
+          network, it goes to the Ethereum address your wallet makes from the same recovery phrase (Nova Wallet,
+          Talisman and SubWallet show it beside the Polkadot one), and The Wudlands confirms that address with
+          you before the first such payment. The platform may migrate to a different blockchain at any time. Wallet addresses are stored securely
           and used only for payment purposes; they are not sold or shared with third parties. Providing an address
           does not guarantee any payment, and you may see your address reflected in smart contracts.
         </p>

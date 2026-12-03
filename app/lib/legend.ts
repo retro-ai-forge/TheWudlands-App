@@ -20,8 +20,9 @@ export const LEGEND_PAIRS: [string, string][] = [
 /** Level names by their lowest value, highest first. */
 export const LEGEND_LEVELS: { min: number; max: number; name: string }[] = [
   { min: 90, max: 100, name: "legendary" },
-  { min: 60, max: 89, name: "renowned" },
-  { min: 30, max: 59, name: "known" },
+  { min: 70, max: 89, name: "storied" },
+  { min: 50, max: 69, name: "renowned" },
+  { min: 30, max: 49, name: "known" },
   { min: 10, max: 29, name: "whispered" },
   { min: 0, max: 9, name: "none" },
 ];

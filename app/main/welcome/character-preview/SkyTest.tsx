@@ -1,16 +1,23 @@
 import { useEffect, useState, type FormEvent } from "react";
 import storyGenres from "../../../../backend/data/story-genres.json";
 import type { Sky, StoryStar } from "@/app/lib/sky";
+import type { RecentRun } from "../types";
 import styles from "./SkyTest.module.css";
 
 // Below a hero's star map, for admins only (the server checks again): let this hero
 // "live" a story, to try the map before adventures open. The same id updates the same
-// star. Only the player's own map changes - the hero doesn't die of it, nothing is won or lost (routes /me/sky/test).
+// star. Only the player's own map changes - the hero doesn't die of it, nothing is won or lost (routes /me/sky/test);
+// each Send uses one of the hero's 52 weeks and joins their last 10 runs; Clear tests takes
+// both back.
 
-const RESULTS = [["success", "Success"], ["alive", "Came back without success"], ["died", "Died there"]] as const;
+const RESULTS = [["success", "Success"], ["alive", "Came back without success"], ["ran", "Ran away"], ["died", "Died there"]] as const;
 const isTest = (story: StoryStar) => story.id.startsWith("test-");
 
-export function SkyTest({ characterId, onChange }: { characterId: string; onChange: () => void }) {
+export function SkyTest({ characterId, onChange }: {
+  characterId: string;
+  /** After a change, with the hero's weeks used and last runs as they are now. */
+  onChange: (hero: { weeksUsed?: number; recentRuns?: RecentRun[] }) => void;
+}) {
   const [admin, setAdmin] = useState(false);
   const [tests, setTests] = useState<StoryStar[]>([]);
   const [storyId, setStoryId] = useState("");
@@ -51,7 +58,10 @@ export function SkyTest({ characterId, onChange }: { characterId: string; onChan
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That didn't work");
       read(data);
-      onChange();
+      onChange({
+        weeksUsed: typeof data.weeksUsed === "number" ? data.weeksUsed : undefined,
+        recentRuns: Array.isArray(data.recentRuns) ? data.recentRuns : undefined,
+      });
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "That didn't work");
     } finally {
@@ -71,7 +81,7 @@ export function SkyTest({ characterId, onChange }: { characterId: string; onChan
         void send("POST");
       }}
     >
-      <p className={styles.heading}>Test the star map (admins only)</p>
+      <p className={styles.heading}>Test the Sky of Souls (admins only)</p>
       <label>
         Story id
         <input value={storyId} required maxLength={100} list="sky-tests" placeholder="The Salt Bell" onChange={(e) => setStoryId(e.target.value)} />
