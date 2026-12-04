@@ -677,7 +677,13 @@
 
 /* ── The Create page (strategy paper, step 5) ───────────────────────────── */
 /* The welcome under the headline: on a computer much larger; its first
-   letter is a large book initial (initialParagraph, app/lib/initialFont.ts). */
+   letter is a large book initial (initialParagraph, app/lib/initialFont.ts).
+   Balanced lines, so no width leaves one or two words alone on the last line
+   (browsers without it wrap as before). */
+.welcome {
+  text-wrap: balance;
+}
+
 @media (min-width: 900px) {
   .welcome {
     font-size: 1.45rem;
@@ -947,22 +953,33 @@
   }
 }
 
-/* ── The Create page on a wide screen (decided 2026-12-04) ──────────────────
-   Phone first, in reading order, as before. From 900px the page widens like the
-   Guide (1080px, 1280px from 1200px) and its parts lie side by side, the
-   pictures zigzag: the share picture left of the welcome (one card), the book
-   right of Go deeper, the dungeon map left of Remember and No way back, the
-   tower and the pit right of their texts. Tower above pit at every width. */
-.share {
-  margin-bottom: 1.5rem;
-  padding: 1rem 1.25rem;
+/* ── The Create page (decided 2026-12-05) ────────────────────────────────────
+   Phone first, in reading order. From 900px the page widens like the Guide
+   (1080px, 1280px from 1200px): under the motto the artists' picture in the
+   middle (from 1100px the welcome left of it, the 80% right), then two rows of
+   three cards like the Guide's - picture on top, words under it, on the noble
+   background: Go deeper, Remember, No way back, and the tower, the choice and
+   the pit, then the dungeon map. */
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--c-line);
   background: var(--bg-noble);
-  border: 1px solid var(--c-muted);
 }
 
-.share .body,
-.favour .body {
-  margin: 0;
+.card .sectionImage {
+  border-bottom: 1px solid var(--c-line);
+}
+
+.cardText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.cardText > :last-child {
+  margin-bottom: 0;
 }
 
 /* Honored or feared: the two names in the colours of their sides (the Legend's
@@ -975,22 +992,73 @@
   color: var(--c-blood-hi);
 }
 
-/* Portrait pictures (600 x 900): never wider than they are, so not blurred. */
-.pathPicture {
-  max-width: 600px;
-  margin: 1.75rem auto 2rem;
+/* Honored or feared: the tower, the choice (the book with the white lady and the
+   black wizard, "say which side you favour") and the pit. */
+.sides {
+  display: grid;
+  gap: 1.25rem;
+  margin: 2rem 0;
 }
 
-.pathPicture .sectionImage {
-  border: 1px solid var(--c-line);
+
+/* The opening card, as the Guide's first card: the artists' picture on top on a
+   phone; from 900px on the left with the 80% and the way in beside it. */
+.opening {
+  margin: 0 0 2rem;
 }
 
-/* Say which side you favour: the rule of the chapter, boxed like the 80%. */
-.favour {
-  margin: 0 0 1.25rem;
-  padding: 1rem 1.25rem;
-  background: var(--bg-noble);
-  border: 1px solid var(--c-muted);
+/* Tutorial and Creator Tools as the Guide's calls (app/guide/page.module.css
+   .cta): the word in brackets in a thin frame. Side by side from 900px; under
+   each other before, one width (17rem at most), as the Guide's. */
+.openingButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+}
+
+.bracketCta {
+  display: block;
+  width: 100%;
+  max-width: 17rem;
+  padding: 0.7rem 0.5rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-accent-hi);
+  border: 2px solid var(--c-muted);
+  border-radius: var(--r-pill);
+}
+
+.bracketCta:hover {
+  border-color: var(--c-accent);
+  color: var(--c-text);
+}
+
+.bracketCta:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+/* Go deeper, Remember and No way back: three cards. From 900px Go deeper lies
+   across the top (picture left), the other two side by side under it; from
+   1100px the three in a row. */
+.trio {
+  display: grid;
+  gap: 1.25rem;
+  margin: 2rem 0;
+}
+
+/* The dungeon map, after Honored or feared: never taller than a screen, at most
+   1000px wide, centred. */
+.dungeon {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto 1rem;
 }
 
 @media (min-width: 900px) {
@@ -998,115 +1066,116 @@
     max-width: 1080px;
   }
 
-  /* The share picture left, the welcome and the 80% right, in one frame. */
+  /* As the Guide's first words: centred, narrow enough for three lines, as tall
+     as the initial. */
+  .createWide .welcome {
+    max-width: 54rem;
+    margin: 0.5rem auto 2.25rem;
+  }
+
+  .cardText {
+    padding: 1.25rem 1.4rem 1.4rem;
+  }
+
+  /* The picture left, the words right, one frame - as the Guide's first card. */
   .opening {
     display: grid;
     grid-template-columns: 2fr 3fr;
     align-items: center;
     margin: 0 0 3rem;
-    border: 1px solid var(--c-line);
-    background: var(--bg-noble);
   }
 
-  .opening .openingPicture {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    align-self: stretch;
-    display: flex;
-    align-items: center;
-    margin: 0;
+  .opening .sectionImage {
+    border-bottom: 0;
     border-right: 1px solid var(--c-line);
   }
 
-  .opening .welcome {
+  .openingText {
+    padding: 1.5rem 2rem;
+  }
+
+  .openingButtons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .openingButtons .bracketCta {
+    display: inline-block;
+    width: auto;
+    max-width: none;
+    padding: 0.7rem 1.4rem;
+  }
+
+  .openingText .body {
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+
+  /* The tower beside the pit, the choice across under them (picture left). */
+  .sides {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2.5rem 0 3rem;
+  }
+
+  .sideHonored {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .sideFeared {
     grid-column: 2;
     grid-row: 1;
-    align-self: end;
-    margin: 0;
-    padding: 2rem 2.5rem 1.25rem;
-    font-size: 1.25rem;
   }
 
-  .opening .share {
-    grid-column: 2;
+  .sideChoice {
+    grid-column: 1 / -1;
     grid-row: 2;
-    align-self: start;
-    margin: 0 2.5rem 2rem;
-    padding: 1.25rem 0 0;
-    border: 0;
-    border-top: 1px solid var(--c-line);
-    background: none;
-  }
-
-  /* Go deeper: words left, the book right. */
-  .topic {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
-    margin: 3rem 0;
   }
 
-  .topic .topicPicture {
-    margin: 0;
+  .sideChoice .sectionImage {
+    height: 100%;
+    object-fit: cover;
+    border-bottom: 0;
+    border-right: 1px solid var(--c-line);
   }
 
-  .topicText .ctaRow {
-    margin-bottom: 0;
+  /* Running text over the whole width keeps to a reading width. */
+  .reading {
+    max-width: 46rem;
   }
 
-  /* The dungeon map left, Remember above No way back right of it. */
-  .remember {
-    display: grid;
-    grid-template-columns: 3fr 2fr;
-    column-gap: 3rem;
-    margin: 3rem 0;
+  .trio {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2.5rem 0 3rem;
   }
 
-  .rememberMap {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    align-self: center;
-  }
-
-  .rememberText {
-    grid-column: 2;
+  .trioDeeper {
+    grid-column: 1 / -1;
     grid-row: 1;
-    align-self: end;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 
-  .rememberMore {
+  .trioDeeper .sectionImage {
+    height: 100%;
+    object-fit: cover;
+    border-bottom: 0;
+    border-right: 1px solid var(--c-line);
+  }
+
+  .trioRemember {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .trioBack {
     grid-column: 2;
     grid-row: 2;
-    align-self: start;
-  }
-
-  /* Each text beside its picture, starting where it starts (the chapter's
-     headline level with the top of the tower); the tower and the pit touch,
-     ground to ground. */
-  .paths {
-    display: grid;
-    grid-template-columns: 3fr 2fr;
-    column-gap: 3rem;
-    align-items: start;
-    margin: 3rem 0;
-  }
-
-  .paths .pathText:nth-child(3) {
-    padding-top: 2rem;
-  }
-
-  .paths .pathPicture {
-    max-width: none;
-    margin: 0;
-  }
-
-  .paths .pathPicture:last-child .sectionImage {
-    border-top: 0;
-  }
-
-  .pathText > :last-child {
-    margin-bottom: 0;
   }
 
   .closingHelp {
@@ -1116,6 +1185,59 @@
 }
 
 @media (min-width: 1100px) {
+  .trio {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .trioDeeper {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+  }
+
+  .trioDeeper .sectionImage {
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .trioRemember {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .trioBack {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* Three in a row, the choice in the middle, its picture square like the tower
+     and the pit (cropped at the sides, the lady and the wizard kept). */
+  .sides {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .sideHonored {
+    grid-column: 1;
+  }
+
+  .sideChoice {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+  }
+
+  .sideChoice .sectionImage {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-right: 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .sideFeared {
+    grid-column: 3;
+  }
+
   .createWide .worldCards {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -1126,7 +1248,12 @@
     max-width: 1280px;
   }
 
-  .opening .welcome {
-    font-size: 1.45rem;
+  .openingText {
+    padding: 2rem 3.5rem;
+  }
+
+  .openingText .body {
+    font-size: 1.2rem;
+    line-height: 1.75;
   }
 }

@@ -13,8 +13,8 @@ import { initialParagraph } from "@/app/lib/initialFont";
 
 // Create (strategy paper, step 5): a welcome for new authors, the 80% share, then
 // the way into the tutorial and the tools. The long world texts live in /create/world.
-// Phone first, in reading order; from 900px the page widens like the Guide and the
-// parts lie side by side (page.module.css "The Create page on a wide screen").
+// Phone first, in reading order; from 900px the page widens like the Guide and its
+// cards stand two side by side (page.module.css "The Create page as cards").
 // The line under the headline, one after another (RotatingLine); the first is
 // the one search engines and readers without JavaScript see.
 const TAGLINES = [
@@ -52,145 +52,170 @@ export default function Create() {
 
         <RotatingLine lines={TAGLINES} className={styles.lead} />
 
-        {/* On a wide screen one card: the share picture left, the welcome and the
-            80% right. */}
-        <div className={styles.opening}>
-          <p className={`${styles.body} ${styles.welcome} ${initialParagraph}`}>
-            Welcome, storyteller. You build the world, its dangers and its choices; real players
-            step inside with their own characters.
-          </p>
+        {/* As the Guide opens: the first words alone, centred, then one card - the
+            artists' picture left from 900px, the 80% and the way in right of it. */}
+        <p className={`${styles.body} ${styles.welcome} ${initialParagraph}`}>
+          Welcome, storyteller. You build the world; real players walk in with their own heroes. Some will love you,
+          some will curse you, and all will remember.
+        </p>
 
-          <div className={`${styles.imageFrame} ${styles.openingPicture}`}>
-            <Image
-              src="/images/create/share-writers-80percent.jpg"
-              width={800}
-              height={800}
-              sizes="(max-width: 899px) 100vw, 520px"
-              priority
-              alt="Revenue share: 80% goes to writers and creators, 20% covers admin and platform costs."
-              className={styles.sectionImage}
-            />
-          </div>
-
-          <div className={styles.share}>
+        <div className={`${styles.card} ${styles.opening}`}>
+          <Image
+            src="/images/create/share-writers-80percent.jpg"
+            width={800}
+            height={800}
+            sizes="(max-width: 899px) 100vw, 520px"
+            priority
+            alt="Call for artists and writers: 80% goes to writers and creators, 20% covers admin and platform costs."
+            className={styles.sectionImage}
+          />
+          <div className={`${styles.cardText} ${styles.openingText}`}>
+            <h2 className={`${h.section} ${h.opening}`}>80% is yours</h2>
             <p className={styles.body}>
-              <strong>80% is yours.</strong> Every time a wanderer pays to enter your story, 80% goes to your wallet while
-              you write the next one. The other 20% keeps the Wudlands running.
+              Every time a wanderer pays to enter your story, 80% goes to your wallet while you write the next one.
+              The other 20% keeps the Wudlands running.
             </p>
-          </div>
-        </div>
-
-        <div className={styles.topic}>
-          <div className={styles.topicText}>
-            <h2 className={h.section}>Go deeper</h2>
-            <p className={styles.body}>
-              No programming needed, only a computer: the tutorial takes you from the starter story to your first test run
-              in about ten minutes.
-            </p>
-            <div className={styles.ctaRow}>
-              <PcOnlyLink href="/create/tutorial" what="tutorial" className={styles.editorCta}>
-                Tutorial
+            {/* The way in, on the first screen: the tutorial and the tools. */}
+            <div className={styles.openingButtons}>
+              <PcOnlyLink href="/create/tutorial" what="tutorial" className={styles.bracketCta}>
+                [ Tutorial ]
               </PcOnlyLink>
-              <Link href="/create/tools" className={styles.editorCta}>
-                Creator Tools
+              <Link href="/create/tools" className={styles.bracketCta}>
+                [ Creator Tools ]
               </Link>
             </div>
           </div>
+        </div>
 
-          <div className={`${styles.imageFrame} ${styles.topicPicture}`}>
+        {/* Three cards: Go deeper, Remember, No way back - in a row from 1100px. */}
+        <div className={styles.trio}>
+          <div className={`${styles.card} ${styles.trioDeeper}`}>
+            <Image
+              src="/images/create/tavern.jpg"
+              width={1000}
+              height={667}
+              sizes="(max-width: 899px) 100vw, (max-width: 1099px) 520px, 420px"
+              alt="A herald with a trumpet and a scroll calls out in a crowded tavern, where an elf, a red-haired dwarf, a bard, a wizard and other adventurers sit over a map, cards and tankards."
+              className={styles.sectionImage}
+            />
+            <div className={styles.cardText}>
+              <h2 className={h.section}>Go deeper</h2>
+              <p className={styles.body}>
+                No programming needed, only a computer: the tutorial takes you from the starter story to your first test
+                run in about ten minutes.
+              </p>
+            </div>
+          </div>
+
+          <div className={`${styles.card} ${styles.trioRemember}`}>
+            <Image
+              src="/images/create/wikings.jpg"
+              width={1000}
+              height={667}
+              sizes="(max-width: 899px) 100vw, (max-width: 1099px) 520px, 420px"
+              alt="Three Vikings in horned helmets haul firewood across the snow at sunset, a sled of barrels drawn by dogs behind them."
+              className={styles.sectionImage}
+            />
+            <div className={styles.cardText}>
+              <h2 className={h.section}>Remember</h2>
+              <p className={styles.body}>
+                The battered paperback gamebooks, read with one finger between the pages, just in case? One page opened
+                the door, another made you run. Or the nights you led friends through a dungeon of your own making? Here
+                every choice you write becomes a fork in the road.
+              </p>
+            </div>
+          </div>
+
+          <div className={`${styles.card} ${styles.trioBack}`}>
+            <Image
+              src="/images/create/ship.jpg"
+              width={1000}
+              height={667}
+              sizes="(max-width: 899px) 100vw, (max-width: 1099px) 520px, 420px"
+              alt="A black-sailed ship fights a storm toward a rocky coast, where a watchtower stands above a path up the cliff."
+              className={styles.sectionImage}
+            />
+            <div className={styles.cardText}>
+              <h2 className={h.section}>No way back</h2>
+              <p className={styles.body}>
+                No finger between the pages this time. Decisions are fatal, and it is futile to hope you will always make
+                the right one. Every ending stays with the characters who reach it, along with the name they make for
+                themselves. A kindness, a betrayal, sometimes death itself follows them into the next story.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="honored-or-feared" className={h.section}>Honored or feared</h2>
+        <p className={`${styles.body} ${styles.reading}`}>
+          Every choice that moves a hero&apos;s{" "}
+          <Link href="/create/tools?section=storyimpact" className={styles.inlineLink}>Legend</Link> is a valid choice,
+          in either direction. Mercy or cruelty, loyalty or treachery: each forms the character who makes it. Never write
+          the dark road as the wrong answer.
+        </p>
+
+        {/* The tower, the choice and the pit: three cards in a row from 1100px (the
+            book cropped square like the other two); 900-1099px the tower beside the pit,
+            the choice across under them. */}
+        <div className={styles.sides}>
+          <div className={`${styles.card} ${styles.sideHonored}`}>
+            <Image
+              src="/images/create/honored-lvl.jpg"
+              width={1024}
+              height={1024}
+              sizes="(max-width: 899px) 100vw, (max-width: 1099px) 520px, 420px"
+              alt="A tower of nine floors grown round an oak, rising into the sunset: Kindness, Favour, Courage, Mercy, Loyalty, Honor, Faith, Renown, and a crown of light at the top, Legend."
+              className={styles.sectionImage}
+            />
+            <div className={styles.cardText}>
+              <p className={styles.body}>
+                <strong className={styles.honored}>Honored.</strong> Fame, renown, faith, honor, loyalty, mercy, courage,
+                favour, purity and wildkin: the bright side of every pair. Kept oaths and spared foes raise them, and the
+                world answers with trust, open doors and allies.
+              </p>
+            </div>
+          </div>
+
+          <div className={`${styles.card} ${styles.sideChoice}`}>
             <Image
               src="/images/create/createstory.jpg"
               width={1000}
               height={667}
-              sizes="(max-width: 899px) 100vw, 640px"
-              alt="A magic book with a glowing red cover, open to a page with a quill pen poised above it. The text reads: 'Create your own story in the Wudlands.'"
+              sizes="(max-width: 899px) 100vw, (max-width: 1099px) 520px, 420px"
+              alt="The choice: a white lady of light and a black wizard of shadow above an open book of glowing roads, heroes walking the paths between castles, ruins, standing stones and a goblin cave."
               className={styles.sectionImage}
             />
-          </div>
-        </div>
-
-        {/* On a wide screen the dungeon map on the left, both texts beside it. */}
-        <div className={styles.remember}>
-          <div className={styles.rememberText}>
-            <h2 className={h.section}>Remember</h2>
-            <p className={styles.body}>
-              The battered paperback gamebooks, read with one finger between the pages, just in case? One page opened the
-              door, another made you run. Or the nights you led friends through a dungeon of your own making? Here every
-              choice you write becomes a fork in the road.
-            </p>
-          </div>
-
-          <div className={styles.rememberMap}>
-            <DungeonMap />
-          </div>
-
-          <div className={styles.rememberMore}>
-            <h2 className={h.section}>No way back</h2>
-            <p className={styles.body}>
-              No finger between the pages this time. Decisions are fatal, and it is futile to hope you will always make the
-              right one. Every ending stays with the characters who reach it, along with the name they make for themselves.
-              A kindness, a betrayal, sometimes death itself follows them into the next story.
-            </p>
-          </div>
-        </div>
-
-        {/* Honored above feared at every width: the tower above, the pit below, each
-            text before its picture on a phone and beside it on a wide screen. The
-            pictures' floors and circles aren't game values (decided 2026-12-04). */}
-        <div className={styles.paths}>
-          <div className={styles.pathText}>
-            <h2 id="honored-or-feared" className={h.section}>Honored or feared</h2>
-            <p className={styles.body}>
-              Every choice that moves a hero&apos;s Legend is a valid choice, in either direction. Mercy or cruelty,
-              loyalty or treachery: each forms the character who makes it. Never write the dark road as the wrong answer.
-            </p>
-            <p className={styles.body}>
-              <strong className={styles.honored}>Honored.</strong> Fame, honor, loyalty, mercy, courage and the other bright
-              values. Kept oaths and spared foes raise them, and the world answers with trust, open doors and allies.
-            </p>
-          </div>
-
-          <div className={styles.pathPicture}>
-            <Image
-              src="/images/create/honored-lvl.jpg"
-              width={600}
-              height={900}
-              sizes="(max-width: 649px) 100vw, (max-width: 899px) 600px, 500px"
-              alt="A tower of nine floors grown round an oak, rising into the sunset: Kindness, Generosity, Courage, Mercy, Justice, Wisdom, Unity, Renown, and a crown of light at the top, Legend."
-              className={styles.sectionImage}
-            />
-          </div>
-
-          <div className={styles.pathText}>
-            <p className={styles.body}>
-              <strong className={styles.feared}>Feared.</strong> Infamy, cruelty, treachery, heresy, corruption and the other
-              dark values. Broken oaths and blood on the hands raise them. Doors close, but the desperate come looking, and
-              dark rites open.
-            </p>
-            <div className={styles.favour}>
+            <div className={styles.cardText}>
               <p className={styles.body}>
-                <strong>Say which side you favour.</strong> If your story rewards the honored or the feared, say so plainly in
-                its description, the teaser players read in the Library, so nobody walks in blind. A story open to both
+                <strong>Say which side you favour.</strong> If your story rewards the honored or the feared, say so plainly
+                in its description, the teaser players read in the Library, so nobody walks in blind. A story open to both
                 needs no word.
               </p>
             </div>
-            <p className={styles.note}>
-              The tower&apos;s floors and the pit&apos;s circles are pictures, not values a story can set. The game counts ten
-              Legend pairs, each in five levels from whispered to legendary:{" "}
-              <Link href="/create/tools?section=storyimpact" className={styles.inlineLink}>Your Legend</Link>.
-            </p>
           </div>
 
-          <div className={styles.pathPicture}>
+          <div className={`${styles.card} ${styles.sideFeared}`}>
             <Image
               src="/images/create/feared-lvl.jpg"
-              width={600}
-              height={900}
-              sizes="(max-width: 649px) 100vw, (max-width: 899px) 600px, 500px"
-              alt="A pit of nine circles dug beneath a moonlit wood: Limbo, Lust, Gluttony, Greed, Wrath, Heresy, Violence, Fraud, and frozen at the bottom, Treachery."
+              width={1024}
+              height={1024}
+              sizes="(max-width: 899px) 100vw, (max-width: 1099px) 520px, 420px"
+              alt="A pit of nine circles dug beneath a moonlit wood: Despoiler, Corruption, Disgrace, Cowardice, Shame, Heresy, Cruelty, Infamy, and frozen at the bottom, Treachery."
               className={styles.sectionImage}
             />
+            <div className={styles.cardText}>
+              <p className={styles.body}>
+                <strong className={styles.feared}>Feared.</strong> Infamy, obscurity, heresy, shame, treachery, cruelty,
+                cowardice, disgrace, corruption and despoiler: the dark side of every pair. Betrayals and blood raise them.
+                Doors close, but the desperate come looking, and dark rites open.
+              </p>
+            </div>
           </div>
+        </div>
+
+        {/* The dungeon map after the choice: the roads a story may take. */}
+        <div className={styles.dungeon}>
+          <DungeonMap />
         </div>
 
         <h2 className={h.section}>The world behind your stories</h2>
