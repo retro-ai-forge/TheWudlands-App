@@ -946,3 +946,187 @@
     text-align: center;
   }
 }
+
+/* ── The Create page on a wide screen (decided 2026-12-04) ──────────────────
+   Phone first, in reading order, as before. From 900px the page widens like the
+   Guide (1080px, 1280px from 1200px) and its parts lie side by side, the
+   pictures zigzag: the share picture left of the welcome (one card), the book
+   right of Go deeper, the dungeon map left of Remember and No way back, the
+   tower and the pit right of their texts. Tower above pit at every width. */
+.share {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-noble);
+  border: 1px solid var(--c-muted);
+}
+
+.share .body,
+.favour .body {
+  margin: 0;
+}
+
+/* Honored or feared: the two names in the colours of their sides (the Legend's
+   bright gold and the blood red). */
+.honored {
+  color: var(--c-gold);
+}
+
+.feared {
+  color: var(--c-blood-hi);
+}
+
+/* Portrait pictures (600 x 900): never wider than they are, so not blurred. */
+.pathPicture {
+  max-width: 600px;
+  margin: 1.75rem auto 2rem;
+}
+
+.pathPicture .sectionImage {
+  border: 1px solid var(--c-line);
+}
+
+/* Say which side you favour: the rule of the chapter, boxed like the 80%. */
+.favour {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-noble);
+  border: 1px solid var(--c-muted);
+}
+
+@media (min-width: 900px) {
+  .createWide {
+    max-width: 1080px;
+  }
+
+  /* The share picture left, the welcome and the 80% right, in one frame. */
+  .opening {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    margin: 0 0 3rem;
+    border: 1px solid var(--c-line);
+    background: var(--bg-noble);
+  }
+
+  .opening .openingPicture {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    border-right: 1px solid var(--c-line);
+  }
+
+  .opening .welcome {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin: 0;
+    padding: 2rem 2.5rem 1.25rem;
+    font-size: 1.25rem;
+  }
+
+  .opening .share {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin: 0 2.5rem 2rem;
+    padding: 1.25rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--c-line);
+    background: none;
+  }
+
+  /* Go deeper: words left, the book right. */
+  .topic {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    margin: 3rem 0;
+  }
+
+  .topic .topicPicture {
+    margin: 0;
+  }
+
+  .topicText .ctaRow {
+    margin-bottom: 0;
+  }
+
+  /* The dungeon map left, Remember above No way back right of it. */
+  .remember {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    column-gap: 3rem;
+    margin: 3rem 0;
+  }
+
+  .rememberMap {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .rememberText {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .rememberMore {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  /* Each text beside its picture, starting where it starts (the chapter's
+     headline level with the top of the tower); the tower and the pit touch,
+     ground to ground. */
+  .paths {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    column-gap: 3rem;
+    align-items: start;
+    margin: 3rem 0;
+  }
+
+  .paths .pathText:nth-child(3) {
+    padding-top: 2rem;
+  }
+
+  .paths .pathPicture {
+    max-width: none;
+    margin: 0;
+  }
+
+  .paths .pathPicture:last-child .sectionImage {
+    border-top: 0;
+  }
+
+  .pathText > :last-child {
+    margin-bottom: 0;
+  }
+
+  .closingHelp {
+    max-width: 54rem;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 1100px) {
+  .createWide .worldCards {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .createWide {
+    max-width: 1280px;
+  }
+
+  .opening .welcome {
+    font-size: 1.45rem;
+  }
+}

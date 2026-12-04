@@ -10,7 +10,8 @@ import styles from "./LegendCircles.module.css";
 // toward its level. Tapping a row tells its level and number. Except for fame/infamy a
 // pair is one scale, so it shows one side; fame and infamy have a row each.
 // Folded - always, when the page opens - only a scale from dark to bright with a word: all
-// bright points (the first name of every pair, renown too) against all dark ones.
+// bright points (the first name of every pair, renown too) against all dark ones, read as
+// how the world sees the hero (Unknown, Honored, Trusted, Grey, Shunned, Feared; leanWord).
 
 const STEPS = [10, 30, 50, 70, 90];
 const RADIUS = 4.4;
@@ -92,7 +93,8 @@ function rays(x: number, y: number, outer: number, inner: number) {
   }).join("");
 }
 
-/** Where the hero leans, -1 dark to 1 bright, and how much there is to lean with. */
+/** Where the hero leans, -1 dark to 1 bright, how much there is to lean with, and the
+ *  lead of the stronger side in points. */
 function leaning(legend: Record<string, number> | undefined) {
   let bright = 0;
   let dark = 0;
@@ -101,24 +103,30 @@ function leaning(legend: Record<string, number> | undefined) {
     dark += legend?.[b] ?? 0;
   }
   const total = bright + dark;
-  return { lean: total ? (bright - dark) / total : 0, total };
+  return { lean: total ? (bright - dark) / total : 0, total, lead: Math.abs(bright - dark) };
 }
 
-function leanWord(lean: number, total: number) {
+/** The end words need a clear lead: a whispered level's worth (decided 2026-12-04). */
+const CLEAR_LEAD = 10;
+
+/** How the world sees the hero, in the words of the Create page's "Honored or feared"
+ *  (decided 2026-12-04): Honored, Trusted, Grey, Shunned, Feared - one kind deed makes a
+ *  hero trusted, not yet honored. */
+function leanWord(lean: number, total: number, lead: number) {
   if (total < 1) return "Unknown";
-  if (lean >= 0.6) return "Righteous";
-  if (lean >= 0.2) return "Good";
+  if (lean >= 0.6) return lead >= CLEAR_LEAD ? "Honored" : "Trusted";
+  if (lean >= 0.2) return "Trusted";
   if (lean > -0.2) return "Grey";
-  if (lean > -0.6) return "Dark";
-  return "Wicked";
+  if (lean > -0.6) return "Shunned";
+  return lead >= CLEAR_LEAD ? "Feared" : "Shunned";
 }
 
 export function LegendCircles({ legend }: { legend: Record<string, number> | undefined }) {
   const [open, setOpen] = useState(false);
   const [told, setTold] = useState<string | null>(null);
   const bodyId = useId();
-  const { lean, total } = leaning(legend);
-  const word = leanWord(lean, total);
+  const { lean, total, lead } = leaning(legend);
+  const word = leanWord(lean, total, lead);
 
   return (
     <div className={styles.legend}>
