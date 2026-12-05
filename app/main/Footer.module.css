@@ -70,6 +70,12 @@
   color: var(--c-text-3);
 }
 
+/* The last line, under the copyright: the motto (formerly above the Play
+   page's last button). */
+.motto {
+  margin-top: 0.4rem;
+}
+
 /* Amber on the website; the game keeps the colour above. */
 :global(:root:not([data-view="game"])) .link {
   color: var(--c-text-2);

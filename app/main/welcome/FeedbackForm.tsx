@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import styles from "./FeedbackForm.module.css";
-import h from "@/app/styles/headings.module.css";
+import fold from "@/app/styles/fold.module.css";
 
 export function FeedbackForm() {
   const [feedback, setFeedback] = useState("");
@@ -49,40 +49,47 @@ export function FeedbackForm() {
     }
   }
 
+  // Folded at first, as the website's fold-outs (app/styles/fold.module.css):
+  // crimson, as it sits at the bottom of the screen, where the page's gradient
+  // has turned red.
   return (
     <div className={styles.feedbackContainer}>
-      <div className={styles.feedbackSection}>
-        <h2 className={h.sub}>Player Feedback &amp; Reviews</h2>
-        <p className={styles.rewardInfo}>
-          <span className={styles.highlight}>Constructive feedback will be rewarded in-game.</span>
-          {" "}Help shape The Wudlands by sharing your thoughts, suggestions, and reviews.
-        </p>
-
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <textarea
-            className={styles.textarea}
-            placeholder="Share your feedback, suggestions, bug reports, or reviews here..."
-            value={feedback}
-            onChange={(e) => setFeedback(e.target.value)}
-            rows={10}
-            disabled={status === "sending"}
-          />
-
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={status === "sending" || !feedback.trim()}
-          >
-            {status === "sending" ? "Sending..." : "Send Feedback"}
-          </button>
-        </form>
-
-        {message && (
-          <p className={`${styles.statusMessage} ${styles[status]}`}>
-            {message}
+      <details className={`${fold.fold} ${fold.crimson} ${styles.feedbackSection}`}>
+        <summary className={fold.summary}>
+          <h2>Player Feedback &amp; Reviews</h2>
+        </summary>
+        <div className={`${fold.body} ${styles.feedbackBody}`}>
+          <p className={styles.rewardInfo}>
+            <span className={styles.highlight}>Constructive feedback will be rewarded in-game.</span>
+            {" "}Help shape The Wudlands by sharing your thoughts, suggestions, and reviews.
           </p>
-        )}
-      </div>
+
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <textarea
+              className={styles.textarea}
+              placeholder="Share your feedback, suggestions, bug reports, or reviews here..."
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+              rows={10}
+              disabled={status === "sending"}
+            />
+
+            <button
+              type="submit"
+              className={styles.submitButton}
+              disabled={status === "sending" || !feedback.trim()}
+            >
+              {status === "sending" ? "Sending..." : "Send Feedback"}
+            </button>
+          </form>
+
+          {message && (
+            <p className={`${styles.statusMessage} ${styles[status]}`}>
+              {message}
+            </p>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

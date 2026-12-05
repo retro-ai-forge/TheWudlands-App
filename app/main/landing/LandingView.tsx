@@ -44,7 +44,7 @@ export function LandingView({ status, joining, onEnter, onError, onPending, onPe
 
   const cta = (
     <div className={styles.ctaGroup}>
-      <p className={styles.status}>{status}</p>
+      {status && <p className={styles.status}>{status}</p>}
       <EnterWudlandsButton
         onEnter={onEnter}
         onError={onError}
@@ -53,7 +53,7 @@ export function LandingView({ status, joining, onEnter, onError, onPending, onPe
         disabled={joining}
       />
       <p className={styles.freeLine}>
-        Free to play. No wallet needed to start.{" "}
+        Free to play ·{" "}
         <button type="button" className={styles.keyLink} onClick={() => openKeyPopup("enter")}>
           I have a key
         </button>
@@ -69,7 +69,8 @@ export function LandingView({ status, joining, onEnter, onError, onPending, onPe
         <div className={styles.heroCta}>
           <h1 className={h.visuallyHidden}>The Wudlands: Old-School Fantasy RPG</h1>
           {cta}
-          <span className={styles.scrollHint}><span className={styles.scrollTriangle}>▾</span> many authors, one world</span>
+          {/* Not the heading just below ("Many authors, one world") again. */}
+          <span className={styles.scrollHint}><span className={styles.scrollTriangle}>▾</span> read on, wanderer</span>
         </div>
       </section>
 
@@ -124,9 +125,6 @@ export function LandingView({ status, joining, onEnter, onError, onPending, onPe
       {/* 5 — FINAL CTA */}
       <section className={styles.finalCta}>
         <h2 className={h.section}>Step into the Wudlands</h2>
-        <p className={styles.ledgerLine}>
-          Open source and written in the eternal ledger. The Wudlands is built to outlast us all.
-        </p>
         {cta}
       </section>
     </div>

@@ -167,10 +167,12 @@
 }
 
 /* Verified / signed-in view: plain black, no banner image */
+/* Transparent: the gradient behind it lies on .pageContent, over the page's
+   whole width (globals.css, data-view="game"). */
 .welcomeScreen {
   position: relative;
   z-index: 0;
-  background: var(--c-bg);
+  background: transparent;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -1142,12 +1144,10 @@
   text-align: left;
 }
 
-/* A white frame keeps the code scannable on the dark page (dark on light). */
+/* The code on its own amber, no frame - as on Create's help card, where it
+   scans from the screen too. */
 .phoneQr {
   display: block;
-  padding: 6px;
-  background: #ffffff;
-  border-radius: var(--r-box);
 }
 
 .phoneText {
@@ -1157,15 +1157,6 @@
   color: var(--c-text);
 }
 
-/* The last line above the last button. */
-.ledgerLine {
-  max-width: 32rem;
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--c-text-2);
-  text-wrap: balance;
-}
 
 
 

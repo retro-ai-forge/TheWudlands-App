@@ -202,6 +202,14 @@ html {
   }
 }
 
+/* After login the soul slots and the star map (the game view, app/main/welcome)
+   take the website's gradient too, good above and evil below, over the page's
+   whole width (the slots are a 900px column, .welcomeScreen, transparent); its
+   middle is the game's own dark (--c-bg under data-view="game"). */
+:root[data-view="game"] .pageContent {
+  background: var(--bg-sides);
+}
+
 
 body {
   background: var(--c-bg);

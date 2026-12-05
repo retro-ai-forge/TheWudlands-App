@@ -5,17 +5,16 @@
   width: 100%;
 }
 
+/* A fold-out (app/styles/fold.module.css gives the box, the title row and
+   the line under it); here only its width. */
 .feedbackSection {
   width: 100%;
   max-width: 600px;
-  background: linear-gradient(to bottom, #141210 0%, #0a0a0a 50%, #070605 100%);
-  border: 2px solid #7a6a3a;
-  border-radius: 4px;
-  padding: 2rem;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 4px 8px rgba(0, 0, 0, 0.8),
-    0 8px 16px rgba(0, 0, 0, 0.6);
+  margin: 0;
+}
+
+.feedbackBody {
+  padding-bottom: 1.25rem;
 }
 
 .rewardInfo {
@@ -128,10 +127,6 @@
 @media (max-width: 600px) {
   .feedbackContainer {
     padding: 1.25rem 0;
-  }
-
-  .feedbackSection {
-    padding: 1rem 0.85rem;
   }
 
   /* From 16px on an iPhone doesn't zoom in on the field. */

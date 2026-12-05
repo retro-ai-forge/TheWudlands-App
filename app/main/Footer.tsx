@@ -52,6 +52,7 @@ export default function Footer() {
         </div>
       </nav>
       <p className={styles.copy}>&copy; {new Date().getFullYear()} The Wudlands</p>
+      <p className={`${styles.copy} ${styles.motto}`}>Open source, built to outlast us all.</p>
     </footer>
   );
 }

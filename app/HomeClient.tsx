@@ -20,7 +20,9 @@ function pickRandomFlavorLine() {
 // the metadata and structured data, which a client component can't export.
 export default function HomeClient() {
   const [view, setView] = useState<View>("join");
-  const [status, setStatus] = useState("Ready.");
+  // Empty until there is something to say (logged out, an error): the Play
+  // page shows no line above its button then.
+  const [status, setStatus] = useState("");
   const [entering, setEntering] = useState(false);
   const [flavorLine, setFlavorLine] = useState("");
   const { verified, account } = useWallet();

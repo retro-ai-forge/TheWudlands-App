@@ -1034,9 +1034,11 @@
 }
 
 /* Tutorial and Creator Tools as the Guide's calls (app/guide/page.module.css
-   .cta): the word in brackets in a thin frame. Side by side from 560px (in the
-   single column too); under each other on a narrow phone, one width (17rem at
-   most), as the Guide's. */
+   .cta): the word in brackets in a thin frame. Side by side from 560px, in the
+   single column and beside the picture alike (900-1023px the picture takes a
+   third of the card so the two still fit; the wider padding from 1024px);
+   under each other on a narrow phone, one width (17rem at most), as the
+   Guide's. */
 .openingButtons {
   display: flex;
   flex-direction: column;
@@ -1148,10 +1150,6 @@
     padding: 1.5rem 2rem;
   }
 
-  .openingButtons .bracketCta {
-    padding: 0.7rem 1.4rem;
-  }
-
   .openingText .body {
     font-size: 1.1rem;
     line-height: 1.7;
@@ -1226,6 +1224,21 @@
   .closingHelp {
     max-width: 54rem;
     margin: 0 auto;
+  }
+}
+
+/* Beside the picture the words column is narrow until about 1000px: a slimmer
+   picture keeps Tutorial and Creator Tools side by side (with room for a
+   desktop scrollbar), and only then the buttons' wider padding. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .opening {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .openingButtons .bracketCta {
+    padding: 0.7rem 1.4rem;
   }
 }
 
