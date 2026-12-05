@@ -1,0 +1,68 @@
+/* A gem's glints (the front page's gate plaque, the World page's contents):
+   now and then the stone catches the light - a pale star-glint, and more
+   rarely a blood-red heartbeat. GemGlints (app/main/GemGlints.tsx) puts both
+   in a box centred on the stone - not in the rotated stone itself, or the star
+   would turn with it. Each gem sets its own cycle, so they never fall into
+   step: --pale-every / --pale-at and --blood-every / --blood-at; --glint-size
+   is the star's reach (96px, the bloom about three quarters of it). Only
+   opacity and transform move, so phones keep up. */
+.glint {
+  --size: var(--glint-size, 96px);
+  position: absolute;
+  left: calc(50% - var(--size) / 2);
+  top: calc(50% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  opacity: 0;
+  pointer-events: none;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-out;
+  will-change: transform, opacity;
+}
+
+/* Pale: a four-point star with a hot core, turning as it flashes. --c is the
+   glow, --h the core. */
+.pale {
+  --c: var(--c-ok-rgb);
+  --h: var(--c-ok-hi-rgb);
+  background:
+    radial-gradient(circle, rgba(var(--h), 1) 0, rgba(var(--c), 0.7) 6%, rgba(var(--c), 0.12) 22%, transparent 40%),
+    linear-gradient(90deg, transparent 0, rgba(var(--c), 0.9) 50%, transparent 100%) center / 100% 2px no-repeat,
+    linear-gradient(0deg, transparent 0, rgba(var(--c), 0.9) 50%, transparent 100%) center / 2px 70% no-repeat;
+  animation-name: glintPale;
+  animation-duration: var(--pale-every, 10s);
+  animation-delay: var(--pale-at, 0s);
+}
+
+/* Blood: no star, a round bloom that beats twice, the second beat stronger -
+   felt rather than flashed. */
+.blood {
+  --c: var(--c-blood-rgb);
+  --h: var(--c-blood-hi-rgb);
+  --size: calc(var(--glint-size, 96px) * 70 / 96);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--h), 0.95) 0, rgba(var(--c), 0.7) 14%, rgba(var(--c), 0.18) 42%, transparent 66%);
+  animation-name: heartbeat;
+  animation-duration: var(--blood-every, 26s);
+  animation-delay: var(--blood-at, 0s);
+}
+
+@keyframes glintPale {
+  0% { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+  3.6% { opacity: 1; transform: scale(1) rotate(0deg); }
+  9% { opacity: 0; transform: scale(0.5) rotate(20deg); }
+  100% { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+}
+
+@keyframes heartbeat {
+  0% { opacity: 0; transform: scale(0.4); }
+  1.6% { opacity: 0.75; transform: scale(0.85); }
+  3.2% { opacity: 0.15; transform: scale(0.7); }
+  4.8% { opacity: 1; transform: scale(1.1); }
+  10% { opacity: 0; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glint { animation: none; }
+}

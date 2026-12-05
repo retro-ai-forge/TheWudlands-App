@@ -668,7 +668,7 @@ export default function Storyteller() {
           style={{ width: "100%", height: "auto", display: "block", border: "1px solid var(--c-muted)", margin: "1.5rem 0", filter: "sepia(0.2) brightness(0.9)" }}
         />
 
-        <details id="the-legend" ref={storyimpactRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "storyimpact"}>
+        <details id="the-legend" ref={storyimpactRef} className={`${fold.fold} ${fold.crimson}`} style={{ scrollMarginTop: "4rem" }} open={openSection === "storyimpact"}>
           <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "storyimpact" ? null : "storyimpact");
@@ -815,7 +815,7 @@ export default function Storyteller() {
           </div>
         </details>
 
-    <details id="echoes" ref={echoesRef} className={fold.fold} open={openSection === "echoes"} style={{ scrollMarginTop: "4rem" }}>
+    <details id="echoes" ref={echoesRef} className={`${fold.fold} ${fold.crimson}`} open={openSection === "echoes"} style={{ scrollMarginTop: "4rem" }}>
           <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "echoes" ? null : "echoes");

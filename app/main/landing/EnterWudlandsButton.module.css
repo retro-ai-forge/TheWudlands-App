@@ -103,8 +103,9 @@
 /* ── The gate plaque: the front page's Enter button ─────────────────────────
    A gold frame with a fine inner line on a night-blue face, like the banner's
    own frame, and a diamond at each end. The diamonds catch the light now and
-   then: a pale star-glint, and more rarely a blood-red heartbeat. Each runs its
-   own cycle, so the four never fall into step. */
+   then: a pale star-glint, and more rarely a blood-red heartbeat (the glints
+   are shared, app/styles/gem.module.css). Each runs its own cycle, so the four
+   never fall into step. */
 .plaque {
   position: relative;
   min-width: min(17.5em, calc(100vw - 4rem));
@@ -182,8 +183,23 @@
   pointer-events: none;
 }
 
-.left { left: -1px; }
-.right { right: -1px; }
+/* Each diamond's glints (app/styles/gem.module.css) on their own cycle: pale
+   every 9-12 s for about a second, blood every 23-29 s for about 2.5 s. */
+.left {
+  left: -1px;
+  --pale-every: 9s;
+  --pale-at: 1.5s;
+  --blood-every: 23s;
+  --blood-at: 13s;
+}
+
+.right {
+  right: -1px;
+  --pale-every: 11.5s;
+  --pale-at: 5.5s;
+  --blood-every: 29s;
+  --blood-at: 19s;
+}
 
 .gem {
   position: absolute;
@@ -200,70 +216,6 @@
 .plaque:hover:not(:disabled) .gem,
 .plaque:focus-visible .gem {
   background: var(--c-accent-hi);
-}
-
-/* Pale: a four-point star with a hot core, turning as it flashes. --c is the
-   glow, --h the core. Only opacity and transform move, so phones keep up. */
-.glint {
-  position: absolute;
-  left: -48px;
-  top: -48px;
-  width: 96px;
-  height: 96px;
-  opacity: 0;
-  background:
-    radial-gradient(circle, rgba(var(--h), 1) 0, rgba(var(--c), 0.7) 6%, rgba(var(--c), 0.12) 22%, transparent 40%),
-    linear-gradient(90deg, transparent 0, rgba(var(--c), 0.9) 50%, transparent 100%) center / 100% 2px no-repeat,
-    linear-gradient(0deg, transparent 0, rgba(var(--c), 0.9) 50%, transparent 100%) center / 2px 70% no-repeat;
-  animation-iteration-count: infinite;
-  animation-timing-function: ease-out;
-  will-change: transform, opacity;
-}
-
-.pale {
-  --c: var(--c-ok-rgb);
-  --h: var(--c-ok-hi-rgb);
-  animation-name: glintPale;
-}
-
-/* Blood: no star, a round bloom that beats twice, the second beat stronger -
-   felt rather than flashed. */
-.blood {
-  --c: var(--c-blood-rgb);
-  --h: var(--c-blood-hi-rgb);
-  left: -35px;
-  top: -35px;
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--h), 0.95) 0, rgba(var(--c), 0.7) 14%, rgba(var(--c), 0.18) 42%, transparent 66%);
-  animation-name: heartbeat;
-}
-
-/* Pale every 9-12 s for about a second; blood every 23-29 s for about 2.5 s. */
-.left .pale { animation-duration: 9s; animation-delay: 1.5s; }
-.right .pale { animation-duration: 11.5s; animation-delay: 5.5s; }
-.left .blood { animation-duration: 23s; animation-delay: 13s; }
-.right .blood { animation-duration: 29s; animation-delay: 19s; }
-
-@keyframes glintPale {
-  0% { opacity: 0; transform: scale(0.2) rotate(-25deg); }
-  3.6% { opacity: 1; transform: scale(1) rotate(0deg); }
-  9% { opacity: 0; transform: scale(0.5) rotate(20deg); }
-  100% { opacity: 0; transform: scale(0.2) rotate(-25deg); }
-}
-
-@keyframes heartbeat {
-  0% { opacity: 0; transform: scale(0.4); }
-  1.6% { opacity: 0.75; transform: scale(0.85); }
-  3.2% { opacity: 0.15; transform: scale(0.7); }
-  4.8% { opacity: 1; transform: scale(1.1); }
-  10% { opacity: 0; transform: scale(1.25); }
-  100% { opacity: 0; transform: scale(0.4); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .glint { animation: none; }
 }
 
 @media (max-width: 470px) {

@@ -92,6 +92,76 @@
   text-underline-offset: 2px;
 }
 
+/* "On this page": a diamond before each entry, as the gems of the front page's
+   plaque and the header's Log in button - lit on hover, and now and then a
+   pale glint or a blood-red heartbeat (app/styles/gem.module.css), each on its
+   own cycle. Top to bottom good to evil: night blue, grey blue, grey red,
+   blood red. The diamond stays on the first line when a name wraps. */
+.gemList li {
+  position: relative;
+  padding-left: 2rem;
+  --glint-size: 72px;
+}
+
+.gemList li:nth-child(1) {
+  --gem: var(--c-gem-1);
+  --gem-hi: var(--c-gem-1-hi);
+  --pale-every: 11s;
+  --pale-at: 1s;
+  --blood-every: 27s;
+  --blood-at: 14s;
+}
+
+.gemList li:nth-child(2) {
+  --gem: var(--c-gem-2);
+  --gem-hi: var(--c-gem-2-hi);
+  --pale-every: 13.5s;
+  --pale-at: 4.5s;
+  --blood-every: 31s;
+  --blood-at: 22s;
+}
+
+.gemList li:nth-child(3) {
+  --gem: var(--c-gem-3);
+  --gem-hi: var(--c-gem-3-hi);
+  --pale-every: 15s;
+  --pale-at: 8s;
+  --blood-every: 23s;
+  --blood-at: 6s;
+}
+
+.gemList li:nth-child(4) {
+  --gem: var(--c-gem-4);
+  --gem-hi: var(--c-gem-4-hi);
+  --pale-every: 17.5s;
+  --pale-at: 11.5s;
+  --blood-every: 29s;
+  --blood-at: 18s;
+}
+
+/* Centred on the first line (1.5em tall), 0.5rem in from the left. */
+.tocGem {
+  position: absolute;
+  left: 0.5rem;
+  top: calc(0.75em - 4.5px);
+  width: 9px;
+  height: 9px;
+}
+
+.gemStone {
+  position: absolute;
+  inset: 0;
+  background: var(--gem, var(--c-accent-lo));
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 3px var(--gem, var(--c-accent-lo));
+  transition: background 0.25s;
+}
+
+.tocLink:hover .gemStone,
+.tocLink:focus-visible .gemStone {
+  background: var(--gem-hi, var(--c-accent-hi));
+}
+
 /* A part reached by a link stops below the header, which slides back in. */
 .anchor {
   scroll-margin-top: 4rem;
@@ -149,9 +219,44 @@
   display: block;
 }
 
+/* A picture with sparks over it (PathSparks): the box takes the picture's
+   place and margin, the sparks lie exactly over the picture. */
+.pathPicture {
+  position: relative;
+  margin: 2rem 0;
+}
+
+.pathPicture .sectionImage {
+  margin: 0;
+}
+
 .wudSection {
   margin: 2.5rem auto;
   text-align: center;
+}
+
+/* "Where it comes from" as the Guide's first card (Know the road, .opening in
+   app/guide/page.module.css): one frame on the noble background, the Wud
+   Legends where the picture would be - on top on a phone, right of the words
+   from 900px - a line between them, the words larger. */
+.originCard {
+  margin: 2.5rem 0;
+  border: 1px solid var(--c-line);
+  background: var(--bg-noble);
+}
+
+.originCard .wudSection {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.originText {
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.originText > :last-child {
+  margin-bottom: 0;
 }
 
 .wudTitle {
@@ -199,4 +304,132 @@
 
 .wudCard:hover .wudName {
   color: var(--c-accent);
+}
+
+/* Wide screens (decided 2026-12-05), as the Guide and Create: 1080px wide from
+   900px, 1280px from 1200px. Two by two, each row the other way round: the
+   contents left and the opening words right, where the world comes from left
+   and the Wud Legends right, the map left and Minne's words right, Minne's
+   words left and the lady right (.pairFlip puts a pair's second part, in
+   phone order, on the left), and the Ancient Background's
+   chapters as boxes, two in a row, reading left to right - night blue, ash,
+   then crimson down the page (chapterTone in page.tsx). On a phone it all stays
+   one column. */
+@media (min-width: 900px) {
+  .content {
+    max-width: 1080px;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    margin: 2.5rem 0;
+  }
+
+  .pair > * {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .pair > div > :last-child {
+    margin-bottom: 0;
+  }
+
+  .pairFlip > :last-child {
+    order: -1;
+  }
+
+  .pair.originCard {
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .originCard .wudSection {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem;
+    border-bottom: 0;
+    border-left: 1px solid var(--c-line);
+  }
+
+  .originText {
+    align-self: center;
+    padding: 1.5rem 2rem;
+  }
+
+  .originText .body {
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+
+  /* The four Legends two by two in their half. */
+  .pair .wudGrid {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    gap: 1.5rem 2.5rem;
+  }
+
+  .chapters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .chapter {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1.4rem 1.1rem;
+    border: 1px solid var(--c-line);
+    background: var(--bg-noble);
+  }
+
+  .chapterAsh {
+    background: var(--bg-ash);
+  }
+
+  .chapterCrimson {
+    background: var(--bg-crimson);
+  }
+
+  /* The boxes part the chapters; no "~ ~ ~" between them. */
+  .chapter .divider {
+    display: none;
+  }
+
+  .chapter h3 {
+    margin-top: 0;
+  }
+
+  .chapter .toChapters {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+}
+
+@media (min-width: 1200px) {
+  .content {
+    max-width: 1280px;
+  }
+
+  .pair.originCard {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .originText {
+    padding: 2rem 3rem;
+  }
+
+  .originText .body {
+    font-size: 1.2rem;
+    line-height: 1.75;
+  }
+
+  .tocColumns {
+    columns: 3;
+  }
 }

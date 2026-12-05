@@ -84,6 +84,17 @@
   --c-noble-hi: #3d5aa8;
   --c-noble-hi-rgb: 61, 90, 168;
   --c-noble-lo: #0a1130;
+  /* The gems before the World page's contents (app/create/world): good above,
+     evil below, as --bg-sides - night blue, a grey blue, a grey red, blood red;
+     each with a lighter step for hover. */
+  --c-gem-1: #3d5aa8;
+  --c-gem-1-hi: #7393ec;
+  --c-gem-2: #5c6782;
+  --c-gem-2-hi: #9aa6c2;
+  --c-gem-3: #80585e;
+  --c-gem-3-hi: #bb9095;
+  --c-gem-4: #c0111f;
+  --c-gem-4-hi: #ff483c;
   --c-paper: #dccba0;
   --c-paper-hi: #f3e8cb;
   --c-ink: #231a10;

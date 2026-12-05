@@ -1,0 +1,39 @@
+/* Places on a picture that light up now and then (PictureGlows.tsx). The layer
+   must not start a stacking context of its own (no z-index, transform, opacity
+   or will-change here): the lights would then blend with an empty layer
+   instead of the picture under them. */
+.glows {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.door,
+.flame,
+.ember {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* A door lit from within: colour-dodge brightens what is painted there in the
+   door's own colour (--glow, from affectionLights.ts) and keeps its detail. */
+.door {
+  mix-blend-mode: color-dodge;
+  background: radial-gradient(closest-side, rgba(var(--glow), 1) 0, rgba(var(--glow), 0.6) 45%, rgba(var(--glow), 0.2) 75%, transparent 100%);
+}
+
+/* The fire: the magic itself flares (amber, colour-dodge) and a warm orange
+   light rises from it (screen); both grow from the hand, as flames do. */
+.flame {
+  mix-blend-mode: color-dodge;
+  transform-origin: 50% 75%;
+  background: radial-gradient(closest-side, rgba(var(--c-accent-lo-rgb), 1) 0, rgba(var(--c-accent-lo-rgb), 0.55) 50%, transparent 100%);
+}
+
+.ember {
+  mix-blend-mode: screen;
+  transform-origin: 50% 85%;
+  background: radial-gradient(closest-side, rgba(var(--c-danger-rgb), 0.55) 0, rgba(var(--c-danger-rgb), 0.2) 55%, transparent 100%);
+}

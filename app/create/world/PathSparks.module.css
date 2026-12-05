@@ -1,0 +1,26 @@
+/* A soft spark travelling the painted arrows of a picture (PathSparks.tsx):
+   gold or dark red, a short fading trail behind it. It lies over the picture
+   and never takes a tap. */
+.sparks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dot {
+  --core: var(--c-accent-hi-rgb);
+  --halo: var(--c-gold-rgb);
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(var(--core), 1) 0, rgba(var(--core), 0.9) 16%, rgba(var(--halo), 0.5) 36%, rgba(var(--halo), 0.14) 58%, transparent 74%);
+  will-change: transform, opacity;
+}
+
+.sparks[data-tone="red"] .dot {
+  --core: var(--c-blood-hi-rgb);
+  --halo: var(--c-blood-rgb);
+}

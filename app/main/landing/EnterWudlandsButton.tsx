@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useWallet } from '../WalletProvider';
 import { readSavedKey } from '@/app/lib/keyStore';
 import { plaqueFont } from '@/app/lib/plaqueFont';
+import { GemGlints } from '../GemGlints';
 import styles from './EnterWudlandsButton.module.css';
 
 // The plaque's words. A new visitor gets one of these, picked once per visit;
@@ -32,8 +33,7 @@ function Gem({ side }: { side: 'left' | 'right' }) {
   return (
     <span className={`${styles.gemSpot} ${styles[side]}`} aria-hidden="true">
       <i className={styles.gem} />
-      <i className={`${styles.glint} ${styles.pale}`} />
-      <i className={`${styles.glint} ${styles.blood}`} />
+      <GemGlints />
     </span>
   );
 }

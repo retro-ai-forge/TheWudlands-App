@@ -1034,8 +1034,9 @@
 }
 
 /* Tutorial and Creator Tools as the Guide's calls (app/guide/page.module.css
-   .cta): the word in brackets in a thin frame. Side by side from 900px; under
-   each other before, one width (17rem at most), as the Guide's. */
+   .cta): the word in brackets in a thin frame. Side by side from 560px (in the
+   single column too); under each other on a narrow phone, one width (17rem at
+   most), as the Guide's. */
 .openingButtons {
   display: flex;
   flex-direction: column;
@@ -1068,6 +1069,23 @@
 .bracketCta:focus-visible {
   outline: 2px solid var(--c-accent);
   outline-offset: 3px;
+}
+
+@media (min-width: 560px) {
+  .openingButtons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .openingButtons .bracketCta {
+    display: inline-block;
+    width: auto;
+    max-width: none;
+    /* Less at the sides than from 900px: both fit one row at 560px, with room
+       for a desktop scrollbar. */
+    padding: 0.7rem 1rem;
+  }
 }
 
 /* Go deeper, Remember and No way back: three cards. From 900px Go deeper lies
@@ -1130,16 +1148,7 @@
     padding: 1.5rem 2rem;
   }
 
-  .openingButtons {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-  }
-
   .openingButtons .bracketCta {
-    display: inline-block;
-    width: auto;
-    max-width: none;
     padding: 0.7rem 1.4rem;
   }
 

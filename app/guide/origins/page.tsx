@@ -75,7 +75,7 @@ export default function Characters() {
   }, []);
 
   return (
-    <div className={g.page}>
+    <div className={`${g.page} ${g.sidesPage}`}>
       <section className={`${g.guidelines} ${g.wide}`}>
         <h1 className={h.pageTitle}>Origins</h1>
 
@@ -144,7 +144,7 @@ export default function Characters() {
         <div className={g.plain}>
           <h2 className={h.section}>What a hero is made of</h2>
 
-          <details id="gender" className={`${fold.fold} ${styles.anchor}`}>
+          <details id="gender" className={`${fold.fold} ${fold.ash} ${styles.anchor}`}>
             <summary className={fold.summary}>Gender</summary>
             <div className={fold.body}>
               <p className={styles.sectionIntro}>
@@ -174,7 +174,7 @@ export default function Characters() {
             </div>
           </details>
 
-          <details id="race" className={`${fold.fold} ${styles.anchor}`}>
+          <details id="race" className={`${fold.fold} ${fold.ash} ${styles.anchor}`}>
             <summary className={fold.summary}>Race</summary>
             <div className={fold.body}>
               <p className={styles.sectionIntro}>Your blood marks you: choose the foundation of who you are.</p>
@@ -194,7 +194,7 @@ export default function Characters() {
             </div>
           </details>
 
-          <details id="profession" className={`${fold.fold} ${styles.anchor}`}>
+          <details id="profession" className={`${fold.fold} ${fold.ash} ${styles.anchor}`}>
             <summary className={fold.summary}>Profession</summary>
             <div className={fold.body}>
               <p className={styles.sectionIntro}>Your craft and upbringing shape what comes naturally to you.</p>
@@ -220,7 +220,7 @@ export default function Characters() {
             </div>
           </details>
 
-          <details id="blueprints" className={`${fold.fold} ${styles.anchor}`}>
+          <details id="blueprints" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
             <summary className={fold.summary}>Blueprints</summary>
             <div className={fold.body}>
               <p className={styles.sectionIntro}>
@@ -299,7 +299,7 @@ export default function Characters() {
             </div>
           </details>
 
-          <details id="attributes" className={`${fold.fold} ${styles.anchor}`}>
+          <details id="attributes" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
             <summary className={fold.summary}>Attributes</summary>
             <div className={fold.body}>
               <p className={styles.sectionIntro}>
@@ -330,7 +330,7 @@ export default function Characters() {
             </div>
           </details>
 
-          <details id="classes" className={`${fold.fold} ${styles.anchor}`}>
+          <details id="classes" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
             <summary className={fold.summary}>Classes</summary>
             <div className={fold.body}>
               <p className={styles.sectionIntro}>

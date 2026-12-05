@@ -3,6 +3,11 @@ import { pageMetadata } from "../../lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { PageVersionTag } from "../../main/PageVersionTag";
+import { GemGlints } from "../../main/GemGlints";
+import PathSparks from "./PathSparks";
+import { AFFECTION_PATHS, AFFECTION_SIZE } from "./affectionPaths";
+import PictureGlows from "./PictureGlows";
+import { AFFECTION_DOORS, AFFECTION_FIRE } from "./affectionLights";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
 
@@ -47,11 +52,11 @@ const SECTIONS = [
   },
   {
     title: "9. Engine of Fate",
-    text: "From the scorched hinterlands of the Iron West rose Magister Miscaron Forgehand, a being sculpted from storm and inferno, his hands glowing with the memory of furnace-coal, his words carrying the bitterness of ash. It is said that on the night of his forging, a wolf’s shadow circled the flames, a harbinger that the world itself would never be the same. In a fever of ambition, Miscaron shaped the greatest relic of his age—the Wudlands Engine. Buried deep beneath stone and legend, this enormous, intricate machine was built to steer the course of nature itself. Rivers, forests, and mountains could be bent or erased by its will, destinies rewritten, the very fabric of life altered at the whim of those who dared manipulate its secrets. But the Engine’s heart was always wild: a vessel pulsing with mysterious cobalt-blue liquid, said to be the distillation of all possible fates. In brief seasons, when the fluid seeped upward, the world would gleam with uncanny fertility—plants blazing bright, luck running thick. Yet when the blue liquid soured and turned black, catastrophe followed: animals twisted, crops withered, and old wisdom failed, as if the Engine’s mind had taken ill and flung chaos instead of order. So the Engine was forsaken, left to rust in the deep, while the world above learned to fear the sound of its waking pulse. Many ages after Miscaron’s time, the Engine was unearthed by those desperate for its promise. For a short and troubled era, kings, seers, and adventurers came to borrow its power, believing themselves in command. Each left altered, haunted, or lost; each tale ending in calamity, until the Engine was abandoned once more—left to rust and brood, half-broken, deep in the dark. Some claim it still steers deeds and destinies beneath the world, its intent fractured, its will unpredictable—a relic of doom as much as genius, feared for its power and mourned for its curse.",
+    text: "From the scorched hinterlands of the Iron West rose Magister Miscaron Forgehand, a being sculpted from storm and inferno, his hands glowing with furnace-coal and his words bitter with ash. On the night of his forging, it is said, a wolf’s shadow circled the flames. In a fever of ambition he built the greatest relic of his age—the Wudlands Engine, buried deep beneath stone and legend, made to steer the course of nature itself. Rivers could be bent, forests erased, destinies rewritten. But its heart was always wild: a vessel of cobalt-blue liquid, said to be the distillation of all possible fates. When the blue seeped upward, the world gleamed—plants blazed, and luck ran thick. When it soured and turned black, animals twisted, crops withered, and old wisdom failed. So the Engine was forsaken, left to rust in the deep. Ages later it was unearthed, and kings, seers, and adventurers came to borrow its power, each certain of command; each left altered, haunted, or lost. Abandoned once more, half-broken in the dark, it is said to steer deeds and destinies still—a relic of doom as much as genius, feared for its power and mourned for its curse.",
   },
   {
     title: "10. The Bargemother of the Inland Seas",
-    text: "Across the inland waters, Baroness Elithra of the Golden Wake ruled with lacquered claws, sweet perfume, and lantern-bright eyes. Her gifts were luxuries, music, coin, and celebration—but never without cost. Villages bloomed when her barges arrived, then dimmed and hollowed when she sailed away. Elithra’s lovers became mayors, her rivals beggars. She softened old customs until they could be bought, traded, or forgotten. River-people still throw gold into eddies for her favor, and children sing her name in lullabies thick with longing. The abandoned docks she left behind remain silent and rotting, said to be places where only the touched can ever smile again.",
+    text: "Across the inland waters, Baroness Elithra of the Golden Wake ruled with lacquered claws, sweet perfume, and lantern-bright eyes. Her barges came at dusk, lit like floating hearths, and wherever they moored the evenings grew warm: fiddles on the jetty, spiced wine in copper cups, honey cakes for the children, quilts against the river fog. No one was turned from her table, and no one was asked to pay—not that night. For Elithra kept her accounts in a softer coin. A fisherman’s laughter, a widow’s last memory of her husband’s face, a child’s first word: she took them gently, sealed them in jars of amber honey, and stowed them in the cold holds below her dancing decks. Villages bloomed when her barges arrived, then dimmed and hollowed when she sailed away, their people kind and quiet and strangely empty. Her lovers became mayors, her rivals beggars, and old customs softened until they could be bought, traded, or forgotten. River-people still throw gold into the eddies for her favour, and children fall asleep to lullabies sung in her name, warm and sweet and thick with longing. The docks she left behind stand silent and rotting, and only the touched still smile there.",
   },
   {
     title: "11. Sky of Useful Lies",
@@ -124,6 +129,14 @@ function chapterId(title: string): string {
     .replace(/^-|-$/g, "");
 }
 
+// A chapter's box from 900px: the first three rows night blue, the next four
+// ash, the last three crimson - as the page turns from good to evil.
+function chapterTone(i: number): string {
+  return i < 6 ? "" : i < 14 ? styles.chapterAsh : styles.chapterCrimson;
+}
+
+// Top to bottom from good to evil: each entry's gem goes from night blue
+// through grey to blood red (.gemList in page.module.css).
 const CONTENTS = [
   { href: "#legends", name: "The Wud Legends" },
   { href: "#inspirations", name: "Where it comes from" },
@@ -139,81 +152,118 @@ export default function TheWorld() {
       <section className={styles.content}>
         <h1 className={h.pageTitle}>The World</h1>
 
-        <p className={styles.body}>
-          Everything an author needs to know about the world their story is set in: where it comes from, what it
-          loves, and what happened here long before any hero arrived.
-        </p>
+        {/* From 900px the contents left, the opening words right. */}
+        <div className={`${styles.pair} ${styles.pairFlip}`}>
+          <p className={styles.body}>
+            Everything an author needs to know about the world their story is set in: where it comes from, what it
+            loves, and what happened here long before any hero arrived.
+          </p>
 
-        <nav className={styles.toc} aria-label="On this page">
-          <p className={styles.tocTitle}>On this page</p>
-          <ul className={styles.tocList}>
-            {CONTENTS.map((c) => (
-              <li key={c.href}>
-                <a href={c.href} className={styles.tocLink}>{c.name}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <nav className={styles.toc} aria-label="On this page">
+            <p className={styles.tocTitle}>On this page</p>
+            <ul className={`${styles.tocList} ${styles.gemList}`}>
+              {CONTENTS.map((c) => (
+                <li key={c.href}>
+                  <a href={c.href} className={styles.tocLink}>
+                    <span className={styles.tocGem} aria-hidden="true">
+                      <i className={styles.gemStone} />
+                      <GemGlints />
+                    </span>
+                    {c.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
 
-        <section id="legends" className={`${styles.wudSection} ${styles.anchor}`}>
-          <p className={styles.wudTitle}>— The Wud Legends —</p>
-          <div className={styles.wudGrid}>
-            {LEGENDS.map((l) => (
-              <Link key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={styles.wudCard}>
-                <Image src={l.src} alt={l.alt} width={80} height={80} className={styles.wudIcon} />
-                <span className={styles.wudName}>{l.name}</span>
-              </Link>
-            ))}
+        {/* One card, as the Guide's Know the road: the Wud Legends on top on a
+            phone; from 900px where the world comes from left, the Legends right. */}
+        <div className={`${styles.pair} ${styles.pairFlip} ${styles.originCard}`}>
+          <section id="legends" className={`${styles.wudSection} ${styles.anchor}`}>
+            <p className={styles.wudTitle}>— The Wud Legends —</p>
+            <div className={styles.wudGrid}>
+              {LEGENDS.map((l) => (
+                <Link key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={styles.wudCard}>
+                  <Image src={l.src} alt={l.alt} width={80} height={80} className={styles.wudIcon} />
+                  <span className={styles.wudName}>{l.name}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <div className={styles.originText}>
+            <h2 id="inspirations" className={`${h.section} ${h.opening} ${styles.anchor}`}>Where it comes from</h2>
+            <p className={styles.body}>
+              The Wudlands grew from the old choice-based books and games:{" "}
+              {INSPIRATIONS.map((i, n) => (
+                <span key={i.href + i.name}>
+                  <Link href={i.href} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>{i.name}</Link>
+                  {n < INSPIRATIONS.length - 2 ? ", " : n === INSPIRATIONS.length - 2 ? " and " : "."}
+                </span>
+              ))}
+            </p>
           </div>
-        </section>
+        </div>
 
-        <h2 id="inspirations" className={`${h.section} ${styles.anchor}`}>Where it comes from</h2>
-        <p className={styles.body}>
-          The Wudlands grew from the old choice-based books and games:{" "}
-          {INSPIRATIONS.map((i, n) => (
-            <span key={i.href + i.name}>
-              <Link href={i.href} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>{i.name}</Link>
-              {n < INSPIRATIONS.length - 2 ? ", " : n === INSPIRATIONS.length - 2 ? " and " : "."}
-            </span>
-          ))}
-        </p>
-
-        <h2 id="minne" className={`${h.section} ${styles.anchor}`}>Love, admiration and the art of Minne</h2>
-        <p className={styles.body}>
-          Gold buys a bed. Scars prove you survived. But neither will get you through a locked gate
-          when the woman who holds the key has decided she is not interested.
-        </p>
-        <p className={styles.body}>
-          They call it <strong>Minne</strong>. Knights who crossed mountains for a single moment of favour
-          from someone who probably would not even be watching. All unreachable in their own way.
-          That is the point. The reaching is the thing.
-        </p>
-        <Image
-          src="/images/guide/affection.jpg"
-          width={1000}
-          height={878}
-          sizes="(max-width: 800px) 100vw, 800px"
-          alt="Two lovers embrace at the heart of a dark story map, glowing paths leading out to towers, gates, caves and an inn - love and destiny, a choice that echoes beyond time."
-          className={styles.sectionImage}
-        />
-        <p className={styles.body}>
-          What opens a door is a name that arrived before you did. Your fame tells them what kind of person stands on
-          their doorstep. Your notoriety tells them whether to call for dinner or for the guard. Infamy is not so
-          different from being admired. It simply arrives with better wine and more nervous smiles.
-        </p>
-        <p className={styles.body}>
-          Flirtation, courtly games, seduction — none of it simple. A lady&apos;s favour can open a city gate or hand
-          your enemies exactly the leverage they needed. What you pursue is your choice — but the choice, once made,
-          belongs to the story.
-        </p>
-        <Image
-          src="/images/create/minne.jpg"
-          width={1536}
-          height={1024}
-          sizes="(max-width: 800px) 100vw, 800px"
-          alt="A noble lady sits at ease in a sunlit castle hall while a cloaked warrior kneels before her - courtly love in the tradition of Minne."
-          className={styles.sectionImage}
-        />
+        {/* From 900px the words beside the pictures: the map left, the lady right;
+            the heading with its words, as on the Guide and Create. */}
+        <div className={`${styles.pair} ${styles.pairFlip}`}>
+          <div>
+            <h2 id="minne" className={`${h.section} ${styles.anchor}`}>Love, admiration and the art of Minne</h2>
+            <p className={styles.body}>
+              Gold buys a bed. Scars prove you survived. But neither will get you through a locked gate
+              when the woman who holds the key has decided she is not interested.
+            </p>
+            <p className={styles.body}>
+              They call it <strong>Minne</strong>. Knights who crossed mountains for a single moment of favour
+              from someone who probably would not even be watching. All unreachable in their own way.
+              That is the point. The reaching is the thing.
+            </p>
+          </div>
+          {/* The map lives: a spark travels its choice lines one after another, now
+              and then a door lights up, and the magic in her hand flickers. */}
+          <div className={styles.pathPicture}>
+            <Image
+              src="/images/guide/affection.jpg"
+              width={AFFECTION_SIZE.width}
+              height={AFFECTION_SIZE.height}
+              sizes="(max-width: 899px) 100vw, 640px"
+              alt="Two lovers embrace at the heart of a dark story map, glowing paths leading out to towers, gates, caves and an inn - love and destiny, a choice that echoes beyond time."
+              className={styles.sectionImage}
+            />
+            <PictureGlows
+              doors={AFFECTION_DOORS}
+              fire={AFFECTION_FIRE}
+              width={AFFECTION_SIZE.width}
+              height={AFFECTION_SIZE.height}
+            />
+            <PathSparks paths={AFFECTION_PATHS} width={AFFECTION_SIZE.width} />
+          </div>
+        </div>
+        <div className={styles.pair}>
+          <div>
+            <h2 id="favour" className={`${h.section} ${styles.anchor}`}>Fame, favour and courtly games</h2>
+            <p className={styles.body}>
+              What opens a door is a name that arrived before you did. Your fame tells them what kind of person stands on
+              their doorstep. Your notoriety tells them whether to call for dinner or for the guard. Infamy is not so
+              different from being admired. It simply arrives with better wine and more nervous smiles.
+            </p>
+            <p className={styles.body}>
+              Flirtation, courtly games, seduction — none of it simple. A lady&apos;s favour can open a city gate or hand
+              your enemies exactly the leverage they needed. What you pursue is your choice — but the choice, once made,
+              belongs to the story.
+            </p>
+          </div>
+          <Image
+            src="/images/create/minne.jpg"
+            width={1536}
+            height={1024}
+            sizes="(max-width: 899px) 100vw, 640px"
+            alt="A noble lady sits at ease in a sunlit castle hall while a cloaked warrior kneels before her - courtly love in the tradition of Minne."
+            className={styles.sectionImage}
+          />
+        </div>
 
         <h2 id="ancient" className={`${h.section} ${styles.anchor}`}>The Ancient Background</h2>
 
@@ -228,14 +278,18 @@ export default function TheWorld() {
           </ul>
         </nav>
 
-        {SECTIONS.map((section, i) => (
-          <div key={section.title}>
-            {i > 0 && <div className={styles.divider}>~ ~ ~</div>}
-            <h3 id={chapterId(section.title)} className={`${h.sub} ${styles.anchor}`}>{section.title}</h3>
-            <p className={styles.body}>{section.text}</p>
-            <a href="#chapters" className={styles.toChapters}>&uarr; Chapters</a>
-          </div>
-        ))}
+        {/* From 900px each chapter a box, two in a row, in the colour of where
+            it sits: night blue, ash, crimson. */}
+        <div className={styles.chapters}>
+          {SECTIONS.map((section, i) => (
+            <div key={section.title} className={`${styles.chapter} ${chapterTone(i)}`}>
+              {i > 0 && <div className={styles.divider}>~ ~ ~</div>}
+              <h3 id={chapterId(section.title)} className={`${h.sub} ${styles.anchor}`}>{section.title}</h3>
+              <p className={styles.body}>{section.text}</p>
+              <a href="#chapters" className={styles.toChapters}>&uarr; Chapters</a>
+            </div>
+          ))}
+        </div>
 
         <Link href="/create" className={styles.backLink}>
           &larr; Back to Create
