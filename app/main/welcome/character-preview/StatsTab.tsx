@@ -322,14 +322,15 @@ export function StatsTab({
 
           <LegendCircles legend={character.legend} />
 
-          {/* The year's 52 adventure weeks as 13 moons of 4 weeks, each filling a quarter per
-              week used (sky blue, the colour of time). */}
+          {/* The year's 52 adventure weeks as 13 moons of 4 weeks, showing the weeks still free
+              (sky blue, the colour of time): all full with 52 free, each week spent empties a
+              quarter moon from the left, so what is left sits on the right. */}
           <div className={sheet.weeks}>
             <span className={sheet.label}>Weeks</span>
-            <span className={sheet.moons} role="img" aria-label={`${weeksUsed} of ${WEEKS} weeks used this year`}>
+            <span className={sheet.moons} role="img" aria-label={`${WEEKS - weeksUsed} of ${WEEKS} weeks left this year`}>
               {Array.from({ length: WEEKS / MOON }, (_, m) => (
                 <span key={m} className={sheet.pill}>
-                  <i className={sheet.weeksUsed} style={{ width: `${(Math.min(MOON, Math.max(0, weeksUsed - m * MOON)) / MOON) * 100}%` }} />
+                  <i className={sheet.weeksLeft} style={{ width: `${((MOON - Math.min(MOON, Math.max(0, weeksUsed - m * MOON))) / MOON) * 100}%` }} />
                 </span>
               ))}
             </span>

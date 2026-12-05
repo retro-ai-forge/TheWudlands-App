@@ -316,9 +316,15 @@ button.deed:hover,
   overflow: hidden;
 }
 
-/* Weeks used: sky blue, the colour of time. */
-.weeksUsed {
+/* Weeks still free: sky blue, the colour of time. A moon empties from the left,
+   so its free weeks hug its right end. */
+.weeksLeft {
   background: linear-gradient(#a9c4f0, #4a6aa8);
+}
+
+.moons .pill i.weeksLeft {
+  left: auto;
+  right: 0;
 }
 
 /* Burden: the backpack, a gauge with marks at heavy and at too heavy, the numbers. */
