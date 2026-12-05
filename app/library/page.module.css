@@ -1,0 +1,16 @@
+/* The Library page: good above, evil below over its whole length, as the
+   Guide, Create and the World page (--bg-sides in globals.css, decided
+   2026-12-05). On a computer the site leaves 2rem above every page
+   (.pageContent in globals.css): the blue starts right under the header. */
+.page {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  background: var(--bg-sides);
+}
+
+@media (min-width: 750px) {
+  .page {
+    margin-top: -2rem;
+    padding-top: 4rem;
+  }
+}

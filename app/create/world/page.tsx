@@ -4,12 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageVersionTag } from "../../main/PageVersionTag";
 import { GemGlints } from "../../main/GemGlints";
-import PathSparks from "./PathSparks";
+import LivingPicture from "../../main/picture/LivingPicture";
 import { AFFECTION_PATHS, AFFECTION_SIZE } from "./affectionPaths";
-import PictureGlows from "./PictureGlows";
-import { AFFECTION_DOORS, AFFECTION_FIRE } from "./affectionLights";
+import { AFFECTION_DOORS, AFFECTION_FLARES } from "./affectionLights";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
+import { initialParagraph } from "@/app/lib/initialFont";
 
 export const metadata: Metadata = pageMetadata({
   title: "The World",
@@ -154,7 +154,7 @@ export default function TheWorld() {
 
         {/* From 900px the contents left, the opening words right. */}
         <div className={`${styles.pair} ${styles.pairFlip}`}>
-          <p className={styles.body}>
+          <p className={`${styles.body} ${initialParagraph}`}>
             Everything an author needs to know about the world their story is set in: where it comes from, what it
             loves, and what happened here long before any hero arrived.
           </p>
@@ -223,23 +223,18 @@ export default function TheWorld() {
           </div>
           {/* The map lives: a spark travels its choice lines one after another, now
               and then a door lights up, and the magic in her hand flickers. */}
-          <div className={styles.pathPicture}>
-            <Image
-              src="/images/guide/affection.jpg"
-              width={AFFECTION_SIZE.width}
-              height={AFFECTION_SIZE.height}
-              sizes="(max-width: 899px) 100vw, 640px"
-              alt="Two lovers embrace at the heart of a dark story map, glowing paths leading out to towers, gates, caves and an inn - love and destiny, a choice that echoes beyond time."
-              className={styles.sectionImage}
-            />
-            <PictureGlows
-              doors={AFFECTION_DOORS}
-              fire={AFFECTION_FIRE}
-              width={AFFECTION_SIZE.width}
-              height={AFFECTION_SIZE.height}
-            />
-            <PathSparks paths={AFFECTION_PATHS} width={AFFECTION_SIZE.width} />
-          </div>
+          <LivingPicture
+            src="/images/guide/affection.jpg"
+            width={AFFECTION_SIZE.width}
+            height={AFFECTION_SIZE.height}
+            sizes="(max-width: 899px) 100vw, 640px"
+            alt="Two lovers embrace at the heart of a dark story map, glowing paths leading out to towers, gates, caves and an inn - love and destiny, a choice that echoes beyond time."
+            className={styles.pathPicture}
+            imageClassName={styles.sectionImage}
+            paths={AFFECTION_PATHS}
+            doors={AFFECTION_DOORS}
+            flares={AFFECTION_FLARES}
+          />
         </div>
         <div className={styles.pair}>
           <div>

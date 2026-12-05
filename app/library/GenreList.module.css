@@ -8,7 +8,8 @@
   scroll-margin-top: 4rem;
 }
 
-/* The size of the other sections' notes, in a box like the groups under it. */
+/* The size of the other sections' notes, in a box like the groups under it:
+   grey (ash), as a genre can be good or evil. */
 .intro {
   margin: 0 0 0.6rem;
   padding: 0.9rem 1rem;
@@ -16,7 +17,7 @@
   line-height: 1.6;
   text-wrap: pretty;
   color: var(--c-text);
-  background: var(--bg-noble);
+  background: var(--bg-ash);
   border: 1px solid var(--c-line);
 }
 

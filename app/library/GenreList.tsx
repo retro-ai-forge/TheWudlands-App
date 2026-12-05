@@ -14,7 +14,8 @@ import styles from "./GenreList.module.css";
 // /icons/tag-<id>.png). The groups fold like the Guide's. Each genre is a frame
 // with its icon and name, as on the backs of the covers; a tap shows what it
 // stands for, under its group. One is open per group, not per list: a tap never
-// closes something above it, so the page doesn't jump.
+// closes something above it, so the page doesn't jump. Grey (ash) boxes: a
+// genre is neither good nor evil, it can be both.
 
 export const STORY_TAGS_ANCHOR = "story-tags";
 
@@ -23,7 +24,7 @@ function Group({ title, genres }: { title: string; genres: { id: string; desc: s
   const infoId = useId();
   const shown = genres.find((g) => g.id === open);
   return (
-    <details className={fold.fold}>
+    <details className={`${fold.fold} ${fold.ash}`}>
       <summary className={fold.summary}>
         <h3>{title}</h3>
       </summary>

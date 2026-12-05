@@ -1,10 +1,11 @@
+import type { Glow } from "@/app/main/picture/PictureGlows";
+
 // The places on the Minne picture (public/images/guide/affection.jpg) that
-// light up now and then (PictureGlows.tsx), in the picture's pixels: centre and
-// radii of an ellipse over the opening. rgb is the colour of each place's own
-// light, sampled from the picture (the brightest sixth of its pixels, at full
-// strength, toned down to 55% for colour-dodge) - a colour with a meaning, so
-// written in here. Move them if the picture changes.
-export type Glow = { name: string; x: number; y: number; rx: number; ry: number; rgb?: string };
+// light up now and then (app/main/picture/PictureGlows.tsx), in the picture's
+// pixels: centre and radii of an ellipse over the opening. rgb is the colour of
+// each place's own light, sampled from the picture (the brightest sixth of its
+// pixels, at full strength, toned down to 55% for colour-dodge) - a colour with
+// a meaning, so written in here. Move them if the picture changes.
 
 export const AFFECTION_DOORS: Glow[] = [
   { name: "The Forgotten Tower", x: 233, y: 120, rx: 18, ry: 30, rgb: "92, 140, 135" },
@@ -21,4 +22,6 @@ export const AFFECTION_DOORS: Glow[] = [
 ];
 
 /** The magic in the girl's hand: it flickers like a flame now and then. */
-export const AFFECTION_FIRE: Glow = { name: "The magic in her hand", x: 641, y: 445, rx: 26, ry: 40 };
+export const AFFECTION_FLARES: Glow[] = [
+  { name: "The magic in her hand", x: 641, y: 445, rx: 26, ry: 40, tone: "fire" },
+];

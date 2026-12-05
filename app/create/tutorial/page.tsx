@@ -5,7 +5,7 @@ import { PageVersionTag } from "../../main/PageVersionTag";
 import styles from "./page.module.css";
 import fold from "@/app/styles/fold.module.css";
 import h from "@/app/styles/headings.module.css";
-import { LEGEND_PAIRS } from "@/app/lib/legend";
+import { LEGEND_LEVELS, LEGEND_PAIRS } from "@/app/lib/legend";
 import { storyItemGroups } from "./storyItems";
 import StarterDownload from "./StarterDownload";
 import TutorialWorkspace, { type Level } from "./TutorialWorkspace";
@@ -16,14 +16,12 @@ export const metadata: Metadata = pageMetadata({
   path: "/create/tutorial",
 });
 
-const LEGEND_BANDS = [
-  { range: "0–9", name: "none", use: "Nobody has heard of it." },
-  { range: "10–29", name: "whispered", use: "Rumours. A few people wonder." },
-  { range: "30–49", name: "known", use: "People recognise it and react." },
-  { range: "50–69", name: "renowned", use: "It opens or closes doors on its own." },
-  { range: "70–89", name: "storied", use: "Told in tales far from where it happened." },
-  { range: "90–100", name: "legendary", use: "Songs, statues, and bounties." },
-];
+// The five levels and none, lowest first (app/lib/legend.ts, shared with Origins).
+const LEGEND_BANDS = [...LEGEND_LEVELS].reverse().map((l) => ({
+  range: `${l.min}–${l.max}`,
+  name: l.name,
+  use: l.meaning,
+}));
 
 const READ_EXAMPLE = `<<if $lead.fame gte 30>>
   The guards recognise you and wave you through.

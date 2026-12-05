@@ -219,10 +219,9 @@
   display: block;
 }
 
-/* A picture with sparks over it (PathSparks): the box takes the picture's
-   place and margin, the sparks lie exactly over the picture. */
+/* The living Minne map (LivingPicture): its frame takes the picture's place
+   and margin, the sparks and glows lie exactly over the picture. */
 .pathPicture {
-  position: relative;
   margin: 2rem 0;
 }
 

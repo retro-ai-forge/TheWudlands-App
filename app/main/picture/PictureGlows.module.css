@@ -24,8 +24,10 @@
   background: radial-gradient(closest-side, rgba(var(--glow), 1) 0, rgba(var(--glow), 0.6) 45%, rgba(var(--glow), 0.2) 75%, transparent 100%);
 }
 
-/* The fire: the magic itself flares (amber, colour-dodge) and a warm orange
-   light rises from it (screen); both grow from the hand, as flames do. */
+/* A flare: what burns there flares itself (colour-dodge) and a light rises
+   from it (screen); both grow from below, as flames do. Fire: amber and a
+   warm orange (the girl's magic on the World page); arcane: deep and bright
+   violet (the wizard's hands on the Guide). */
 .flame {
   mix-blend-mode: color-dodge;
   transform-origin: 50% 75%;
@@ -36,4 +38,12 @@
   mix-blend-mode: screen;
   transform-origin: 50% 85%;
   background: radial-gradient(closest-side, rgba(var(--c-danger-rgb), 0.55) 0, rgba(var(--c-danger-rgb), 0.2) 55%, transparent 100%);
+}
+
+.flame.arcane {
+  background: radial-gradient(closest-side, rgba(var(--c-arcane-lo-rgb), 1) 0, rgba(var(--c-arcane-lo-rgb), 0.55) 50%, transparent 100%);
+}
+
+.ember.arcane {
+  background: radial-gradient(closest-side, rgba(var(--c-arcane-rgb), 0.55) 0, rgba(var(--c-arcane-rgb), 0.2) 55%, transparent 100%);
 }

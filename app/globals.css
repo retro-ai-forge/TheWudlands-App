@@ -95,6 +95,13 @@
   --c-gem-3-hi: #bb9095;
   --c-gem-4: #c0111f;
   --c-gem-4-hi: #ff483c;
+  /* Arcane violet: the wizard's hands flaring on the Guide's map (PictureGlows,
+     arcane flares) - the bright light rising, and its deep step for
+     colour-dodge. */
+  --c-arcane: #9a5cff;
+  --c-arcane-rgb: 154, 92, 255;
+  --c-arcane-lo: #5a3290;
+  --c-arcane-lo-rgb: 90, 50, 144;
   --c-paper: #dccba0;
   --c-paper-hi: #f3e8cb;
   --c-ink: #231a10;

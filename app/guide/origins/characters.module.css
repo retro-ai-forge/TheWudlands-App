@@ -1,16 +1,17 @@
 /* Origins (/guide/origins): the Guide's layout (../page.module.css) and the
    shared fold-outs (app/styles/fold.module.css); here only what is its own. */
 
-/* The hero's outline beside the opening text, at a modest size. */
-.silhouette {
+/* Three adventurers in pale lines beside the opening text (on a phone above
+   it), never wider than the picture itself (700px). */
+.heroes {
   display: flex;
   justify-content: center;
 }
 
-.silhouetteImage {
+.heroesImage {
   display: block;
   width: 100%;
-  max-width: 16rem;
+  max-width: 700px;
   height: auto;
 }
 
@@ -63,6 +64,176 @@
 
 .panel > .panelNote:last-child {
   margin-bottom: 0;
+}
+
+/* What a hero is made of: a reading column on a phone, as the Guide's .plain;
+   from 900px the six fold-outs two in a row over the page's width, each
+   opening on its own (the one beside it keeps its size). Its own rules, not
+   .plain's: which of two modules' rules wins a tie depends on load order. */
+.heroParts {
+  max-width: 680px;
+  margin: 1.5rem auto;
+}
+
+.heroParts > :last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 900px) {
+  .heroParts {
+    max-width: none;
+    margin: 3rem auto;
+  }
+
+  .heroFolds {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1.25rem;
+    align-items: start;
+  }
+}
+
+/* Your Legend, below what a hero is made of: the players' side of Create's
+   Honored or feared. Honored and Feared in one card as the Guide's Know the
+   road (.opening in app/guide/page.module.css): framed, on a phone each
+   picture across the card with its side's words below it; from 700px, as
+   Know the road, the pictures flush on the left - the tower above the pit with
+   a small gap - a line, and each side's words beside its picture, larger from
+   900px. Crimson: the card sits low on the page. The reference in two
+   fold-outs like those above. */
+.legend {
+  margin-top: 3rem;
+}
+
+.legendText {
+  margin: 0 0 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--c-text);
+}
+
+.sidesCard {
+  display: grid;
+  margin: 1.5rem 0;
+  border: 1px solid var(--c-line);
+  background: var(--bg-crimson);
+}
+
+.sidePicture {
+  border-bottom: 1px solid var(--c-line);
+}
+
+/* On a phone a line between Honored's words and the pit. */
+.sidePictureLow {
+  border-top: 1px solid var(--c-line);
+}
+
+.sideImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sideText {
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+/* Two classes, so the side's colour wins over the heading's own (another
+   module, whose order of loading isn't ours to rely on). */
+.sidesCard .honored,
+.sidesCard .feared {
+  margin: 0 0 0.4rem;
+}
+
+.sidesCard .honored {
+  color: var(--c-gold);
+}
+
+.sidesCard .feared {
+  color: var(--c-blood-hi);
+}
+
+.sideBody {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--c-text);
+}
+
+/* Beside the pictures, as Know the road from 700px; the small gap between the
+   tower and the pit instead of the line. */
+@media (min-width: 700px) {
+  .sidesCard {
+    grid-template-columns: clamp(10rem, 24%, 16rem) 1fr;
+  }
+
+  .sidePicture {
+    border-bottom: 0;
+    border-right: 1px solid var(--c-line);
+  }
+
+  .sidePictureLow {
+    border-top: 0;
+    padding-top: 0.5rem;
+  }
+
+  .sideText {
+    align-self: center;
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+/* One side of a pair in "The ten pairs": the bright name in gold, the dark in
+   red, as on the hero's page. */
+.pairSide {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--c-text);
+}
+
+.brightWord {
+  color: var(--c-gold);
+}
+
+.darkWord {
+  color: var(--c-blood-hi);
+}
+
+@media (min-width: 900px) {
+  .legendText {
+    max-width: 46rem;
+  }
+
+  .sidesCard {
+    margin: 2rem 0;
+  }
+
+  .sideText {
+    padding: 1.5rem 2rem;
+  }
+
+  .sidesCard .honored,
+  .sidesCard .feared {
+    font-size: 1.05rem;
+  }
+
+  .sideBody {
+    max-width: 44rem;
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+}
+
+@media (min-width: 1200px) {
+  .sideText {
+    padding: 2rem 3rem;
+  }
+
+  .sideBody {
+    font-size: 1.2rem;
+    line-height: 1.75;
+  }
 }
 
 /* A fold reached by a link (#race) stops below the header. */

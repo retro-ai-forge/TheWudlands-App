@@ -1,17 +1,30 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
-import type { Glow } from "./affectionLights";
 import styles from "./PictureGlows.module.css";
 import { watchSeen } from "./seen";
 
 // Now and then a place on a picture lights up from within - a door, a gate,
 // a cave mouth (colour-dodge in its own colour, so its painted details glow
-// instead of fogging over) - one at a time; and more rarely a fire flickers,
-// every flicker a new one. Nothing while the picture is out of sight or the
-// tab hidden, nothing at all for reduced motion. Only opacity and transform
-// change (Web Animations), so nothing re-renders.
+// instead of fogging over) - one at a time; and more rarely its flares flicker
+// together, every flicker a new one: a fire, or a wizard's purple hands.
+// Nothing while the picture is out of sight or the tab hidden, nothing at all
+// for reduced motion. Only opacity and transform change (Web Animations), so
+// nothing re-renders.
+
+/** A place on a picture, in the picture's pixels: centre and radii of an
+ *  ellipse. A door's rgb is the colour of its own light (r, g, b, toned down
+ *  for colour-dodge); a flare's tone says what burns there. */
+export type Glow = {
+  name: string;
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+  rgb?: string;
+  tone?: "fire" | "arcane";
+};
 
 const DOOR_EVERY: [number, number] = [4500, 8500]; // the dark between two doors
 const DOOR_MS = 3400;
@@ -54,12 +67,12 @@ function flicker(strength: number): Keyframe[] {
 
 export default function PictureGlows({
   doors,
-  fire,
+  flares,
   width,
   height,
 }: {
   doors: Glow[];
-  fire?: Glow;
+  flares: Glow[];
   width: number;
   height: number;
 }) {
@@ -69,7 +82,8 @@ export default function PictureGlows({
     const box = layer.current;
     if (!box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const doorLights = [...box.querySelectorAll<HTMLElement>("[data-door]")];
-    const [flame, ember] = [...box.querySelectorAll<HTMLElement>("[data-fire]")];
+    const flames = [...box.querySelectorAll<HTMLElement>("[data-flame]")];
+    const embers = [...box.querySelectorAll<HTMLElement>("[data-ember]")];
 
     let doorTimer = 0;
     let fireTimer = 0;
@@ -88,8 +102,8 @@ export default function PictureGlows({
     };
 
     const burn = () => {
-      flame?.animate(flicker(1), { duration: FIRE_MS });
-      ember?.animate(flicker(0.8), { duration: FIRE_MS });
+      flames.forEach((el) => el.animate(flicker(1), { duration: FIRE_MS }));
+      embers.forEach((el) => el.animate(flicker(0.8), { duration: FIRE_MS }));
       fireTimer = window.setTimeout(burn, FIRE_MS + later(FIRE_EVERY));
     };
 
@@ -103,7 +117,7 @@ export default function PictureGlows({
       rest();
       if (!seen) return;
       if (doorLights.length) doorTimer = window.setTimeout(door, later([1500, 3500]));
-      if (flame) fireTimer = window.setTimeout(burn, later([4000, 7000]));
+      if (flames.length) fireTimer = window.setTimeout(burn, later([4000, 7000]));
     });
 
     return () => {
@@ -111,7 +125,7 @@ export default function PictureGlows({
       rest();
       box.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     };
-  }, [doors, fire]);
+  }, [doors, flares]);
 
   return (
     <div ref={layer} className={styles.glows} aria-hidden="true">
@@ -123,12 +137,15 @@ export default function PictureGlows({
           style={{ ...place(d, width, height, REACH), "--glow": d.rgb } as CSSProperties}
         />
       ))}
-      {fire && (
-        <>
-          <i data-fire="" className={styles.flame} style={place(fire, width, height, 1.25)} />
-          <i data-fire="" className={styles.ember} style={place(fire, width, height, 0.75)} />
-        </>
-      )}
+      {flares.map((f) => {
+        const tone = f.tone === "arcane" ? styles.arcane : "";
+        return (
+          <Fragment key={f.name}>
+            <i data-flame="" className={`${styles.flame} ${tone}`} style={place(f, width, height, 1.25)} />
+            <i data-ember="" className={`${styles.ember} ${tone}`} style={place(f, width, height, 0.75)} />
+          </Fragment>
+        );
+      })}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import h from "@/app/styles/headings.module.css";
 import { CoverMosaic, OpenCoverProvider, useHoldCard, type Cover } from "./CoverMosaic";
 import GenreList, { STORY_TAGS_ANCHOR } from "./GenreList";
 import Shelf from "./Shelf";
+import styles from "./page.module.css";
 import { Countdown, shortAddress, StateWord, storyCover, storyTitle, type StoryDoc } from "./StoryCover";
 
 // A story stays open for 7 days from its last submission. Resubmitting a story
@@ -633,7 +634,7 @@ export default function ReviewStatus() {
   }, [rejectedVersion]);
 
   return (
-    <div style={{ minHeight: "100vh", padding: "2rem 1rem", background: "var(--c-bg)" }}>
+    <div className={styles.page}>
       <section style={{ maxWidth: "800px", margin: "0 auto" }}>
         <OpenCoverProvider>
         <h1 className={h.pageTitle}>

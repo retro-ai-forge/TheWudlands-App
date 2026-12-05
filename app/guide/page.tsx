@@ -9,6 +9,9 @@ import fold from "@/app/styles/fold.module.css";
 import GuideTable from "./GuideTable";
 import StatusCountdown from "./StatusCountdown";
 import { initialParagraph } from "@/app/lib/initialFont";
+import LivingPicture from "../main/picture/LivingPicture";
+import { FAME_PATHS, FAME_SIZE } from "./famePaths";
+import { FAME_DOORS, FAME_FLARES } from "./fameLights";
 
 // The Guide: the road, seen by an adventurer (strategy paper, "Page by page").
 // At most 40 words per section, one picture per topic. The longer world texts
@@ -145,14 +148,19 @@ export default function Guide() {
 
         </div>
 
+        {/* The map lives, as the World page's Minne map: a spark travels its
+            paths, now and then a door lights up, and Vorlis's hands flare purple. */}
         <div className={styles.bleed}>
-          <Image
+          <LivingPicture
             src="/images/guide/fame.jpg"
-            width={1536}
-            height={1024}
+            width={FAME_SIZE.width}
+            height={FAME_SIZE.height}
             sizes="100vw"
             alt="Famous and infamous names written on a wall, some in gold and some in blood."
-            className={styles.sectionImage}
+            imageClassName={styles.sectionImage}
+            paths={FAME_PATHS}
+            doors={FAME_DOORS}
+            flares={FAME_FLARES}
           />
         </div>
 

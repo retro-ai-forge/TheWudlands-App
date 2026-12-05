@@ -1,0 +1,5 @@
+/* The frame of a living picture (LivingPicture.tsx): the sparks and the glows
+   lie over the picture inside it. */
+.frame {
+  position: relative;
+}
