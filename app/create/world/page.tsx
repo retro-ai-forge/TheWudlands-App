@@ -135,7 +135,7 @@ const CONTENTS = [
 // The player's short version lives in the Guide.
 export default function TheWorld() {
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.sidesPage}`}>
       <section className={styles.content}>
         <h1 className={h.pageTitle}>The World</h1>
 

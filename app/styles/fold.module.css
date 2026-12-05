@@ -10,12 +10,19 @@
      </details>
 
    `fold.inner` on a <details> inside another one: quieter, for lists of
-   groups (races, professions). */
+   groups (races, professions). `fold.crimson` beside `fold.fold`: the red
+   twin, for fold-outs low on the Guide (good above, evil below). */
 
 .fold {
   margin-bottom: 0.6rem;
   border: 1px solid var(--c-line);
   background: var(--bg-noble);
+}
+
+/* In the colour of where it sits: low on a page that turns from good to evil
+   (--bg-sides; the Guide's rules of the road). */
+.crimson {
+  background: var(--bg-crimson);
 }
 
 .summary {

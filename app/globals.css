@@ -74,6 +74,9 @@
   --c-ash-rgb: 46, 43, 39;
   --c-crimson: #4e1418;
   --c-crimson-rgb: 78, 20, 24;
+  /* Its lighter step, as --c-noble-hi: the hatching of the dungeon map's red ink. */
+  --c-crimson-hi: #a83d46;
+  --c-crimson-hi-rgb: 168, 61, 70;
   --bg-ash: linear-gradient(to bottom, var(--c-surface) 0%, var(--c-ash) 45%, var(--c-bg) 100%);
   --bg-crimson: linear-gradient(to bottom, var(--c-surface) 0%, var(--c-crimson) 45%, var(--c-bg) 100%);
   /* A lighter and a darker step of it, and old paper with its inks: for drawings

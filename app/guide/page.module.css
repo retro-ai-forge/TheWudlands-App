@@ -292,6 +292,17 @@
   background: var(--bg-noble);
 }
 
+/* Boxes take the colour of where they sit (decided 2026-12-05, with the page's
+   --bg-sides): the first cards night blue, the second three ash for the grey
+   middle, the rules and the two calls at the end crimson. */
+.cards > .topic.toneAsh {
+  background: var(--bg-ash);
+}
+
+.textCard.toneCrimson {
+  background: var(--bg-crimson);
+}
+
 .cards > .topic .sectionImage,
 .opening .sectionImage {
   border: 0;

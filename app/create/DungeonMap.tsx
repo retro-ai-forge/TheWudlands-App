@@ -10,11 +10,15 @@ import styles from "./DungeonMap.module.css";
 // corridors the ways from story to story (dungeon.ts). A hero walks from room to
 // room with a pencil line behind, and the line under the map says what one story
 // leaves for the next. A tap sends the hero to a room; with the keyboard the arrows
-// choose a room and Enter sends. Every visit draws the map in one of two inks, on
-// old paper or on night blue.
+// choose a room and Enter sends. Every visit draws the map in one of three inks, on
+// old paper, night blue or blood red.
 //
 // Two layers: the drawing below never changes, so only the light one above it - the
 // names, the pencil, the hero - is painted while the hero walks.
+
+/** The map's inks, one picked at random per visit (DungeonMap.module.css). */
+const INKS = ["paper", "night", "crimson"] as const;
+type Ink = (typeof INKS)[number];
 
 const NARROW = "(max-width: 640px)";
 const onWidth = (changed: () => void) => {
@@ -39,8 +43,8 @@ export default function DungeonMap() {
   // Drawn in the browser only (the server can't know the width or the ink); its
   // place is kept free, and the names are in the list below for everyone else.
   const narrow = useSyncExternalStore(onWidth, () => window.matchMedia(NARROW).matches, () => null);
-  const [ink, setInk] = useState<"paper" | "night">("night");
-  useEffect(() => setInk(Math.random() < 0.5 ? "paper" : "night"), []);
+  const [ink, setInk] = useState<Ink>("night");
+  useEffect(() => setInk(INKS[Math.floor(Math.random() * INKS.length)]), []);
   const dungeon = useMemo(() => (narrow === null ? null : drawDungeon(narrow)), [narrow]);
 
   return (

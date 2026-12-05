@@ -139,7 +139,7 @@ export default function HomeClient() {
   }
 
   return (
-    <main className={view === "game" ? styles.welcomeScreen : styles.screen}>
+    <main className={view === "game" ? styles.welcomeScreen : `${styles.screen} ${styles.sidesPage}`}>
       {view === "join" && (
         <>
           <BannerSlideshow />

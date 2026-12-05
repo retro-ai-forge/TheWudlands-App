@@ -3,8 +3,8 @@
   padding: 0 1.5rem 4rem;
 }
 
-/* Only the page itself, not the pages that share this file: good above, evil
-   below (--bg-sides in globals.css). */
+/* Good above, evil below (--bg-sides in globals.css): on Create and Creator
+   Tools, not on the other pages sharing this file. */
 .sidesPage {
   background: var(--bg-sides);
 }
@@ -880,7 +880,8 @@
   display: block;
   padding: 1rem 1.1rem;
   border: 1px solid var(--c-line);
-  background: var(--bg-noble);
+  /* Low on the page, where it has turned red (good above, evil below). */
+  background: var(--bg-crimson);
   text-decoration: none;
 }
 
@@ -1078,6 +1079,12 @@
   margin: 2rem 0;
 }
 
+/* The help card at the very end of the page, where it is red: crimson (only
+   here; the tutorial's help card keeps its panel colour). */
+.closingHelp .helpCard {
+  background: var(--bg-crimson);
+}
+
 /* The dungeon map, after Honored or feared: never taller than a screen, at most
    1000px wide, centred. */
 .dungeon {
@@ -1093,9 +1100,13 @@
 
   /* As the Guide's first words: centred, narrow enough for three lines, as tall
      as the initial. */
+  /* Full lines, as the Guide's opening: balanced lines would end short and
+     leave the right side of the block empty. pretty still keeps a single
+     word off the last line. */
   .createWide .welcome {
     max-width: 54rem;
     margin: 0.5rem auto 2.25rem;
+    text-wrap: pretty;
   }
 
   .cardText {

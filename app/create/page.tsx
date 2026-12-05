@@ -56,7 +56,7 @@ export default function Create() {
             artists' picture left from 900px, the 80% and the way in right of it. */}
         <p className={`${styles.body} ${styles.welcome} ${initialParagraph}`}>
           Welcome, storyteller. You build the world; real players walk in with their own heroes. Some will love you,
-          some will curse you, and all will remember.
+          some will curse you, all will remember.
         </p>
 
         <div className={`${styles.card} ${styles.opening}`}>
@@ -102,7 +102,8 @@ export default function Create() {
               <h2 className={h.section}>Go deeper</h2>
               <p className={styles.body}>
                 No programming needed, only a computer: the tutorial takes you from the starter story to your first test
-                run in about ten minutes.
+                run in about ten minutes. Then the Creator Tools hold the rest: the rules, the pictures and the Legend
+                your story can move.
               </p>
             </div>
           </div>
@@ -119,9 +120,9 @@ export default function Create() {
             <div className={styles.cardText}>
               <h2 className={h.section}>Remember</h2>
               <p className={styles.body}>
-                The battered paperback gamebooks, read with one finger between the pages, just in case? One page opened
-                the door, another made you run. Or the nights you led friends through a dungeon of your own making? Here
-                every choice you write becomes a fork in the road.
+                The battered paperback gamebooks, read with one finger between the pages, just in case? Or the nights
+                you led friends through a dungeon of your own making? Here every choice you write becomes a fork in the
+                road they walk.
               </p>
             </div>
           </div>
@@ -138,9 +139,9 @@ export default function Create() {
             <div className={styles.cardText}>
               <h2 className={h.section}>No way back</h2>
               <p className={styles.body}>
-                No finger between the pages this time. Decisions are fatal, and it is futile to hope you will always make
-                the right one. Every ending stays with the characters who reach it, along with the name they make for
-                themselves. A kindness, a betrayal, sometimes death itself follows them into the next story.
+                No finger between the pages this time. Decisions are fatal, and no one always chooses right. Every ending
+                stays with the characters who reach it: a kindness, a betrayal, sometimes death itself follows them into
+                the next story.
               </p>
             </div>
           </div>

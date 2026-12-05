@@ -120,6 +120,32 @@
   }
 }
 
+/* The Play page, as the Guide and Create: good above, evil below (--bg-sides in
+   globals.css) - only on the Play page, not on the soul slot screen sharing
+   this file. The slideshow's box lets the blue show beside its pictures. */
+.sidesPage {
+  background: var(--bg-sides);
+}
+
+.sidesPage .slideshow {
+  background: transparent;
+}
+
+/* Its darkening only over the picture (650px at most), not over the blue
+   beside it - else the blue ends in an edge under the slideshow. */
+.sidesPage .slideshowOverlay {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+/* The sections' dark scrims and the final call's solid black hid a backdrop
+   that no longer shows through: here they let the gradient show. */
+.sidesPage .section,
+.sidesPage .trust,
+.sidesPage .finalCta {
+  background: transparent;
+}
+
 @media (max-width: 650px) {
   .slideshow {
     height: unset;

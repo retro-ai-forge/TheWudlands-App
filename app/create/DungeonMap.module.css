@@ -33,6 +33,20 @@
   --age: var(--c-bg);
 }
 
+/* Gold on blood red: the feared side, as the night blue is the honored. */
+.crimson {
+  --rock: var(--c-crimson);
+  --hatch: var(--c-crimson-hi);
+  --floor: var(--c-blood-lo);
+  --squares: rgba(var(--c-crimson-hi-rgb), 0.3);
+  --wall: var(--c-text-2);
+  --name: var(--c-accent-hi);
+  --number: var(--c-text-3);
+  --pencil: var(--c-accent-hi);
+  --walked: rgba(var(--c-accent-rgb), 0.17);
+  --age: var(--c-bg);
+}
+
 /* Its place, kept free until the browser has drawn it (the sizes of drawDungeon). */
 .sheet {
   aspect-ratio: 800 / 590;

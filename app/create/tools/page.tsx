@@ -146,7 +146,7 @@ export default function Storyteller() {
     }
   }, [openSection]);
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.sidesPage}`}>
       <section className={styles.guidelines}  style={{ maxWidth: "800px" }}>
         <h1 className={h.pageTitle}>Tools for Creators</h1>
 

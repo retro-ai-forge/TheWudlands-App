@@ -34,7 +34,7 @@ const CHARACTER_ROWS = [
 ];
 
 function Topic({
-  src, alt, flip = false, priority = false, lead = false, width = 1024, height = 1024, children,
+  src, alt, flip = false, priority = false, lead = false, width = 1024, height = 1024, tone, children,
 }: {
   src: string;
   alt: string;
@@ -46,10 +46,13 @@ function Topic({
   lead?: boolean;
   width?: number;
   height?: number;
+  /** The card's colour by where it sits (good above, evil below): night blue
+   *  without one, "ash" for the grey middle. */
+  tone?: "ash";
   children: React.ReactNode;
 }) {
   return (
-    <div className={`${styles.topic} ${flip ? styles.topicFlip : ""} ${lead ? styles.opening : ""}`}>
+    <div className={`${styles.topic} ${flip ? styles.topicFlip : ""} ${lead ? styles.opening : ""} ${tone === "ash" ? styles.toneAsh : ""}`}>
       <div className={styles.topicPicture}>
         <Image src={src} width={width} height={height} sizes={SIDE} priority={priority} alt={alt} className={styles.sectionImage} />
       </div>
@@ -110,7 +113,7 @@ export default function Guide() {
           </p>
         </Topic>
 
-        <Topic src="/images/theworld/the-world-eternal.jpg" alt="The Wudlands Eternal Record">
+        <Topic src="/images/theworld/the-world-eternal.jpg" alt="The Wudlands Eternal Record" tone="ash">
           <h2 className={h.section}>Legend follows you</h2>
           <p className={styles.body}>
             Fame, infamy and the people you met travel with you from story to story. Written in the eternal ledger
@@ -120,7 +123,7 @@ export default function Guide() {
           </p>
         </Topic>
 
-        <Topic src="/images/theworld/the-world-price.jpg" alt="The Wudlands Price of Play" flip>
+        <Topic src="/images/theworld/the-world-price.jpg" alt="The Wudlands Price of Play" flip tone="ash">
           <h2 className={h.section}>What it costs</h2>
           <p className={styles.body}>
             Some stories are free, some give you one free try. Others ask a small price for three runs, like a seat
@@ -131,6 +134,7 @@ export default function Guide() {
         <Topic
           src="/images/theworld/forged-together.jpg"
           alt="Builders of every folk haul chains, beams and stone to raise a bridge across a chasm"
+          tone="ash"
         >
           <h2 className={h.section}>Forged together</h2>
           <p className={styles.body}>
@@ -156,7 +160,7 @@ export default function Guide() {
             fold-outs, the second call. On a wide screen the rules sit on the left
             and the two calls stack on the right. */}
         <div className={styles.closing}>
-        <div className={`${styles.plain} ${styles.textCard} ${styles.closingSide} ${styles.closingSideTop}`}>
+        <div className={`${styles.plain} ${styles.textCard} ${styles.toneCrimson} ${styles.closingSide} ${styles.closingSideTop}`}>
           <h2 className={h.section}>Not your ending?</h2>
           <p className={styles.body}>
             Write your own, and let other players live it. The editor is free, and once reviewed, your tale joins
@@ -166,7 +170,7 @@ export default function Guide() {
         </div>
 
         <div className={`${styles.plain} ${styles.closingRules}`}>
-          <div className={`${styles.textCard} ${styles.rulesCard}`}>
+          <div className={`${styles.textCard} ${styles.toneCrimson} ${styles.rulesCard}`}>
             <h2 id="rules-of-the-road" className={h.section}>Rules of the road</h2>
             <p className={styles.body}>
               The rules are below, for when you want them. What a hero is made of: race, trade, body and soul.
@@ -174,21 +178,21 @@ export default function Guide() {
             <Link href="/guide/origins" className={styles.cta}>[ Origins ]</Link>
           </div>
 
-          <details className={fold.fold}>
+          <details className={`${fold.fold} ${fold.crimson}`}>
             <summary className={fold.summary}>Survival and combat</summary>
             <div className={fold.body}>
               <GuideTable rows={SURVIVAL_ROWS} />
             </div>
           </details>
 
-          <details className={fold.fold}>
+          <details className={`${fold.fold} ${fold.crimson}`}>
             <summary className={fold.summary}>Character and party</summary>
             <div className={fold.body}>
               <GuideTable rows={CHARACTER_ROWS} />
             </div>
           </details>
 
-          <details className={fold.fold}>
+          <details className={`${fold.fold} ${fold.crimson}`}>
             <summary className={fold.summary}>Availability</summary>
             <div className={fold.body}>
               <p className={styles.body}>
@@ -202,7 +206,7 @@ export default function Guide() {
             </div>
           </details>
 
-          <details className={fold.fold}>
+          <details className={`${fold.fold} ${fold.crimson}`}>
             <summary className={fold.summary}>Story effects</summary>
             <div className={fold.body}>
               <p className={styles.body}>
@@ -212,7 +216,7 @@ export default function Guide() {
           </details>
         </div>
 
-        <div className={`${styles.plain} ${styles.textCard} ${styles.closingSide} ${styles.closingSideBottom}`}>
+        <div className={`${styles.plain} ${styles.textCard} ${styles.toneCrimson} ${styles.closingSide} ${styles.closingSideBottom}`}>
           <h2 id="keep-your-heroes" className={h.section}>Keep your heroes</h2>
           <p className={styles.body}>
             A key account is kept while you visit within 30 days. A wallet keeps your heroes for good.
