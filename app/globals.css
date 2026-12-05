@@ -51,12 +51,31 @@
   --c-blood-rgb: 192, 17, 31;
   --c-blood-hi: #ff483c;
   --c-blood-hi-rgb: 255, 72, 60;
+  /* Its deep end: the bottom of the Guide and Create pages (--bg-sides). */
+  --c-blood-lo: #2a070a;
+  --c-blood-lo-rgb: 42, 7, 10;
   /* The "noble" tone (first on the Developers roadmap): a night blue.
      --bg-noble fades a box from the surface brown into it and out again -
      for boxes that hold reading matter (fold-outs, cards, contents lists). */
   --c-noble: #14224e;
   --c-noble-rgb: 20, 34, 78;
   --bg-noble: linear-gradient(to bottom, var(--c-surface) 0%, var(--c-noble) 45%, var(--c-bg) 100%);
+  /* Good above, evil below (decided 2026-12-05), as the Legend's Honored, Grey,
+     Feared: the Guide and Create pages start in night blue, pass the page's own
+     dark in the middle - the grey road - and end in a deep blood red, over the
+     page's whole length, so it changes as you read down (.sidesPage in
+     app/guide and app/create). Dark, so amber text, the red "Feared" and the
+     noble cards keep their contrast. */
+  --bg-sides: linear-gradient(to bottom, var(--c-noble-lo) 0%, var(--c-bg) 45%, var(--c-bg) 55%, var(--c-blood-lo) 100%);
+  /* The noble box's twins for the other two sides, as dark as the night blue
+     and with the same fade: ash for the grey road, crimson for the feared
+     (the Create page's Honored or feared cards). */
+  --c-ash: #2e2b27;
+  --c-ash-rgb: 46, 43, 39;
+  --c-crimson: #4e1418;
+  --c-crimson-rgb: 78, 20, 24;
+  --bg-ash: linear-gradient(to bottom, var(--c-surface) 0%, var(--c-ash) 45%, var(--c-bg) 100%);
+  --bg-crimson: linear-gradient(to bottom, var(--c-surface) 0%, var(--c-crimson) 45%, var(--c-bg) 100%);
   /* A lighter and a darker step of it, and old paper with its inks: for drawings
      (the dungeon map on Create, app/create/DungeonMap.tsx). */
   --c-noble-hi: #3d5aa8;

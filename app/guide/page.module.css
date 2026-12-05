@@ -4,6 +4,21 @@
   padding: 0 1.5rem 4rem;
 }
 
+/* Only the page itself, not the pages that share this file: good above, evil
+   below (--bg-sides in globals.css). */
+.sidesPage {
+  background: var(--bg-sides);
+}
+
+/* On a computer the site leaves 2rem above every page (.pageContent in
+   globals.css): the blue starts right under the header, not below a black strip. */
+@media (min-width: 750px) {
+  .sidesPage {
+    margin-top: -2rem;
+    padding-top: 2rem;
+  }
+}
+
 .guidelines {
   max-width: 860px;
   margin: 0 auto;

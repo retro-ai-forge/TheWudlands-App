@@ -60,7 +60,7 @@ function Topic({
 
 export default function Guide() {
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.sidesPage}`}>
       <section className={`${styles.guidelines} ${styles.wide}`}>
 
         {/* The page's name for search engines and screen readers; everyone else

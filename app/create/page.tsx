@@ -46,7 +46,7 @@ const WORLD_CARDS = [
 
 export default function Create() {
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.sidesPage}`}>
       <section className={`${styles.guidelines} ${styles.createWide}`}>
         <h1 className={h.pageTitle}>Make them remember</h1>
 
