@@ -1,9 +1,9 @@
 """The sky of souls (ARCHITECTURE.md): what one player's star map holds. A memory:
 nothing in the game reads it to decide anything.
 
-Life stars: every hero has one near their birth sign, for good. Silver while the
-hero lives, red when dead, grey once deleted - then this record is all that is left
-of the hero.
+Life stars: every hero has one near their birth sign, for good. Grey while the hero
+lives, red when dead, a grey ring once deleted ("gone") - then this record is all that
+is left of the hero.
 
 Story stars and openings: every region shows three sets of figures (data/sky.json,
 version 2): large, middle and grey. A story takes a star when a hero first lives it,
@@ -146,14 +146,16 @@ def open_full(stories: dict, levels: dict) -> list[str]:
     return opened
 
 
-def free_star(stories: dict, levels: dict, genres: Iterable[str]) -> Optional[tuple[str, int, int, int]]:
+def free_star(
+    stories: dict, levels: dict, genres: Iterable[str], region: Optional[str] = None
+) -> Optional[tuple[str, int, int, int]]:
     """The star a new story takes, as (region, opening, figure, star): in the large set of
-    its first known genre's region, always - openings give every region endless room (a
-    full large set opens first, `open_full`). None for a story without a known genre (a
-    story lists 1-5 curated genres, so only bad data). In the set's open figure (the first
-    that isn't full) it is a free star with a line to one already taken, or the figure's
-    first star if none is."""
-    known = [_REGION_OF[g] for g in genres if g in _REGION_OF]
+    `region` (a story lived again keeps its own) or else of its first known genre's region,
+    always - openings give every region endless room (a full large set opens first,
+    `open_full`). None for a story without a known genre (a story lists 1-5 curated
+    genres, so only bad data). In the set's open figure (the first that isn't full) it is
+    a free star with a line to one already taken, or the figure's first star if none is."""
+    known = [region] if region in _SETS else [_REGION_OF[g] for g in genres if g in _REGION_OF]
     for region in known[:1]:
         opening = int(levels.get(region, 0))
         taken = _taken(stories, region, opening)
@@ -168,11 +170,12 @@ def free_star(stories: dict, levels: dict, genres: Iterable[str]) -> Optional[tu
     return None
 
 
-def _upgraded(stories: dict, levels: dict) -> tuple[dict, bool]:
+def _upgraded(stories: dict, levels: dict) -> tuple[dict, bool, list[str]]:
     """Stories stored before openings (`figure` of the old 22, no `region`) moved to the
     start sets: the same figure and star where the figure is still there, a new star in
-    their region otherwise. And true when anything changed."""
-    out, changed = {}, False
+    their region otherwise. And true when anything changed, and the regions that opened
+    to make room (`levels` raised)."""
+    out, changed, opened = {}, False, []
     for story_id, s in stories.items():
         if "region" in s:
             out[story_id] = s
@@ -187,12 +190,12 @@ def _upgraded(stories: dict, levels: dict) -> tuple[dict, bool]:
             continue
         figure = s.get("figure", -1)
         region = _old_region(figure) if 0 <= figure < len(_BEFORE_OPENINGS) else REGION_NAMES[0]
-        open_full(out, levels)  # its region full already: it opens, so there is room
+        opened += open_full(out, levels)  # its region full already: it opens, so there is room
         place = free_star(out, levels, [g for g, r in _REGION_OF.items() if r == region][:1])
         if place is None:
             continue
         out[story_id] = {**s, "region": place[0], "opening": place[1], "figure": place[2], "star": place[3]}
-    return out, changed
+    return out, changed, opened
 
 
 def _old_region(figure: int) -> str:
@@ -224,8 +227,8 @@ async def _settle(address: str) -> tuple[dict, list[dict], dict, dict]:
     heroes, characters, stories, doc = await _read(db, address)
     new = _place(heroes, characters)
     levels = dict(doc.get("levels") or {})
-    upgraded, changed = _upgraded(stories, levels)
-    opened = open_full(upgraded, levels)
+    upgraded, changed, opened = _upgraded(stories, levels)
+    opened += open_full(upgraded, levels)
     update = {f"heroes.{i}": hero for i, hero in new.items()}
     if changed:
         update["stories"] = upgraded
@@ -262,6 +265,12 @@ async def get_sky(address: str) -> dict:
     if _unsettled(heroes, characters, stories, doc):
         heroes, characters, stories, doc = await _settle(address)
     levels = {r: int((doc.get("levels") or {}).get(r, 0)) for r in REGION_NAMES}
+
+    def shown(s: dict) -> bool:
+        """A star still in the sky (large, middle or grey); none in a region that isn't
+        there (renamed: stored skies keep region names - see CLAUDE.md)."""
+        return s.get("region") in levels and size_of(levels[s["region"]], s["opening"]) <= 2
+
     there = {c["id"]: c for c in characters}
     stars = []
     for hero_id, hero in heroes.items():
@@ -281,13 +290,10 @@ async def get_sky(address: str) -> dict:
             {
                 "id": story_id, "title": s["title"], **_star(s),
                 "last": s["last"]["heroes"], "heroes": {i: h["result"] for i, h in s["heroes"].items()},
-                "past": [
-                    {**_star(p), "last": p["last"]["heroes"]}
-                    for p in s.get("past") or [] if size_of(levels[p["region"]], p["opening"]) <= 2
-                ],
+                "past": [{**_star(p), "last": p["last"]["heroes"]} for p in s.get("past") or [] if shown(p)],
             }
-            for story_id, s in stories.items()
-            if size_of(levels.get(s["region"], 0), s["opening"]) <= 2 or s.get("past")
+            # (its past stars are older than its own: once its star has left, so have they)
+            for story_id, s in stories.items() if shown(s)
         ],
     }
 
@@ -298,27 +304,28 @@ async def record(
 ) -> bool:
     """A run of a story has ended, with a result (RESULTS) per hero of the player in it.
     A story whose star is large or middle keeps it (its colour follows the last run); one
-    whose star is grey or gone takes a new star in the large set, the old one stays as it
-    was. When the new star fills its set, the region opens. A story never goes to another
-    region than its first genre's. False when it has no known genre. `at` is when the run
-    ended: an older run told again never overwrites a newer one."""
+    whose star is grey or gone takes a new star in the large set of its region, the old one
+    stays as it was. When the new star fills its set, the region opens. A new story goes
+    to its first genre's region, never another. False when it has no known genre. `at` is
+    when the run ended: an older run told again never overwrites a newer one."""
     db = get_database()
     doc = await db.player_skies.find_one({"_id": address}) or {}
     levels = dict(doc.get("levels") or {})
-    stories, _ = _upgraded(doc.get("stories") or {}, levels)
+    stories, _, opened_before = _upgraded(doc.get("stories") or {}, levels)
     now = datetime.now(timezone.utc).isoformat()
     at = at or now
-    opened_before = open_full(stories, levels)  # a set filled another way opens before anything is placed
+    opened_before += open_full(stories, levels)  # a set filled another way opens before anything is placed
     story = stories.get(story_id)
-    past = []
+    past, region = [], None
     if story is not None and not is_active(int(levels.get(story["region"], 0)), story["opening"]):
+        region = story["region"]  # lived again: a new star, in the same region
         past = [p for p in story.get("past") or [] if size_of(int(levels.get(p["region"], 0)), p["opening"]) <= 2]
         if size_of(int(levels.get(story["region"], 0)), story["opening"]) <= 2:  # still in the sky, grey
             past.append({**_star(story), "last": story["last"], "heroes": story["heroes"]})
         story = None
     opened = None
     if story is None:
-        place = free_star(stories, levels, genres)
+        place = free_star(stories, levels, genres, region)
         if place is None:
             return False
         region, opening, figure, star = place

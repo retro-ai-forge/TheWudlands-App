@@ -28,7 +28,8 @@ import styles from "./SkyMap.module.css";
 // again; grey ones are frozen. The sky rests; every few seconds one star wakes with its
 // name (a hero's with their sign), a named figure, and one region's name. A tap names
 // what is there at once: a story's star, a figure with its region, or the region; a
-// hero's star only when no real star is there (they are an add-on beneath the figures).
+// hero's star only when no figure is there - near one of its lines or within its outline
+// (hero stars are an add-on beneath the figures).
 //
 // Two layers, so the disc isn't painted again when something fades above it.
 
@@ -768,6 +769,7 @@ export function SkyMap({ hero, version, full, large }: {
     return () => {
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
+      setOpening(null); // a new sky on the way: its own run decides what plays (or nothing)
     };
   }, [sky, ownSky]);
 

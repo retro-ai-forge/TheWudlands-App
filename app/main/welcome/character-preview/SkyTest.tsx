@@ -6,9 +6,10 @@ import styles from "./SkyTest.module.css";
 
 // Below a hero's star map, for admins only (the server checks again): let this hero
 // "live" a story, to try the map before adventures open. The same id updates the same
-// star. Only the player's own map changes - the hero doesn't die of it, nothing is won or lost (routes /me/sky/test);
-// each Send uses one of the hero's 52 weeks and joins their last 10 runs; Clear tests takes
-// both back (and, with only tests in the sky, its openings). Fill the region: test stories
+// star. Only the player's own map and the hero's record change - the hero doesn't die of it,
+// nothing is won or lost (routes /me/sky/test); each Send uses one of the hero's 52 weeks,
+// joins their last 10 runs and keeps how they ended the story (storyEndings); Clear tests
+// takes all of it back (and, with only tests in the sky, its openings). Fill the region: test stories
 // with random outcomes take every free star of the large figures of the genre's region, so
 // it opens (no weeks, no runs).
 
@@ -27,8 +28,12 @@ export function SkyTest({ characterId, onChange }: {
   const [result, setResult] = useState<string>("success");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [levels, setLevels] = useState<Record<string, number>>({});
 
-  const read = (sky: Sky) => setTests((sky.stories ?? []).filter(isTest));
+  const read = (sky: Sky) => {
+    setTests((sky.stories ?? []).filter(isTest));
+    setLevels(sky.levels ?? {});
+  };
   useEffect(() => {
     let left = false;
     (async () => {
@@ -60,7 +65,11 @@ export function SkyTest({ characterId, onChange }: {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That didn't work");
       read(data);
-      if (fill && typeof data.added === "number") setMessage(`${data.added} test stories filled the region: it opened.`);
+      if (fill && typeof data.added === "number") {
+        const opened = Object.entries((data.levels ?? {}) as Record<string, number>).some(([r, n]) => n > (levels[r] ?? 0));
+        const added = `${data.added} test ${data.added === 1 ? "story" : "stories"}`;
+        setMessage(opened ? `${added} filled the region: it opened.` : data.added ? `${added} added; the region didn't open.` : "No star was free: nothing added.");
+      }
       onChange({
         weeksUsed: typeof data.weeksUsed === "number" ? data.weeksUsed : undefined,
         recentRuns: Array.isArray(data.recentRuns) ? data.recentRuns : undefined,

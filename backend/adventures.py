@@ -413,7 +413,7 @@ async def _ending_of(db, session: dict) -> Optional[str]:
     if session.get("ranAway"):
         return "failure"
     graph = await _story_graph(db, session["storyVersion"])
-    values = (graph.get("endingValues") or {}).get(session.get("endingPassage") or "") or []
+    values = graph["endingValues"].get(session["endingPassage"], [])
     kinds = {ending_kind(v) for v in values} & {"success", "failure"}
     if len(kinds) == 1:
         return next(iter(kinds))
@@ -421,6 +421,8 @@ async def _ending_of(db, session: dict) -> Optional[str]:
         told = ending_kind(json.loads(session.get("vars") or "{}").get("isEnding"))
     except (ValueError, AttributeError):
         told = None
+    # The vars came with the step into the scene, so they may not hold its own <<set>> yet:
+    # the step graph is what counts (the engine, once it plays, reports the ending).
     return told if told in kinds else None
 
 
