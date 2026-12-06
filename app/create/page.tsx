@@ -165,7 +165,7 @@ export default function Create() {
               width={1024}
               height={1024}
               sizes="(max-width: 899px) 100vw, (max-width: 1099px) 520px, 420px"
-              alt="A tower of nine floors grown round an oak, rising into the sunset: Kindness, Favour, Courage, Mercy, Loyalty, Honor, Faith, Renown, and a crown of light at the top, Legend."
+              alt="A tower of ten floors grown round an oak, rising into the sunset: Wildkin, Purity, Favour, Courage, Mercy, Loyalty, Honor, Faith, Renown, and a beacon at the top, Fame."
               className={styles.sectionImage}
             />
             <div className={styles.cardText}>
@@ -201,7 +201,7 @@ export default function Create() {
               width={1024}
               height={1024}
               sizes="(max-width: 899px) 100vw, (max-width: 1099px) 520px, 420px"
-              alt="A pit of nine circles dug beneath a moonlit wood: Despoiler, Corruption, Disgrace, Cowardice, Shame, Heresy, Cruelty, Infamy, and frozen at the bottom, Treachery."
+              alt="A pit of ten circles dug beneath a moonlit wood: Despoiler, Corruption, Disgrace, Cowardice, Cruelty, Treachery, Shame, Heresy, Obscurity, and frozen at the bottom, Infamy."
               className={styles.sectionImage}
             />
             <div className={styles.cardText}>
