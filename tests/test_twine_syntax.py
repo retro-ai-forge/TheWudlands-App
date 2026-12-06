@@ -566,9 +566,10 @@ def test_twine_tags_distinct_sorted_no_engine_tags():
 
 
 def test_sugarcube_special_passages_wait_without_structural_noise():
-    # PassageHeader would run on every scene: the story waits until the
-    # platform plays it, and it isn't also reported as a dead end or an
-    # unreachable scene.
+    # StoryCaption fills SugarCube's UI bar, which the platform doesn't show:
+    # the story waits, and it isn't also reported as a dead end or an
+    # unreachable scene. (PassageHeader and PassageFooter are pasted around
+    # every scene, tests/test_story_paste.py.)
     result = _check_twine_syntax(
         _story(
             [
@@ -576,14 +577,14 @@ def test_sugarcube_special_passages_wait_without_structural_noise():
                 _p("1", "Start", "[[End]]"),
                 _p("2", "End", "<<set $isEnding to 'success'>>"),
                 _p("3", "LastResort", "The path gives way. <<set $isEnding to 'lastresort'>>"),
-                _p("4", "PassageHeader", "<<if $hp lte 0>>You died.<</if>>"),
+                _p("4", "StoryCaption", "<<if $hp lte 0>>You died.<</if>>"),
             ]
         )
     )
     assert result["errors"] == []
     assert result["held"] and not result["hasCode"]
-    assert [w for w in result["warnings"] if "PassageHeader" in w] == [
-        "Passage 'PassageHeader': this special scene isn't played - StoryInit, Retreat and LastResort "
+    assert [w for w in result["warnings"] if "StoryCaption" in w] == [
+        "Passage 'StoryCaption': this special scene isn't played - StoryInit, Retreat and LastResort "
         "are the only special scenes"
     ]
 

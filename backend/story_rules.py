@@ -273,7 +273,7 @@ _REFUSED_MACROS = {
     "-": ("use <<print>>, like <<print $gold>>", CODE),
     "textbox": (_TYPING, UNSUPPORTED), "textarea": (_TYPING, UNSUPPORTED),
     "numberbox": (_TYPING, UNSUPPORTED), "passwordbox": (_TYPING, UNSUPPORTED),
-    "include": ("a scene can't be pulled into another yet - link to it, like [[Cave]]", UNSUPPORTED),
+    "include": ("a scene is pulled in with its name written out, like <<include \"Camp\">> - link to it otherwise, like [[Camp]]", UNSUPPORTED),
     "display": ("a scene can't be pulled into another yet - link to it, like [[Cave]]", UNSUPPORTED),
     **{name: (_LIVE, UNSUPPORTED) for name in (
         "timed", "repeat", "stop", "next", "type", "audio", "cacheaudio", "createaudiogroup",
@@ -291,7 +291,7 @@ _REFUSED_MACROS = {
     "break": ("<<for>> always goes through the whole party", NOTE),
     "continue": ("<<for>> always goes through the whole party", NOTE),
     "unset": ("story variables stay set - give them another value instead", NOTE),
-    "widget": ("widgets aren't accepted yet - write the commands out", UNSUPPORTED),
+    "widget": ("widgets are defined in a scene tagged widget - see Widgets and includes in the story rules", UNSUPPORTED),
     "capture": (_CODE, CODE),
     "silent": (_CODE, CODE), "silently": (_CODE, CODE), "done": (_CODE, CODE),
 }
@@ -1438,6 +1438,7 @@ class _Scene:
         self.labels: dict = {}  # choice text -> the branches it was found in, see choice_label
         self._branching = 0  # numbers each <<if>> and <<switch>>, see branch_path
         self.open_label: Optional[dict] = None  # the <label> being read, see open_label_tag
+        self.source = None  # story_paste.SourceMap when widgets or includes were pasted in
         self._seen: set = set()
 
     # -- reporting --
@@ -1446,7 +1447,15 @@ class _Scene:
         return self.text.count("\n", 0, pos) + 1
 
     def refuse(self, pos: int, message: str, kind: str = CODE) -> None:
-        key = (self.line(pos), message)
+        if self.source is not None:
+            # In pasted text: the line of the call, and where in the widget or
+            # included scene the finding is (backend/story_paste.py).
+            line, note = self.source.locate(pos)
+            if note:
+                message = f"{note}: {message}"
+            key = (line, message)
+        else:
+            key = (self.line(pos), message)
         if key not in self._seen:
             self._seen.add(key)
             self.errors.append((key[0], message, kind))
@@ -2381,11 +2390,14 @@ def script_blocks(js: str) -> list:
     return out
 
 
-def check_story(passages: list, story_data: dict) -> StoryCheck:
+def check_story(passages: list, story_data: dict, sources: Optional[dict] = None) -> StoryCheck:
     """Apply the story rules to every scene, the special scenes and tags, the
     Story JavaScript, the stylesheet and the Legend focus: BLOCK findings go
     to `errors`, the others to `warnings`. TestCharacters is checked on its
-    own (backend.test_characters)."""
+    own (backend.test_characters). `sources`: scene name -> SourceMap for
+    scenes with widgets or includes pasted in (backend/story_paste.py), so
+    their findings name the writer's own lines."""
+    sources = sources or {}
     result = StoryCheck()
     names = {p.get("name", "") for p in passages}
     changes: list = []
@@ -2413,6 +2425,7 @@ def check_story(passages: list, story_data: dict) -> StoryCheck:
         if name in REFUSED_PASSAGES or refused_tags:
             # Not read as a scene: only looked through for the worst cases.
             scene = _Scene(name, text)
+            scene.source = sources.get(name)
             scene.scan_unread(0, len(text))
             add(name, scene.findings())
             if name in REFUSED_PASSAGES:
@@ -2434,6 +2447,7 @@ def check_story(passages: list, story_data: dict) -> StoryCheck:
                 add(name, [(None, f"is tagged {', '.join(refused_tags)} - scenes with this tag aren't played yet", kind)])
             continue
         scene = _Scene(name, text)
+        scene.source = sources.get(name)
         scene.check()
         add(name, scene.findings())
         changes.extend(scene.legend)

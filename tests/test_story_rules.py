@@ -37,6 +37,8 @@ def _accepted_blocks():
     for heading, before, block in _doc_blocks():
         if before == "Not accepted:" or heading == "### Test characters":
             continue
+        if block.startswith("::"):
+            continue  # several scenes, pasted first: tests/test_story_paste.py
         name = "StoryInit" if heading == "### StoryInit" else "Scene"
         yield pytest.param(name, block, id=f"{heading} | {block.splitlines()[0][:40]}")
 

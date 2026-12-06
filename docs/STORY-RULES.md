@@ -27,7 +27,7 @@ Every finding has one of three weights. Your story is checked as a whole, and yo
 | Weight | What happens | What it covers |
 |---|---|---|
 | **Refused** | The submit is refused until you fix it. | Only the worst cases: JavaScript or CSS in the wrong place (`<<script>>`, `<<run>>`, `<script>`, `on...` attributes, `javascript:`, `<style>`, scenes tagged `script` or `stylesheet` - JavaScript goes in the Story JavaScript, CSS in the Story Stylesheet); anything that loads or leads outside the story (web addresses, `url(`, `@import`, `<a>`, `<iframe>`, `href`, images that aren't in the story's Images list); SugarCube's system names (`Config`, `Engine`, `Save`, `UI`, `Dialog`, `eval`, `Function`, `.constructor`, `fetch` and the like, also in the Story JavaScript); the platform's parts of the page (`.wud-...`, `#ui-...`, see "Stylesheet"); and the platform's and the game's rules (the story's name, the special scenes and `$meta_` values, links to real scenes, endings, the genres, what a story may change on a character, the Legend limits, the test party). |
-| **Waits** | Accepted, but the story can't go live until there are rules for it: expect a long review. | The Story JavaScript; anything the check can't read (forms and commands not in this document, code in a scene); and what the platform can't play yet (typing, timers, sound, changing a scene in place, `<<include>>`, widgets, a scene that jumps on its own, SugarCube's special scenes, the same choice text twice in a scene). |
+| **Waits** | Accepted, but the story can't go live until there are rules for it: expect a long review. | The Story JavaScript; anything the check can't read (forms and commands not in this document, code in a scene); and what the platform can't play yet (typing, timers, sound, changing a scene in place, a widget or `<<include>>` that can't be pasted in (see "Widgets and includes"), a scene that jumps on its own, SugarCube's special scenes other than `PassageHeader` and `PassageFooter`, the same choice text twice in a scene). |
 | **Note** | Accepted; the reviewer decides. | Harmless things outside the rules: a `style` attribute or `@@` style (style things in the Story Stylesheet instead), other HTML tags and attributes, comments written `/* */`, `<<unset>>`. |
 
 For a fast review, use only the forms in "Accepted forms": they need no rules beyond these. The reviewer sees every warning; the public review list shows only how many there are and whether the story waits.
@@ -412,6 +412,45 @@ are shown as one.
 
 Comments (`<!-- ... -->`) go anywhere in a scene, on one line or several, but never inside a command's `<< >>`.
 
+### Widgets and includes
+
+Write a piece once and use it in many scenes. Before the check reads your story, the server pastes each widget call and each `<<include>>` in where it stands, and players play the story pasted that way. The examples show several scenes, each starting with `:: Name`, as in a `.twee` file.
+
+```
+:: Tables [widget]
+<<widget "rollgoto">>
+<<set $roll to random(1, 100)>>
+<<set $result to $roll + _args[0]>>
+<<if $result lte 40>><<goto "Hall">>
+<<elseif $result lte 90>><<goto "Pit">>
+<<else>><<goto "Treasure">>
+<</if>>
+<</widget>>
+
+:: Cellar
+The stairs end in darkness.
+<<link "Venture deeper">><<rollgoto 10>><</link>>
+```
+
+```
+:: Party
+Your companions follow you in silence.
+
+:: Road
+The road winds north.
+<<include "Party">>
+[[Go on|Inn]]
+```
+
+- A widget is defined in a scene tagged `widget` that holds nothing but `<<widget "name">> ... <</widget>>` definitions. Its name is letters, digits, `_` and `-`, never one of SugarCube's own commands (`link`, `set`...). Call it by its name, like `<<rollgoto 10>>`, also between a link's or button's tags.
+- Arguments are written out: numbers, quoted text, `true` or `false`. Inside the widget they are `_args[0]`, `_args[1]`...; `_args[0]` on its own in the text shows the value. Not `$args`, `_args.length` or the like, and no container widgets (`_contents`).
+- `<<include "Party">>` (or `<<include [[Party]]>>`) pulls a scene in where it stands. A scene that is only pulled in and that nothing leads to is a part of others, not a scene of its own: it needs no way on and no ending.
+- `PassageHeader` and `PassageFooter` are put before and after every scene the player sees, `Retreat` and `LastResort` included. A link in them is a way on from every scene, also from your endings, which must be dead ends.
+- Every rule of this document holds for the pasted text, where it is used: a `<<goto>>` from a widget only between a link's or button's tags, a choice text a widget brings in twice is the same text twice, a Legend change in a widget counts at every call. A finding names the line of the call and the line in the widget or scene it came from.
+- Temporary values (`_name`) set in a widget are the calling scene's own, as in SugarCube.
+- Up to 3 deep (a widget that calls a widget that pulls in a scene), never calling itself. With everything pasted in, a scene holds at most 64 KB of text and the whole story 512 KB.
+- What can't be pasted stays as you wrote it and makes the story wait: a scene name or an argument held in a variable (`<<include $where>>`, `<<rollgoto $depth>>`), a widget that calls itself or goes deeper.
+
 ## HTML
 
 Allowed tags: `p`, `br`, `div`, `span`, `b`, `strong`, `i`, `em`, `u`, `s`, `small`, `h1` to `h3`, `ul`, `ol`, `li`, `blockquote`, `hr`, `label`. The only attribute is `class`; style things in the story stylesheet. The classes `passage` and `error-view`, classes starting with `wud-`, and the ids `passages`, `story` and `ui-...` are the platform's and refused: the engine finds the scene, its clickable image areas and its error box by them. Not allowed: links (`<a>`), images (`<img>`, use `[img[...]]`), forms and inputs, `<script>`, `<style>`, `<iframe>`, and any `on...` attribute. HTML comments (`<!-- -->`) are fine in scene text, but not inside a command.
@@ -435,7 +474,8 @@ The platform insets the text 20px from both edges, and pictures span the full wi
 - `StoryInit`, `Retreat` and `LastResort` are the only special scenes (see the submission rules for Retreat and LastResort), plus `TestCharacters`, the test party, which is stored apart from the scenes on submit (see "Test characters").
 - `StoryInit` only sets up values: `<<set>>`, `<<if>>` and `<<switch>>`, and at most one picture, the story's cover in the story list, like `[img[cover.webp]]`. The cover is optional; a story without one gets the platform's own, with its title and `[placeholder]` on it. Paint the title on your cover: the Library shows the picture alone, with only the time left at the top and your short wallet address at the bottom, both in the middle. Everything else is on the back. Upright pictures (3:4 or 2:3) fit best; keep the title out of the top and bottom 100 px of a 600 px wide picture.
 - Refused: scenes tagged `script` or `stylesheet`, in any letter case. SugarCube plays such a scene as an ordinary scene in a Twine 2 story, so whatever is hidden in it - code in a link's text that would pass as CSS - runs; JavaScript goes in the Story JavaScript, styles in the Story Stylesheet. Also media scenes (`Twine.image`, `Twine.audio`, `Twine.video`, `Twine.vtt`).
-- The story waits for: `PassageReady`, `PassageDone`, `PassageHeader`, `PassageFooter`, `StoryInterface`, `StoryCaption`, `StoryMenu`, `StoryBanner`, `StorySubtitle`, `StoryAuthor`, `StoryShare`, `StoryDisplayTitle`, and scenes tagged `widget` or `init`.
+- `PassageHeader` and `PassageFooter` are put around every scene the player sees (see "Widgets and includes").
+- The story waits for: `PassageReady`, `PassageDone`, `StoryInterface`, `StoryCaption`, `StoryMenu`, `StoryBanner`, `StorySubtitle`, `StoryAuthor`, `StoryShare`, `StoryDisplayTitle`, scenes tagged `init`, and scenes tagged `widget` that hold anything but widgets that can be pasted.
 - The Story JavaScript may hold JavaScript, but then the story waits until there are rules for JavaScript; SugarCube's system names are refused there too. The platform adds what it needs, such as `<<area>>`, itself.
 
 ## Not accepted
@@ -450,7 +490,7 @@ What each one weighs is explained in "How the check decides".
 | `<<if Config.debug>>` | Reaches into SugarCube's system | Refused | - |
 | `onclick="..."` or another `on...` attribute | JavaScript goes in the Story JavaScript | Refused | `<<button>>`, `<<link>>` |
 | `<<textbox>>`, `<<textarea>>`, `<<numberbox>>` | Players never type text | Waits | Choices |
-| `<<goto $target>>`, `[[Go|$target]]`, `<<include>>` | Destination built from a variable | Waits | Written-out scene names, or a random jump (see Random jumps) |
+| `<<goto $target>>`, `[[Go|$target]]`, `<<include $where>>` | Destination built from a variable | Waits | Written-out scene names, or a random jump (see Random jumps) |
 | `<<goto "Scene">>` outside a button or link | Scene jumps on its own | Waits | A link or button |
 | `<<timed>>`, `<<repeat>>`, `<<type>>`, audio | Needs a live browser | Waits | - |
 | `<<linkreplace>>`, `<<append>>`, `<<replace>>` and similar | Changes the page without a new scene | Waits | A link to a new scene |

@@ -3246,7 +3246,7 @@ from backend.twine_graph import (  # noqa: E402 - shared with backend.adventures
     _extract_set_value,
     _link_target,
 )
-from backend import story_rules, test_characters  # noqa: E402
+from backend import story_paste, story_rules, test_characters  # noqa: E402
 
 # The storyData fields a submission keeps (what the editor sends, see
 # twinejs-integrated cloud-api.ts storyToPayload) plus the owner's wallet.
@@ -3793,9 +3793,12 @@ def _check_twine_syntax(doc: dict) -> dict:
     shape = _story_shape_problems(doc)
     if shape:
         return _check_result(shape, [])
-    passages = doc.get("passages", [])
     story_data = doc.get("storyData", {})
     start_passage = story_data.get("startPassage", "")
+    # Widgets, <<include>>, PassageHeader and PassageFooter pasted in first
+    # (backend/story_paste.py): the check reads the story as it is played.
+    pasted = story_paste.paste_story(doc.get("passages", []), start_passage)
+    passages = pasted.passages
 
     # The platform's own SugarCube only: the editor and the engine run it, and
     # a story can't ask for any other format.
@@ -3921,7 +3924,14 @@ def _check_twine_syntax(doc: dict) -> dict:
     # the Story JavaScript: handed in, it makes the story wait. Run before the
     # structure rules, which need to know the scenes the check can't fully read.
     story_data = doc.get("storyData") or {}
-    rules = story_rules.check_story(passages, story_data)
+    rules = story_rules.check_story(passages, story_data, pasted.sources)
+    for scene, line, kind, message in pasted.findings:
+        if kind == story_rules.BLOCK:
+            errors.append(message)
+            continue
+        rules.warnings.append(story_rules.finding(f"Passage '{scene}'", line, kind, message))
+        if kind in story_rules.HOLDING_KINDS:
+            rules.waiting.add(scene)
 
     # The story's genres, so players can find it: $meta_genres in StoryInit,
     # 1 to 5 from the genre list (backend/story_genres.py). Twine's story tags
@@ -4236,6 +4246,12 @@ def _check_twine_syntax(doc: dict) -> dict:
     )
 
 
+def _played_story(passages: list, story_data: dict) -> story_paste.Pasted:
+    """The story as players play it: widgets, includes, PassageHeader and
+    PassageFooter pasted in (backend/story_paste.py), as the check read it."""
+    return story_paste.paste_story(passages, (story_data or {}).get("startPassage", ""))
+
+
 def _check_result(errors: list, findings: list, has_code: bool = False, **extra) -> dict:
     """_check_twine_syntax's answer from its refusals and warnings."""
     return {
@@ -4377,13 +4393,16 @@ def _snapshot_fields(doc: dict, passages: list) -> dict:
     """The fields of a review entry worked out from the story's text. Displayed
     metadata is public (shown on the review queue); private metadata holds PII
     for the gated reviewer UI only and is never returned publicly. `tags` are
-    the story's genres ($meta_genres)."""
-    rules = story_rules.check_story(passages, doc.get("storyData") or {})
+    the story's genres ($meta_genres). Read from the story as it is played:
+    widgets and includes pasted in, so the scene count leaves them out and the
+    Legend points count their changes where they are used."""
+    played = _played_story(passages, doc.get("storyData") or {})
+    rules = story_rules.check_story(played.passages, doc.get("storyData") or {}, played.sources)
     return {
         "metadata": _extract_storyinit_metadata(passages, _METADATA_FIELDS),
         "privateMeta": _extract_storyinit_metadata(passages, _PRIVATE_META_FIELDS),
         # Non-PII, public queue stats.
-        "sceneCount": _count_playable_scenes(passages),
+        "sceneCount": _count_playable_scenes(played.passages),
         "tags": rules.genres or [],
         "coverImage": _story_cover(passages),
         # Most the story can move each Legend pair per character (the sum of
@@ -4843,7 +4862,13 @@ def _live_story_doc(review: dict, reviewer: str, now: str) -> dict:
     one story per id can be live: its images sit under served/{storyId}/,
     which isn't per author. The review entry is deleted on approval, so
     privateMeta (reviewer message, email, real name, fallback wallet) moves
-    here too - never sent to anyone, and never copied into a snapshot."""
+    here too - never sent to anyone, and never copied into a snapshot.
+
+    `passages` is the story as players play it, with widgets and includes
+    pasted in - what the check read on approval; `sourcePassages` the
+    writer's own version, kept only when the two differ (platform fixes and
+    Load live version start from it)."""
+    played = _played_story(review.get("passages", []), review.get("storyData", {}))
     return {
         "_id": review["storyId"],
         "address": review["address"],
@@ -4851,14 +4876,15 @@ def _live_story_doc(review: dict, reviewer: str, now: str) -> dict:
         "name": review.get("name", ""),
         "ifid": review.get("ifid", ""),
         "storyData": review.get("storyData", {}),
-        "passages": review.get("passages", []),
+        "passages": played.passages,
+        "sourcePassages": review.get("passages", []) if played.changed else None,
         "metadata": review.get("metadata", {}),
         "sceneCount": review.get("sceneCount"),
         "tags": review.get("tags", []),
         "coverImage": review.get("coverImage"),
         # Worked out from the text that goes live (older entries lack it).
         "legendPoints": story_rules.check_story(
-            review.get("passages", []), review.get("storyData", {})
+            played.passages, review.get("storyData", {}), played.sources
         ).legend_points,
         "testCharacters": review.get("testCharacters"),
         "privateMeta": review.get("privateMeta") or {},
