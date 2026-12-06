@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { plaqueFont } from "@/app/lib/plaqueFont";
 import { GemGlints } from "../../GemGlints";
 import { SkyMap } from "../SkyMap";
+import { QuestStarClaim } from "./QuestStarClaim";
 import { SkyTest } from "./SkyTest";
 import { useModal } from "./useModal";
 import type { RecentRun } from "../types";
@@ -40,6 +41,9 @@ export function SkyDialog({ hero, version, onTested, onClose }: {
           </button>
         </div>
       </SkyMap>
+      {/* Quest stars waiting for a hero (the tutorial page): all of them to this one; the map
+          is drawn again after, as after a test. */}
+      <QuestStarClaim heroId={hero.id} alive={hero.alive} onClaimed={() => onTested({})} />
       <div className={styles.tests}>
         <SkyTest characterId={hero.id} onChange={onTested} />
       </div>

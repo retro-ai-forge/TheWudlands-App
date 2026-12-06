@@ -8,8 +8,9 @@ import {
   type Figure, type LifeStar, type Point, type Sky, type StoryStar, type StoryState,
 } from "@/app/lib/sky";
 import h from "@/app/styles/headings.module.css";
+import { tutorialStarLabel } from "@/app/lib/tutorials";
 import { useAmbientLoop } from "../useAmbientLoop";
-import { milkyWay, WHOLE, type GlowTone, type Patch, type TintTone } from "./milkyWay";
+import { DISC, MilkyWay, R, RIM } from "./MilkyWayDrawing";
 import styles from "./SkyMap.module.css";
 
 // The sky of souls (ARCHITECTURE.md "The sky of souls"; the figures are in
@@ -35,10 +36,8 @@ import styles from "./SkyMap.module.css";
 //
 // Two layers, so the disc isn't painted again when something fades above it.
 
-// The drawing is 400 wide: the sky, then a ring with degrees, then the rim.
-const R = 200;
-const RIM = 198.5;
-const DISC = 179;
+// The drawing is 400 wide: the sky, then a ring with degrees, then the rim (R, RIM, DISC,
+// shared with the Milky Way's drawing in ./MilkyWayDrawing).
 // Names stay inside this.
 const EDGE = 176;
 const at = ([x, y]: Point) => `${(R + x * DISC).toFixed(1)} ${(R + y * DISC).toFixed(1)}`;
@@ -85,87 +84,6 @@ const Field = memo(function Field({ disc }: { disc: number }) {
     </>
   );
 });
-
-// Each layer of the Milky Way blurred (in the drawing's units), and how far round it (in % of
-// its size) the blur may reach.
-const MILKY_BLUR = { mist: [14, 40], soft: [6, 30], tint: [9, 30], haze: [3, 20], dust: [2, 20] } as const;
-const MILKY_TONE: Record<GlowTone | TintTone, string> = {
-  edge: styles.milkyEdge,
-  haze: styles.milkyHaze,
-  glow: styles.milkyGlow,
-  core: styles.milkyCore,
-  tan: styles.milkyTan,
-  rust: styles.milkyRust,
-  umber: styles.milkyUmber,
-  cream: styles.milkyCream,
-  blue: styles.milkyBlue,
-  rose: styles.milkyRose,
-};
-
-/** A soft round patch of the Milky Way. */
-function MilkyPatch({ patch: { at: p, r }, alpha, className }: { patch: Patch; alpha: string; className?: string }) {
-  const [x, y] = px(p);
-  return <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r={(r * DISC).toFixed(1)} fillOpacity={alpha} className={className} />;
-}
-
-/** The Milky Way (milkyWay.ts): a broad faint glow, colour, star clouds, the dark dust and
- *  its own small stars, each layer soft, clipped to the disc. The small map and the big one
- *  each have their own filters. */
-function MilkyWay({ disc }: { disc: number }) {
-  const id = useId().replace(/[^A-Za-z0-9_-]/g, "");
-  const { glow, tints, clouds, lanes, holes, stars } = milkyWay(disc);
-  const url = (name: string) => `url(#${id}-${name})`;
-  const ends = ({ from, to }: { from: Point; to: Point }) => {
-    const [[x1, y1], [x2, y2]] = [px(from), px(to)];
-    return { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1) };
-  };
-  // Its stars, one path per brightness: a thousand circles would be a thousand elements.
-  const dots = new Map<string, string>();
-  for (const s of stars) {
-    const [x, y] = px(s.at);
-    const [r, d] = [s.r.toFixed(2), (2 * s.r).toFixed(2)];
-    const o = s.a.toFixed(2);
-    dots.set(o, `${dots.get(o) ?? ""}M${(x - s.r).toFixed(2)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${d} 0a${r} ${r} 0 1 0 -${d} 0`);
-  }
-  return (
-    <>
-      <defs>
-        <clipPath id={`${id}-clip`}>
-          <circle cx={R} cy={R} r={RIM} />
-        </clipPath>
-        {Object.entries(MILKY_BLUR).map(([name, [blur, reach]]) => (
-          <filter key={name} id={`${id}-${name}`} x={`-${reach}%`} y={`-${reach}%`} width={`${100 + 2 * reach}%`} height={`${100 + 2 * reach}%`}>
-            <feGaussianBlur stdDeviation={blur} />
-          </filter>
-        ))}
-      </defs>
-      <g clipPath={url("clip")} opacity={WHOLE[disc]} className={styles.milky}>
-        <g filter={url("mist")}>
-          <path d={`${path(glow[0].points)}Z`} fillOpacity={glow[0].alpha.toFixed(3)} className={MILKY_TONE[glow[0].tone]} />
-        </g>
-        <g filter={url("soft")}>
-          {glow.slice(1).map((l) => (
-            <path key={l.tone} d={`${path(l.points)}Z`} fillOpacity={l.alpha.toFixed(3)} className={MILKY_TONE[l.tone]} />
-          ))}
-        </g>
-        <g filter={url("tint")}>
-          {tints.map((t, i) => <MilkyPatch key={i} patch={t} alpha={t.a.toFixed(3)} className={MILKY_TONE[t.tone]} />)}
-        </g>
-        <g filter={url("haze")}>
-          {clouds.map((c, i) => <MilkyPatch key={i} patch={c} alpha={c.a.toFixed(3)} className={c.warm ? styles.milkyWarm : styles.milkyCool} />)}
-        </g>
-        <g filter={url("tint")} className={styles.milkyFringe}>
-          {lanes.map((l, i) => <line key={i} {...ends(l)} strokeOpacity={(l.a * 0.28).toFixed(2)} strokeWidth={(l.w * DISC * 2.6).toFixed(2)} />)}
-        </g>
-        <g filter={url("dust")} className={styles.milkyDust}>
-          {lanes.map((l, i) => <line key={i} {...ends(l)} strokeOpacity={l.a.toFixed(2)} strokeWidth={(l.w * DISC).toFixed(2)} />)}
-          {holes.map((hole, i) => <MilkyPatch key={`hole ${i}`} patch={hole} alpha={hole.a.toFixed(2)} />)}
-        </g>
-        {[...dots].map(([o, d]) => <path key={o} d={d} opacity={o} className={styles.star} />)}
-      </g>
-    </>
-  );
-}
 
 /** How a figure looks: in colour (large or middle, lived and to live), silver-grey (a middle
  *  set the sky starts with), dull grey (a grey set: frozen). */
@@ -511,8 +429,13 @@ function storySpots(sky: Sky, figures: Figure[], heroId?: string): Spot[] {
   return sky.stories.flatMap((story): Spot[] => {
     const where = starOf(figures, story);
     if (!where || !where.figure.active) return [];
-    const state = storyState(story, sky.heroes, heroId);
-    const been = Object.entries(story.heroes).map(([id, result]) => `${name.get(id) ?? "Someone forgotten"}: ${ENDED[result]}`);
+    // A finished tutorial (app/lib/tutorials.ts) is a success with no hero until one claims it.
+    const tutorial = tutorialStarLabel(story.id);
+    const unclaimed = tutorial !== null && Object.keys(story.heroes).length === 0;
+    const state = unclaimed && !heroId ? "success" : storyState(story, sky.heroes, heroId);
+    const been = Object.entries(story.heroes).map(([id, result]) =>
+      `${name.get(id) ?? "Someone forgotten"}: ${tutorial ? "claimed" : ENDED[result]}`);
+    if (tutorial) been.unshift(tutorial, ...(unclaimed ? ["Not claimed yet"] : []));
     return [{
       key: `story ${story.id}`,
       disc: where.figure.disc,
@@ -1063,7 +986,9 @@ export function SkyMap({ hero, version, full, large, children }: {
         <ul className={h.visuallyHidden}>
           {REGIONS.map((g) => <li key={g.group}>{g.group}: sky {(levels[g.group] ?? 0) + 1}</li>)}
           {sky.heroes.map((s) => <li key={s.id}>{s.name}: {s.state}</li>)}
-          {stories.map((s) => <li key={s.id}>{s.title}: {ENDED[storyState(s, sky.heroes) as keyof typeof ENDED] ?? "its heroes are gone"}</li>)}
+          {stories.map((s) => <li key={s.id}>{s.title}: {tutorialStarLabel(s.id) && Object.keys(s.heroes).length === 0
+            ? `${tutorialStarLabel(s.id)}, not claimed yet`
+            : ENDED[storyState(s, sky.heroes) as keyof typeof ENDED] ?? "its heroes are gone"}</li>)}
         </ul>
       )}
       <p className={styles.note}>

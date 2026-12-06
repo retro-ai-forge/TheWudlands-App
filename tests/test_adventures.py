@@ -182,6 +182,24 @@ async def test_start_links_party_both_ways(world):
     assert [s["sessionId"] for s in listed] == [session["sessionId"]]
 
 
+async def test_setting_out_adds_renown_to_every_member(world):
+    db, ids = world
+    await db.characters.update_one({"address": ADDRESS, "id": ids[1]}, {"$set": {"legend.obscurity": 3.0}})
+    await _start(ids)
+    ada, bo = await _char(db, ids[0]), await _char(db, ids[1])
+    assert ada["legend"]["renown"] == 1 and ada["legendUpdatedAt"]
+    assert bo["legend"]["obscurity"] == 2 and bo["legend"]["renown"] == 0  # one scale
+
+
+async def test_a_refused_start_adds_no_renown(world):
+    db, ids = world
+    await _start([ids[0]])
+    with pytest.raises(adventures.AdventureError):
+        await _start(ids)  # Ada is already out
+    assert (await _char(db, ids[1])).get("legend", {}).get("renown", 0) == 0
+    assert (await _char(db, ids[0]))["legend"]["renown"] == 1  # only her own start
+
+
 async def test_character_cannot_join_two_adventures(world):
     db, ids = world
     await _start([ids[0]])

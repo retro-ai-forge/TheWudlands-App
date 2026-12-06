@@ -1,0 +1,606 @@
+"""The tutorials (backend/tutorials.py, data/tutorials.json).
+
+- Steps are earned in order, tutorials of a set too; a step further on is
+  refused and stores nothing.
+- A finished step can be checked again: it reports, never earns twice.
+- Reset starts an unfinished quest over (steps, remembered story, ids); a
+  finished one is refused.
+- Each check reads what its step teaches (The Editor: a story with a name
+  of its own - any one, not tied to the first, so a deleted story never
+  blocks the quest - opened (the editor's check from inside it), a scene
+  called Start, Start linking on; Export & Import: the
+  secret id before, after importing over it, after deleting and importing;
+  Finding Help: the AI's scene, Helper, holds a link or command and the
+  story check finds nothing in it, its findings handed back word for word;
+  then the same story imported over itself with 5 more accepted scenes,
+  the whole story linked from Start;
+  Scene Window: Start links to Cave with text, Signpost holds the five
+  link forms, Cave tagged in a colour
+  other than Twine's own, set to Small, renamed to Dark Cave with Start's
+  link following; Choices: Dark Cave leads to 3 scenes, every text once,
+  a button or link that sets a value; Playtesting: a value set in
+  one scene is shown or tested in another, the rest told; The Story Map:
+  Start, Dark Cave and Tunnel in a row, the start moved to Dark Cave, Ledge
+  deleted with no link left to it and the start back at Start; Merging: a
+  fresh story, Start's three choices meeting again in one scene, which asks
+  with an <<if>> for a value set on the way).
+- The tag colour Twine gives a new tag is computed as the editor does.
+- The last step records the tutorial's star in the player's sky, in Uncharted,
+  with the tutorial's star title.
+- The editor's Tutorial check with a step answers with that step's check.
+- Claiming gives every waiting quest star to one living hero at once: a success
+  of theirs in the sky; later quests' stars go to whoever claims next.
+- The editor's default story names are those of every language it speaks.
+
+These tests use the real database (MONGODB_URI).
+"""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from backend import tutorials
+from backend.auth_routes import TutorialStepRequest, check_twine_story
+from backend.db import get_database
+
+PLAYER = "5TestTutorialsPlayer"
+T1, T2, T3, T4, T5, T6, T7, T8 = (
+    "getting-around", "imports", "help", "scene-window", "choices", "testing", "story-map", "merging")
+LOCALES = Path(__file__).parent.parent / "twinejs-integrated" / "public" / "locales"
+
+
+async def _purge(db):
+    await db.characters.delete_many({"address": PLAYER})
+    await db.twine_stories.delete_many({"address": PLAYER})
+    await db.tutorial_progress.delete_many({"_id": PLAYER})
+    await db.player_skies.delete_many({"_id": PLAYER})
+
+
+@pytest.fixture
+async def db(mongodb_uri):
+    database = get_database()
+    await _purge(database)
+    try:
+        yield database
+    finally:
+        await _purge(database)
+
+
+async def _story(db, story_id, name, passages=None, ifid="IFID-1", when="2026-12-07T10:00:00Z"):
+    await db.twine_stories.update_one(
+        {"address": PLAYER, "storyId": story_id},
+        {"$set": {"address": PLAYER, "storyId": story_id, "name": name, "ifid": ifid, "lastUpdate": when,
+                  "storyData": {}, "passages": passages or [{"name": "Untitled Passage", "text": ""}]}},
+        upsert=True,
+    )
+
+
+async def _earn(*steps, tutorial=T1, story_id=None):
+    for step in steps:
+        result = await tutorials.attempt(PLAYER, tutorial, step, story_id)
+        assert result["credited"], result
+
+
+async def _getting_around_done(db):
+    await _story(db, "s1", "Dark Cave", [{"name": "Start", "text": "Go [[Next]]"}, {"name": "Next", "text": ""}])
+    await _earn("twine", "login", "first-story")
+    await _earn("open-story", "rename-scene", "add-scene", story_id="s1")
+
+
+def test_the_default_story_names_are_the_editors():
+    if not LOCALES.is_dir():
+        pytest.skip("the editor's submodule isn't checked out")
+    names = {json.loads(f.read_text())["store"]["storyDefaults"]["name"] for f in LOCALES.glob("*.json")}
+    assert names == set(tutorials.DEFAULT_STORY_NAMES)
+
+
+async def test_steps_go_in_order(db):
+    result = await tutorials.attempt(PLAYER, T1, "login")
+
+    assert not result["credited"] and not result["passed"]
+    assert "Twine" in result["problems"][0]
+    assert await db.tutorial_progress.find_one({"_id": PLAYER}) is None
+
+
+async def test_a_done_step_reports_but_never_earns_again(db):
+    await _earn("twine")
+
+    again = await tutorials.attempt(PLAYER, T1, "twine")
+
+    assert again["passed"] and again["done"] and not again["credited"]
+
+
+async def test_a_new_story_needs_a_name_of_its_own(db):
+    await _earn("twine", "login")
+    await _story(db, "s1", "Untitled Story 2")
+
+    refused = await tutorials.attempt(PLAYER, T1, "first-story")
+    assert not refused["passed"] and "No story" in refused["problems"][0]
+    from_editor = await tutorials.attempt(PLAYER, T1, "first-story", "s1")
+    assert not from_editor["passed"] and "Untitled Story 2" in from_editor["problems"][0]
+
+    await _story(db, "s1", "Dark Cave")
+    result = await tutorials.attempt(PLAYER, T1, "first-story")
+    assert result["credited"] and result["story"]["storyId"] == "s1"
+    doc = await db.tutorial_progress.find_one({"_id": PLAYER})
+    assert doc["tutorials"][T1]["story"] == "s1"
+
+
+async def test_the_scene_steps_read_any_story_with_a_name_of_its_own(db):
+    await _story(db, "s1", "Dark Cave")
+    await _earn("twine", "login", "first-story")
+    await _story(db, "other", "Another Tale", when="2026-12-07T11:00:00Z")
+    await _story(db, "plain", "Untitled Story 3")
+
+    # Opened: only the editor's check from inside a story - any one with a name of its own.
+    assert "Double-click" in (await tutorials.attempt(PLAYER, T1, "open-story"))["problems"][0]
+    assert "still called" in (await tutorials.attempt(PLAYER, T1, "open-story", "plain"))["problems"][0]
+    await _earn("open-story", story_id="other")
+    doc = await db.tutorial_progress.find_one({"_id": PLAYER})
+    assert doc["tutorials"][T1]["story"] == "other"
+
+    # Without a story from the editor, a step reads the one the quest worked on last.
+    assert "No scene is called Start" in (await tutorials.attempt(PLAYER, T1, "rename-scene"))["problems"][0]
+
+    await _story(db, "s1", "Dark Cave", [{"name": "Start", "text": "Nothing yet"}])
+    await _earn("rename-scene", story_id="s1")
+    assert "doesn't lead anywhere" in (await tutorials.attempt(PLAYER, T1, "add-scene"))["problems"][0]
+
+    await _story(db, "s1", "Dark Cave", [{"name": "Start", "text": "Go [[Next]]"}, {"name": "Next", "text": ""}])
+    await _earn("add-scene", story_id="s1")
+
+
+async def test_a_story_gone_from_the_library_never_blocks_the_quest(db):
+    await _story(db, "s1", "Dark Cave")
+    await _earn("twine", "login", "first-story")
+    await db.twine_stories.delete_one({"address": PLAYER, "storyId": "s1"})
+
+    # The story the quest remembered is gone: the player opens another one and goes on.
+    await _story(db, "s2", "Checky")
+    await _earn("open-story", story_id="s2")
+
+
+async def test_the_last_step_records_the_star_in_uncharted(db):
+    await _getting_around_done(db)
+
+    doc = await db.tutorial_progress.find_one({"_id": PLAYER})
+    assert doc["tutorials"][T1]["finishedAt"] and doc["tutorials"][T1]["starAt"]
+    sky_doc = await db.player_skies.find_one({"_id": PLAYER})
+    star = sky_doc["stories"][tutorials.star_story_id(T1)]
+    assert star["title"] == "Found the Way In"
+    assert star["region"] == "Uncharted"
+    progress = await tutorials.progress(PLAYER)
+    assert progress["tutorials"][T1]["star"] is True
+
+
+async def test_tutorials_go_in_order(db):
+    await _story(db, "s1", "Dark Cave")
+
+    result = await tutorials.attempt(PLAYER, T2, "export", "s1")
+
+    assert not result["credited"] and "The Editor" in result["problems"][0]
+
+
+async def test_export_and_import_show_the_secret_id(db):
+    await _getting_around_done(db)
+
+    await _earn("export", tutorial=T2, story_id="s1")
+    # Imported over the same name: same secret id.
+    await _story(db, "s2", "Dark Cave")
+    wrong = await tutorials.attempt(PLAYER, T2, "import-over", "s2")
+    assert "different secret id" in wrong["problems"][0]
+    await db.twine_stories.delete_one({"address": PLAYER, "storyId": "s2"})
+    await _earn("import-over", tutorial=T2, story_id="s1")
+
+    # Deleted, then imported: same name, a new secret id.
+    still = await tutorials.attempt(PLAYER, T2, "delete-import", "s1")
+    assert "same secret id" in still["problems"][0]
+    await _story(db, "s3", "Dark Cave")
+    old_left = await tutorials.attempt(PLAYER, T2, "delete-import", "s3")
+    assert "still in your library" in old_left["problems"][0]
+    await db.twine_stories.delete_one({"address": PLAYER, "storyId": "s1"})
+    await _earn("delete-import", tutorial=T2, story_id="s3")
+
+    state = (await tutorials.progress(PLAYER))["tutorials"][T2]
+    assert state["seen"]["export"]["storyId"] == "s1"
+    assert state["seen"]["delete-import"]["storyId"] == "s3"
+    assert state["seen"]["export"]["ifid"] == state["seen"]["delete-import"]["ifid"]
+    assert state["finishedAt"] and state["star"]
+
+
+async def test_reset_starts_an_unfinished_quest_over(db):
+    await _getting_around_done(db)
+    await _earn("export", tutorial=T2, story_id="s1")
+    # The exported story is lost (imported as a copy, the original deleted): a dead end.
+    await db.twine_stories.delete_one({"address": PLAYER, "storyId": "s1"})
+    await _story(db, "s2", "Dark Cave")
+    stuck = await tutorials.attempt(PLAYER, T2, "import-over", "s2")
+    assert "different secret id" in stuck["problems"][0]
+
+    progress = await tutorials.reset(PLAYER, T2)
+
+    state = progress["tutorials"][T2]
+    assert state["steps"] == {} and state["seen"] == {}
+    doc = await db.tutorial_progress.find_one({"_id": PLAYER})
+    assert "story" not in doc["tutorials"][T2]
+    # The other quest is untouched.
+    assert progress["tutorials"][T1]["finishedAt"]
+    # The lesson runs again with the story now in the library.
+    await _earn("export", tutorial=T2, story_id="s2")
+    await _earn("import-over", tutorial=T2, story_id="s2")
+    seen = (await tutorials.progress(PLAYER))["tutorials"][T2]["seen"]
+    assert seen["export"]["storyId"] == "s2"
+
+
+async def test_a_finished_quest_cannot_be_reset(db):
+    await _getting_around_done(db)
+    await _finish_imports(db)
+
+    with pytest.raises(tutorials.TutorialFinished):
+        await tutorials.reset(PLAYER, T2)
+    state = (await tutorials.progress(PLAYER))["tutorials"][T2]
+    assert len(state["steps"]) == 3 and state["seen"]["export"]["storyId"] == "s1"
+
+
+async def test_reset_with_nothing_done_is_harmless(db):
+    progress = await tutorials.reset(PLAYER, T2)
+
+    assert progress == {"tutorials": {}}
+    with pytest.raises(tutorials.UnknownTutorial):
+        await tutorials.reset(PLAYER, "no-such-quest")
+
+
+async def test_the_editors_check_with_a_step_runs_that_step(db):
+    await _story(db, "s1", "Dark Cave")
+    await _earn("twine", "login")
+
+    answer = await check_twine_story("s1", TutorialStepRequest(tutorial=T1, step="first-story"), address=PLAYER)
+
+    assert answer["ok"] is True and answer["errors"] == []
+    assert answer["tutorial"]["credited"] and answer["tutorial"]["story"]["name"] == "Dark Cave"
+
+
+async def test_an_unknown_step_is_not_found(db):
+    with pytest.raises(tutorials.UnknownTutorial):
+        await tutorials.attempt(PLAYER, T1, "no-such-step")
+
+
+async def _hero(db, hero_id, alive=True):
+    # One soul slot per hero (a unique index), so each its own.
+    slot = await db.characters.count_documents({"address": PLAYER}) + 1
+    await db.characters.insert_one({"address": PLAYER, "id": hero_id, "slotNumber": slot,
+                                    "vitalStatus": ["alive" if alive else "dead"]})
+
+
+async def _finish_imports(db):
+    await _earn("export", tutorial=T2, story_id="s1")
+    await _earn("import-over", tutorial=T2, story_id="s1")
+    await db.twine_stories.delete_one({"address": PLAYER, "storyId": "s1"})
+    await _story(db, "s3", "Dark Cave")
+    await _earn("delete-import", tutorial=T2, story_id="s3")
+
+
+async def test_claiming_gives_all_waiting_stars_to_one_hero(db):
+    await _hero(db, "hero-a")
+    await _hero(db, "hero-b")
+    await _getting_around_done(db)
+
+    first = await tutorials.claim_open_stars(PLAYER, "hero-a")
+
+    assert first["claimed"] == [T1]
+    assert first["progress"]["tutorials"][T1]["claimedBy"] == "hero-a"
+    star = (await db.player_skies.find_one({"_id": PLAYER}))["stories"][tutorials.star_story_id(T1)]
+    assert star["heroes"]["hero-a"]["result"] == "success"
+    # Nothing waits any more.
+    assert (await tutorials.claim_open_stars(PLAYER, "hero-b"))["claimed"] == []
+
+    # A later quest's star goes to whoever claims next.
+    await _finish_imports(db)
+    second = await tutorials.claim_open_stars(PLAYER, "hero-b")
+    assert second["claimed"] == [T2]
+    assert second["progress"]["tutorials"][T1]["claimedBy"] == "hero-a"
+
+
+async def test_only_a_living_hero_of_the_player_claims(db):
+    await _hero(db, "fallen", alive=False)
+    await _getting_around_done(db)
+
+    with pytest.raises(tutorials.HeroCannotClaim):
+        await tutorials.claim_open_stars(PLAYER, "fallen")
+    with pytest.raises(tutorials.HeroCannotClaim):
+        await tutorials.claim_open_stars(PLAYER, "someone-elses")
+    assert (await tutorials.progress(PLAYER))["tutorials"][T1]["claimedBy"] is None
+
+
+async def test_the_help_quest_takes_an_ai_scene_the_story_check_accepts(db):
+    await _getting_around_done(db)
+    await _finish_imports(db)
+    await _earn("twine-help", "sugarcube-docs", "people", tutorial=T3)
+
+    async def helper(text):
+        await _story(db, "s3", "Dark Cave", [{"name": "Start", "text": "[[Next]]"}, {"name": "Next", "text": "Onward."},
+                                             {"name": "Helper", "text": text}])
+        return await tutorials.attempt(PLAYER, T3, "ask-ai", "s3")
+
+    await _story(db, "s3", "Dark Cave", [{"name": "Start", "text": "[[Next]]"}])
+    assert "No scene is called Helper" in (await tutorials.attempt(PLAYER, T3, "ask-ai", "s3"))["problems"][0]
+    assert "leave it out" in (await helper(":: Ferry\nThe ferryman waits. [[Pay|Boat]]"))["problems"][0]
+    assert "no link or command" in (await helper("The ferryman waits."))["problems"][0]
+
+    # What the check finds comes back word for word, to hand back to the AI.
+    refused = await helper('<<script>>alert(1)<</script>> <<textbox "$coin" "">> [[Pay|Boat]]')
+    assert not refused["credited"]
+    assert "Paste these lines back into the AI chat" in refused["problems"][0]
+    assert any("<<script>>" in line for line in refused["problems"][1:])
+    assert any("<<textbox>>" in line for line in refused["problems"][1:])
+    # Even a note keeps the step open: the AI should write only accepted forms.
+    assert not (await helper("@@color:red;Pay up@@ [[Pay|Boat]]"))["credited"]
+
+    many = await helper("\n".join(f"<<run x{i}>>" for i in range(9)))
+    assert many["problems"][-1] == f"... and {9 - tutorials.SCENE_FINDINGS_SHOWN} more"
+
+    done = await helper('The ferryman holds out his hand.\n'
+                        '<<if $lead.equipment.includes("rope")>>He eyes your rope.<</if>>\n'
+                        '<<button [[Pay a coin|Boat]]>><<set $coins -= 1>><</button>>\n[[Swim|River]]')
+    assert done["credited"] and not done["finished"], done
+
+    # Many scenes at once: five of the AI's scenes imported over the same story, all linked from Start.
+    base = [{"name": "Start", "text": "[[Next]] [[Ask the helper|Helper]] [[Go to the river|Ferry]]"},
+            {"name": "Next", "text": "Onward."},
+            {"name": "Helper", "text": "[[Pay a coin|Boat]] [[Swim|River]]"}]
+
+    async def imported(*scenes, story_id="s3", start=base):
+        await _story(db, story_id, "Dark Cave", [*start, *scenes])
+        return await tutorials.attempt(PLAYER, T3, "import-scenes", story_id)
+
+    ferry = {"name": "Ferry", "text": "The ferryman waits. [[Pay a coin|Boat]] [[Swim|River]]"}
+    boat = {"name": "Boat", "text": "The ferry rocks. [[Land|Shore]]"}
+    river = {"name": "River", "text": "<<set $courage to 1>>Cold water. [[Climb out|Shore]]"}
+    shore = {"name": "Shore", "text": "Dry land at last. [[Walk on|Village]]"}
+    village = {"name": "Village", "text": '<<set $isEnding to "success">>You made it.'}
+    five = [ferry, boat, river, shore, village]
+
+    some = await imported(ferry, boat, {"name": "River", "text": ""})
+    assert some["problems"][0].startswith("2 new scenes with text so far")
+    other = await imported(*five, story_id="s4")
+    assert "different secret id" in other["problems"][0]
+    twice = await imported(*five, {"name": "Start", "text": "Again [[Boat]]"})
+    assert "Two scenes are called Start" in twice["problems"][0]
+    bad = await imported(ferry, boat, {"name": "River", "text": "<<run swim()>> [[Climb out|Shore]]"}, shore, village)
+    assert "Paste these lines back into the AI chat" in bad["problems"][0]
+    assert any("<<run>>" in line for line in bad["problems"][1:])
+    back = await imported(ferry, boat, river, shore, {"name": "Village", "text": "[[Again|Start]]"})
+    assert "Village leads back to Start" in back["problems"][0]
+    lost = await imported(ferry, boat, river, {"name": "Shore", "text": "[[Walk on|Town]]"}, village)
+    assert '"Town"' in lost["problems"][0]
+    alone = await imported(*five, start=[{"name": "Start", "text": "[[Next]] [[Go to the river|Ferry]]"}, *base[1:]])
+    assert alone["problems"][0].startswith("Helper isn't linked into the story")
+
+    finished = await imported(*five)
+    assert finished["credited"] and finished["finished"] and finished["star"], finished
+
+
+async def _quests_done(db, *tutorial_ids, story="s1"):
+    """Earlier quests finished, as the progress records them (their steps aren't needed)."""
+    await db.tutorial_progress.update_one(
+        {"_id": PLAYER},
+        {"$set": {"address": PLAYER, **{f"tutorials.{t}.finishedAt": "2026-12-10T10:00:00Z" for t in tutorial_ids},
+                  f"tutorials.{tutorial_ids[-1]}.story": story}},
+        upsert=True,
+    )
+
+
+async def test_the_scene_window_quest_reads_text_tag_size_and_rename(db):
+    await _quests_done(db, T1, T2, T3)
+    start = {"name": "Start", "text": "[[Next]] [[Enter the cave|Cave]]"}
+
+    async def check(step, *scenes, tag_colours=None):
+        await _story(db, "s1", "Dark Cave", list(scenes))
+        if tag_colours is not None:
+            await db.twine_stories.update_one({"address": PLAYER, "storyId": "s1"},
+                                              {"$set": {"storyData.tagColors": tag_colours}})
+        return await tutorials.attempt(PLAYER, T4, step, "s1")
+
+    no_link = await check("write-link", {"name": "Start", "text": "[[Next]]"})
+    assert "doesn't link to Cave" in no_link["problems"][0]
+    empty = await check("write-link", start, {"name": "Cave", "text": ""})
+    assert "still empty" in empty["problems"][0]
+    cave = {"name": "Cave", "text": "It is cold.", "width": 100, "height": 200}
+    assert (await check("write-link", start, cave))["credited"]
+
+    signpost = lambda text: {"name": "Signpost", "text": text}  # noqa: E731
+    some = await check("link-forms", start, cave, signpost("[[Cave]]\n[[Enter the cave|Cave]]"))
+    assert some["problems"][0].startswith("Signpost still needs 3 of the five forms")
+    five = "\n".join(tutorials.LINK_FORMS.values())
+    back = await check("link-forms", start, cave, signpost(five + "\n[[Home|Start]]"))
+    assert back["problems"] == [tutorials.NO_WAY_BACK_TO_START]
+    lost = await check("link-forms", start, cave, signpost(five.replace("->Next", "->Road")))
+    assert '"Road"' in lost["problems"][0]
+    twice = await check("link-forms", start, cave, {"name": "Next", "text": ""}, signpost(five + "\n[[Cave]]"))
+    assert "twice" in twice["problems"][0]
+    assert (await check("link-forms", start, cave, {"name": "Next", "text": ""}, signpost(five)))["credited"]
+
+    assert "no tag yet" in (await check("tag", start, cave))["problems"][0]
+    tagged = {**cave, "tags": ["dark"]}
+    # Twine gives "dark" yellow: still its own colour.
+    own = await check("tag", start, tagged, tag_colours={"dark": "yellow"})
+    assert "still has the colour Twine gave it (yellow)" in own["problems"][0]
+    assert not (await check("tag", start, tagged, tag_colours={"dark": "none"}))["credited"]
+    assert (await check("tag", start, tagged, tag_colours={"dark": "purple"}))["credited"]
+
+    tall = await check("size", start, tagged)
+    assert tall["problems"] == ["Cave is Tall. Open it, click Size and choose Small."]
+    small = {**tagged, "height": 100}
+    assert (await check("size", start, small))["credited"]
+
+    assert "click Rename" in (await check("rename", start, small))["problems"][0]
+    renamed = {**small, "name": "Dark Cave"}
+    both = await check("rename", start, small, renamed)
+    assert "still a scene called Cave" in both["problems"][0]
+    lost = await check("rename", {"name": "Start", "text": "[[Next]]"}, renamed)
+    assert "doesn't link to Dark Cave" in lost["problems"][0]
+    done = await check("rename", {"name": "Start", "text": "[[Next]] [[Enter the cave|Dark Cave]]"}, renamed)
+    assert done["credited"] and done["finished"] and done["star"], done
+
+
+def test_twines_tag_colours_are_the_editors():
+    """tutorials.TWINE_TAG_HUES are color.ts colorString's thresholds, in order, and the hue
+    is hueString's sum of character codes mod 360."""
+    source = (Path(__file__).parent.parent / "twinejs-integrated" / "src" / "util" / "color.ts").read_text()
+    body = source[source.index("export function colorString"):]
+    thresholds = tuple((int(n), c) for n, c in re.findall(r"if \(hue < (\d+)\) \{\s*return '(\w+)';", body))
+    assert thresholds == tutorials.TWINE_TAG_HUES
+    assert re.search(r"return '(\w+)';\s*\}\s*$", body.strip()).group(1) == "red"
+    assert "result += value.charCodeAt(i)" in source and "return result % 360" in source
+    assert [tutorials.twine_tag_colour(t) for t in ("dark", "x", "danger", "dungeon")] == ["yellow", "green", "blue", "orange"]
+
+
+async def test_the_choices_quest_reads_ways_texts_and_a_click_that_sets(db):
+    await _quests_done(db, T1, T2, T3, T4)
+    others = [{"name": n, "text": "Here."} for n in ("Start", "Signpost", "Tunnel", "Ledge")]
+
+    async def check(step, cave_text, *scenes):
+        await _story(db, "s1", "Dark Cave", [{"name": "Dark Cave", "text": cave_text}, *(scenes or others)])
+        return await tutorials.attempt(PLAYER, T5, step, "s1")
+
+    two = await check("three-ways", "[[Go deeper|Tunnel]] [[Climb the ledge|Ledge]]")
+    assert two["problems"][0].startswith("Dark Cave leads to 2 scenes so far")
+    missing = await check("three-ways", "[[Go deeper|Tunnel]] [[Climb the ledge|Ledge]] [[Swim|Lake]]")
+    assert '"Lake"' in missing["problems"][0]
+    # A button's quoted destination counts as a way on.
+    back = await check("three-ways", "[[Go deeper|Tunnel]] [[Climb the ledge|Ledge]] [[Turn back|Start]]")
+    assert back["problems"] == [tutorials.NO_WAY_BACK_TO_START]
+    three = '[[Go deeper|Tunnel]] [[Climb the ledge|Ledge]] <<button "Turn back" "Signpost">><</button>>'
+    assert (await check("three-ways", three))["credited"]
+
+    twice = await check("texts-once", "[[Go deeper|Tunnel]] [[Go deeper|Ledge]] [[Turn back|Signpost]]")
+    assert "twice" in twice["problems"][0] and not twice["credited"]
+    assert (await check("texts-once", three))["credited"]
+
+    plain = await check("button-sets", three)
+    assert "no button that sets a value" in plain["problems"][0]
+    refused = await check("button-sets", three + " <<button [[Take it|Tunnel]]>><<run x()>><</button>>")
+    assert not refused["credited"]
+    button = "<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>> [[Climb the ledge|Ledge]] [[Turn back|Signpost]]"
+    done = await check("button-sets", button)
+    assert done["credited"] and done["finished"] and done["star"], done
+
+
+async def test_a_link_setter_counts_as_a_click_that_sets(db):
+    await _quests_done(db, T1, T2, T3, T4)
+    await db.tutorial_progress.update_one({"_id": PLAYER}, {"$set": {
+        f"tutorials.{T5}.steps.three-ways": "2026-12-10T10:00:00Z", f"tutorials.{T5}.steps.texts-once": "2026-12-10T10:00:00Z"}})
+    await _story(db, "s1", "Dark Cave", [{"name": "Dark Cave", "text": "[[Take the torch|Tunnel][$torch to true]] [[Back|Signpost]]"}])
+
+    assert (await tutorials.attempt(PLAYER, T5, "button-sets", "s1"))["credited"]
+
+
+async def test_the_testing_quest_wants_a_value_set_in_one_scene_and_shown_in_another(db):
+    await _quests_done(db, T1, T2, T3, T4, T5)
+    await _earn("test-play", tutorial=T6)
+    button = {"name": "Dark Cave", "text": "<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>>"}
+
+    async def check(*scenes):
+        await _story(db, "s1", "Dark Cave", list(scenes))
+        return await tutorials.attempt(PLAYER, T6, "show-value", "s1")
+
+    assert "No scene sets a value" in (await check({"name": "Tunnel", "text": "Dark."}))["problems"][0]
+    unread = await check(button, {"name": "Tunnel", "text": "Dark."})
+    assert "$torch is set, but no other scene shows it" in unread["problems"][0]
+    # Setting it again elsewhere doesn't show it; the Legend is the platform's.
+    reset = await check(button, {"name": "Tunnel", "text": "<<set $torch to false>> <<if $lead.mercy gt 1>>x<</if>>"})
+    assert not reset["credited"]
+    refused = await check(button, {"name": "Tunnel", "text": "<<if $torch = true>>Light.<</if>>"})
+    assert not refused["credited"] and "= only sets a value" in refused["problems"][0]
+    done = await check(button, {"name": "Tunnel", "text": "<<if $torch>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>"})
+    assert done["credited"], done
+
+    await _earn("debug-bar", "phone", "proof", tutorial=T6)
+    assert (await tutorials.progress(PLAYER))["tutorials"][T6]["finishedAt"]
+
+
+async def test_the_story_map_quest_reads_a_row_the_start_and_a_delete(db):
+    await _quests_done(db, T1, T2, T3, T4, T5, T6)
+
+    def scene(name, left, top, text="Here.", width=100):
+        return {"id": f"id-{name}", "name": name, "text": text, "left": left, "top": top, "width": width, "height": 100}
+
+    async def check(step, *scenes, start="Start"):
+        await _story(db, "s1", "Dark Cave", list(scenes))
+        await db.twine_stories.update_one({"address": PLAYER, "storyId": "s1"},
+                                          {"$set": {"storyData.startPassage": f"id-{start}"}})
+        return await tutorials.attempt(PLAYER, T7, step, "s1")
+
+    cave = "[[Go deeper|Tunnel]] [[Climb the ledge|Ledge]]"
+    column = await check("row", scene("Start", 100, 100), scene("Dark Cave", 100, 250, cave), scene("Tunnel", 100, 400))
+    assert "aren't in one row" in column["problems"][0]
+    covered = await check("row", scene("Start", 100, 100), scene("Dark Cave", 150, 110, cave), scene("Tunnel", 300, 100))
+    assert "Dark Cave should stand right of Start" in covered["problems"][0]
+    row = [scene("Start", 100, 100), scene("Dark Cave", 250, 110, cave), scene("Tunnel", 400, 100), scene("Ledge", 250, 250)]
+    assert (await check("row", *row))["credited"]
+    await _earn("go-to-zoom", "undo", tutorial=T7)
+
+    still = await check("start-here", *row)
+    assert "still starts at Start" in still["problems"][0]
+    assert (await check("start-here", *row, start="Dark Cave"))["credited"]
+
+    there = await check("delete", *row, start="Dark Cave")
+    assert "Ledge is still there" in there["problems"][0]
+    broken = await check("delete", *row[:3], start="Dark Cave")
+    assert "Dark Cave still leads to Ledge" in broken["problems"][0]
+    fixed = [scene("Start", 100, 100), scene("Dark Cave", 250, 110, "[[Go deeper|Tunnel]]"), scene("Tunnel", 400, 100)]
+    assert "begins at Start" in (await check("delete", *fixed, start="Dark Cave"))["problems"][0]
+    done = await check("delete", *fixed)
+    assert done["credited"] and done["finished"] and done["star"], done
+
+
+def test_the_five_link_forms_are_told_apart():
+    forms = {link: tutorials.link_form(*tutorials._LINK.search(link).groups())
+             for link in tutorials.LINK_FORMS.values()}
+    assert list(forms.values()) == list(tutorials.LINK_FORMS)
+    # A scene name with a hyphen is still a plain link.
+    assert tutorials.link_form("Half-way", None) == "plain"
+
+
+def test_quest_titles_fit_one_line_of_the_panel():
+    """'Quest N: title' fits one line of the panel beside the editor: titles of at most 15 characters."""
+    titles = [t["title"] for a_set in json.loads((Path(tutorials.__file__).parent / "data" / "tutorials.json")
+                                                  .read_text())["sets"] for t in a_set["tutorials"]]
+    assert all(len(title) <= 15 for title in titles), [t for t in titles if len(t) > 15]
+
+
+async def test_the_merging_quest_wants_ways_that_meet_again_and_remember(db):
+    await _quests_done(db, T1, T2, T3, T4, T5, T6, T7)
+    await _story(db, "s9", "The River", [{"name": "Start", "text": ""}], when="2026-12-10T12:00:00Z")
+    await _earn("fresh-story", tutorial=T8)
+    start = {"name": "Start", "text": "[[Take the bridge|Bridge]] [[Wade the river|River]] [[Take the ferry|Ferry]]"}
+
+    def ways(camp="Camp", **sets):
+        return [{"name": n, "text": f"{sets.get(n, '')}A line. [[Go on|{camp}]]"} for n in ("Bridge", "River", "Ferry")]
+
+    async def check(step, *scenes):
+        await _story(db, "s9", "The River", list(scenes), when="2026-12-10T12:00:00Z")
+        return await tutorials.attempt(PLAYER, T8, step, "s9")
+
+    two = await check("ways-meet", {"name": "Start", "text": "[[Take the bridge|Bridge]] [[Wade the river|River]]"})
+    assert two["problems"][0].startswith("Start leads to 2 scenes so far")
+    apart = ways()[:2] + [{"name": "Ferry", "text": "[[Go on|Inn]]"}]
+    assert "don't meet again" in (await check("ways-meet", start, *apart, {"name": "Camp", "text": "x"}))["problems"][0]
+    back = ways()[:2] + [{"name": "Ferry", "text": "[[Again|Start]] [[Go on|Camp]]"}]
+    assert (await check("ways-meet", start, *back))["problems"] == [tutorials.NO_WAY_BACK_TO_START]
+    camp = {"name": "Camp", "text": "You make camp."}
+    assert (await check("ways-meet", start, *ways(), camp))["credited"]
+
+    forgot = await check("remember-way", start, *ways(), camp)
+    assert "Nothing on the way remembers" in forgot["problems"][0]
+    sets = {"Bridge": '<<set $way to "bridge">>', "River": '<<set $way to "river">>', "Ferry": '<<set $way to "ferry">>'}
+    unasked = await check("remember-way", start, *ways(**sets), camp)
+    assert "Camp doesn't ask yet" in unasked["problems"][0]
+    asked = {"name": "Camp", "text": '<<if $way is "river">>Your boots are still wet.<<elseif $way is "ferry">>'
+                                     'You paid the ferryman.<<else>>The bridge held.<</if>>'}
+    assert (await check("remember-way", start, *ways(**sets), asked))["credited"]
+    await _earn("watch-it", tutorial=T8)
+    assert (await tutorials.progress(PLAYER))["tutorials"][T8]["finishedAt"]
+

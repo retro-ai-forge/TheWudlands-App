@@ -1,6 +1,6 @@
 // Your Legend: the character's reputation values (backend/legend.py), stored
 // on the character as legend: {name: 0-100}. Stories read and change them
-// per character ($lead.mercy). Except for fame/infamy a pair is one scale, so only
+// per character ($lead.mercy). Every pair (fame/infamy too) is one scale, so only
 // one side of it is ever above 0.
 
 /** [first, second] per pair, the same order as backend LEGEND_PAIRS. */
@@ -22,7 +22,7 @@ export const LEGEND_PAIRS: [string, string][] = [
 export const LEGEND_LEVELS: { min: number; max: number; name: string; meaning: string }[] = [
   { min: 90, max: 100, name: "legendary", meaning: "Songs, statues, and bounties." },
   { min: 70, max: 89, name: "storied", meaning: "Told in tales far from where it happened." },
-  { min: 50, max: 69, name: "renowned", meaning: "It opens or closes doors on its own." },
+  { min: 50, max: 69, name: "heralded", meaning: "It opens or closes doors on its own." },
   { min: 30, max: 49, name: "known", meaning: "People recognise it and react." },
   { min: 10, max: 29, name: "whispered", meaning: "Rumours. A few people wonder." },
   { min: 0, max: 9, name: "none", meaning: "Nobody has heard of it." },
@@ -63,4 +63,75 @@ export function legendSide(legend: Record<string, number> | undefined, [a, b]: [
   const va = legend?.[a] ?? 0;
   const vb = legend?.[b] ?? 0;
   return vb > va ? { name: b, value: vb } : { name: a, value: va };
+}
+
+/** A word for how the world sees the hero, with the least it takes. */
+export interface LegendWord {
+  word: string;
+  /** All points together, both sides. So dark deeds help toward a bright word and bright
+   *  ones toward a dark word - wanted, corruption at work: a saint with a few sins
+   *  outshines the spotless. Not a bug. */
+  total: number;
+  /** The stronger side's share of all points, 0.5-1 (0.9 = 90% gold, 10% red). */
+  share: number;
+}
+
+/** How the world sees the hero - the word of the stats page's folded Legend (decided
+ *  2026-12-09) - per side from the first word to the hardest; the highest whose two
+ *  minimums are met counts. (No minimum for the lead, gold minus red: it is always total
+ *  x (2 x share - 1), so it never decides anything the two don't.) Fewer than UNKNOWN_BELOW
+ *  points in all: Unknown; points but no word reached: Grey - known, not decided. No word
+ *  means "bad": the dark side is power too (was Trusted · Grey · Shadowed · Feared,
+ *  2026-12-04/06). Paced for heroes played over years: at about 10 points an adventure and
+ *  26 adventures a year, with high values growing slowly (backend/legend.py), the words
+ *  come after about 3, 12, 50 and 135 adventures - 1.5 months, 5 months, 2 years, 5 years -
+ *  for a hero who never slips; one who often goes the other way takes far longer. */
+export const LEGEND_WORDS: { bright: LegendWord[]; dark: LegendWord[] } = {
+  bright: [
+    { word: "Respected", total: 30, share: 0.6 },
+    { word: "Trusted", total: 120, share: 0.7 },
+    { word: "Honored", total: 450, share: 0.8 },
+    { word: "Celestial", total: 800, share: 0.9 },
+  ],
+  dark: [
+    { word: "Rumored", total: 30, share: 0.6 },
+    { word: "Shadowed", total: 120, share: 0.7 },
+    { word: "Feared", total: 450, share: 0.8 },
+    { word: "Abyssal", total: 800, share: 0.9 },
+  ],
+};
+
+/** Fewer points in all is Unknown. The first word's total: higher, a hero with only a few
+ *  bright points would read Grey (undecided), which they aren't. */
+export const UNKNOWN_BELOW = LEGEND_WORDS.bright[0].total;
+
+/** The hardest word's total: the folded scale's ends. */
+const SCALE_END = LEGEND_WORDS.bright[LEGEND_WORDS.bright.length - 1].total;
+
+/** Where the hero stands: `lean` -1 (all dark) to 1 (all bright), `total` all points of
+ *  both sides, `place` where the folded scale's marker sits (-1 the dark end, 1 the bright
+ *  end: the lean times how far the points are toward the hardest word's total - decided
+ *  2026-12-09, so only a Celestial or Abyssal hero reaches an end, a fresh Respected one
+ *  sits just off the middle), and the word with its side (null for Unknown and Grey). Every pair counts,
+ *  Renown/Obscurity too (decided 2026-12-09, was left out as reach since 2026-12-06):
+ *  Renown bright, Obscurity dark, as in Create's tower and pit. Accepted with it: Infamy
+ *  echoes into Renown, so the infamous gain a little gold; Renown fades (Obscurity
+ *  doesn't), so a resting famous hero slowly loses gold; a hero hiding by choice leans
+ *  dark. */
+export function legendStanding(legend: Record<string, number> | undefined) {
+  let bright = 0;
+  let dark = 0;
+  for (const [a, b] of LEGEND_PAIRS) {
+    bright += legend?.[a] ?? 0;
+    dark += legend?.[b] ?? 0;
+  }
+  const total = bright + dark;
+  const known = total >= UNKNOWN_BELOW;
+  const lean = total ? (bright - dark) / total : 0;
+  const side: "bright" | "dark" = lean >= 0 ? "bright" : "dark";
+  const share = total ? Math.max(bright, dark) / total : 0;
+  const reached = LEGEND_WORDS[side].filter((w) => total >= w.total && share >= w.share).pop();
+  const word = !known ? "Unknown" : reached?.word ?? "Grey";
+  const place = lean * Math.min(1, total / SCALE_END);
+  return { lean, total, place, word, side: known && reached ? side : null };
 }

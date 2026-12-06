@@ -25,17 +25,41 @@ def test_a_pair_is_one_scale():
     assert out["mercy"] == 3 and out["cruelty"] == 0
 
 
-def test_fame_and_infamy_pull_against_each_other():
-    out = legend.apply_change({"fame": 20, "infamy": 10}, "infamy", 6)
-    assert out["infamy"] == 16 and out["fame"] == 17  # fame -3 (half of 6)
-    out = legend.apply_change(out, "infamy", -6)  # a fall doesn't pull
-    assert out["infamy"] == 10 and out["fame"] == 17
+def test_fame_and_infamy_are_one_scale_too():
+    out = legend.apply_change({"fame": 20}, "infamy", 6)
+    assert out["fame"] == 14 and out["infamy"] == 0  # fame worn down first
+    out = legend.apply_change(out, "infamy", 20)
+    assert out["fame"] == 0 and out["infamy"] == 6
+    # an echo moves the scale like any change: cruelty's quarter wears fame down
+    out = legend.apply_change({"fame": 5}, "cruelty", 8)
+    assert out["fame"] == 3 and out["infamy"] == 0
+
+
+def test_high_values_grow_slowly():
+    assert legend.apply_change({"mercy": 40}, "mercy", 30)["mercy"] == 60  # 10 in full, 20 at 2 a point
+    assert legend.apply_change({"mercy": 80}, "mercy", 6)["mercy"] == 82  # 3 a point from 70
+    assert legend.apply_change({"mercy": 95}, "mercy", 8)["mercy"] == 97  # 4 a point from 90
+    assert legend.apply_change({"mercy": 99}, "mercy", 40)["mercy"] == 100  # never past 100
+
+
+def test_a_step_back_counts_in_full():
+    assert legend.apply_change({"mercy": 80}, "mercy", -5)["mercy"] == 75
+    out = legend.apply_change({"mercy": 80}, "cruelty", 5)
+    assert out["mercy"] == 75 and out["cruelty"] == 0
+    # past 0 the other side grows at its own costs: 3 back in full, 47 up to 50, 10 at 2 a point
+    out = legend.apply_change({"mercy": 3}, "cruelty", 60)
+    assert out["mercy"] == 0 and out["cruelty"] == 53.5
+
+
+def test_echoes_grow_slowly_too():
+    out = legend.apply_change({"infamy": 80}, "cruelty", 12)  # its echo of 3, at 3 a point
+    assert out["cruelty"] == 12 and out["infamy"] == 81
 
 
 def test_small_changes_keep_their_shares():
-    # +1 still pulls half a point and echoes a quarter - nothing is rounded away
-    out = legend.apply_change({"infamy": 4}, "fame", 1)
-    assert out["fame"] == 1 and out["infamy"] == 3.5 and out["renown"] == 0.25
+    # +1 still echoes a quarter - nothing is rounded away
+    out = legend.apply_change({}, "fame", 1)
+    assert out["fame"] == 1 and out["renown"] == 0.25
     out = legend.apply_changes({}, [("courage", 1)] * 4)
     assert out["courage"] == 4 and out["fame"] == 1  # 4 x 0.25
     assert out["renown"] == 0  # fame's echo doesn't fire again
@@ -65,7 +89,7 @@ def test_float_noise_does_not_pile_up():
 
 def test_levels():
     assert [legend.level(v) for v in (0, 9.75, 10, 29.9, 30, 49.9, 50, 69.99, 70, 89.99, 90, 100)] == [
-        "none", "none", "whispered", "whispered", "known", "known", "renowned", "renowned",
+        "none", "none", "whispered", "whispered", "known", "known", "heralded", "heralded",
         "storied", "storied", "legendary", "legendary"]
 
 
@@ -76,11 +100,39 @@ def test_renown_fades_with_time_since_the_last_write():
     assert out["renown"] == 9 and out["mercy"] == 10  # only renown fades
     out = legend.decayed(stored, start.isoformat(), start + timedelta(days=3.5))
     assert out["renown"] == 9.5  # smoothly, not in steps
-    out = legend.decayed(stored, start.isoformat(), start + timedelta(days=7 * 50))
-    assert out["renown"] == 0  # never below 0
-    out = legend.decayed({"obscurity": 10}, start.isoformat(), start + timedelta(days=280))
-    assert out["obscurity"] == 10  # obscurity doesn't grow or fade
     assert legend.decayed(stored, None)["renown"] == 10  # no clock yet: nothing faded
+
+
+def test_once_renown_is_gone_obscurity_grows():
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    # 10 weeks take Renown 10 to 0, the next 40 make Obscurity 40.
+    out = legend.decayed({"renown": 10}, start.isoformat(), start + timedelta(days=7 * 50))
+    assert out["renown"] == 0 and out["obscurity"] == 40
+    # Obscurity never fades: it only grows, and slowly at the growth costs (a point
+    # costs 2 from 50, so two weeks).
+    out = legend.decayed({"obscurity": 50}, start.isoformat(), start + timedelta(days=14))
+    assert out["obscurity"] == 51
+    out = legend.decayed({"obscurity": 100}, start.isoformat(), start + timedelta(days=700))
+    assert out["obscurity"] == 100
+
+
+def test_the_fade_comes_to_the_same_whenever_it_is_folded_in():
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    stored = {"renown": 20, "mercy": 5}
+    whole = legend.decayed(stored, start.isoformat(), start + timedelta(days=7 * 100))
+    middle = start + timedelta(days=7 * 23 + 3)
+    halfway = legend.decayed(stored, start.isoformat(), middle)
+    folded = legend.decayed(halfway, middle.isoformat(), start + timedelta(days=7 * 100))
+    assert abs(folded["obscurity"] - whole["obscurity"]) < 1e-3
+    assert whole["renown"] == 0 and whole["mercy"] == 5
+    # 20 weeks to 0, 50 to Obscurity 50, the last 30 weeks at 2 per point: 65.
+    assert whole["obscurity"] == 65
+
+
+def test_an_adventure_start_wears_obscurity_down_first():
+    assert legend.apply_changes({}, legend.ADVENTURE_START)["renown"] == 1
+    out = legend.apply_changes({"obscurity": 5}, legend.ADVENTURE_START)
+    assert out["obscurity"] == 4 and out["renown"] == 0
 
 
 def test_unknown_name_is_refused():
@@ -111,7 +163,8 @@ async def test_change_goes_straight_into_the_character(mongodb_uri):
         assert doc["legend"]["mercy"] == 7
         # several changes in one write
         new = await legend.change_legend(ADDRESS, cid, [("cruelty", 2), ("courage", 1)])
-        assert new["mercy"] == 5 and new["courage"] == 1 and new["fame"] == 0.25
+        # echoes on one scale: cruelty's +0.5 infamy, then courage's +0.25 fame
+        assert new["mercy"] == 5 and new["courage"] == 1 and new["fame"] == 0 and new["infamy"] == 0.25
         assert await legend.change_legend(ADDRESS, "no-such-character", [("mercy", 1)]) is None
 
         # a write folds in what faded and restarts the clock, so nothing fades twice

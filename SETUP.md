@@ -536,8 +536,9 @@ gcloud auth application-default set-quota-project thewudlands
 gcloud config set project thewudlands
 gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin https://europe-west1-docker.pkg.dev
 
-# full build and deploy
-# to prevent error: close local uvicorn and npm run dev
+# Full build and deploy
+# make sure twine is build after update
+npm run build
 # wudlands website app
 rav run gcp_full
 # engines-test & engine-live

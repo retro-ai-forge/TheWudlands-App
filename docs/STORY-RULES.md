@@ -146,7 +146,7 @@ Comparing character values with `<<if>>` only steers your story. It never costs 
 
 ### Test characters
 
-To try a story with characters, add a scene called `TestCharacters` with up to 4 characters as a plain list (JSON), leader first. The editor's Test puts them into `$char` and `$lead`. When you submit, the party is checked and stored with your submission as its test party, apart from the scenes, for test runs on the server; it never becomes a scene of the story. In a real adventure, the server brings in the players' characters instead.
+To try a story with characters, add a scene called `TestCharacters` with up to 4 characters as a plain list (JSON), leader first. The editor's Test, Run here and Play put them into `$char` and `$lead`, as a real adventure does: fresh at every new scene, each with an `id` (`test1`, `test2`, ...), `name`, every Legend value and its equipment listed with the lower tiers and family ids (see "Characters"). Legend changes carry on to the next scene; anything else written into `$char` or `$lead` is gone there. In Test a change is plain addition on the pair's scale; the game also slows growth away from 0 and limits a story's points, so the same story may move a real character less. Going back in Test shows a scene with the party it had. The `TestCharacters` scene itself is left out of the story when it plays, so Run here can't start from it. When you submit, the party is checked and stored with your submission as its test party, apart from the scenes, for test runs on the server; it never becomes a scene of the story. In a real adventure, the server brings in the players' characters instead.
 
 ```
 [
@@ -171,13 +171,13 @@ It holds data only, no commands, and is checked so a test party looks like a rea
 
 - **Party:** a list of 1 to 4 characters, and no more than `$meta_maxCharNum`.
 - **Values:** every value above, no others; `name` is made from `firstName` and `lastName`. Legend values may be left out, and then count as 0.
-- **Legend:** whole numbers from 0 to 100. In a pair only one side is above 0, except fame and infamy.
+- **Legend:** whole numbers from 0 to 100. In a pair only one side is above 0, fame and infamy too.
 - **Names:** follow the character name rules.
 - **Fixed lists:** `race`, `gender` (`m`, `f` or `d`) and `birthsign` come from the game's lists; professions are game professions or `"none"`, with levels 1 to 30 when set and 0 for `"none"`; `prof1` is never `"none"`, and no two professions come from the same group (as at character creation). Classes don't exist in the game yet, so `class1` and `class2` stay `"none"` with level 0.
 - **Attributes:** whole numbers of at least 1, with the same budgets as character creation: Body (`might`, `agility`, `endurance`, `precision`) adds up to 4-100, Soul (`will`, `insight`, `lore`, `presence`) to 4-100, and both together to 33-104 (33 for the youngest characters, 104 at the peak age). Grimjaw above has 54 + 32 = 86, Elara 38 + 61 = 99.
 - **Equipment:** existing item IDs with a tier, such as `"torch_2"`: a test character carries real items, so a family ID alone (`"torch"`) isn't one.
 
-The editor's Test refuses to start while the list has problems and says which. A party with problems refuses the submit, so the stored party is always one a test run can play with. A story without a `TestCharacters` scene has no test party. A reviewer who opens your submission gets the party back as a `TestCharacters` scene, and saving their edits stores it again. No scene may link to `TestCharacters`, and no other scene or `StoryInit` may replace `$char` or `$lead`.
+Before the story starts the editor asks the server to check the list (no login needed, nothing is stored), so Test needs a connection while a story has a `TestCharacters` scene; it refuses to start while the list has problems and says which. A party with problems refuses the submit, so the stored party is always one a test run can play with. A story without a `TestCharacters` scene has no test party. A reviewer who opens your submission gets the party back as a `TestCharacters` scene, and saving their edits stores it again. No scene may link to `TestCharacters`, and no other scene or `StoryInit` may replace `$char` or `$lead`.
 
 ## Accepted forms
 
@@ -352,7 +352,8 @@ Every character has 20 Legend values from 0 to 100, in 10 pairs: `fame`/`infamy`
 ```
 
 - Change a Legend value only with `+=` or `-=` and a whole number: on `$lead`, on `$char[1]` and so on, or on `_c` in a `range $char` loop. Never with `to` or `=`.
-- The server applies every change with the Legend rules: a pair is one scale, so raising one side first wears the other down; fame and infamy pull against each other; and some changes echo into other values. A real run can therefore end with other numbers than the editor's Test, which just adds.
+- The server applies every change with the Legend rules: a pair is one scale (fame and infamy too), so raising one side first wears the other down; high values grow slowly (away from 0, a change moves its full size up to 50, half of it from 50, a third from 70, a quarter from 90, while a step back toward 0 always counts in full); and some changes echo into other values. A real run can therefore end with other numbers than the editor's Test, which only adds on each pair's scale (0-100) with no slowing, echoes or point limit.
+- The platform moves Renown too: every adventure started adds 1 Renown to each hero, and Renown fades by about a point a week; once it is 0, Obscurity grows instead. Neither counts toward your story's pairs or points.
 - **Focus:** a story changes at most 2 pairs. The submit check refuses a third. Only the changes your story writes count: echoes that the Legend rules add (such as cruelty raising infamy) don't, and reading any value is always fine.
 - **Most a story can change:** for each pair, add up the sizes of all the changes your story writes for it, counting each written change once. That total, but never more than 10, is the most your story can ever move that pair for one character. The first time a character plays your story, the server sets these points aside, without showing them. Every change uses up its size, and a change bigger than what's left moves only what's left. Once a pair's points are spent, nothing in your story changes it for that character again, also not on a replay.
 - A change counts as soon as its scene plays, and stays even if the run ends in `Retreat` or `LastResort`.

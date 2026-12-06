@@ -16,8 +16,11 @@ const MORE = [
   { label: "Terms",      href: "/gtc" },
 ];
 
+/** The community's Telegram group (also offered by the help quest). */
+export const TELEGRAM_URL = "https://t.me/+GNokB3Y-FllhNjBi";
+
 const EXTERNAL = [
-  { label: "Telegram", href: "https://t.me/+GNokB3Y-FllhNjBi" },
+  { label: "Telegram", href: TELEGRAM_URL },
   { label: "GitHub",   href: "https://github.com/retro-ai-forge/TheWudlands-App" },
 ];
 

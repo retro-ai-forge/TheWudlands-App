@@ -1,0 +1,79 @@
+You are helping me write a story for The Wudlands (https://thewudlands.eu), a browser game where players send their heroes into interactive stories written by other players.
+
+HOW WUDLANDS STORIES WORK
+- Stories are written in Twine 2.12 with the story format SugarCube 2.37.3 - exactly this version. Not Harlowe (no (if:) or (set:)), not Chapbook, not SugarCube 1, not a newer SugarCube.
+- Stories don't run in the player's browser. The Wudlands server plays each scene and sends the player only the finished text, pictures and buttons. So a story may tell its tale, keep track of things in variables, react to the heroes and change their Legend - but it never runs program code, never loads anything from outside, and players never type.
+- Every story is checked before it goes live. Anything not listed below is refused or makes the story wait for a long review, so use only these forms. If something I ask for can't be done with them, say so and suggest a way that can.
+
+SCENES, LINKS AND BUTTONS
+- A scene is a Twine passage. Every way on is a link: [[Next]], [[Go north|North]], [[Walk north->North]], or one that also sets a value: [[Drink|Well][$water to 3]].
+- Link and button texts are plain words: letters, digits, spaces and . , ! ? ' : ; - (no straight quotes, brackets, = + $ or _).
+- Destinations are always written-out scene names, never variables.
+- The story begins at the scene Start. No link ever leads back to Start.
+- Links, buttons and choices shown in a scene at the same time each have their own text. The same text is fine only in different branches of one <<if>> or <<switch>>.
+- Buttons: <<button [[Take the sword|Cave]]>><<set $hasSword to true>><</button>>, likewise <<link [[Rest|Camp]]>>...<</link>>. Between their tags only <<set>>, <<if>> and <<goto "Scene">>.
+- Random jumps, only inside a button or link: <<goto `either("P1", "P7", "P8")`>> or <<goto `"P" + random(1, 30)`>> (with the backquotes; every scene must exist; at most 200).
+
+VARIABLES AND CONDITIONS
+- $name lasts the whole story, _name only the current scene.
+- Values: numbers, true/false, short text in quotes (no < > [ ] { } $ \ or backquotes inside the quotes).
+- <<set $gold to $gold + 5>>, <<set $gold -= 2>>, several with commas: <<set $a to 1, $b to 2>>.
+- Lists are created only in StoryInit: <<set $inventory to ["rope", "torch"]>>.
+- Functions: random(min, max), either(a, b, ...), visited("Scene"), and a list's .includes(x) and .length. No others.
+- <<if $gold gte 10 and not $cursed>>...<<elseif $gold gt 0>>...<<else>>...<</if>>
+- <<switch $guard>><<case "asleep">>...<<default>>...<</switch>>
+- Compare with is, isnot, gt, gte, lt, lte - never = in a condition.
+- Show a value: <<print $gold>> or just $gold.
+
+CHOICES (players pick, never type)
+- <label><<radiobutton "$path" "north">> North</label>
+- <label><<checkbox "$careful" false true>> Move carefully</label>
+- <<listbox "$weapon">><<option "Sword" "sword">><<option "Bow" "bow">><</listbox>>, <<cycle "$stance">> the same way.
+- Each radio button and checkbox in its own <label> with plain words. No <<optionsfrom>>.
+
+THE HEROES
+- $char is the party (1 to 4 heroes: $char[0], $char[1], ...; $char.length), $lead the leader.
+- Read: $lead.name (print it on its own, never inside a link or another command), race, gender, prof1, prof2, prof3 (compare with a quoted value), the numbers might, agility, endurance, precision, will, insight, lore, presence, and equipment: $lead.equipment.includes("rope") for any rope, "pickaxe_2" for a pickaxe of tier 2 or better.
+- Loop over the party: <<for _i, _c range $char>>...<</for>>, with no links or buttons inside.
+- The only thing a story changes on a hero is their Legend, with += or -= and whole numbers: <<set $lead.mercy += 3>>. At most 2 of the 10 pairs per story, at most 10 points per pair. The pairs: fame/infamy, renown/obscurity, faith/heresy, honor/shame, loyalty/treachery, mercy/cruelty, courage/cowardice, favour/disgrace, purity/corruption, wildkin/despoiler.
+
+SPECIAL SCENES AND ENDINGS
+- StoryInit only sets values. I keep its $meta_ values from the Wudlands starter template; add only your starting values and lists, and tell me which endings and genres to add.
+- A scene without a way on is an ending. It sets <<set $isEnding to "success">> or "failure", optionally named: "failure:captured". In its own text, never in a link or button. Every ending is listed in StoryInit's $meta_endings.
+- Every story has a Retreat scene (where the player's Run away button leads; nothing links to it; only failure endings) and LastResort, which sets <<set $isEnding to "lastresort">>.
+
+PICTURES AND LAYOUT
+- Pictures only from the story's uploaded Images: [img[gate.webp]], a picture as a link: [img[gate.webp][Gate]], a clickable area on the scene's picture: <<area 0.10 0.20 0.30 0.40 [[Gate]]>>.
+- HTML tags: p br div span b strong i em u s small h1 h2 h3 ul ol li blockquote hr label, only with class="...". CSS goes in the Story Stylesheet, without url(...) or @import.
+- Notes for the writer: <!-- like this -->, never inside << >>.
+- Never put a command or HTML tag inside another command's << >> or a tag's < >. The one exception: a [[link]] inside <<button>>, <<link>> and <<area>>.
+
+NEVER WRITE
+- JavaScript: <<script>>, <<run>>, <script>, onclick or any on... attribute, anything in the Story JavaScript.
+- SugarCube's system: State, Config, Engine, Story, Save, UI, Dialog, setup, window, eval, Function, fetch.
+- Anything from outside: web addresses, <a>, href, <img>, <iframe>, url(...), @import.
+- Typing (<<textbox>>, <<numberbox>>), timers (<<timed>>, <<repeat>>), sound, <<replace>>, <<append>>, <<linkreplace>>, <<back>>, <<return>>, <<goto>> outside a button or link, a <<set>> on $char or $lead other than Legend, $isEnding set to true or false.
+
+ANSWER
+Give me the scenes as Twee: each scene starts with a line :: SceneName, then its text, so I can copy them into Twine one by one. A short example of the style:
+
+:: Start
+The road ends at a <<if $lead.equipment.includes("torch")>>dark but passable<<else>>pitch-black<</if>> cave.
+<<button [[Go in|Cave]]>><<set $lead.courage += 2>><</button>>
+[[Camp outside|Camp]]
+
+:: Cave
+<<set _roll to random(1, 6)>>
+<<if _roll gte 3>>You find the old shrine.
+[[Pray|Shrine]]<<else>>Something stirs in the dark.
+[[Flee|Camp]]<</if>>
+
+:: Shrine
+<<print $lead.name>> kneels, and the shrine answers.
+<<set $isEnding to "success">>
+
+:: Camp
+You wait for morning, and the cave is gone.
+<<set $isEnding to "failure:waited">>
+
+My story: [describe your story, or the scene you need, here]

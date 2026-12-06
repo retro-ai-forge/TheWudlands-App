@@ -1,10 +1,14 @@
 {
-  "_comment": "Your Legend rules (backend/legend.py). Every value is 0-100, stored as a float so shares of small changes are kept. Pairs are in legend.LEGEND_PAIRS; all but the tension pairs are one scale.",
+  "_comment": "Your Legend rules (backend/legend.py). Every value is 0-100, stored as a float so shares of small changes are kept. Pairs are in legend.LEGEND_PAIRS; every pair is one scale (fame/infamy too, since 2026-12-09).",
   "max": 100,
-  "tension": {
-    "_comment": "Two separate values that pull against each other: raising one lowers the other by share of the amount.",
-    "pairs": [["fame", "infamy"]],
-    "share": 0.5
+  "growth": {
+    "_comment": "High values grow slowly (decided 2026-12-09, for heroes played over years): moving away from 0, a point costs `cost` raw points from `from` on its side of the pair; a step back toward 0 always counts in full - built slowly, lost quickly. A story's written += 5 at 80 moves 5/3. Echoes grow the same way. Story points (the story's budget) count the written size, not what it moved.",
+    "steps": [
+      {"from": 0, "cost": 1},
+      {"from": 50, "cost": 2},
+      {"from": 70, "cost": 3},
+      {"from": 90, "cost": 4}
+    ]
   },
   "echoes": {
     "_comment": "A rise of `from` also raises `to` by share of the amount. An echo never echoes again. Falls don't echo.",
@@ -19,10 +23,15 @@
     ]
   },
   "decay": {
-    "_comment": "Out of sight, out of mind: these names fade by points per days since the legend was last written (legendUpdatedAt), smoothly and never below 0. Only that side fades - Obscurity doesn't grow from it.",
+    "_comment": "Out of sight, out of mind: these names fade by points per days since the legend was last written (legendUpdatedAt), smoothly. The fade moves the pair's scale like a change without echoes: Renown falls, and once it is 0 Obscurity grows instead, at the growth costs (decided 2026-12-09). Obscurity itself never fades.",
     "names": [
       {"name": "renown", "points": 1, "days": 7}
     ]
+  },
+  "adventure": {
+    "_comment": "Setting out is seen: every adventure started adds perStart to `name` for each member (adventures.start_adventure, through the Legend rules, so it wears Obscurity down first). The platform's: never counted toward a story's Legend points. At 26 adventures a year it is half the fade's 52.",
+    "name": "renown",
+    "perStart": 1
   },
   "foraging": {
     "_comment": "Foraging only touches this name: perTrip on every collected trip, emptySite on the trip that empties a site; it never raises it past cap.",

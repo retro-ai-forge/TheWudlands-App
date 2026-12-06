@@ -1,4 +1,4 @@
-"""The tutorial's item list (app/create/tutorial/storyItems.ts) is built from
+"""The Handbook's item list (app/create/tools/storyItems.ts, Creator Tools) is built from
 the game's item data when the page is built. These tests keep it reading the
 same files as the submit check (backend/items_catalog.py), so the list holds
 exactly the ids a story may use in .includes(), and give every kind a heading."""
@@ -11,7 +11,7 @@ from backend import items_catalog
 from backend.story_rules import ITEM_FAMILY_IDS
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = (ROOT / "app" / "create" / "tutorial" / "storyItems.ts").read_text(encoding="utf-8")
+SOURCE = (ROOT / "app" / "create" / "tools" / "storyItems.ts").read_text(encoding="utf-8")
 DATA = ROOT / "backend" / "data"
 
 

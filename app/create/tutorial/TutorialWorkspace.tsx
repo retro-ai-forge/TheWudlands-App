@@ -1,29 +1,80 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import HelpCard from "../HelpCard";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
+import { useWallet } from "@/app/main/WalletProvider";
+import {
+  FINISH_KINDS,
+  RESULT_MESSAGE,
+  STEP_MESSAGE,
+  TUTORIAL_SETS,
+  attemptStep,
+  loadProgress,
+  resetTutorial,
+  type SeenStory,
+  type StepAttempt,
+  type Tutorial,
+  type TutorialProgress,
+  type TutorialSet,
+} from "@/app/lib/tutorials";
+import { EASY_PEASY } from "./easyPeasy";
+import TutorialConstellation from "./TutorialConstellation";
+import { HANDBOOK_ANCHORS } from "../tools/handbookAnchors";
 
-// The tutorial as levels (strategy paper, step 6). On a computer (950 px and
-// wider) one level sits in a panel on the left and the story editor fills the
-// rest of the page, so a writer reads a step and does it at once; the panel
-// folds away and a "Tutorial" tab brings it back. Narrower, the levels are a
-// readable page under a "Better on a computer" note. The server renders that
-// page (for search engines and phones); a wide screen switches after loading.
+// The tutorial page. On a computer (950 px and wider) one tutorial sits in a
+// panel on the left and the story editor fills the rest of the page, so a
+// player reads a step and does it at once; the panel folds away and a
+// "Tutorial" tab brings it back. Narrower, everything is a readable page under
+// a "Better on a computer" note. The server renders that page (for search
+// engines and phones); a wide screen switches after loading.
+//
+// The selector lists the tutorials (app/lib/tutorials.ts, by set: Easy Peasy
+// first), done in order - a later one can be read, greyed, until the earlier
+// ones are finished. The Handbook that followed them is in Creator Tools now
+// (app/create/tools/Handbook.tsx); its old #links here are forwarded there.
+// Earning needs a login: the server checks every step (backend/tutorials.py).
+// Steps the page can finish have a Finish button; the others are checked by
+// the editor's Tutorial check, which tells this page the answer (postMessage).
 
-export interface Level {
-  id: string;
-  title: string;
-  goal: string;
-  tryIt: React.ReactNode;
-  body: React.ReactNode;
-  /** The #sections inside this level, so a link to one opens this level. */
-  anchors: string[];
-}
+type Pick = { kind: "tutorial"; id: string };
 
 const MIN_WIDTH = 950;
-const STORE_KEY = "wudlands_tutorial_level";
+const STORE_KEY = "wudlands_tutorial_pick";
+/** Steps of kind "told" done before logging in, as "tutorial/step"; sent once logged in. */
+const TOLD_KEY = "wudlands_tutorial_told";
+const LOGGED_IN_MESSAGE = "wudlands-tutorial-logged-in";
+const LOGIN_REQUEST_MESSAGE = "wudlands-tutorial-login";
+
+const ALL_TUTORIALS = TUTORIAL_SETS.flatMap((set) => set.tutorials.map((tutorial, index) => ({ set, tutorial, index })));
+const FIRST: Pick = { kind: "tutorial", id: ALL_TUTORIALS[0].tutorial.id };
+
+const pickKey = (p: Pick) => `t:${p.id}`;
+
+/** A stored pick; an old Handbook one ("h:2") or a quest that's gone gives null. */
+function parsePick(key: string | null): Pick | null {
+  if (key?.startsWith("t:") && ALL_TUTORIALS.some((t) => t.tutorial.id === key.slice(2))) return { kind: "tutorial", id: key.slice(2) };
+  return null;
+}
+
+function readTold(): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(TOLD_KEY) || "[]");
+    return Array.isArray(value) ? value.filter((v) => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeTold(told: string[]) {
+  try {
+    if (told.length) localStorage.setItem(TOLD_KEY, JSON.stringify(told));
+    else localStorage.removeItem(TOLD_KEY);
+  } catch {
+    // Without storage a step done before logging in is simply done again.
+  }
+}
 
 function Notice() {
   const [copied, setCopied] = useState(false);
@@ -52,55 +103,119 @@ function Notice() {
   );
 }
 
-function LevelView({ level, index, picture }: { level: Level; index: number; picture?: React.ReactNode }) {
+/** A tutorial as plain reading (phones, search engines): every step, no buttons. */
+function TutorialReading({ tutorial, index }: { tutorial: Tutorial; index: number }) {
+  const text = EASY_PEASY[tutorial.id];
   return (
-    <section id={level.id} className={styles.level} aria-labelledby={`${level.id}-title`}>
-      <p className={styles.levelNum}>Level {index + 1}</p>
-      <h2 id={`${level.id}-title`} className={h.section}>{level.title}</h2>
-      <p className={styles.goal}>{level.goal}</p>
-      <div className={styles.tryIt}>
-        <span className={styles.tryItLabel}>Try it</span>
-        <div className={styles.tryItText}>{level.tryIt}</div>
-      </div>
-      {picture}
-      {level.body}
+    <section id={`tutorial-${tutorial.id}`} className={styles.level} aria-labelledby={`tutorial-${tutorial.id}-title`}>
+      <h2 id={`tutorial-${tutorial.id}-title`} className={h.section}>Quest {index + 1}: {tutorial.title}</h2>
+      {text && <p className={styles.body}>{text.intro}</p>}
+      {tutorial.steps.map((step, i) => (
+        <div key={step.id} className={styles.stepReading}>
+          <h3 className={`${h.sub} ${h.muted}`}>Step {i + 1}: {step.title}</h3>
+          {text?.steps[step.id] && (
+            <>
+              {text.steps[step.id].body}
+            </>
+          )}
+        </div>
+      ))}
     </section>
   );
 }
 
-/** The level holding a #section (a level id, or one of its anchors). */
-function levelOf(hash: string, levels: Level[]): number {
-  const id = decodeURIComponent(hash.replace(/^#/, ""));
-  if (!id) return -1;
-  return levels.findIndex((l) => l.id === id || l.anchors.includes(id));
+/** "abcd…wxyz" for a long id, with the whole id on hover: three columns must fit the panel. */
+function ShortId({ id, className = "" }: { id: string; className?: string }) {
+  return <span className={`${styles.code} ${className}`} title={id}>{id.length > 10 ? `${id.slice(0, 4)}…${id.slice(-4)}` : id || "-"}</span>;
 }
 
-/** Open the fold-out a #section sits in (or is), and bring it into view. */
-function reveal(id: string, root: HTMLElement | null) {
-  const target = root?.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`);
-  if (!target) return;
-  for (let el: HTMLElement | null = target; el && el !== root; el = el.parentElement) {
-    if (el instanceof HTMLDetailsElement) el.open = true;
+// The import lesson's before and after: secret id and IFID of each story it saw.
+// One row per step of the import lesson, growing with it: step 1 shows only the
+// first row, each later step adds its own.
+function SecretIds({ seen, upTo }: { seen: Record<string, SeenStory>; upTo: number }) {
+  const rows: [string, SeenStory | undefined][] = (
+    [
+      ["Before", seen.export],
+      ["Import over", seen["import-over"]],
+      ["Delete+Import", seen["delete-import"]],
+    ] as [string, SeenStory | undefined][]
+  ).slice(0, upTo + 1);
+  return (
+    <table className={`${styles.table} ${styles.idTable}`}>
+      {upTo === 0 && <caption className={styles.idCaption}>Here are the secret_id and the public IFID of your story.</caption>}
+      <thead>
+        <tr><th>Story</th><th>Secret_id</th><th>IFID</th></tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, story]) => (
+          <tr key={label}>
+            <td>{label}</td>
+            <td>
+              {/* Delete+Import: the new secret_id, the lesson's point, in red. */}
+              {story ? <ShortId id={story.storyId} className={label === "Delete+Import" ? styles.newId : ""} /> : "-"}
+            </td>
+            <td>{story ? <ShortId id={story.ifid} /> : "-"}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Quest 2's Reset, under the ids table on steps 2 and 3, where a story that doesn't fit shows:
+ * starts the lesson over at step 1 (backend tutorials.reset), for a player who exported the wrong
+ * story or lost it - otherwise Import Over It could never pass. Asks first; its own state, so
+ * leaving the step forgets the question. */
+function ResetLesson({ busy, onReset }: { busy: boolean; onReset: () => void }) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <div className={`${styles.stepActions} ${styles.stepActionsEnd}`}>
+        <button type="button" className={styles.stepButton} onClick={() => setAsking(true)}>
+          Reset
+        </button>
+      </div>
+    );
   }
-  target.scrollIntoView({ block: "start" });
+  return (
+    <div className={styles.stepActions}>
+      <p className={styles.stepHint}>
+        Start this quest over at step 1? Its ticked steps and the ids in the table are forgotten; your stories stay as they are.
+      </p>
+      <div className={`${styles.stepActionsEnd} ${styles.resetButtons}`}>
+        <button type="button" className={styles.stepButton} onClick={() => setAsking(false)} disabled={busy}>
+          Cancel
+        </button>
+        <button type="button" className={`${styles.stepButton} ${styles.stepButtonLit}`} onClick={onReset} disabled={busy}>
+          {busy ? "Resetting…" : "Reset"}
+        </button>
+      </div>
+    </div>
+  );
 }
 
-export default function TutorialWorkspace({
-  intro,
-  levels,
-  banner,
-}: {
-  intro: React.ReactNode;
-  levels: Level[];
-  /** The intro's picture, shown beside the editor after level 1's Try it. */
-  banner?: React.ReactNode;
-}) {
+/** A check that didn't pass: its problems, shown under the step it was for. "Step done" and
+ * "Quest finished" are read from the progress, so they show however the step was earned. */
+type Answer = { tutorial: string; step: string; lines: string[] };
+
+export default function TutorialWorkspace({ intro }: { intro: React.ReactNode }) {
+  const { verified, logIn } = useWallet();
   const [wide, setWide] = useState<boolean | null>(null);
-  const [active, setActive] = useState(0);
+  const [pick, setPick] = useState<Pick>(FIRST);
+  const [stepAt, setStepAt] = useState<Record<string, number>>({});
   const [panelOpen, setPanelOpen] = useState(true);
   const [headerHeight, setHeaderHeight] = useState(46);
-  const readRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState<TutorialProgress | null>(null);
+  const [told, setTold] = useState<string[]>([]);
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [busy, setBusy] = useState(false);
+  /** The whole step list instead of the one-step window. */
+  const [allSteps, setAllSteps] = useState(false);
+  /** How often the editor frame has loaded (it reloads itself after a login). */
+  const [frameLoads, setFrameLoads] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const syncing = useRef(false);
 
   useEffect(() => {
     const mq = window.matchMedia(`(min-width: ${MIN_WIDTH}px)`);
@@ -109,64 +224,432 @@ export default function TutorialWorkspace({
     mq.addEventListener("change", update);
     const header = document.querySelector("header");
     if (header) setHeaderHeight(Math.round(header.getBoundingClientRect().height));
+    setTold(readTold());
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Where to start on a computer: a #section in the address, else the level last
-  // open here. A later #section (a link inside a level, or typed) opens its level too.
+  // The player's progress, read again at every login.
+  useEffect(() => {
+    if (!verified) {
+      setProgress(null);
+      return;
+    }
+    let live = true;
+    loadProgress().then((p) => live && setProgress(p)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [verified]);
+
+  const done = useCallback(
+    (tutorialId: string): Set<string> => {
+      const steps = Object.keys(progress?.tutorials[tutorialId]?.steps ?? {});
+      const local = verified ? [] : told.filter((t) => t.startsWith(`${tutorialId}/`)).map((t) => t.split("/")[1]);
+      return new Set([...steps, ...local]);
+    },
+    [progress, told, verified],
+  );
+
+  const finished = useCallback((tutorialId: string) => Boolean(progress?.tutorials[tutorialId]?.finishedAt), [progress]);
+
+  /** The earlier tutorial of the set still to finish, if any. */
+  const blocking = useCallback(
+    (set: TutorialSet, index: number) => set.tutorials.slice(0, index).find((t) => !finished(t.id)) ?? null,
+    [finished],
+  );
+
+  // The page never moves on by itself: a passed step stays shown with "Step done" (the last
+  // one "Quest finished") and Next step / Next quest pulses until the player clicks it.
+  const take = useCallback((attempt: StepAttempt) => {
+    if (attempt.progress) setProgress(attempt.progress);
+    setAnswer((a) =>
+      !attempt.passed
+        ? { tutorial: attempt.tutorial, step: attempt.step, lines: attempt.problems }
+        : a && a.tutorial === attempt.tutorial && a.step === attempt.step
+          ? null
+          : a,
+    );
+  }, []);
+
+  // Once logged in: send what was done before (told steps), and the login
+  // step itself when it is next - "you've already got this one". Each step is
+  // tried once per visit, so a refusal can't start a loop.
+  const tried = useRef(new Set<string>());
+  useEffect(() => {
+    if (!verified || !progress || syncing.current) return;
+    const pending = told.map((t) => t.split("/") as [string, string]);
+    for (const { tutorial } of ALL_TUTORIALS) {
+      const have = new Set([
+        ...Object.keys(progress.tutorials[tutorial.id]?.steps ?? {}),
+        ...pending.filter(([t]) => t === tutorial.id).map(([, s]) => s),
+      ]);
+      const next = tutorial.steps.find((s) => !have.has(s.id));
+      if (next?.check.kind === "login") pending.push([tutorial.id, next.id]);
+    }
+    const fresh = pending.filter(([t, s]) => !tried.current.has(`${t}/${s}`));
+    if (fresh.length === 0) {
+      // All tried this visit already (a logout and login again): nothing left to send.
+      if (told.length) {
+        setTold([]);
+        writeTold([]);
+      }
+      return;
+    }
+    fresh.forEach(([t, s]) => tried.current.add(`${t}/${s}`));
+    syncing.current = true;
+    (async () => {
+      for (const [tutorialId, stepId] of fresh) {
+        try {
+          take(await attemptStep(tutorialId, stepId));
+        } catch {
+          break;
+        }
+      }
+      setTold([]);
+      writeTold([]);
+      syncing.current = false;
+    })();
+  }, [verified, progress, told, take]);
+
+  // The Handbook moved to Creator Tools: an old link to one of its sections lands there.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (HANDBOOK_ANCHORS.has(id)) window.location.replace(`/create/tools#${encodeURIComponent(id)}`);
+  }, []);
+
+  // Where to start on a computer: what was open here last.
   useEffect(() => {
     if (!wide) return;
-    const openHash = () => {
-      const index = levelOf(window.location.hash, levels);
-      if (index < 0) return false;
-      setActive(index);
-      setPanelOpen(true);
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      // After React has drawn that level.
-      requestAnimationFrame(() => requestAnimationFrame(() => reveal(id, panelRef.current)));
-      return true;
-    };
-    if (!openHash()) {
-      try {
-        const saved = levels.findIndex((l) => l.id === localStorage.getItem(STORE_KEY));
-        if (saved >= 0) setActive(saved);
-      } catch {
-        // Without storage the tutorial starts at level 1.
-      }
+    try {
+      const saved = parsePick(localStorage.getItem(STORE_KEY));
+      if (saved) setPick(saved);
+    } catch {
+      // Without storage the page starts at the first tutorial.
     }
-    window.addEventListener("hashchange", openHash);
-    return () => window.removeEventListener("hashchange", openHash);
-  }, [wide, levels]);
-
-  // A #section opened in read mode (phone): unfold it there.
-  useEffect(() => {
-    if (wide !== false || !window.location.hash) return;
-    reveal(decodeURIComponent(window.location.hash.slice(1)), readRef.current);
   }, [wide]);
 
-  const go = useCallback((index: number) => {
-    setActive(index);
+  const choose = useCallback((next: Pick) => {
+    setPick(next);
+    setAnswer(null);
     try {
-      localStorage.setItem(STORE_KEY, levels[index].id);
+      localStorage.setItem(STORE_KEY, pickKey(next));
     } catch {
-      // Without storage the tutorial simply starts at level 1 next time.
+      // Without storage the page simply starts at the first tutorial next time.
     }
     panelRef.current?.scrollTo({ top: 0 });
-  }, [levels]);
+  }, []);
+
+  const current = ALL_TUTORIALS.find((t) => t.tutorial.id === pick.id) ?? ALL_TUTORIALS[0];
+  const nextQuest = current ? ALL_TUTORIALS[ALL_TUTORIALS.indexOf(current) + 1] ?? null : null;
+
+  // The step shown: the one chosen, else the next open one.
+  const stepIndex = useMemo(() => {
+    if (!current) return 0;
+    const chosen = stepAt[current.tutorial.id];
+    if (chosen !== undefined) return chosen;
+    const doneHere = done(current.tutorial.id);
+    const next = current.tutorial.steps.findIndex((s) => !doneHere.has(s.id));
+    return next < 0 ? current.tutorial.steps.length - 1 : next;
+  }, [current, stepAt, done]);
+
+  const step = current?.tutorial.steps[stepIndex] ?? null;
+
+  // "The next open one" would move on each time a step is passed, so once the progress it
+  // comes from is known (logged in, the steps done before the login sent) the step is pinned.
+  // Logged out, a Finish pins it (finish below); a login then never jumps either.
+  useEffect(() => {
+    if (!current || !verified || !progress || told.length > 0) return;
+    const id = current.tutorial.id;
+    setStepAt((s) => (id in s ? s : { ...s, [id]: stepIndex }));
+  }, [current, verified, progress, told, stepIndex]);
+
+  // Tell the editor which step is shown (its Tutorial check sends it along), and that we're logged in.
+  useEffect(() => {
+    const frame = frameRef.current?.contentWindow;
+    if (!frame || frameLoads === 0) return;
+    frame.postMessage(
+      { type: STEP_MESSAGE, tutorial: current?.tutorial.id ?? null, step: step?.id ?? null },
+      window.location.origin,
+    );
+  }, [current, step, frameLoads]);
+
+  useEffect(() => {
+    const frame = frameRef.current?.contentWindow;
+    if (frame && frameLoads > 0 && verified) frame.postMessage({ type: LOGGED_IN_MESSAGE }, window.location.origin);
+  }, [verified, frameLoads]);
+
+  // The editor's answers and its login button.
+  useEffect(() => {
+    const listener = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
+      if (event.data?.type === RESULT_MESSAGE && event.data.result) take(event.data.result as StepAttempt);
+      if (event.data?.type === LOGIN_REQUEST_MESSAGE) logIn().catch(() => undefined);
+    };
+    window.addEventListener("message", listener);
+    return () => window.removeEventListener("message", listener);
+  }, [take, logIn]);
+
+  const finish = useCallback(async () => {
+    if (!current || !step) return;
+    const tutorialId = current.tutorial.id;
+    // Whatever comes back, this step stays shown.
+    setStepAt((s) => ({ ...s, [tutorialId]: stepIndex }));
+    const show = (lines: string[]) => setAnswer({ tutorial: tutorialId, step: step.id, lines });
+    if (step.check.kind === "told") {
+      // The page checks what it can: the editor is past its welcome card.
+      const doc = frameRef.current?.contentDocument;
+      if (!doc || doc.querySelector(".welcome-route") || !doc.querySelector("#root > *")) {
+        show(["The editor still shows its welcome card - click Skip there first."]);
+        return;
+      }
+      if (!verified) {
+        const key = `${tutorialId}/${step.id}`;
+        const next = told.includes(key) ? told : [...told, key];
+        setTold(next);
+        writeTold(next);
+        setAnswer(null);
+        return;
+      }
+    }
+    if (!verified) {
+      try {
+        await logIn();
+      } catch {
+        show(["The login didn't go through. Please try again."]);
+      }
+      return;
+    }
+    setBusy(true);
+    try {
+      take(await attemptStep(tutorialId, step.id));
+    } catch (e) {
+      show([e instanceof Error ? e.message : "The check didn't answer. Please try again."]);
+    } finally {
+      setBusy(false);
+    }
+  }, [current, step, stepIndex, verified, told, logIn, take]);
+
+  const resetQuest = useCallback(async () => {
+    if (!current || !step) return;
+    const tutorialId = current.tutorial.id;
+    setBusy(true);
+    try {
+      setProgress(await resetTutorial(tutorialId));
+      setStepAt((s) => ({ ...s, [tutorialId]: 0 }));
+      setAnswer(null);
+    } catch (e) {
+      setAnswer({
+        tutorial: tutorialId,
+        step: step.id,
+        lines: [e instanceof Error ? e.message : "The reset didn't go through. Please try again."],
+      });
+    } finally {
+      setBusy(false);
+    }
+  }, [current, step]);
 
   if (!wide) {
     // The readable page: server-rendered, and on phones under the note.
     return (
-      <div ref={readRef} className={styles.content}>
+      <div className={styles.content}>
         {intro}
         {wide === false && <Notice />}
-        {levels.map((level, i) => <LevelView key={level.id} level={level} index={i} />)}
+        {ALL_TUTORIALS.map(({ tutorial, index }) => (
+          <TutorialReading key={tutorial.id} tutorial={tutorial} index={index} />
+        ))}
         <HelpCard />
       </div>
     );
   }
 
-  const level = levels[active];
+  const selector = (
+    <label className={styles.levelPick}>
+      <span className={h.visuallyHidden}>Tutorial</span>
+      <select
+        id="tutorial-level"
+        value={pickKey(pick)}
+        onChange={(e) => choose(parsePick(e.target.value) ?? FIRST)}
+      >
+        {TUTORIAL_SETS.map((set) => (
+          <optgroup key={set.id} label="Quests">
+            {set.tutorials.map((t, i) => (
+              <option key={t.id} value={`t:${t.id}`}>
+                {`${i + 1}. ${t.title}${finished(t.id) ? " ★" : blocking(set, i) ? " (later)" : ""}`}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  );
+
+  // The constellation: as many gold stars as quests finished, those claimed by a hero hollow.
+  const litCount = ALL_TUTORIALS.filter(({ tutorial }) => finished(tutorial.id)).length;
+  const claimedCount = ALL_TUTORIALS.filter(({ tutorial }) => progress?.tutorials[tutorial.id]?.claimedBy).length;
+
+  let content: React.ReactNode;
+  if (current && step) {
+    const { set, tutorial, index } = current;
+    const text = EASY_PEASY[tutorial.id];
+    const doneHere = done(tutorial.id);
+    const locked = blocking(set, index);
+    const stepText = text?.steps[step.id];
+    const steps = tutorial.steps;
+    const start = stepIndex;
+    const doneCount = steps.filter((s) => doneHere.has(s.id)).length;
+    const windowed = !allSteps && steps.length > 1;
+    const failed = answer && answer.tutorial === tutorial.id && answer.step === step.id ? answer : null;
+    const doneNote = failed
+      ? null
+      : stepIndex === steps.length - 1 && finished(tutorial.id)
+        ? `Quest finished - "${tutorial.starTitle}" now burns in your sky.`
+        : doneHere.has(step.id)
+          ? verified
+            ? "Step done."
+            : "Step done - log in next to keep it."
+          : null;
+    // The step shown is done and the next isn't yet: Next step calls (pulses).
+    const stepDone = doneHere.has(step.id) && !doneHere.has(tutorial.steps[stepIndex + 1]?.id ?? "");
+    content = (
+      <section className={styles.level} aria-labelledby="tutorial-title">
+        <TutorialConstellation className={styles.constellation} litCount={litCount} claimedCount={claimedCount} loggedIn={verified} />
+        <h2 id="tutorial-title" className={`${h.section} ${styles.questTitle}`}>Quest {index + 1}: {tutorial.title}</h2>
+        {locked && (
+          <p className={styles.lockedNote}>
+            Please do the quests in order: finish &quot;{locked.title}&quot; first. You can read this one meanwhile.
+          </p>
+        )}
+        <div className={locked ? styles.greyed : undefined}>
+          <p className={styles.tutorialIntro}>
+            {text?.intro}
+            {!verified && <> Log in to earn its star.</>}
+          </p>
+          {/* One step at a time - the one shown - unless the whole list is open; a finished
+              step slides up and out (the list moves, the window stays). With one step shown,
+              its row and the step box are one card: one frame, one gradient. */}
+          {steps.length > 1 && (
+            <button type="button" className={styles.stepsToggle} onClick={() => setAllSteps(!allSteps)} aria-expanded={allSteps}>
+              {allSteps ? "Show fewer" : `${doneCount ? `✓ ${doneCount} done · ` : ""}show all ${steps.length} steps`}
+            </button>
+          )}
+          <div className={windowed ? styles.stepCard : undefined}>
+            <div className={`${styles.steps} ${windowed ? styles.stepsJoined : ""}`}>
+              <div className={windowed ? styles.stepWindow : undefined}>
+                <ol
+                  className={styles.stepList}
+                  style={windowed ? ({ "--start": start } as React.CSSProperties) : undefined}
+                >
+                  {tutorial.steps.map((s, i) => {
+                    const hidden = windowed && i !== start;
+                    return (
+                      <li key={s.id} inert={hidden} aria-hidden={hidden || undefined}>
+                        <button
+                          type="button"
+                          className={[
+                            styles.stepItem,
+                            i === stepIndex ? styles.stepCurrent : "",
+                            doneHere.has(s.id) ? styles.stepDone : "",
+                          ].join(" ")}
+                          aria-current={i === stepIndex ? "step" : undefined}
+                          onClick={() => {
+                            setStepAt((at) => ({ ...at, [tutorial.id]: i }));
+                            setAnswer(null);
+                          }}
+                        >
+                          <span className={styles.stepMark} aria-hidden="true">{doneHere.has(s.id) ? "✓" : i + 1}</span>
+                          <span className={styles.stepTitle}>{s.title}</span>
+                          {doneHere.has(s.id) && <span className={h.visuallyHidden}> (done)</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </div>
+            <div className={styles.stepNow}>
+              <p className={styles.levelNum}>Step {stepIndex + 1} of {tutorial.steps.length}</p>
+              {stepText?.body}
+              {tutorial.id === "imports" && (
+                <SecretIds seen={progress?.tutorials[tutorial.id]?.seen ?? {}} upTo={stepIndex} />
+              )}
+              {/* Only before the quest is finished: a finished one keeps its ids and its star. */}
+              {tutorial.id === "imports" &&
+                stepIndex > 0 &&
+                verified &&
+                !finished(tutorial.id) &&
+                (doneCount > 0 || Object.keys(progress?.tutorials[tutorial.id]?.seen ?? {}).length > 0) && (
+                  <ResetLesson busy={busy} onReset={resetQuest} />
+                )}
+              {!locked && (
+                // A step the page finishes has its button; one the editor checks says so in its own
+                // text, so only a player still logged out gets a word here.
+                FINISH_KINDS.has(step.check.kind) ? (
+                  <div className={`${styles.stepActions} ${styles.stepActionsEnd}`}>
+                    <button type="button" className={`${styles.stepButton} ${styles.stepButtonLit}`} onClick={finish} disabled={busy}>
+                      {busy ? "Checking…" : !verified && step.check.kind !== "told" ? "Log in" : "Finish"}
+                    </button>
+                  </div>
+                ) : (
+                  !verified && (
+                    <div className={styles.stepActions}>
+                      <p className={styles.stepHint}>Log in first, then press [Quest check] in the editor.</p>
+                    </div>
+                  )
+                )
+              )}
+              {failed && (
+                <div className={`${styles.answer} ${styles.answerNo}`} role="status">
+                  {failed.lines.map((line) => <p key={line}>{line}</p>)}
+                </div>
+              )}
+              {doneNote && (
+                <div className={`${styles.answer} ${styles.answerOk}`} role="status">
+                  <p>{doneNote}</p>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className={styles.levelNav}>
+            <button
+              type="button"
+              className={styles.stepButton}
+              disabled={stepIndex === 0}
+              onClick={() => {
+                setStepAt((at) => ({ ...at, [tutorial.id]: stepIndex - 1 }));
+                setAnswer(null);
+              }}
+            >
+              &larr; Back
+            </button>
+            {stepIndex === tutorial.steps.length - 1 && nextQuest ? (
+              // On the last step the way on is the next quest (the selector above follows);
+              // its letters pulse once this quest is done.
+              <button
+                type="button"
+                className={`${styles.stepButton} ${finished(tutorial.id) ? styles.nextQuestReady : ""}`}
+                onClick={() => choose({ kind: "tutorial", id: nextQuest.tutorial.id })}
+              >
+                Next quest &rarr;
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`${styles.stepButton} ${stepDone ? styles.nextQuestReady : ""}`}
+                disabled={stepIndex === tutorial.steps.length - 1}
+                onClick={() => {
+                  setStepAt((at) => ({ ...at, [tutorial.id]: stepIndex + 1 }));
+                  setAnswer(null);
+                }}
+              >
+                Next step &rarr;
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div
       className={`${styles.workspace} ${panelOpen ? "" : styles.workspaceFolded}`}
@@ -176,33 +659,13 @@ export default function TutorialWorkspace({
       {panelOpen ? (
         <aside className={styles.panel} aria-label="Tutorial">
           <div className={styles.panelBar}>
-            <label className={styles.levelPick}>
-              <span className={h.visuallyHidden}>Level</span>
-              <select id="tutorial-level" value={active} onChange={(e) => go(Number(e.target.value))}>
-                {levels.map((l, i) => (
-                  <option key={l.id} value={i}>{`${i + 1}. ${l.title}`}</option>
-                ))}
-              </select>
-            </label>
+            {selector}
             <button type="button" className={styles.foldButton} onClick={() => setPanelOpen(false)} aria-label="Fold the tutorial away">
               &laquo;
             </button>
           </div>
           <div ref={panelRef} className={styles.panelScroll}>
-            <LevelView level={level} index={active} picture={active === 0 ? banner : undefined} />
-            <div className={styles.levelNav}>
-              <button type="button" className={styles.downloadButton} disabled={active === 0} onClick={() => go(active - 1)}>
-                &larr; Back
-              </button>
-              <button
-                type="button"
-                className={styles.downloadButton}
-                disabled={active === levels.length - 1}
-                onClick={() => go(active + 1)}
-              >
-                Next step &rarr;
-              </button>
-            </div>
+            {content}
             <HelpCard iconAtEnd />
           </div>
         </aside>
@@ -211,7 +674,14 @@ export default function TutorialWorkspace({
           Tutorial
         </button>
       )}
-      <iframe src="/twine/" title="Story editor" className={styles.editorFrame} />
+      <iframe
+        ref={frameRef}
+        src="/twine/?tutorial=1"
+        title="Story editor"
+        className={styles.editorFrame}
+        onLoad={() => setFrameLoads((n) => n + 1)}
+      />
     </div>
   );
 }
+

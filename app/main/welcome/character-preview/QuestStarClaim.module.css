@@ -1,0 +1,76 @@
+/* The quest stars' claim on a hero's star map (QuestStarClaim.tsx): a small card
+   over the top of the map, in the sky's night blue. */
+
+.card {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  z-index: 4;
+  width: min(22rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  padding: 0.9rem 1rem;
+  color: var(--c-text);
+  background: var(--bg-noble);
+  border: 1px solid rgba(var(--c-accent-rgb), 0.45);
+  border-radius: var(--r-box);
+  box-shadow: 0 0.5rem 1.5rem rgba(var(--c-bg-rgb), 0.6);
+}
+
+.title {
+  margin: 0 0 0.35rem;
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.text {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.card > .text:last-child {
+  margin-bottom: 0;
+}
+
+.error {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--c-danger);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.button {
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-accent-hi);
+  background: none;
+  border: 2px solid var(--c-muted);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.button:hover,
+.button:focus-visible {
+  color: var(--c-text);
+  border-color: var(--c-accent);
+}
+
+.lit {
+  border-color: var(--c-accent);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

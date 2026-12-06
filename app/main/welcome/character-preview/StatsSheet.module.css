@@ -327,10 +327,24 @@ button.deed:hover,
   right: 0;
 }
 
-/* Burden: the backpack, a gauge with marks at heavy and at too heavy, the numbers. */
 .weeks {
   grid-template-columns: 3.9rem minmax(2rem, 1fr) auto;
+  /* A button: a click tells the weeks left (the runs' line below it). */
+  width: 100%;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
+
+.weeks:focus-visible {
+  outline: 1px solid #c07a3a;
+  outline-offset: 2px;
+}
+
+/* Burden: the backpack, a gauge with marks at heavy and at too heavy, the numbers. */
 
 .burden {
   display: grid;

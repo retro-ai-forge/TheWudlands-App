@@ -33,7 +33,7 @@ from backend.active_players import (
 )
 from backend.character import AttributeStats, Character, PortraitArea, ProfStats
 from backend.db import get_database, run_in_transaction
-from backend import adventures, character_creation, character_names, food, foraging, key_accounts, market, sky, story_genres
+from backend import adventures, character_creation, character_names, food, foraging, key_accounts, market, sky, story_genres, tutorials
 from backend.players import (
     _RECIPES_BY_FAMILY,
     _is_tracked_item,
@@ -3246,7 +3246,7 @@ from backend.twine_graph import (  # noqa: E402 - shared with backend.adventures
     _extract_set_value,
     _link_target,
 )
-from backend import story_paste, story_rules, test_characters  # noqa: E402
+from backend import legend, story_paste, story_rules, test_characters  # noqa: E402
 
 # The storyData fields a submission keeps (what the editor sends, see
 # twinejs-integrated cloud-api.ts storyToPayload) plus the owner's wallet.
@@ -4376,17 +4376,24 @@ async def _story_store_problems(db, owner: str, story_id: str, passages: list, i
                 f"You already have a free story ('{title}') — each author may submit "
                 "one free story. Set $meta_access to 'trial' or 'paid'."
             )
-    # Every [img[...]] must point at an image that is really there.
-    image_refs = _collect_image_refs(passages)
-    if image_refs:
-        try:
-            available = {img["filename"] for img in twine_images.list_images(owner, image_stage, story_id)}
-        except Exception as exc:
-            raise HTTPException(status_code=502, detail=f"Could not list story images: {exc}")
-        for ref in sorted(image_refs):
-            if ref not in available:
-                errors.append(f"Image '{ref}' is referenced in the story but has not been uploaded")
+    errors.extend(_missing_image_problems(owner, story_id, passages, image_stage))
     return errors
+
+
+def _missing_image_problems(owner: str, story_id: str, passages: list, image_stage: str) -> list:
+    """Every [img[...]] must point at an image that is really there in `image_stage`."""
+    image_refs = _collect_image_refs(passages)
+    if not image_refs:
+        return []
+    try:
+        available = {img["filename"] for img in twine_images.list_images(owner, image_stage, story_id)}
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Could not list story images: {exc}")
+    return [
+        f"Image '{ref}' is referenced in the story but has not been uploaded"
+        for ref in sorted(image_refs)
+        if ref not in available
+    ]
 
 
 def _snapshot_fields(doc: dict, passages: list) -> dict:
@@ -4408,6 +4415,122 @@ def _snapshot_fields(doc: dict, passages: list) -> dict:
         # Most the story can move each Legend pair per character (the sum of
         # its written changes, at most 10): set aside at a character's first run.
         "legendPoints": rules.legend_points,
+    }
+
+
+class TutorialStepRequest(BaseModel):
+    """The tutorial step the page is showing (tutorials.json ids)."""
+    tutorial: str = Field(min_length=1, max_length=100)
+    step: str = Field(min_length=1, max_length=100)
+
+
+class TutorialFinishRequest(BaseModel):
+    """A Finish button: the story the editor has open, if the step reads one."""
+    storyId: Optional[str] = Field(default=None, max_length=200)
+
+
+async def _tutorial_attempt(address: str, tutorial_id: str, step_id: str, story_id: Optional[str]) -> dict:
+    try:
+        return await tutorials.attempt(address, tutorial_id, step_id, story_id)
+    except tutorials.UnknownTutorial as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@player_router.get("/me/tutorials")
+async def get_my_tutorials(address: str = Depends(get_current_address)):
+    """The player's tutorial progress (backend/tutorials.py)."""
+    return await tutorials.progress(address)
+
+
+class TutorialClaimRequest(BaseModel):
+    """The hero whose star map is open."""
+    characterId: str = Field(min_length=1, max_length=100)
+
+
+@player_router.post("/me/tutorials/claim")
+async def claim_tutorial_stars(payload: TutorialClaimRequest, address: str = Depends(get_current_address)):
+    """A hero's star map: every waiting quest star goes to this hero at once
+    (tutorials.claim_open_stars)."""
+    try:
+        return await tutorials.claim_open_stars(address, payload.characterId)
+    except tutorials.HeroCannotClaim as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@player_router.post("/me/tutorials/{tutorial_id}/reset")
+async def reset_tutorial(tutorial_id: str, address: str = Depends(get_current_address)):
+    """Start an unfinished tutorial over (tutorials.reset): its steps, remembered
+    story and ids are forgotten. Answers with the progress."""
+    try:
+        return await tutorials.reset(address, tutorial_id)
+    except tutorials.UnknownTutorial as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except tutorials.TutorialFinished as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+
+
+@player_router.post("/me/tutorials/{tutorial_id}/steps/{step_id}")
+async def finish_tutorial_step(
+    tutorial_id: str, step_id: str,
+    payload: Optional[TutorialFinishRequest] = None,
+    address: str = Depends(get_current_address),
+):
+    """A tutorial page's Finish button: check the step, earn it if it is the
+    player's next one (tutorials.attempt)."""
+    return await _tutorial_attempt(address, tutorial_id, step_id, payload.storyId if payload else None)
+
+
+@player_router.post("/me/twine-stories/{story_id}/check")
+async def check_twine_story(
+    story_id: str,
+    payload: Optional[TutorialStepRequest] = None,
+    address: str = Depends(get_current_address),
+):
+    """The tutorial's "Tutorial check".
+
+    With the step the tutorial page shows (`{tutorial, step}`): that step's own
+    check on this story (tutorials.attempt - it earns the step when it is the
+    player's next one), answered in the same shape plus `tutorial`, the
+    attempt's answer. Early steps read only what they teach, not StoryInit.
+
+    Without: the submit check on the saved working copy, and nothing else - no
+    review entry, no image copy, no wallet needed, and a story already in
+    review or live may be checked too. `ok` means the story's text would pass
+    a submit (warnings may still make it wait). The account's own rules (one
+    free story per author, the review window) belong to a real submit and are
+    not checked here."""
+    if payload is not None:
+        attempt = await _tutorial_attempt(address, payload.tutorial, payload.step, story_id)
+        return {
+            "ok": attempt["passed"],
+            "storyId": story_id,
+            "status": "passed" if attempt["passed"] else "rejected",
+            "errors": attempt["problems"],
+            "warnings": [],
+            "tutorial": attempt,
+        }
+    db = get_database()
+    doc = await db.twine_stories.find_one(
+        {"address": address, "storyId": story_id},
+    )
+    if not doc:
+        raise HTTPException(status_code=404, detail="Story not found — save to cloud first")
+
+    result = _check_twine_syntax(doc)
+    errors = result["errors"]
+    if not errors:
+        errors.extend(_missing_image_problems(
+            address, story_id, _without_test_characters(doc.get("passages", [])),
+            twine_images.STAGE_CREATE,
+        ))
+    return {
+        "ok": not errors,
+        "storyId": story_id,
+        "status": "rejected" if errors else "passed",
+        "errors": errors,
+        "warnings": _warning_lines(result),
+        "held": result["held"],
+        "hasCode": result["hasCode"],
     }
 
 
@@ -4534,6 +4657,39 @@ def _warning_fields(result: dict) -> dict:
     has code. Shown to the author and reviewers only - the public queue gets
     the count and the two flags (list_twine_reviews)."""
     return {"warnings": result["findings"], "held": result["held"], "hasCode": result["hasCode"]}
+
+
+class PartyCheckRequest(BaseModel):
+    testCharacters: str = Field(max_length=story_paste.MAX_SCENE_CHARS)
+    storyInit: Optional[str] = Field(default=None, max_length=story_paste.MAX_SCENE_CHARS)
+
+
+# Problems sent back at most: the editor lists them; a list of thousands of
+# empty entries is no use to anyone.
+TEST_PARTY_PROBLEMS_MAX = 20
+
+
+@player_router.post("/twine-test-party")
+async def check_test_party(payload: PartyCheckRequest):
+    """The editor's Test, Run here and Play of a story with a TestCharacters
+    scene (docs/STORY-RULES.md "Test characters"), no login - editing needs
+    none. The submit's own party check (test_characters.read_party, the
+    StoryInit's $meta_maxCharNum included); nothing is stored. With problems the
+    editor doesn't start the story and lists them; else `party` is $char as the
+    story reads it (story_party) and `legendPairs` the pairs the editor's Test
+    keeps to one side when it carries Legend changes to the next scene."""
+    max_chars = _extract_set_value(payload.storyInit or "", "meta_maxCharNum")
+    party, problems = test_characters.read_party(payload.testCharacters, max_chars)
+    if problems:
+        shown = problems[:TEST_PARTY_PROBLEMS_MAX]
+        if len(problems) > len(shown):
+            shown.append(f"... and {len(problems) - len(shown)} more")
+        return {"problems": shown}
+    return {
+        "problems": [],
+        "party": test_characters.story_party(party),
+        "legendPairs": [list(pair) for pair in legend.LEGEND_PAIRS],
+    }
 
 
 @player_router.get("/twine-live")

@@ -62,6 +62,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -69,11 +70,13 @@ from typing import List, Optional
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from backend import condition, food, foraging
+from backend import condition, food, foraging, legend
 from backend.character import is_alive, vital_status_list
 from backend.db import find_one_and_update_checked, get_database
 from backend.story_rules import ending_kind
 from backend.twine_graph import LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, step_allowed
+
+logger = logging.getLogger(__name__)
 
 # Hard party-size cap, whatever a story declares in $meta_maxCharNum.
 MAX_PARTY_SIZE = 4
@@ -781,6 +784,14 @@ async def start_adventure(
         # Rolled back underneath us by recovery - treat as a failed start.
         await _rollback_start(db, session)
         raise AdventureError("The adventure could not be started - try again", 409)
+
+    # Setting out is seen: Renown for every member (legend.ADVENTURE_START), only once the
+    # start stands. Best effort - the adventure has started either way.
+    for character_id in character_ids:
+        try:
+            await legend.change_legend(address, character_id, legend.ADVENTURE_START)
+        except Exception:
+            logger.exception("adventure %s: Renown for %s not added", session["_id"], character_id)
     return _session_view(active)
 
 

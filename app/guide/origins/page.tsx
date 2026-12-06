@@ -417,10 +417,11 @@ export default function Characters() {
             </div>
 
             <p className={styles.legendText}>
-              Each pair is one scale: a step toward mercy is a step away from cruelty, so no hero is both. Only fame
-              and infamy can grow side by side, and even they pull against each other. Renown fades by about a point a
-              week while nobody hears of you. Your hero&apos;s page shows it all: gold suns for the bright side, eclipses
-              for the dark, and one word for how the world sees you, from Honored through Grey to Feared.
+              Each pair is one scale: a step toward mercy is a step away from cruelty, so no hero is both - and no
+              hero is famous and infamous at once. The higher a quality, the slower it grows, while a step back always counts
+              in full: a name is built over years and lost much faster. Renown fades by about a point a week while nobody hears of you, and once it is gone you sink into obscurity. Every adventure you set out on adds a point of Renown.
+              Your hero&apos;s page shows it all: one bar per pair, leaning toward the side your deeds have chosen,
+              and one word for how the world sees you, from Celestial through Grey to Abyssal.
             </p>
 
             <div className={styles.heroFolds}>

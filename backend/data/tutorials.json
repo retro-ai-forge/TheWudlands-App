@@ -1,0 +1,158 @@
+{
+  "_comment": [
+    "The tutorials (backend/tutorials.py; the tutorial page reads this file too, app/create/tutorial).",
+    "Sets by difficulty hold tutorials, done in order; a tutorial is made of steps, done in order.",
+    "Only a whole tutorial earns something: a star in the player's sky, recorded like a story run",
+    "(sky.record, story id 'tutorial-<id>', result success, title = starTitle, genre 'other' =",
+    "the Uncharted region). Never rename a tutorial id once players have its star.",
+    "A step's check (tutorials.CHECKS): 'told' = the browser's word (the page checks what it can),",
+    "'login' = the session, 'newStory' = the player's newest story with a name of its own becomes",
+    "the tutorial's story, 'openStory' = the editor's Tutorial check from inside that story,",
+    "'sceneNamed' / 'linksFrom' read the tutorial's story,",
+    "'rememberStory' / 'sameStory' / 'reimported' are the import lesson's before and after,",
+    "'sceneAccepted' = a scene of the tutorial's story with a link or command in which the",
+    "story check (story_rules.check_scene) finds nothing; 'importedScenes' = the same story imported",
+    "over itself with at least 'count' new scenes with text since step 'after', all accepted likewise, and",
+    "with 'linked' the whole story linked from that scene (no broken link, none back to it, none alone);",
+    "'sceneText' = scene 'scene' has text and 'from' links to it; 'linkForms' = 'scene' holds a link of",
+    "each of the five forms (tutorials.LINK_FORMS) to scenes that exist; 'sceneTagged' = it has a tag in a",
+    "colour of the player's choosing; 'sceneSize' = it is 'width' x 'height'; 'renamed' = 'from' is now",
+    "'to' and 'linkedFrom' still links to it; 'fanOut' = 'scene' leads to 'count' different scenes;",
+    "'sceneClean' = the story check finds nothing in 'scene' and it keeps 'ways' ways on; 'clickSets' =",
+    "a button, link or link setter in 'scene' changes a value, and the check finds nothing in it;",
+    "'valueShown' = a value set in one scene is shown or tested in another, both accepted;",
+    "'inRow' = 'scenes' stand in one row, in that order; 'startAt' = the story starts at 'scene';",
+    "'deleted' = 'scene' is gone, nothing leads to it, and the story starts at 'start';",
+    "'mergeFrom' = 'from' offers 'count' choices that all lead on to one scene; 'mergeWithMemory' = the",
+    "same, with a value set on the way that the meeting scene asks for in an <<if>> or <<switch>>.",
+    "A tutorial's title is at most 15 characters: 'Quest N: title' fits one line of the panel beside the",
+    "editor (tests/test_tutorials.py).",
+    "defaultStoryNames: the editor's 'Untitled Story' in every language it speaks (its",
+    "public/locales; tests/test_tutorials.py compares them)."
+  ],
+  "storyGenres": ["other"],
+  "defaultStoryNames": [
+    "Untitled Story",
+    "Història sense títol",
+    "Nepojmenovaný příběh",
+    "Unavngiven historie",
+    "Unbenannte Geschichte",
+    "Historia sin título",
+    "Nimetön tarina",
+    "Histoire sans Titre",
+    "Storia senza titolo",
+    "無題のストーリー",
+    "제목 없는 스토리",
+    "Cerita Tidak Bertajuk",
+    "Historie uten navn",
+    "Naamloos Verhaal",
+    "Nienazwana opowieść",
+    "História sem Título",
+    "История без названия",
+    "Neimenovana zgodba",
+    "Historia utan namn",
+    "Adsız Öykü",
+    "Оповідання без назви",
+    "未命名故事"
+  ],
+  "sets": [
+    {
+      "id": "easy",
+      "title": "Easy Peasy",
+      "tutorials": [
+        {
+          "id": "getting-around",
+          "title": "The Editor",
+          "starTitle": "Found the Way In",
+          "steps": [
+            { "id": "twine", "title": "Twine", "check": { "kind": "told" } },
+            { "id": "login", "title": "Log In", "check": { "kind": "login" } },
+            { "id": "first-story", "title": "Your First Story", "check": { "kind": "newStory" } },
+            { "id": "open-story", "title": "Open Your Story", "check": { "kind": "openStory" } },
+            { "id": "rename-scene", "title": "Rename a Scene", "check": { "kind": "sceneNamed", "name": "Start" } },
+            { "id": "add-scene", "title": "Add a Scene", "check": { "kind": "linksFrom", "scene": "Start" } }
+          ]
+        },
+        {
+          "id": "imports",
+          "title": "Export & Import",
+          "starTitle": "Subdued Imports",
+          "steps": [
+            { "id": "export", "title": "Export Your Story", "check": { "kind": "rememberStory" } },
+            { "id": "import-over", "title": "Import Over It", "check": { "kind": "sameStory" } },
+            { "id": "delete-import", "title": "Delete and Import", "check": { "kind": "reimported" } }
+          ]
+        },
+        {
+          "id": "help",
+          "title": "Finding Help",
+          "starTitle": "Asked the Oracle",
+          "steps": [
+            { "id": "twine-help", "title": "Twine's Own Help", "check": { "kind": "told" } },
+            { "id": "sugarcube-docs", "title": "SugarCube's Docs", "check": { "kind": "told" } },
+            { "id": "people", "title": "Ask People", "check": { "kind": "told" } },
+            { "id": "ask-ai", "title": "Ask an AI", "check": { "kind": "sceneAccepted", "scene": "Helper" } },
+            { "id": "import-scenes", "title": "Many Scenes at Once", "check": { "kind": "importedScenes", "after": "ask-ai", "count": 5, "linked": "Start" } }
+          ]
+        },
+        {
+          "id": "scene-window",
+          "title": "Scene Window",
+          "starTitle": "Shaped the Scenes",
+          "steps": [
+            { "id": "write-link", "title": "Write and Link", "check": { "kind": "sceneText", "scene": "Cave", "from": "Start" } },
+            { "id": "link-forms", "title": "Five Ways to Write a Link", "check": { "kind": "linkForms", "scene": "Signpost" } },
+            { "id": "tag", "title": "Tag a Scene", "check": { "kind": "sceneTagged", "scene": "Cave" } },
+            { "id": "size", "title": "Small for Text", "check": { "kind": "sceneSize", "scene": "Cave", "width": 100, "height": 100 } },
+            { "id": "rename", "title": "Rename", "check": { "kind": "renamed", "from": "Cave", "to": "Dark Cave", "linkedFrom": "Start" } }
+          ]
+        },
+        {
+          "id": "choices",
+          "title": "Choices",
+          "starTitle": "Three Roads Taken",
+          "steps": [
+            { "id": "three-ways", "title": "Three Ways On", "check": { "kind": "fanOut", "scene": "Dark Cave", "count": 3 } },
+            { "id": "texts-once", "title": "Every Text Once", "check": { "kind": "sceneClean", "scene": "Dark Cave", "ways": 3 } },
+            { "id": "button-sets", "title": "A Button That Sets a Value", "check": { "kind": "clickSets", "scene": "Dark Cave" } }
+          ]
+        },
+        {
+          "id": "testing",
+          "title": "Playtesting",
+          "starTitle": "Saw Through the Player's Eyes",
+          "steps": [
+            { "id": "test-play", "title": "Test, Play, Run Here", "check": { "kind": "told" } },
+            { "id": "show-value", "title": "Show a Value", "check": { "kind": "valueShown" } },
+            { "id": "debug-bar", "title": "The Debug Bar", "check": { "kind": "told" } },
+            { "id": "phone", "title": "Phone Width", "check": { "kind": "told" } },
+            { "id": "proof", "title": "Read It All", "check": { "kind": "told" } }
+          ]
+        },
+        {
+          "id": "story-map",
+          "title": "The Story Map",
+          "starTitle": "Drew the Map",
+          "steps": [
+            { "id": "row", "title": "Move a Group", "check": { "kind": "inRow", "scenes": ["Start", "Dark Cave", "Tunnel"] } },
+            { "id": "go-to-zoom", "title": "Go To and Zoom", "check": { "kind": "told" } },
+            { "id": "undo", "title": "Undo and Redo", "check": { "kind": "told" } },
+            { "id": "start-here", "title": "Start Story Here", "check": { "kind": "startAt", "scene": "Dark Cave" } },
+            { "id": "delete", "title": "Delete a Scene", "check": { "kind": "deleted", "scene": "Ledge", "start": "Start" } }
+          ]
+        },
+        {
+          "id": "merging",
+          "title": "Merging",
+          "starTitle": "All Roads Met",
+          "steps": [
+            { "id": "fresh-story", "title": "A Fresh Story", "check": { "kind": "newStory" } },
+            { "id": "ways-meet", "title": "Ways Meet Again", "check": { "kind": "mergeFrom", "from": "Start", "count": 3 } },
+            { "id": "remember-way", "title": "Remember the Way", "check": { "kind": "mergeWithMemory", "from": "Start", "count": 3 } },
+            { "id": "watch-it", "title": "Watch It Work", "check": { "kind": "told" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,15 +3,16 @@ app/create/tools and the tutorial section in app/create/tutorial).
 
 Stored on the character doc as `legend: {name: 0-100}` (floats), one entry per name;
 stories reach them per character ($lead.mercy in a story = legend.mercy on
-the lead). The names come in pairs; except for
-fame/infamy (two separate values that pull against each other) a pair is one
-scale, so only one side of it is ever above 0.
+the lead). The names come in pairs, and every pair (fame/infamy too, since
+2026-12-09) is one scale, so only one side of it is ever above 0.
 
 A change is applied to the character the moment it happens (change_legend,
 the one write path, through apply_change, the one calculation). Some
-values fade with time (Renown, "out of sight, out of mind"): the fade is
-worked out on read from legendUpdatedAt (decayed), like attribute healing,
-and folded in on the next write:
+values fade with time (Renown, "out of sight, out of mind"; once it is 0,
+Obscurity grows instead): the fade is worked out on read from
+legendUpdatedAt (decayed), like attribute healing, and folded in on the
+next write. Every adventure started adds Renown to each member
+(ADVENTURE_START, adventures.start_adventure). Stories change it too:
 a story's `<<set $lead.mercy += 3>>` goes straight into the character doc,
 with the rules from data/legend-rules.json applied (apply_change). Stories
 can't farm it (planned, ARCHITECTURE.md "Legend and story points"): a
@@ -47,9 +48,10 @@ STORY_PREFIX = "meta_"
 RULES = json.loads((Path(__file__).parent / "data" / "legend-rules.json").read_text())
 MAX = RULES["max"]
 
-# name -> the other name of its pair, and which pairs pull instead of sharing a scale
+# name -> the other name of its pair
 _PARTNER = {a: b for a, b in LEGEND_PAIRS} | {b: a for a, b in LEGEND_PAIRS}
-_TENSION = {name for pair in RULES["tension"]["pairs"] for name in pair}
+# (from, cost) per growth step, lowest first: what a point costs away from 0 from that height on
+_GROWTH = sorted((float(step["from"]), float(step["cost"])) for step in RULES["growth"]["steps"])
 _ECHOES: dict = {}
 for _link in RULES["echoes"]["links"]:
     _ECHOES.setdefault(_link["from"], []).append(_link["to"])
@@ -80,18 +82,39 @@ def _clamp(value: float, low: float, high: float) -> float:
     return round(max(low, min(high, value)), DECIMALS)
 
 
+def _move(position: float, raw: float) -> float:
+    """A pair's scale (-MAX..MAX, positive toward the changed name) moved by
+    `raw`: back toward 0 in full, then away from 0 at the growth costs
+    (a point costs more the higher it already is), never past MAX."""
+    if raw == 0:
+        return position
+    sign = 1.0 if raw > 0 else -1.0
+    raw = abs(raw)
+    if position * sign < 0:
+        back = min(raw, abs(position))
+        position += sign * back
+        raw -= back
+        if raw <= 0:
+            return position
+    height = abs(position)
+    while raw > 1e-9 and height < MAX:
+        cost, top = 1.0, MAX
+        for i, (start, step_cost) in enumerate(_GROWTH):
+            if height >= start:
+                cost = step_cost
+                top = _GROWTH[i + 1][0] if i + 1 < len(_GROWTH) else MAX
+        gained = min(top - height, raw / cost)
+        height += gained
+        raw -= gained * cost
+    return sign * min(height, MAX)
+
+
 def _apply_one(legend: dict, name: str, amount: float) -> None:
-    """One change on its own pair, in place: a shared scale moves as one
-    number (raising one side first wears the other down to 0); a tension
-    pair is two values, and a rise lowers the other side by its share."""
+    """One change on its own pair, in place: the pair moves as one number
+    (raising one side first wears the other down to 0, in full), and away
+    from 0 it grows slower the higher it is (_move)."""
     partner = _PARTNER[name]
-    if name in _TENSION:
-        legend[name] = _clamp(legend[name] + amount, 0, MAX)
-        if amount > 0:
-            pull = amount * RULES["tension"]["share"]
-            legend[partner] = _clamp(legend[partner] - pull, 0, MAX)
-        return
-    scale = _clamp(legend[name] - legend[partner] + amount, -MAX, MAX)
+    scale = _clamp(_move(legend[name] - legend[partner], amount), -MAX, MAX)
     legend[name] = max(scale, 0.0)
     legend[partner] = max(-scale, 0.0)
 
@@ -102,8 +125,9 @@ def apply_change(legend, name: str, amount: float) -> dict:
     later - goes through here, so the related values always move with it.
 
     Returns a new dict; the input is not changed. Rules (legend-rules.json):
-      - the two sides of a pair are one scale, except tension pairs
-        (fame/infamy), where a rise lowers the other by its share (half);
+      - the two sides of a pair are one scale (fame/infamy too);
+      - away from 0 a point costs more the higher it is (growth: 1 raw point
+        below 50, 2 from 50, 3 from 70, 4 from 90); back toward 0 is full;
       - a rise echoes its share (a quarter) into linked names, through the
         same pair rules, and an echo never echoes again;
       - every value stays within 0-100.
@@ -138,10 +162,15 @@ def _parse_time(value):
 
 
 def decayed(legend, updated_at, now=None) -> dict:
-    """The legend as it is now: the stored values minus what has faded since
+    """The legend as it is now: the stored values with what has faded since
     the last write (updated_at, the character's legendUpdatedAt). Computed
     on read, nothing is written. No timestamp (a character stored before the
-    fade existed) means nothing has faded yet."""
+    fade existed, or never written) means nothing has faded yet.
+
+    A fade moves its pair's scale like a change (_apply_one, no echoes):
+    Renown falls in full, and once it is 0 Obscurity grows, at the growth
+    costs. Always the same way, so working it out in one go or folded in at
+    any write in between comes to the same."""
     out = with_defaults(legend)
     since = _parse_time(updated_at)
     if since is None:
@@ -150,14 +179,18 @@ def decayed(legend, updated_at, now=None) -> dict:
     if days <= 0:
         return out
     for rule in RULES["decay"]["names"]:
-        name = rule["name"]
-        out[name] = _clamp(out[name] - days * rule["points"] / rule["days"], 0, MAX)
+        _apply_one(out, rule["name"], -days * rule["points"] / rule["days"])
     return out
+
+
+# What setting out on an adventure does to each member (legend-rules.json
+# "adventure"): the platform's, never part of a story's Legend points.
+ADVENTURE_START = ((RULES["adventure"]["name"], float(RULES["adventure"]["perStart"])),)
 
 
 def level(value: float) -> str:
     """The level name of a value (the whole part counts)."""
-    for low, name in ((90, "legendary"), (70, "storied"), (50, "renowned"), (30, "known"), (10, "whispered")):
+    for low, name in ((90, "legendary"), (70, "storied"), (50, "heralded"), (30, "known"), (10, "whispered")):
         if value >= low:
             return name
     return "none"

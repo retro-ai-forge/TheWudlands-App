@@ -26,37 +26,6 @@
   margin-bottom: 2rem;
 }
 
-.download {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: var(--c-text);
-  background: var(--c-panel);
-  border: 1px solid var(--c-muted);
-  padding: 0.75rem 1rem;
-  margin-bottom: 2rem;
-}
-
-.downloadText {
-  margin: 0.5rem 0 0.9rem;
-}
-
-.downloadActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.afterSteps {
-  margin-top: 0.9rem;
-}
-
-/* The buttons share the frame's width, on one line or wrapped. */
-.downloadActions > .downloadButton {
-  flex: 1 1 auto;
-  text-align: center;
-}
-
 .downloadButton {
   display: inline-block;
   padding: 0.45rem 0.9rem;
@@ -72,52 +41,13 @@
   background: var(--c-accent-hi);
 }
 
-.downloadList {
-  margin: 0;
-  padding-left: 1.4rem;
-}
-
-.highlight {
-  color: var(--c-accent);
-}
-
 /* ── Your Legend section ── */
-.body,
-.pairList,
-.ruleList {
+.body {
   font-family: "Courier New", Courier, monospace;
   font-size: 0.95rem;
   line-height: 1.8;
   color: var(--c-text);
   margin-bottom: 1.25rem;
-}
-
-.pairList {
-  columns: 2;
-  column-gap: 2rem;
-  padding-left: 1.25rem;
-}
-
-.ruleList {
-  padding-left: 1.25rem;
-}
-
-.soon {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: var(--c-text);
-  background: var(--c-panel);
-  border: 1px dashed var(--c-muted);
-  padding: 0.75rem 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.soonLabel {
-  color: var(--c-accent-hi);
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .inlineLink {
@@ -133,20 +63,6 @@
   background: var(--c-surface);
   padding: 0.1em 0.35em;
   border: 1px solid var(--c-line);
-}
-
-.codeBlock {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.82rem;
-  line-height: 1.7;
-  color: var(--c-text);
-  background: var(--c-panel);
-  border: 1px solid var(--c-muted);
-  border-left: 3px solid var(--c-accent);
-  padding: 1rem 1.25rem;
-  overflow-x: auto;
-  white-space: pre;
-  margin: 0 0 1.25rem;
 }
 
 .table {
@@ -178,44 +94,6 @@
   white-space: nowrap;
 }
 
-/* ── Folded section (the item list) ── */
-.itemJump {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.85rem;
-  line-height: 1.9;
-  color: var(--c-muted);
-  margin-bottom: 0.5rem;
-}
-
-.itemGroup {
-  scroll-margin-top: 4rem;
-}
-
-.itemTable {
-  font-size: 0.85rem;
-}
-
-.itemTable td {
-  padding: 0.25rem 0.6rem;
-}
-
-.itemTable td:last-child {
-  color: var(--c-text-3);
-}
-
-/* Ids break only after an underscore (<wbr>), never inside a word. */
-.table td.itemId {
-  color: var(--c-accent);
-  white-space: normal;
-  overflow-wrap: normal;
-}
-
-@media (max-width: 749px) {
-  .pairList {
-    columns: 1;
-  }
-}
-
 @media (max-width: 749px) {
   .page {
     padding: 2rem 1rem 3rem;
@@ -237,13 +115,6 @@
 
 .level > h2 {
   margin-top: 0.25rem;
-}
-
-.goal {
-  margin: 0 0 1.25rem;
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--c-accent-hi);
 }
 
 .tryIt {
@@ -268,15 +139,6 @@
   font-size: 0.95rem;
   line-height: 1.7;
   color: var(--c-text);
-}
-
-.foldTitle {
-  margin: 0;
-  font-size: 0.95rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-accent);
-  text-shadow: var(--glow);
 }
 
 /* "Better on a computer", on narrow screens above the readable levels. */
@@ -374,6 +236,12 @@
   margin-bottom: 2rem;
 }
 
+/* The constellation at the top of the panel: out over the panel's padding, to
+   the selector bar above and both edges. */
+.panelScroll .constellation {
+  margin: -1.25rem -1rem 0.75rem;
+}
+
 .levelNav {
   display: flex;
   justify-content: space-between;
@@ -381,9 +249,69 @@
   margin-bottom: 1.5rem;
 }
 
-.levelNav .downloadButton:disabled {
+/* Finish, Back and Next: outlined as the key page's buttons (Keep your heroes,
+   app/guide/page.module.css .tab / .cta) - Finish lit like the chosen tab. */
+.stepButton {
+  padding: 0.6rem 1.1rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--c-accent-hi);
+  background: none;
+  border: 2px solid var(--c-muted);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.stepButton:hover {
+  color: var(--c-text);
+  border-color: var(--c-accent);
+}
+
+.stepButtonLit {
+  border-color: var(--c-accent);
+}
+
+.stepButton:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.stepButton:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.stepButton:disabled:hover {
+  color: var(--c-accent-hi);
+  border-color: var(--c-muted);
+}
+
+/* Next quest once the quest is done, Next step once the step is (a quest that stays on
+   its steps): the letters pulse, a call onward. */
+.nextQuestReady {
+  border-color: var(--c-accent);
+  animation: nextQuestPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes nextQuestPulse {
+  0%, 100% {
+    color: var(--c-accent-hi);
+    text-shadow: none;
+  }
+  50% {
+    color: var(--c-text);
+    text-shadow: 0 0 6px rgba(var(--c-accent-rgb), 0.9), 0 0 14px rgba(var(--c-accent-rgb), 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nextQuestReady {
+    animation: none;
+    text-shadow: var(--glow);
+  }
 }
 
 /* The folded panel: a tab on the left edge brings it back. */
@@ -418,4 +346,333 @@
 .panelScroll aside {
   flex-direction: column;
   text-align: center;
+}
+
+/* ── The tutorials (TutorialWorkspace.tsx): steps, answers, the import lesson's table ── */
+
+.stepReading {
+  margin: 0 0 1.5rem;
+}
+
+.lockedNote {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed rgba(var(--c-muted-rgb), 0.6);
+  border-radius: var(--r-box);
+  color: var(--c-text-2);
+  font-size: 0.95rem;
+}
+
+/* A tutorial for later: readable, greyed. */
+.greyed {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+/* A tutorial's opening line (and, logged out, "Log in to earn its star."). */
+.tutorialIntro {
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* The step list: one step at a time in a window (the one shown), or all of them.
+   Rows have one height, so the window moves by whole rows. */
+.steps {
+  --row: 2.4rem;
+  --gap: 0.3rem;
+  margin: 0 0 1.25rem;
+}
+
+.stepList {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepWindow {
+  height: var(--row);
+  overflow: hidden;
+}
+
+/* A finished step slides up and out; Back slides it down again. */
+.stepWindow .stepList {
+  transform: translateY(calc(-1 * var(--start, 0) * (var(--row) + var(--gap))));
+  transition: transform 0.5s ease;
+}
+
+.stepsToggle {
+  display: block;
+  margin: 0 0 0.4rem auto;
+  padding: 0;
+  font: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--c-text-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.stepsToggle:hover,
+.stepsToggle:focus-visible {
+  color: var(--c-accent-hi);
+}
+
+.stepTitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepWindow .stepList {
+    transition: none;
+  }
+}
+
+.stepItem {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  height: var(--row);
+  padding: 0.35rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-box);
+  background: none;
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stepItem:hover,
+.stepItem:focus-visible {
+  border-color: rgba(var(--c-accent-rgb), 0.4);
+}
+
+.stepCurrent {
+  /* A faint frame: the name's headline look marks the step enough. */
+  border-color: rgba(var(--c-accent-rgb), 0.25);
+  color: var(--c-text);
+}
+
+/* The current step's name, as a headline (the shared .sub heading's look): the step
+   box below has no title of its own. */
+.stepCurrent .stepTitle {
+  font-size: 0.88rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+  text-shadow: var(--glow);
+}
+
+.stepMark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid rgba(var(--c-muted-rgb), 0.7);
+  border-radius: 50%;
+  font-size: 0.8rem;
+}
+
+.stepDone .stepMark {
+  border-color: var(--c-ok);
+  color: var(--c-ok-hi);
+}
+
+.stepNow {
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+  border-radius: var(--r-box);
+  background: var(--bg-noble);
+}
+
+.stepNow > h3 {
+  margin-top: 0.25rem;
+}
+
+/* One step shown: its row and the step box below are one card - one faint frame, one
+   gradient flowing from the top, under the step's name, down through its text; a thin
+   divider under the name. */
+.stepCard {
+  margin: 0 0 1.25rem;
+  border: 1px solid rgba(var(--c-accent-rgb), 0.25);
+  border-radius: var(--r-box);
+  background: var(--bg-noble);
+  overflow: hidden;
+}
+
+.stepsJoined {
+  margin-bottom: 0;
+}
+
+.stepsJoined .stepCurrent {
+  border: none;
+  border-bottom: 1px solid rgba(var(--c-accent-rgb), 0.25);
+  border-radius: 0;
+}
+
+.stepCard .stepNow {
+  margin: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* "Step 1 of 6", with room before the step's text. */
+.stepNow > .levelNum {
+  margin-bottom: 0.7rem;
+}
+
+/* Button and menu names in a step ("+ New", "Library > Import") stay on one line. */
+.stepNow strong {
+  white-space: nowrap;
+}
+
+.stepActions {
+  margin-top: 1rem;
+}
+
+/* Finish sits in the step box's lower right. */
+.stepActionsEnd {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Whatever ends the step box (its last paragraph, the button, an answer) adds no gap
+   of its own to the box's padding. */
+.stepNow > :last-child {
+  margin-bottom: 0;
+}
+
+/* A paragraph's own gap already separates it from the button below. */
+.stepNow > .body + .stepActions {
+  margin-top: 0;
+}
+
+.stepHint {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--c-accent-hi);
+}
+
+/* Quest 2's Reset, once asked: Cancel and Reset under the question. */
+.resetButtons {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.answer {
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--r-box);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.answer p {
+  margin: 0;
+}
+
+.answer p + p {
+  margin-top: 0.4rem;
+}
+
+.answerOk {
+  border: 1px solid var(--c-ok);
+  background: rgba(var(--c-ok-rgb), 0.12);
+  color: var(--c-ok-hi);
+}
+
+.answerNo {
+  border: 1px solid var(--c-danger);
+  background: rgba(var(--c-danger-rgb), 0.1);
+  color: var(--c-text);
+}
+
+.idTable {
+  margin-top: 1rem;
+}
+
+.idTable {
+  width: 100%;
+  font-size: 0.8rem;
+}
+
+.idTable .code {
+  padding: 0 0.2rem;
+  font-size: 0.8rem;
+}
+
+.idTable th,
+.idTable td {
+  padding: 0.35rem 0.4rem;
+}
+
+.idTable th {
+  letter-spacing: 0.05em;
+}
+
+.idTable td:not(:first-child) {
+  white-space: nowrap;
+}
+
+/* The new secret_id after delete + import: bold, glowing red. */
+.idTable .newId {
+  font-weight: bold;
+  color: var(--c-blood-hi);
+  text-shadow: 0 0 6px rgba(var(--c-blood-hi-rgb), 0.8), 0 0 12px rgba(var(--c-blood-rgb), 0.6);
+}
+
+/* Under the table on the lesson's first step: what its two ids are. */
+.idCaption {
+  caption-side: bottom;
+  padding-top: 0.5rem;
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--c-text-2);
+}
+
+/* The help quest's AI text: Copy, Download, and a note when copying fails. */
+.promptActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1.2rem;
+  margin: 0 0 1.25rem;
+}
+
+/* Copy the AI text: the orange-gold jelly button (the key popup's, Enter the
+   Wudlands), not the plain amber, at the quest page's button size. */
+.copyPrompt {
+  composes: enterButton enterButtonJelly from "../../main/landing/EnterWudlandsButton.module.css";
+  padding: 0.6rem 1.1rem;
+  font-size: 0.85rem;
+}
+
+.copyPrompt:disabled {
+  cursor: wait;
+}
+
+.promptNote {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--c-muted);
+}
+
+/* "Quest N: title" on one line in the panel beside the editor (300-360px): the
+   section heading's letters closer (0.06em, not 0.18em) - about 25 characters
+   fit at the narrowest; titles stay at most 15 (tutorials.json). */
+.level .questTitle {
+  letter-spacing: 0.06em;
 }

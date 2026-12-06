@@ -10,6 +10,7 @@ import ImageGallery from "../ImageGallery";
 import PcOnlyLink from "../PcOnlyLink";
 import { LEGEND_STATS } from "@/app/lib/legend";
 import Embers from "@/app/main/embers/Embers";
+import Handbook from "./Handbook";
 
 // The integrated Twine editor, served under /twine/ in both dev (Next proxies to
 // the vite dev server started by `npm run dev`) and production (static build).
@@ -31,7 +32,7 @@ const FLIRT_LINES = [
 
 // Your Legend: ten reputation axes, rows in pairs (the table frames each pair).
 // Every character carries each name in lower case (in stories $lead.mercy),
-// 0-100. Both names of a pair can be used; except for Fame/Infamy the engine keeps a pair as one
+// 0-100. Both names of a pair can be used; the engine keeps every pair as one
 // scale, so only one side of it is ever above 0. What each one means is on Origins
 // ("The ten pairs", linked above the table); here only how it plays in a story
 // (app/lib/legend.ts, shared).
@@ -51,7 +52,7 @@ const LEGEND_PREVIEWS = [
   {
     heading: "Obscurity known",
     image: "/images/create/legend-2.jpg",
-    alt: "City gates, Obscurity known (Renown -30 or lower)",
+    alt: "City gates, Obscurity known (Obscurity 30 or more)",
     text: "The gate guards eye you like any other traveler and ask to pay a toll before entering the city.",
     choices: [
       { label: "Greet and walk to the front gate" },
@@ -696,18 +697,18 @@ export default function Storyteller() {
         </p>
 
         <ul className={styles.body}>
-          <li><strong>Opposites share one scale.</strong> Mercy and Cruelty are two ends of the same scale, so a character is never both: raising Cruelty first wears Mercy down to 0. Every pair works this way, except Fame and Infamy.</li>
-          <li><strong>Fame and Infamy pull against each other.</strong> They are two values from 0 to 100, so a hero to the villagers can still be a butcher to the bandits. Raising one lowers the other by half as much.</li>
+          <li><strong>Opposites share one scale.</strong> Mercy and Cruelty are two ends of the same scale, so a character is never both: raising Cruelty first wears Mercy down to 0. Every pair works this way, Fame and Infamy too.</li>
+          <li><strong>High values grow slowly.</strong> Up to 50 a change counts in full; above that it moves half as much, from 70 a third, from 90 a quarter. A step back toward 0 always counts in full: a name is built slowly and lost quickly.</li>
           <li><strong>Some deeds echo.</strong> A quarter of a change carries over: Fame and Infamy raise Renown, Cruelty raises Infamy, Treachery brings Shame, Corruption brings Heresy, Courage brings Fame. An echo never echoes again.</li>
           <li><strong>Focus, and no farming.</strong> A story changes at most two pairs (echoes don&apos;t count), each by at most 10 points per character over all its runs together; once those points are spent, replaying it changes nothing. Foraging only touches Wildkin, by 1 per trip, and never past 25.</li>
-          <li><strong>Out of sight, out of mind.</strong> Renown fades slowly, about one point a week, unless new deeds feed it.</li>
-          <li><strong>Bands, not numbers.</strong> 10 whispered, 30 known, 50 renowned, 70 storied, 90 legendary, on either side of a scale.</li>
+          <li><strong>Out of sight, out of mind.</strong> Renown fades slowly, about one point a week, unless new deeds feed it; once it is gone, Obscurity grows instead. Every adventure a hero sets out on adds 1 Renown.</li>
+          <li><strong>Bands, not numbers.</strong> 10 whispered, 30 known, 50 heralded, 70 storied, 90 legendary, on either side of a scale.</li>
           <li><strong>Running away is free.</strong> Retreat costs no Legend by default. A story may set a small price there, for example 1 Cowardice; it counts like any other change.</li>
         </ul>
 
         <p className={styles.body}>
           Scenes read and change each character&apos;s values, such as <span className={styles.code}>$lead.mercy</span>,
-          and can branch or gate choices on the bands. The <Link href="/create/tutorial#legend" className={styles.inlineLink}>tutorial</Link> shows how.
+          and can branch or gate choices on the bands. The <Link href="#legend" className={styles.inlineLink}>Handbook</Link> below shows how.
 </p>
 
         <p className={styles.body}>
@@ -1011,6 +1012,7 @@ export default function Storyteller() {
           </div>
         </details>
 
+        <Handbook />
       </section>
       <PageVersionTag />
     </div>

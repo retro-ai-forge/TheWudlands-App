@@ -1,6 +1,6 @@
 // Every item a story can check with $lead.equipment.includes("rope"), for the
-// tutorial's item list. Built when the page is built, from the game's own item
-// data: the same files the submit check reads (backend/items_catalog.py
+// Handbook's item list (Creator Tools). Built when the page is built, from the
+// game's own item data: the same files the submit check reads (backend/items_catalog.py
 // _FINAL_CATALOG_FILES, plus the families' kinds), so the list never shows an
 // item the check refuses or misses a new one. tests/test_tutorial_item_list.py
 // keeps the two lists of files equal and gives every kind a heading here.

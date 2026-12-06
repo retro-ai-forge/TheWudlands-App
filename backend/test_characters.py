@@ -44,8 +44,6 @@ TOTAL_MAX = character_creation.RULES["bodySoulSum"]["peak"]
 
 _REQUIRED = tuple(f for f in NAME_FIELDS if f != "name") + LIST_FIELDS + NUMBER_FIELDS + (EQUIPMENT_FIELD,)
 _ALLOWED = frozenset(NAME_FIELDS + LIST_FIELDS + NUMBER_FIELDS + (EQUIPMENT_FIELD,) + LEGEND_FIELDS)
-# Pairs whose two sides may both be above 0 (fame and infamy pull, they don't share a scale).
-_TENSION = {frozenset(pair) for pair in legend.RULES["tension"]["pairs"]}
 
 
 class _Problem(Exception):
@@ -142,8 +140,6 @@ def _character(raw) -> dict:
             raise _Problem(f"{key} is a whole number from 0 to {LEGEND_MAX}")
         values[key] = value
     for pair in legend.LEGEND_PAIRS:
-        if frozenset(pair) in _TENSION:
-            continue
         if values[pair[0]] > 0 and values[pair[1]] > 0:
             raise _Problem(f"{pair[0]} and {pair[1]} are one scale - only one of them is above 0")
 
@@ -156,6 +152,30 @@ def _character(raw) -> dict:
         EQUIPMENT_FIELD: list(equipment),
         **values,
     }
+
+
+def equipment_for_story(item_ids: list) -> list:
+    """Carried items as a story's `.includes()` reads them: each item id with
+    every lower tier and its family id, so "pickaxe_2" means a pickaxe of tier 2
+    or better and "pickaxe" any pickaxe (APP_INTEGRATION_HEADLESS.md
+    "Characters inside SugarCube"). Every item id is family_tier, tiers 1-6."""
+    out = []
+    for item in item_ids:
+        family, _, tier = item.rpartition("_")
+        names = [f"{family}_{t}" for t in range(int(tier), 0, -1)] + [family] if tier.isdigit() and family else [item]
+        out.extend(name for name in names if name not in out)
+    return out
+
+
+def story_party(party: list) -> list:
+    """A checked party (read_party) as $char holds it in the editor's Test: each
+    character with an `id` (test1, test2, ... - Legend changes are matched by
+    it, as the engine does with character ids) and its equipment as
+    equipment_for_story lists it."""
+    return [
+        {"id": f"test{number}", **character, EQUIPMENT_FIELD: equipment_for_story(character[EQUIPMENT_FIELD])}
+        for number, character in enumerate(party, start=1)
+    ]
 
 
 def read_party(text: Optional[str], max_chars: Optional[int]) -> tuple:

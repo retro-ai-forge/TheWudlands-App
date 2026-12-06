@@ -7,11 +7,13 @@
   box-shadow: 0 -1px 0 rgba(168, 153, 104, 0.3), 0 1px 0 rgba(168, 153, 104, 0.3);
 }
 
-/* Folded: the two bars, each right of its name - the whole row opens it. */
+/* Folded: the two bars, each right of its name - the whole row opens it. The groups are
+   no boxes of their own (display: contents), so the room left beside the names goes to
+   the bars alone, split by their share (flex-grow, set by VitalBars.tsx). */
 .head {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.55rem;
   width: 100%;
   min-height: 2.6rem;
   padding: 0.3rem 0.1rem;
@@ -29,11 +31,17 @@
 }
 
 .group {
-  flex: 1 1 0;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
+  display: contents;
+}
+
+/* 1rem between Body's bar and Soul's name, and before the chevron. */
+.group + .group .name,
+.chevron {
+  margin-left: 0.45rem;
+}
+
+.head .bar {
+  flex-basis: 0;
 }
 
 .name {

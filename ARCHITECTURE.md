@@ -242,7 +242,7 @@ Foraging can move from today's foraging page into adventures, without moving its
 
 ### Legend and story points
 
-- Story code changes only the characters' Legend, per character with `+=` and `-=`, in at most 2 pairs. The engine reports each character's changes by name; Python applies them by the Legend rules (`backend/legend.py`: pair scale, echoes, limits, written by `change_legend`).
+- Story code changes only the characters' Legend, per character with `+=` and `-=`, in at most 2 pairs. The engine reports each character's changes by name; Python applies them by the Legend rules (`backend/legend.py`: pair scale, growth that slows at high values while a step back counts in full, echoes, limits, written by `change_legend`).
 - **Story points:** the story check works out, per pair, the sum of the changes the story writes (at most 10; `legendPoints` on the review entry and the live copy). The first time a character plays the story, Python stores these points for that character with the run counter (`story_plays`), hidden from players. Each applied change uses up its size; a spent pair no longer changes for that character in this story, on any replay. Points are never refilled. A new version is a new story with its own id and points, so review must refuse near-copies of a live story.
 - Injuries and other attribute changes come only from Python: skill checks, fights and predefined tags on a scene. Story code never writes character data.
 

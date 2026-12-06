@@ -1,0 +1,254 @@
+/* Creator Tools' Handbook (Handbook.tsx): the six reference levels, moved from
+   the quest page with their styles (decided 2026-12-10). To be reworked with
+   the rest of Creator Tools once every quest exists. */
+
+.handbook {
+  margin-top: 2.5rem;
+}
+
+.download {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--c-text);
+  background: var(--c-panel);
+  border: 1px solid var(--c-muted);
+  padding: 0.75rem 1rem;
+  margin-bottom: 2rem;
+}
+
+.downloadText {
+  margin: 0.5rem 0 0.9rem;
+}
+
+.downloadActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.afterSteps {
+  margin-top: 0.9rem;
+}
+
+/* The buttons share the frame's width, on one line or wrapped. */
+.downloadActions > .downloadButton {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+.downloadButton {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  color: var(--c-panel);
+  background: var(--c-accent);
+  border: 1px solid var(--c-accent-hi);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.downloadButton:hover,
+.downloadButton:focus-visible {
+  background: var(--c-accent-hi);
+}
+
+.downloadList {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.highlight {
+  color: var(--c-accent);
+}
+
+/* ── Your Legend section ── */
+.body,
+.pairList,
+.ruleList {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--c-text);
+  margin-bottom: 1.25rem;
+}
+
+.pairList {
+  columns: 2;
+  column-gap: 2rem;
+  padding-left: 1.25rem;
+}
+
+.ruleList {
+  padding-left: 1.25rem;
+}
+
+.soon {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--c-text);
+  background: var(--c-panel);
+  border: 1px dashed var(--c-muted);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.soonLabel {
+  color: var(--c-accent-hi);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.inlineLink {
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.code {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  color: var(--c-accent);
+  background: var(--c-surface);
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--c-line);
+}
+
+.codeBlock {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--c-text);
+  background: var(--c-panel);
+  border: 1px solid var(--c-muted);
+  border-left: 3px solid var(--c-accent);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  white-space: pre;
+  margin: 0 0 1.25rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.table th {
+  background: var(--c-surface-2);
+  color: var(--c-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--c-muted);
+  text-align: left;
+}
+
+.table td {
+  color: var(--c-text);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--c-line);
+  vertical-align: top;
+}
+
+.table td:first-child {
+  white-space: nowrap;
+}
+
+/* ── Folded section (the item list) ── */
+.itemJump {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  line-height: 1.9;
+  color: var(--c-muted);
+  margin-bottom: 0.5rem;
+}
+
+.itemGroup {
+  scroll-margin-top: 4rem;
+}
+
+.itemTable {
+  font-size: 0.85rem;
+}
+
+.itemTable td {
+  padding: 0.25rem 0.6rem;
+}
+
+.itemTable td:last-child {
+  color: var(--c-text-3);
+}
+
+/* Ids break only after an underscore (<wbr>), never inside a word. */
+.table td.itemId {
+  color: var(--c-accent);
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 749px) {
+  .pairList {
+    columns: 1;
+  }
+}
+
+/* ── Levels (strategy paper, step 6) ───────────────────────────────────── */
+.level {
+  margin: 0 0 3rem;
+}
+
+.levelNum {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.level > h3 {
+  margin-top: 0.25rem;
+}
+
+.goal {
+  margin: 0 0 1.25rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--c-accent-hi);
+}
+
+.tryIt {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--c-accent);
+  background: rgba(var(--c-accent-rgb), 0.06);
+}
+
+.tryItLabel {
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+  text-shadow: var(--glow);
+}
+
+.tryItText {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--c-text);
+}
+
+.foldTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+  text-shadow: var(--glow);
+}

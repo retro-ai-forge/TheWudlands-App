@@ -3,7 +3,11 @@ import type { SlotCharacterSummary } from "../types";
 import styles from "./VitalBars.module.css";
 
 // Body and Soul on a hero's stats page. Folded - always, when the page opens - two bars
-// without numbers, each beside its name; 100% of a bar is the group's maximum. From the
+// without numbers, each beside its name; 100% of a bar is the group's maximum, and the two
+// bars' lengths follow the hero's build: Body's share of Body + Soul (the maxima, so an
+// injury never changes them), kept within 20-80% so the smaller one still reads as a bar
+// (decided 2026-12-09: 80 Body and 10 Soul is a long Body bar and a short Soul one; the
+// opened attribute bars keep one length). From the
 // left: green what is left, then what is lost - red injury, and later dark yellow poison
 // (only the Body can be poisoned) or light violet magic damage (only the Soul). Opened,
 // every attribute has its own bar and its numbers.
@@ -13,14 +17,18 @@ import styles from "./VitalBars.module.css";
 type Attrs = SlotCharacterSummary["attr"];
 type Part = [className: string, points: number];
 
+/** The smaller folded bar's least share of the two bars' room. */
+const LEAST = 0.2;
+
 const GROUPS: { name: string; attrs: [keyof Attrs, string][] }[] = [
   { name: "Body", attrs: [["migh", "Might"], ["agil", "Agility"], ["endu", "Endurance"], ["prec", "Precision"]] },
   { name: "Soul", attrs: [["will", "Will"], ["insi", "Insight"], ["lore", "Lore"], ["pres", "Presence"]] },
 ];
 
-function Bar({ parts, max, thin }: { parts: Part[]; max: number; thin?: boolean }) {
+/** `grow`: a folded bar's share of the room both bars take (flex-grow over a 0 basis). */
+function Bar({ parts, max, thin, grow }: { parts: Part[]; max: number; thin?: boolean; grow?: number }) {
   return (
-    <span className={thin ? `${styles.bar} ${styles.thin}` : styles.bar} aria-hidden="true">
+    <span className={thin ? `${styles.bar} ${styles.thin}` : styles.bar} style={grow === undefined ? undefined : { flexGrow: grow }} aria-hidden="true">
       {max > 0 && parts.map(([className, points]) =>
         points > 0 ? <i key={className} className={className} style={{ width: `${(points / max) * 100}%` }} /> : null,
       )}
@@ -52,6 +60,9 @@ export function VitalBars({ max, now, children }: {
     now: g.attrs.reduce((sum, [key]) => sum + now[key], 0),
     max: g.attrs.reduce((sum, [key]) => sum + max[key], 0),
   }));
+  const both = groups[0].max + groups[1].max;
+  const bodyShare = both > 0 ? Math.min(1 - LEAST, Math.max(LEAST, groups[0].max / both)) : 0.5;
+  const shares = [bodyShare, 1 - bodyShare];
 
   return (
     <div className={styles.vitals}>
@@ -62,10 +73,10 @@ export function VitalBars({ max, now, children }: {
         aria-controls={bodyId}
         onClick={() => setOpen((o) => !o)}
       >
-        {groups.map((g) => (
+        {groups.map((g, i) => (
           <span className={styles.group} key={g.name}>
             <span className={styles.name}>{g.name}</span>
-            <Bar parts={parts(g.now, g.max)} max={g.max} />
+            <Bar parts={parts(g.now, g.max)} max={g.max} grow={shares[i]} />
             <span className={styles.srOnly}>{g.now} of {g.max}</span>
           </span>
         ))}

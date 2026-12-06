@@ -210,7 +210,7 @@ async def key_account_info(address: str) -> Optional[dict]:
 ACCOUNT_COLLECTIONS = (
     "characters", "player_characters", "player_vaults", "soul_slots", "character_homes",
     "character_camp", "character_blueprints", "story_plays", "twine_stories",
-    "sessions", "active_players",
+    "sessions", "active_players", "tutorial_progress",
 )
 
 

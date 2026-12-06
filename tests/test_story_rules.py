@@ -643,6 +643,7 @@ def test_a_party_is_normalised():
         ({"equipment": ["laser_9"]}, "not items in the game: laser_9"),
         ({"equipment": "rope_1"}, "equipment is a list"),
         ({"mercy": 3, "cruelty": 2}, "one scale"),
+        ({"fame": 10, "infamy": 4}, "one scale"),
         ({"mercy": 101}, "from 0 to 100"),
     ],
 )
@@ -650,11 +651,6 @@ def test_party_problems(changes, expected):
     party, errors = read_party(json.dumps([_party_member(**changes)]), 4)
     assert party is None
     assert any(expected in e for e in errors), errors
-
-
-def test_fame_and_infamy_may_both_be_above_zero():
-    party, errors = read_party(json.dumps([_party_member(fame=10, infamy=4)]), 4)
-    assert errors == [] and party[0]["infamy"] == 4
 
 
 def test_party_size_follows_max_char_num():

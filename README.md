@@ -39,3 +39,5 @@ Write branching adventures using [Twine](https://snapcraft.io/twinejs) — a fre
 A Next.js frontend and FastAPI backend power the addon engine — a stateless, per-request scene walker that runs multiple player sessions concurrently. The codebase covers session management, scene graph traversal, crafting systems, blockchain wallet integration, and addon validation.
 
 **[Read the full Developer's Guide &rarr;](docs/DEVELOPERS.md)** · [Setup instructions](SETUP.md)
+
+

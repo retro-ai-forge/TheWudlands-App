@@ -10,7 +10,7 @@ import { SkyThumb } from "../SkyMap";
 import { SkyDialog } from "./SkyDialog";
 import { ProfessionsDialog } from "./ProfessionsDialog";
 import { VitalBars } from "./VitalBars";
-import { LegendCircles } from "./LegendCircles";
+import { LegendBars } from "./LegendBars";
 import { IdList } from "./VaultTab";
 import type { BlueprintTierInfo, RawPlayerData } from "./VaultTab";
 import { getBlueprintCatalog } from "./catalogCache";
@@ -118,6 +118,7 @@ export function StatsTab({
   const [testWeeks, setTestWeeks] = useState<number | undefined>(undefined);
   const [testRuns, setTestRuns] = useState<RecentRun[] | undefined>(undefined);
   const [runsTold, setRunsTold] = useState(false);
+  const [weeksTold, setWeeksTold] = useState(false);
   // Weeks the Stories tab's buttons added in this browser tab, for trying the bar.
   const [triedWeeks] = useState(() => tryWeeks(character.id));
   const [triedRuns] = useState(() => tryRuns(character.id));
@@ -320,12 +321,18 @@ export function StatsTab({
             </p>
           )}
 
-          <LegendCircles legend={character.legend} />
+          <LegendBars legend={character.legend} />
 
           {/* The year's 52 adventure weeks as 13 moons of 4 weeks, showing the weeks still free
               (sky blue, the colour of time): all full with 52 free, each week spent empties a
-              quarter moon from the left, so what is left sits on the right. */}
-          <div className={sheet.weeks}>
+              quarter moon from the left, so what is left sits on the right. A click tells
+              how many are left, as the runs' row does. */}
+          <button
+            type="button"
+            className={sheet.weeks}
+            onClick={() => setWeeksTold((t) => !t)}
+            aria-expanded={weeksTold}
+          >
             <span className={sheet.label}>Weeks</span>
             <span className={sheet.moons} role="img" aria-label={`${WEEKS - weeksUsed} of ${WEEKS} weeks left this year`}>
               {Array.from({ length: WEEKS / MOON }, (_, m) => (
@@ -335,7 +342,14 @@ export function StatsTab({
               ))}
             </span>
             <span aria-hidden="true">{WEEKS - weeksUsed}</span>
-          </div>
+          </button>
+          {weeksTold && (
+            <p className={sheet.runsTold}>
+              {weeksUsed >= WEEKS
+                ? "No weeks left to go on the road this year."
+                : `${WEEKS - weeksUsed} ${WEEKS - weeksUsed === 1 ? "week" : "weeks"} left to go on the road this year.`}
+            </p>
+          )}
 
           <VitalBars max={character.attr} now={attrNow}>
             {character.nextHealAt && healSeconds !== null
