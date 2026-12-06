@@ -122,7 +122,7 @@
   /* Glossy "jelly" amber in the site palette: bright sheen on top, deeper amber below */
   background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
   border: 1px solid var(--c-muted);
-  /* Square everywhere, also in the game (where --r-pill rounds buttons). */
+  /* Square everywhere, as every button (--r-pill is 0 on both sides). */
   border-radius: 0;
   cursor: pointer;
   text-shadow: 0 1px 0 rgba(255, 230, 190, 0.45);

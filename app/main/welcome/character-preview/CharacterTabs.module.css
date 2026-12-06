@@ -430,7 +430,7 @@
   text-transform: uppercase;
   padding: 0.35rem 0.9rem;
   border: 1px solid rgba(168, 153, 104, 0.2);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: rgba(10, 8, 4, 0.5);
   color: #4a4432;
   cursor: default;
@@ -576,7 +576,7 @@
   padding: 0.3rem 0;
   background: #1a1a1a;
   border: 1px solid rgba(168, 153, 104, 0.4);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: #d4a060;
   font-family: inherit;
   font-size: 0.85rem;
@@ -3087,7 +3087,7 @@
   padding: 0.3rem 0.5rem;
   background: #1a1a1a;
   border: 1px solid rgba(168, 153, 104, 0.4);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: #d4a060;
   font-family: inherit;
   font-size: 0.75rem;
@@ -3556,7 +3556,7 @@
   padding: 0.3rem 0.3rem;
   background: #1a1a1a;
   border: 1px solid rgba(168, 153, 104, 0.4);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: #d4a060;
   font-family: inherit;
   font-size: 0.85rem;

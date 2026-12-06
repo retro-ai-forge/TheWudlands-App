@@ -38,6 +38,12 @@
   --c-accent-lo-rgb: 176, 120, 0;
   --c-gold: #ffcc55;
   --c-gold-rgb: 255, 204, 85;
+  /* The jelly button (the key popup's main button, Enter the Wudlands): a
+     little more orange than the accent, which read as very yellow
+     (decided 2026-12-06). */
+  --c-jelly-hi: #ffc04d;
+  --c-jelly: #ff9e1a;
+  --c-jelly-lo: #b35f00;
   --c-on-accent: #140c00;
   --c-on-accent-rgb: 20, 12, 0;
   --c-ok: #ffe7a8;
@@ -161,6 +167,10 @@
   --c-accent-lo-rgb: 154, 94, 40;
   --c-gold: #d4a060;
   --c-gold-rgb: 212, 160, 96;
+  /* The jelly button keeps the game's own orange. */
+  --c-jelly-hi: #e6a55a;
+  --c-jelly: #c07a3a;
+  --c-jelly-lo: #9a5e28;
   --c-on-accent: #2a1c0a;
   --c-on-accent-rgb: 42, 28, 10;
   --c-ok: #4caf50;
@@ -169,7 +179,10 @@
   --c-ok-hi-rgb: 102, 187, 106;
   --c-danger: #e08a7a;
   --c-danger-rgb: 224, 138, 122;
-  --r-pill: 999px;
+  /* Buttons square in the game too (decided 2026-12-06: no oval buttons,
+     a bit old school - the key popup was a yellow rectangle on the website
+     and an orange oval in the game). */
+  --r-pill: 0;
   --r-box: 4px;
   --glow: none;
 }

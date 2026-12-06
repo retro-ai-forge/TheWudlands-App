@@ -14,7 +14,7 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--c-on-accent);
-  background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
+  background: linear-gradient(180deg, var(--c-jelly-hi) 0%, var(--c-jelly) 52%, var(--c-jelly-lo) 100%);
   border: 2px solid var(--c-muted);
   border-radius: var(--r-pill);
   cursor: pointer;
@@ -26,7 +26,7 @@
 }
 
 .enterButton:hover:not(:disabled) {
-  background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
+  background: linear-gradient(180deg, var(--c-jelly-hi) 0%, var(--c-jelly) 52%, var(--c-jelly-lo) 100%);
   color: var(--c-on-accent);
   border-color: var(--c-muted);
   filter: brightness(1.08) saturate(1.1);
@@ -49,7 +49,7 @@
 /* The key popup's button (KeyPopup.module.css composes these two). */
 .enterButtonJelly {
   color: var(--c-on-accent);
-  background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
+  background: linear-gradient(180deg, var(--c-jelly-hi) 0%, var(--c-jelly) 52%, var(--c-jelly-lo) 100%);
   border: 2px solid var(--c-muted);
   border-radius: var(--r-pill);
   text-shadow: 0 1px 0 rgba(255, 230, 190, 0.45);
@@ -60,7 +60,7 @@
 }
 
 .enterButtonJelly:hover:not(:disabled) {
-  background: linear-gradient(180deg, var(--c-accent-hi) 0%, var(--c-accent) 52%, var(--c-accent-lo) 100%);
+  background: linear-gradient(180deg, var(--c-jelly-hi) 0%, var(--c-jelly) 52%, var(--c-jelly-lo) 100%);
   color: var(--c-on-accent);
   border-color: var(--c-muted);
   filter: brightness(1.08) saturate(1.1);
