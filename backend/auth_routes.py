@@ -964,13 +964,36 @@ async def add_my_sky_test(payload: SkyTestRequest, address: str = Depends(get_cu
     story_id = sky.TEST_PREFIX + hashlib.sha256(title.lower().encode()).hexdigest()[:16]
     sky_result = "alive" if payload.result == "ran" else payload.result
     if not await sky.record(address, story_id, title, [payload.genre.strip().lower()], {payload.characterId: sky_result}):
-        raise HTTPException(status_code=409, detail="The sky is full")
+        raise HTTPException(status_code=409, detail="No star for this story: its genre has no region")
     # Each test outcome also uses one of the hero's 52 adventure weeks and joins their last
     # runs, so the stats page's weeks bar and run dots can be tried. Nothing else writes
     # `weeksUsed` or `recentRuns` yet: adventures will once they count weeks and record their
     # endings (ARCHITECTURE.md). A test, so no transaction.
     hero = await _record_test_run(address, payload.characterId, payload.result)
     return {**await sky.get_sky(address), **hero}
+
+
+class SkyFillRequest(BaseModel):
+    """Fill a region's large set with test stories, so it opens."""
+    characterId: str
+    # The region: the one of this genre.
+    genre: str
+
+
+@player_router.post("/me/sky/test/fill")
+async def fill_my_sky_test(payload: SkyFillRequest, address: str = Depends(get_current_address)):
+    """Admins only: test stories with random results take every free star of the large set
+    of the genre's region, so the region opens and the opening can be tried. Changes nothing
+    but the caller's own map (no weeks, no runs)."""
+    if not await roles.is_admin(address):
+        raise HTTPException(status_code=403, detail="Only admins can add test outcomes")
+    genre = payload.genre.strip().lower()
+    if not story_genres.is_genre(genre):
+        raise HTTPException(status_code=400, detail="Unknown genre")
+    if not await get_database().characters.find_one({"address": address, "id": payload.characterId}, {"_id": 1}):
+        raise HTTPException(status_code=404, detail="Character not found")
+    added = await sky.fill_tests(address, payload.characterId, genre)
+    return {**await sky.get_sky(address), "added": added}
 
 
 TEST_WEEKS_PER_YEAR = 52

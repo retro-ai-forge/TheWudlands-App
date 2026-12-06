@@ -6,6 +6,9 @@
   --gold: #ffd36b;
   --fatal: #e3101c;
   --grey: #9a9aa2;
+  /* Openings: a middle set the sky starts with (never filled), and a grey set (frozen). */
+  --set-silver: #7d838f;
+  --set-grey: #3f4148;
 }
 
 /* Below a hero's stats. */
@@ -82,8 +85,67 @@
 }
 
 .discs {
+  position: relative;
   display: grid;
   gap: 1rem;
+}
+
+/* A figure's look by its set (SkyMap.tsx figureLook): large in the sky's own colours,
+   middle a little dimmer, a middle set the sky starts with silver-grey, a grey set dark
+   and only faintly visible. */
+.set_middle .line {
+  stroke-opacity: 0.75;
+}
+
+.set_middle .star {
+  opacity: 0.8;
+}
+
+.set_pre .line {
+  stroke: var(--set-silver);
+  stroke-opacity: 0.45;
+}
+
+.set_pre .star {
+  fill: var(--set-silver);
+  opacity: 0.85;
+}
+
+.set_grey .line {
+  stroke: var(--set-grey);
+  stroke-opacity: 0.4;
+}
+
+.set_grey .star {
+  fill: var(--set-grey);
+  opacity: 0.55;
+}
+
+/* A region has opened: shown before its stars drift (SkyMap.tsx). */
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  /* As wide as its words on one line; on a narrow phone it wraps instead of overflowing. */
+  width: max-content;
+  max-width: min(90vw, 28rem);
+  padding: 0.7rem 1.3rem;
+  border: 1px solid var(--c-gold);
+  border-radius: var(--r-box);
+  background: rgba(var(--c-bg-rgb), 0.88);
+  color: var(--c-gold);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.bannerOn {
+  opacity: 1;
 }
 
 @media (min-width: 680px) {
@@ -189,12 +251,15 @@
   stroke-width: 0.9;
 }
 
-/* A life star's thin line to a star of its sign (sky.json "lifeLinks"), beneath
+/* A life star's thin line to the nearest star one can tap (SkyMap.tsx heroSpots), beneath
    the stars: it fades from the hero's colour to that star's (FadeLine). */
 .lifeLine {
   fill: none;
-  stroke-width: 0.5;
-  opacity: 0.45;
+  stroke-width: 0.7;
+  /* Dotted: a soul star is an add-on, its line stays in the background. */
+  stroke-dasharray: 0.1 2.4;
+  stroke-linecap: round;
+  opacity: 0.4;
 }
 
 .disc .sign,
@@ -447,6 +512,23 @@
 
 .centre {
   font-size: 15px;
+}
+
+/* Each region's sky in Roman numerals (I at the start, II after its first opening...):
+   a curved region's near the rim, the centre's in its middle. */
+.count {
+  font-family: var(--font-initial), "IM Fell English", Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--c-gold);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.countCentre {
+  font-size: 17px;
 }
 
 .region.awake {

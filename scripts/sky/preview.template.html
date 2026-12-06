@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky of souls - openings preview</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #07080f; color: #e8dcc0; font: 15px/1.5 Georgia, serif; }
+  header { padding: 1.2rem 1.5rem 0.4rem; }
+  h1 { margin: 0 0 0.3rem; font-size: 1.35rem; font-weight: normal; letter-spacing: 0.04em; color: #f3c46b; }
+  .note { margin: 0; max-width: 62rem; color: #b8ad95; font-size: 0.92rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; align-items: center; padding: 0.8rem 1.5rem; }
+  .controls label { display: inline-flex; gap: 0.4rem; align-items: center; cursor: pointer; }
+  button, select { font: inherit; color: #f3e6c8; background: #1a1c2c; border: 1px solid #4a4a66; border-radius: 4px; padding: 0.2rem 0.65rem; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #f3c46b; }
+  button:disabled { opacity: 0.35; cursor: default; }
+  .seg button[aria-pressed="true"] { background: #3a2e14; border-color: #f3c46b; color: #ffd98a; }
+  .maps { display: flex; flex-wrap: wrap; gap: 1.5rem; padding: 0 1.5rem 2rem; }
+  .card { position: relative; flex: 1 1 30rem; max-width: 46rem; background: #0b0d1a; border: 1px solid #262842; border-radius: 6px; padding: 0.8rem 1rem 1rem; }
+  .card h2 { margin: 0 0 0.3rem; font-size: 1.05rem; font-weight: normal; color: #f3c46b; letter-spacing: 0.06em; }
+  svg { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: manipulation; }
+  .info { min-height: 1.5em; margin: 0.2rem 0 0.5rem; color: #fff3d6; }
+  .info small { color: #a89f8a; }
+  .regions { display: grid; gap: 0.35rem; }
+  .region { display: grid; grid-template-columns: 0.9rem 1fr auto auto auto; gap: 0.6rem; align-items: center; }
+  .swatch { width: 0.9rem; height: 0.9rem; border-radius: 50%; }
+  .level { min-width: 7.5rem; text-align: right; color: #c9bea6; font-size: 0.9rem; }
+  .problems { margin: 0.6rem 0 0; font-size: 0.88rem; color: #ff8a7a; }
+  .problems.clean { color: #8fd49a; }
+  .banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); padding: 0.7rem 1.3rem; background: rgba(8, 10, 24, 0.88); border: 1px solid #f3c46b; border-radius: 4px; color: #ffd98a; font-size: 1.1rem; letter-spacing: 0.04em; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+  .banner.on { opacity: 1; }
+  .figname { font: italic 0.062px Georgia, serif; fill: #fff3d6; paint-order: stroke; stroke: #05060c; stroke-width: 0.018px; stroke-linejoin: round; pointer-events: none; }
+  .wake { animation: wake 3.6s ease-in-out both; }
+  @keyframes wake { 0% { opacity: 0; } 25%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; padding: 0 1.5rem 0.6rem; font-size: 0.85rem; color: #b8ad95; }
+  .legend span::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.35rem; border-radius: 50%; vertical-align: middle; background: var(--dot); border: var(--ring, none); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sky of souls · openings preview</h1>
+  <p class="note">Each region opens on its own: <b>+</b> fills it once more. Played as in the game: at the start every region shows large, middle and grey figures, only the large in colour (the rest greyed out until filled ones take their place); each opening the large shrink to middle, the middle to grey, the grey leave and new large come; after 5 openings the sky is exactly the start again. Zoom (new): all its stars are zoomed smaller (×0.7), the same for every star, so figures keep their shape - the centre toward its middle, an outer region turned and moved outward to fit its arm. Squeeze (before): stars pushed along lines toward the far end. Either way the new figures take any free space. The newest stars are bright, the middle set slightly dimmer, the oldest set grey (shown, not tappable); older sets are hidden. Soul stars (the heroes' life stars) are a fun add-on: they never move, are drawn softly, may lie under a figure (a tap always goes to the real star) and now and then show a hero's name. A tap anywhere names the nearest constellation or life star. Names: a birth sign always; any other constellation once all its stars are filled (here: every set but the newest, since a region opens only when it is full). Now and then one named constellation wakes by itself.</p>
+</header>
+<div class="controls">
+  <span class="seg" id="variant"></span>
+  <label>Life stars per sign
+    <select id="used"></select>
+  </label>
+  <label><input type="checkbox" id="showProblems" checked> Mark problems</label>
+  <button id="allPlus">All regions +1</button>
+  <button id="reset">Back to today</button>
+</div>
+<div class="legend">
+  <span style="--dot:#7896ff">newest / middle set</span>
+  <span style="--dot:#7d838f">middle set at the start (silver)</span>
+  <span style="--dot:#3f4148">grey set (faint)</span>
+  <span style="--dot:transparent;--ring:2px solid #ebebf0">life star in use</span>
+  <span style="--dot:#46485a">free life place</span>
+  <span style="--dot:transparent;--ring:2px solid #ff2828">problem</span>
+</div>
+<div class="maps" id="maps"></div>
+<script>
+const DATA = /*DATA*/null;
+const LOADED_HASH = location.hash;  // the address as loaded (the page rewrites it with its state)
+// The second disc mirrored (x -> -x): distances and crossings stay as they are.
+const flip = p => [-p[0], p[1]];
+const MIRRORED = (() => {
+  const discOf = Object.fromEntries(DATA['regions'].map(r => [r.name, r.disc]));
+  return {
+    C: DATA.C,
+    regions: DATA['regions'].map(r => r.disc === 1 && r.border ? { ...r, border: r.border.map(flip) } : r),
+    life: DATA['life'].map(l => l.disc === 1 ? { ...l, p: flip(l.p) } : l),
+    variants: Object.fromEntries(Object.entries(DATA['variants']).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([rg, sets]) =>
+      [rg, discOf[rg] === 1 ? sets.map(S => ({ ...S, pos: S.pos.map(a => a.map(flip)) })) : sets]))])),
+  };
+})();
+const D = () => (state.mirror ? MIRRORED : DATA);
+const LIFE = () => (DATA.lifeBy && DATA.lifeBy[state.variant]) || D().life;
+const CYCLE_LEVELS = 10;
+const IGNORE_LIFE = false;  // the soul stars are blended in  // two rounds of a cycling model
+const growing = () => (DATA.grow || []).includes(state.variant);
+const cyclic = name => ((DATA.cyclic || {})[state.variant] || []).includes(name);
+const maxLevel = name => (cyclic(name) ? CYCLE_LEVELS : D().variants[state.variant][name].length - 1);
+const COLORS = ['#7896ff', '#ffc85a', '#e66e6e', '#96dca0'];
+const GREY = '#3f4148';  // the grey (smallest) sets: dark, only faintly visible
+const SILVER = '#7d838f';  // middle-sized sets the sky starts with: silver-grey, a bit lighter
+const DISC_NAMES = ['First disc', 'Second disc'];
+const OPEN_TEXT = 'The sky opens. Unknown stars await you.';
+
+const variantKeys = Object.keys(DATA['variants']);
+const remember = () => history.replaceState(null, '', `#v=${encodeURIComponent(state.variant)}&L=${D().regions.map(r => state.level[r.name]).join(',')}`);
+const state = { variant: variantKeys[0], used: 10, problems: true, mirror: false, level: {}, picked: [null, null], awake: [null, null], awakeSoul: [null, null] };
+for (const r of D().regions) state.level[r.name] = 0;
+{ // the state in the address: #v=0.6&L=0,1,2,...  (levels in region order)
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('v') && DATA['variants'][h.get('v')]) state.variant = h.get('v');
+  (h.get('L') || '').split(',').forEach((n, i) => {
+    const r = D().regions[i];
+    if (r && /^\d+$/.test(n)) state.level[r.name] = Math.min(+n, maxLevel(r.name));
+  });
+}
+
+const regionsOf = disc => D().regions.filter(r => r.disc === disc);
+const setsOf = name => D().variants[state.variant][name];
+
+// ---- geometry ----
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+  const t = L2 === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+function crosses(a, b, c, d) {
+  const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = o(c, d, a), d2 = o(c, d, b), d3 = o(a, b, c), d4 = o(a, b, d);
+  return (d1 > 0) !== (d2 > 0) && (d3 > 0) !== (d4 > 0) && Math.min(Math.abs(d1), Math.abs(d2), Math.abs(d3), Math.abs(d4)) > 1e-12;
+}
+
+// ---- what a disc shows ----
+// ---- the opening, animated: the popup, then the stars zoom (outer regions outward to the
+// rim, the centre toward its middle), the grey ones leave, and the new large ones blend in
+const ANIM = { banner: 2000, drift: 1700, blend: 1100, overlap: 350 };
+const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const rgbStr = c => `rgb(${c.map(x => Math.round(x)).join(',')})`;
+const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+function looks(age, m, colour) {  // how a set looks at a size: fill, line colour, radius
+  if (age >= 2) { const g = hexRgb(GREY).map(x => x * 0.75); return { fill: g, line: g.map(x => x * 0.55), rad: 0.009 }; }  // faint
+  if (m < 0) { const s = hexRgb(SILVER); return { fill: s, line: s.map(x => x * 0.7), rad: age === 1 ? 0.0125 : 0.0145 }; }
+  const c = hexRgb(COLORS[colour]);
+  return age === 1 ? { fill: c.map(x => x * 0.82), line: c.map(x => x * 0.55), rad: 0.0125 } : { fill: c, line: c.map(x => x * 0.72), rad: 0.0145 };
+}
+function oneStepFurther(r, p) {  // where a grey star would go next: it drifts on as it fades
+  if (r.inner) return [p[0] * 0.7, p[1] * 0.7];
+  const d = Math.hypot(p[0], p[1]), k = (1 - (1 - d) / 2) / d;
+  return [p[0] * k, p[1] * k];
+}
+function setAt(r, n, age) {
+  const L = setsOf(r.name).length;
+  return (((age - n) % L) + L) % L;
+}
+function animatedVisible(disc, now) {
+  const A = state.anim, t = now - A.t0;
+  const drift = ease(Math.min(1, Math.max(0, t / ANIM.drift)));
+  const blend = Math.min(1, Math.max(0, (t - (ANIM.drift - ANIM.overlap)) / ANIM.blend));
+  const out = [];
+  regionsOf(disc).forEach((r, i) => {
+    const sets = setsOf(r.name);
+    if (!A.names.has(r.name)) {  // not opening: as it is
+      out.push(...visible(disc).filter(v => v.region === r.name));
+      return;
+    }
+    const n0 = A.from[r.name];
+    for (let age = 2; age >= 0; age--) {  // what was there: one size smaller, the grey leave
+      const S = sets[setAt(r, n0, age)], m = n0 - age;
+      const to = age < 2 ? S.pos[age + 1] : S.pos[2].map(p => oneStepFurther(r, p));
+      const a = looks(age, m, i), b = looks(Math.min(age + 1, 2), m, i);
+      out.push({ region: r.name, colour: i, j: setAt(r, n0, age), m, age: age + 1, anim: true,
+        P: S.pos[age].map((p, k) => mix(p, to[k], drift)), lines: S.lines, fig: S.fig, names: S.names,
+        fill: rgbStr(mix(a.fill, b.fill, drift)), line: rgbStr(mix(a.line, b.line, drift)),
+        rad: a.rad + (b.rad - a.rad) * drift, opacity: age === 2 ? 1 - drift : 1 });
+    }
+    const S = sets[setAt(r, n0 + 1, 0)], a = looks(0, n0 + 1, i);  // the new large ones blend in
+    out.push({ region: r.name, colour: i, j: setAt(r, n0 + 1, 0), m: n0 + 1, age: 0, anim: true,
+      P: S.pos[0], lines: S.lines, fig: S.fig, names: S.names,
+      fill: rgbStr(a.fill), line: rgbStr(a.line), rad: a.rad * (0.6 + 0.4 * blend), opacity: blend });
+  });
+  return out;
+}
+function openRegions(names) {
+  if (state.anim || state.pending) return;  // one opening at a time
+  names = names.filter(n => state.level[n] < maxLevel(n));
+  if (!names.length) return;
+  const discs = [...new Set(names.map(n => D().regions.find(r => r.name === n).disc))];
+  const from = Object.fromEntries(names.map(n => [n, state.level[n]]));
+  state.pending = true;
+  state.picked = [null, null];
+  discs.forEach(banner);
+  setTimeout(() => {  // the popup has faded: now the stars zoom
+    state.pending = false;
+    for (const n of names) state.level[n] = from[n] + 1;
+    remember();
+    state.anim = { from, names: new Set(names), t0: performance.now(), discs };
+    const frame = now => {
+      if (now - state.anim.t0 >= ANIM.drift + ANIM.blend - ANIM.overlap) {
+        state.anim = null;
+        discs.forEach(draw);
+        return;
+      }
+      discs.forEach(draw);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }, ANIM.banner);
+}
+
+function visible(disc) {
+  const out = [];
+  regionsOf(disc).forEach((r, i) => {
+    const sets = setsOf(r.name), n = state.level[r.name];
+    const L = sets.length, cyc = cyclic(r.name);
+    for (let age = 2; age >= 0; age--) {
+      // played as in the game: each opening the large shrink, the grey leave, new large come
+      // (made the other way round, growing); after 5 openings the start again
+      const m = n - age;  // the opening it came with as large; below 0: one the sky starts with
+      if (m < 0 && !growing()) continue;
+      const j = growing() ? (((age - n) % L) + L) % L : ((m % L) + L) % L;
+      const S = sets[j];
+      out.push({ region: r.name, colour: i, j, m, age, P: S.pos[age], lines: S.lines, fig: S.fig, names: S.names });
+    }
+  });
+  return out;
+}
+
+function usedLife(disc) {
+  return LIFE().filter(l => l.disc === disc && l.n <= state.used);
+}
+
+const tappable = v => v.age < 2 && v.m >= 0;  // greyed ones (grey, or one the sky starts with) can't be tapped
+
+function lifeLinks(disc, vis) {
+  // Each soul star to the nearest tappable star. The line may cross the silver and grey
+  // figures (background); it avoids crossing a coloured line or brushing a coloured star
+  // where it can, and otherwise goes to the nearest tappable star anyway.
+  const tap = vis.filter(tappable);
+  const segs = tap.flatMap(v => v.lines.map(([a, b]) => [v.P[a], v.P[b]]));
+  const tapStars = tap.flatMap(v => v.P);
+  return usedLife(disc).map(l => {
+    const lp = l.p;
+    const order = tapStars.slice().sort((a, b) => dist(a, lp) - dist(b, lp));
+    for (const p of order.slice(0, 12)) {
+      if (segs.some(([a, b]) => crosses(lp, p, a, b))) continue;
+      if (tapStars.some(q => q !== p && segDist(q, lp, p) < 0.03)) continue;
+      return [l, p];
+    }
+    return [l, order[0] || null];
+  });
+}
+
+function problems(disc, vis) {
+  // Only what matters for tappable stars (large and middle); grey ones are never flagged.
+  const bad = [];
+  const lifeAll = LIFE().filter(l => l.disc === disc).map(l => l.p);
+  const tap = vis.filter(tappable);
+  // soul stars may lie under a star: a tap goes to the real star, so that is no problem
+  const segs = tap.flatMap(v => v.lines.map(([a, b]) => [v.P[a], v.P[b], v.region]));
+  for (let x = 0; x < segs.length; x++) for (let y = x + 1; y < segs.length; y++)
+    if (crosses(segs[x][0], segs[x][1], segs[y][0], segs[y][1])) {
+      const [a, b] = segs[x];
+      bad.push(['crossing lines', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], `${segs[x][2]} and ${segs[y][2]}: two lines cross`]);
+    }
+  const pts = tap.flatMap(v => v.P.map(p => [p, v.region]));
+  for (let x = 0; x < pts.length; x++) for (let y = x + 1; y < pts.length; y++) {
+    const d = dist(pts[x][0], pts[y][0]);
+    if (d < 0.06) {
+      const mid = [(pts[x][0][0] + pts[y][0][0]) / 2, (pts[x][0][1] + pts[y][0][1]) / 2];
+      bad.push(['tappable stars too close', mid, `${pts[x][1]}${pts[x][1] === pts[y][1] ? '' : ' and ' + pts[y][1]}: two tappable stars ${d.toFixed(3)} apart (the rule: 0.062)`]);
+    }
+  }
+  return bad;
+}
+
+// ---- names ----
+// A birth sign always; any other figure once filled: every set but a region's newest.
+const nameable = (v, f) => v.names[f].sign || (v.age >= 1 && v.m >= 0);
+const figName = (v, f) => v.names[f].name || `Unnamed ${v.region.split(/[ ,&]/)[0]} ${v.j}·${f + 1}`;
+const figKey = (v, f) => `${v.region}|${v.j}|${f}`;
+
+function wakeNext(disc) {
+  const cands = [];
+  for (const v of visible(disc)) {
+    if (!tappable(v)) continue;
+    for (let f = 0; f < v.names.length; f++) if (nameable(v, f)) cands.push(figKey(v, f));
+  }
+  wakeNext.turn = (wakeNext.turn || 0) + 1;
+  state.awakeSoul[disc] = null;
+  if (state.picked[disc]) { state.awake[disc] = null; return; }
+  const souls = usedLife(disc);
+  if (souls.length && (wakeNext.turn + disc) % 3 === 0) {  // now and then a hero's name instead
+    state.awake[disc] = null;
+    state.awakeSoul[disc] = souls[(wakeNext.turn * 5 + disc) % souls.length];
+    return;
+  }
+  if (!cands.length) { state.awake[disc] = null; return; }
+  state.awake[disc] = cands[(wakeNext.turn * 7 + disc * 3) % cands.length];
+}
+
+// ---- tap ----
+function pick(disc, q) {
+  const vis = visible(disc);
+  let best = null;
+  for (const v of vis) {
+    if (!tappable(v)) continue;
+    v.P.forEach((p, k) => {
+      const d = dist(p, q);
+      if (!best || d < best.d) best = { d, kind: 'star', v, k, p };
+    });
+  }
+  state.picked[disc] = best && best.d < 0.18 ? best : null;
+  draw(disc);
+}
+
+function pickedText(pk) {
+  if (!pk) return '<small>Tap the map: the nearest constellation is named (soul stars are not tapped).</small>';
+  if (pk.kind === 'life') return `A hero's life star <small>· ${pk.l.sign}, place ${pk.l.n}</small>`;
+  const f = pk.v.fig[pk.k], nm = pk.v.names[f];
+  const where = `${pk.v.region}, set ${pk.v.j}${pk.v.j === 0 ? " (today's figures)" : ''}, ${pk.v.age === 0 ? 'full size' : 'smaller'}${pk.v.m < 0 ? ', one the sky starts with' : ''}`;
+  if (!nameable(pk.v, f)) return `${pk.v.region} <small>· a constellation not yet filled: its name shows once all its stars are lit (${where})</small>`;
+  const label = nm.name ? esc(nm.name) : `${figName(pk.v, f)} <small>(a new figure: needs a real name)</small>`;
+  return `${label}${nm.sign ? ' <small>· birth sign</small>' : ''} <small>· ${where}</small>`;
+}
+
+// ---- drawing ----
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const dim = (hex, k) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgb(${((n >> 16) & 255) * k | 0},${((n >> 8) & 255) * k | 0},${(n & 255) * k | 0})`;
+};
+
+function draw(disc) {
+  const moving = state.anim && state.anim.discs.includes(disc);
+  const vis = moving ? animatedVisible(disc, performance.now()) : visible(disc);
+  const pk = state.picked[disc];
+  const out = [];
+  out.push(`<circle r="1" fill="#080a18" stroke="#46506e" stroke-width="0.008"/>`);
+  out.push(`<circle r="${DATA.C}" fill="none" stroke="#46506e" stroke-width="0.004"/>`);
+  for (const r of regionsOf(disc)) {
+    if (r.border) out.push(`<polyline points="${r.border.map(p => p.join(',')).join(' ')}" fill="none" stroke="#2e3450" stroke-width="0.004"/>`);
+  }
+  // region names outside the rim, at the middle of each outer region's rim
+  regionsOf(disc).forEach((r, i) => {
+    if (!r.border) return;
+    const sets = setsOf(r.name);
+    const mid = sets[0].pos[0].reduce((a, p) => [a[0] + p[0], a[1] + p[1]], [0, 0]);
+    // on an arc just outside the rim, read from below on the lower half (as in the app)
+    const ang = Math.atan2(mid[1], mid[0]), low = Math.sin(ang) > 0;
+    const rr = low ? 1.1 : 1.04, span = 0.9, a0 = low ? ang + span : ang - span, a1 = low ? ang - span : ang + span;
+    const P0 = [Math.cos(a0) * rr, Math.sin(a0) * rr], P1 = [Math.cos(a1) * rr, Math.sin(a1) * rr];
+    const id = `arc${disc}-${i}`;
+    out.push(`<path id="${id}" d="M${P0[0].toFixed(3)},${P0[1].toFixed(3)} A${rr},${rr} 0 0 ${low ? 0 : 1} ${P1[0].toFixed(3)},${P1[1].toFixed(3)}" fill="none"/>`);
+    out.push(`<text font-size="0.065" fill="${COLORS[i]}" opacity="0.8"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(r.name)}</textPath></text>`);
+  });
+  // each region's sky in gold Roman numerals: I at the start, II after its first opening...
+  const roman = n => [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]
+    .reduce((acc, [v, l]) => { while (acc[0] >= v) { acc[0] -= v; acc[1] += l; } return acc; }, [n, ''])[1];
+  regionsOf(disc).forEach(r => {
+    let at = [0, 0];
+    if (r.border) {  // halfway along the region, near the rim (60 degrees on from its border)
+      const b = r.border[14], lon = Math.atan2(b[0], -b[1]) + Math.PI / 3, rr = Math.hypot(b[0], b[1]);
+      at = [Math.sin(lon) * rr, -Math.cos(lon) * rr];
+    }
+    const shown = state.anim && state.anim.names.has(r.name) ? state.anim.from[r.name] : state.level[r.name];
+    out.push(`<text x="${at[0].toFixed(3)}" y="${at[1].toFixed(3)}" font-size="${r.border ? 0.075 : 0.085}" text-anchor="middle" dominant-baseline="central" fill="#ffcc55" opacity="0.8" style="font-family: Georgia, serif; letter-spacing: 0.08em">${roman(shown + 1)}</text>`);
+  });
+  const pickedSet = pk && pk.kind === 'star' ? pk.v : null;
+  const pickedFig = pickedSet ? pickedSet.fig[pk.k] : null;
+  const labels = [];
+  const label = (v, f, cls) => {
+    const P = v.P.filter((_, k) => v.fig[k] === f);
+    const top = Math.min(...P.map(p => p[1])), bottom = Math.max(...P.map(p => p[1]));
+    const x = Math.max(-0.75, Math.min(0.75, P.reduce((a, p) => a + p[0], 0) / P.length));
+    const y = top > -0.85 ? top - 0.045 : bottom + 0.085;
+    labels.push(`<text class="figname ${cls}" x="${x.toFixed(3)}" y="${y.toFixed(3)}" text-anchor="middle">${esc(figName(v, f))}</text>`);
+  };
+  for (const v of vis) {
+    if (v.anim) {  // a frame of the opening
+      const op = v.opacity.toFixed(3);
+      for (const [a, b] of v.lines) out.push(`<line x1="${v.P[a][0]}" y1="${v.P[a][1]}" x2="${v.P[b][0]}" y2="${v.P[b][1]}" stroke="${v.line}" stroke-width="0.0045" opacity="${op}"/>`);
+      v.P.forEach(p => out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${v.rad.toFixed(4)}" fill="${v.fill}" opacity="${op}"/>`));
+      continue;
+    }
+    // at the start only the large figures are in colour: grey sets dull grey, the middle ones silver
+    const col = v.age === 2 ? GREY : v.m < 0 ? SILVER : COLORS[v.colour];
+    const lineCol = dim(col, v.age === 2 ? 0.55 : v.m < 0 ? 0.7 : v.age === 1 ? 0.55 : 0.72);
+    const awakeFig = tappable(v) ? v.names.findIndex((_, f) => figKey(v, f) === state.awake[disc]) : -1;
+    if (v === pickedSet && nameable(v, pickedFig)) label(v, pickedFig, '');
+    else if (awakeFig >= 0) label(v, awakeFig, 'wake');
+    for (const [a, b] of v.lines) {
+      const hot = (v === pickedSet && v.fig[a] === pickedFig) || v.fig[a] === awakeFig;
+      out.push(`<line x1="${v.P[a][0]}" y1="${v.P[a][1]}" x2="${v.P[b][0]}" y2="${v.P[b][1]}" stroke="${hot ? '#fff3d6' : lineCol}" stroke-width="${hot ? 0.007 : 0.0045}"${v.age === 2 ? ' opacity="0.45"' : ''}/>`);
+    }
+    const rad = v.age === 2 ? 0.009 : v.age === 1 ? 0.0125 : 0.0145;
+    const fill = v.age === 1 && v.m >= 0 ? dim(col, 0.82) : col;  // the silver ones at full brightness
+    v.P.forEach((p, k) => {
+      const hot = (v === pickedSet && v.fig[k] === pickedFig) || v.fig[k] === awakeFig;
+      if (hot) out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="0.03" fill="${col}" opacity="0.25"/>`);
+      out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${rad}" fill="${hot ? '#fff3d6' : fill}"${v.age === 2 ? ' opacity="0.6"' : ''}/>`);
+    });
+  }
+  const used = new Set(usedLife(disc));
+  for (const l of LIFE()) {
+    if (l.disc !== disc || used.has(l)) continue;
+    out.push(`<circle cx="${l.p[0]}" cy="${l.p[1]}" r="0.006" fill="#46485a"/>`);
+  }
+  for (const [l, p] of (moving ? usedLife(disc).map(l => [l, null]) : lifeLinks(disc, vis))) {  // soul stars: soft, blended into the sky
+    if (p) out.push(`<line x1="${l.p[0]}" y1="${l.p[1]}" x2="${p[0]}" y2="${p[1]}" stroke="#b4b4c3" stroke-width="0.0045" stroke-dasharray="0.0005 0.013" stroke-linecap="round" opacity="0.5"/>`);
+    out.push(`<circle cx="${l.p[0]}" cy="${l.p[1]}" r="0.015" fill="none" stroke="#ebebf0" stroke-width="0.003" opacity="0.35"/>`);
+    out.push(`<circle cx="${l.p[0]}" cy="${l.p[1]}" r="0.007" fill="#ebebf0" opacity="0.8"/>`);
+  }
+  const soul = state.awakeSoul[disc];
+  if (soul) out.push(`<text class="figname wake" x="${soul.p[0].toFixed(3)}" y="${(soul.p[1] - 0.035).toFixed(3)}" text-anchor="middle">A hero of ${esc(soul.sign)}</text>`);
+  out.push(...labels);
+  let bad = [];
+  if (state.problems && !moving) {
+    bad = problems(disc, vis);
+    for (const [, p, why] of bad) out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="0.04" fill="rgba(0,0,0,0)" stroke="#ff2828" stroke-width="0.008"><title>${esc(why || '')}</title></circle>`);
+  }
+  const card = document.getElementById('disc' + disc);
+  card.querySelector('svg').innerHTML = out.join('');
+  card.querySelector('.info').innerHTML = pickedText(pk);
+  regionsOf(disc).forEach(r => {
+    const row = card.querySelector(`[data-region="${CSS.escape(r.name)}"]`);
+    const n = state.level[r.name], max = maxLevel(r.name);
+    row.querySelector('.level').textContent = n === 0 ? 'start' : `opened ${n}×` + (cyclic(r.name) && n % 5 === 0 ? ' · the start again' : '') + (n === max ? ' (last)' : '');
+    row.querySelector('.minus').disabled = n === 0;
+    row.querySelector('.plus').disabled = n >= max;
+  });
+  const pr = card.querySelector('.problems');
+  if (!state.problems) { pr.textContent = ''; return; }
+  const kinds = {};
+  for (const [k] of bad) kinds[k] = (kinds[k] || 0) + 1;
+  const list = Object.entries(kinds).map(([k, c]) => `${c} ${k}`).join(', ');
+  pr.className = 'problems' + (list ? '' : ' clean');
+  pr.textContent = list ? 'Marked: ' + list : 'No problems marked.';
+}
+
+function banner(disc) {
+  const b = document.getElementById('disc' + disc).querySelector('.banner');
+  b.classList.add('on');
+  clearTimeout(b.timer);
+  b.timer = setTimeout(() => b.classList.remove('on'), ANIM.banner - 500);  // faded out before the stars move
+}
+
+function drawAll() { draw(0); draw(1); remember(); }
+
+// ---- build the page ----
+const maps = document.getElementById('maps');
+for (const disc of [0, 1]) {
+  const card = document.createElement('section');
+  card.className = 'card';
+  card.id = 'disc' + disc;
+  card.innerHTML = `<h2>${DISC_NAMES[disc]}</h2>
+    <svg viewBox="-1.2 -1.2 2.4 2.4" role="img" aria-label="${DISC_NAMES[disc]} star map"></svg>
+    <p class="info"></p>
+    <div class="regions">${regionsOf(disc).map((r, i) => `
+      <div class="region" data-region="${esc(r.name)}">
+        <span class="swatch" style="background:${COLORS[i]}"></span>
+        <span>${esc(r.name)}${r.inner ? ' <small style="color:#8f8670">(centre)</small>' : ''}</span>
+        <span class="level"></span>
+        <button class="minus" aria-label="Back one level for ${esc(r.name)}">−</button>
+        <button class="plus" aria-label="Next level for ${esc(r.name)}">+</button>
+      </div>`).join('')}
+    </div>
+    <p class="problems"></p>
+    <div class="banner" aria-live="polite">${OPEN_TEXT}</div>
+`;
+  maps.appendChild(card);
+  const svg = card.querySelector('svg');
+  svg.addEventListener('click', e => {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    pick(disc, [q.x, q.y]);
+  });
+  card.querySelectorAll('.region').forEach(row => {
+    const name = row.dataset.region;
+    row.querySelector('.plus').addEventListener('click', () => openRegions([name]));
+    row.querySelector('.minus').addEventListener('click', () => {
+      state.level[name] = Math.max(state.level[name] - 1, 0);
+      state.picked[disc] = null;
+      draw(disc); remember();
+    });
+  });
+}
+
+const variantBox = document.getElementById('variant');
+if (variantKeys.length > 1) {
+  variantBox.innerHTML = 'Model: ' + variantKeys.map(k => `<button data-k="${esc(k)}">${esc(k)}</button>`).join(' ');
+  variantBox.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    state.variant = b.dataset.k;
+    for (const r of D().regions) state.level[r.name] = Math.min(state.level[r.name], maxLevel(r.name));
+    state.picked = [null, null];
+    variantBox.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    drawAll();
+  }));
+  variantBox.querySelector(`[data-k="${CSS.escape(state.variant)}"]`).setAttribute('aria-pressed', 'true');
+}
+const usedSel = document.getElementById('used');
+for (let i = 0; i <= 10; i++) usedSel.add(new Option(String(i), String(i), i === 10, i === 10));
+usedSel.addEventListener('change', () => { state.used = +usedSel.value; drawAll(); });
+document.getElementById('showProblems').addEventListener('change', e => { state.problems = e.target.checked; drawAll(); });
+document.getElementById('allPlus').addEventListener('click', () => openRegions(D().regions.map(r => r.name)));
+document.getElementById('reset').addEventListener('click', () => {
+  for (const r of D().regions) state.level[r.name] = 0;
+  state.picked = [null, null];
+  drawAll();
+});
+drawAll();
+const tick = () => {
+  if (document.hidden || state.anim || state.pending) return;
+  for (const disc of [0, 1]) { wakeNext(disc); draw(disc); }
+};
+setTimeout(tick, 1200);
+setInterval(tick, 4500);
+if (/play=all/.test(LOADED_HASH)) setTimeout(() => openRegions(D().regions.map(r => r.name)), 300);  // for testing: one opening on load
+{ const fm = LOADED_HASH.match(/frame=(\d+)/);  // for testing: one fixed moment of an opening of all regions
+  if (fm) {
+    const names = D().regions.map(r => r.name), from = Object.fromEntries(names.map(n => [n, state.level[n]]));
+    for (const n of names) state.level[n] = from[n] + 1;
+    state.anim = { from, names: new Set(names), t0: performance.now() - +fm[1], discs: [0, 1] };
+    const now0 = performance.now(); state.anim.t0 = now0 - +fm[1];
+    const pn = performance.now.bind(performance); performance.now = () => now0;  // hold the moment
+    drawAll(); performance.now = pn;
+  } }
+</script>
+</body>
+</html>

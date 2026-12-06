@@ -1,7 +1,8 @@
 """
 The star map's record (backend/sky.py). Life stars: every hero has one near their
 birth sign, keeps its place, and leaves it behind, grey and with the name, when
-deleted. Story stars: next to a lit one, the last result wins.
+deleted. Story stars: next to a lit one in the large set of their region, the last
+result wins; a full large set opens the region; a grey star is frozen.
 
 The flows use the real database (MONGODB_URI).
 """
@@ -50,50 +51,74 @@ def test_a_shared_place_is_a_gone_heros_not_a_living_ones():
     assert sky.free_place({**full, "x": hero(7, gone=True), "3": hero(3, gone=True)}, SIGN) == 3
 
 
-# ── Story stars ─────────────────────────────────────────────────────────────
+# ── Story stars and openings ────────────────────────────────────────────────
 
-FIGURES = sky._DATA["figures"]
 ALL_GENRES = sorted(story_genres.GENRE_IDS)
 
 
 def test_every_genre_has_a_region():
     assert set(sky._REGION_OF) == story_genres.GENRE_IDS
-    assert set(sky._REGION_OF.values()) == set(sky._FIGURES_OF)
+    assert set(sky._REGION_OF.values()) == set(sky.REGION_NAMES)
+
+
+def test_the_five_sets_take_turns_and_a_star_shows_large_middle_then_grey():
+    assert [sky.set_index(n) for n in range(7)] == [0, 4, 3, 2, 1, 0, 4]
+    assert [sky.size_of(3, m) for m in (3, 2, 1, 0)] == [0, 1, 2, 3]
+    assert [sky.is_active(3, m) for m in (3, 2, 1, 0)] == [True, True, False, False]
+
+
+def test_a_story_without_a_known_genre_gets_no_star_never_another_regions():
+    assert sky.free_star({}, {}, ["pirates"]) is None
+    assert sky.free_star({}, {}, ["pirates", "love"])[0] == sky._REGION_OF["love"]
 
 
 def test_a_story_takes_the_first_star_of_its_first_genres_birth_sign():
     for genre in ALL_GENRES:
-        figure, star = sky.free_star({}, [genre, "combat"])
-        assert FIGURES[figure]["region"] == sky._REGION_OF[genre]
-        assert "birthsign" in FIGURES[figure] and star == 0
+        region, opening, figure, star = sky.free_star({}, {}, [genre, "combat"])
+        assert region == sky._REGION_OF[genre] and (opening, figure, star) == (0, 0, 0)
+        assert "birthsign" in sky.figures_at(region, 0)[0]
 
 
-def test_every_next_star_lies_beside_a_lit_one_until_the_sky_is_full():
+def test_every_next_star_lies_beside_a_lit_one_and_a_full_set_opens_its_region():
     rolls = random.Random(7)
-    total = sum(len(f["stars"]) for f in FIGURES)
-    for _ in range(30):
+    for _ in range(4):
         stories: dict = {}
-        for n in range(total):
+        levels: dict = {}
+        for n in range(1200):
             genre = rolls.choice(ALL_GENRES)
-            figure, star = sky.free_star(stories, [genre])
-            lit = {s["star"] for s in stories.values() if s["figure"] == figure}
+            region, opening, figure, star = sky.free_star(stories, levels, [genre])
+            # Always in the large set of the genre's region.
+            assert region == sky._REGION_OF[genre] and opening == levels.get(region, 0)
+            lines = sky.figures_at(region, opening)[figure]["lines"]
+            lit = sky._taken(stories, region, opening).get(figure, set())
             assert star not in lit
             if lit:
-                assert any({star, other} == set(line) for other in lit for line in FIGURES[figure]["lines"])
+                assert any({star, other} == set(line) for other in lit for line in lines)
             else:
                 assert star == 0
-            region = FIGURES[figure]["region"]
-            # Earlier figures of the region are full before a later one opens.
-            for earlier in sky._FIGURES_OF[region][: sky._FIGURES_OF[region].index(figure)]:
-                assert sum(s["figure"] == earlier for s in stories.values()) == len(FIGURES[earlier]["stars"])
-            stories[str(n)] = {"figure": figure, "star": star}
-        assert sky.free_star(stories, ["combat"]) is None
+            # Earlier figures of the set are full before a later one opens.
+            for earlier, f in enumerate(sky.figures_at(region, opening)[:figure]):
+                assert len(sky._taken(stories, region, opening).get(earlier, ())) == len(f["stars"])
+            stories[str(n)] = {"region": region, "opening": opening, "figure": figure, "star": star}
+            if sky.is_full(stories, region, opening):
+                levels[region] = opening + 1
+        assert max(levels.values()) >= 5  # round the cycle: the start again
 
 
-def test_a_full_region_hands_on_to_the_next_genres_region():
-    full = {str((f, s)): {"figure": f, "star": s} for f in sky._FIGURES_OF["Heart & Blood"] for s in range(len(FIGURES[f]["stars"]))}
-    figure, _ = sky.free_star(full, ["love", "dungeon"])
-    assert FIGURES[figure]["region"] == "Roads & Ruins"
+def test_stories_before_openings_keep_their_star_or_take_a_new_one_in_their_region():
+    old = {
+        "a": {"figure": 2, "star": 1, "title": "A"},  # Roads & Ruins' birth sign
+        "b": {"figure": 1, "star": 3, "title": "B"},  # The Living Current: the centre no longer starts with it
+        "c": {"region": "Heart & Blood", "opening": 0, "figure": 0, "star": 0, "title": "C"},
+    }
+    levels: dict = {}
+    stories, changed = sky._upgraded(old, levels)
+    assert changed
+    assert {k: stories["a"][k] for k in ("region", "opening", "figure", "star")} == \
+        {"region": "Roads & Ruins", "opening": 0, "figure": 0, "star": 1}
+    assert stories["b"]["region"] == "Uncharted" and stories["b"]["opening"] == 0
+    assert stories["c"] == old["c"]
+    assert sky._upgraded(stories, levels) == (stories, False)
 
 
 # ── The record ──────────────────────────────────────────────────────────────
@@ -201,7 +226,7 @@ async def test_the_last_result_counts_for_all_and_for_each_hero(db):
 
     await sky.record(ADDRESS, "s1", "The Wanderer", ["travel"], {elara: "alive"}, "2026-12-02T10:00")
     later = (await _stories())["s1"]
-    assert (later["figure"], later["star"]) == (story["figure"], story["star"])
+    assert (later["region"], later["opening"], later["figure"], later["star"]) == (story["region"], story["opening"], story["figure"], story["star"])
     assert later["last"] == {elara: "alive"} and later["heroes"] == {elara: "alive", grim: "died"}
 
     # An older run told again (a repeated _finalize) changes nothing.
@@ -213,7 +238,7 @@ async def test_stories_at_the_same_moment_take_different_stars(db):
     hero_id = await _hero("Elara")
     await asyncio.gather(*(sky.record(ADDRESS, f"s{i}", f"S{i}", ["travel"], {hero_id: "success"}) for i in range(5)))
     stories = await _stories()
-    assert len(stories) == 5 and len({(s["figure"], s["star"]) for s in stories.values()}) == 5
+    assert len(stories) == 5 and len({(s["region"], s["opening"], s["figure"], s["star"]) for s in stories.values()}) == 5
 
 
 async def test_only_admins_add_and_clear_test_outcomes(db, monkeypatch):
@@ -248,3 +273,78 @@ async def test_only_admins_add_and_clear_test_outcomes(db, monkeypatch):
         with pytest.raises(HTTPException) as refused:
             await auth_routes.add_my_sky_test(ask.model_copy(update=wrong), ADDRESS)
         assert refused.value.status_code == status
+
+
+async def _fill(region_genre, hero_id, prefix):
+    """Stories enough to fill the large set of a genre's region: it opens."""
+    region = sky._REGION_OF[region_genre]
+    before = (await sky.get_sky(ADDRESS))["levels"][region]
+    n = 0
+    while (await sky.get_sky(ADDRESS))["levels"][region] == before:
+        assert await sky.record(ADDRESS, f"{prefix}{n}", f"{prefix} {n}", [region_genre], {hero_id: "success"})
+        n += 1
+        assert n < 60
+    return n
+
+
+async def test_a_full_large_set_opens_the_region_and_the_next_stories_go_to_the_new_one(db):
+    hero_id = await _hero("Elara")
+    region = sky._REGION_OF["love"]
+    n = await _fill("love", hero_id, "a")
+    assert n == sum(len(f["stars"]) for f in sky.figures_at(region, 0))
+    look = await sky.get_sky(ADDRESS)
+    assert look["levels"][region] == 1 and region in look["opened"]
+    assert all(v == 0 for r, v in look["levels"].items() if r != region)
+    await sky.record(ADDRESS, "next", "Next", ["love"], {hero_id: "alive"})
+    nxt = (await _stories())["next"]
+    assert (nxt["region"], nxt["opening"], nxt["figure"], nxt["star"]) == (region, 1, 0, 0)
+
+
+async def test_a_middle_star_is_lived_again_a_grey_one_stays_and_the_story_takes_a_new_star(db):
+    hero_id = await _hero("Elara")
+    region = sky._REGION_OF["love"]
+    await _fill("love", hero_id, "a")  # a0... now middle
+    await sky.record(ADDRESS, "a0", "a 0", ["love"], {hero_id: "died"}, "2030-01-01T00:00")
+    middle = (await _stories())["a0"]
+    assert (middle["opening"], middle["last"], middle["past"]) == (0, {hero_id: "died"}, [])
+
+    await _fill("love", hero_id, "b")  # a0... now grey
+    await sky.record(ADDRESS, "a0", "a 0", ["love"], {hero_id: "success"}, "2030-02-01T00:00")
+    again = (await _stories())["a0"]
+    assert (again["region"], again["opening"]) == (region, 2) and again["heroes"] == {hero_id: "success"}
+    assert again["past"] == [{"region": region, "opening": 0, "figure": middle["figure"], "star": middle["star"],
+                              "last": {hero_id: "died"}}]
+
+
+async def test_clearing_the_test_stories_takes_their_openings_back(db, monkeypatch):
+    hero_id = await _hero("Elara")
+
+    async def is_admin(_address):
+        return True
+
+    monkeypatch.setattr(roles, "is_admin", is_admin)
+    region = sky._REGION_OF["horror"]
+    look = await auth_routes.fill_my_sky_test(auth_routes.SkyFillRequest(characterId=hero_id, genre="horror"), ADDRESS)
+    assert look["levels"][region] == 1 and look["added"] == sum(len(f["stars"]) for f in sky.figures_at(region, 0))
+    cleared = await auth_routes.clear_my_sky_tests(ADDRESS)
+    assert cleared["stories"] == [] and all(v == 0 for v in cleared["levels"].values())
+
+
+async def test_a_region_full_before_openings_opens_and_its_next_story_stays_in_it(db):
+    """Old stories filling a region (before openings it handed on to the next region) open it
+    when read; the next story of its genre goes to its new large set, not to another region."""
+    hero_id = await _hero("Elara")
+    region = "Guile, Wits & Reward"
+    old = [i for i, w in enumerate(sky._BEFORE_OPENINGS) if w and w[0] == region]
+    stories = {
+        f"old{f}-{s}": {"title": f"Old {f} {s}", "figure": f, "star": s,
+                        "last": {"at": "2026-11-01", "heroes": {hero_id: "success"}}, "heroes": {hero_id: {"result": "success", "at": "2026-11-01"}}}
+        for f in old for s in range(len(sky.figures_at(region, 0)[sky._BEFORE_OPENINGS[f][1]]["stars"]))
+    }
+    await db.player_skies.update_one({"_id": ADDRESS}, {"$set": {"stories": stories}}, upsert=True)
+    look = await sky.get_sky(ADDRESS)
+    assert look["levels"][region] == 1 and region in look["opened"]
+    genre = next(g for g, r in sky._REGION_OF.items() if r == region)
+    assert await sky.record(ADDRESS, "new", "New", [genre], {hero_id: "alive"})
+    new = (await _stories())["new"]
+    assert (new["region"], new["opening"]) == (region, 1)

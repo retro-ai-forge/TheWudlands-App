@@ -3,7 +3,8 @@ import { BIRTHSIGNS } from "@/app/lib/characterOptions";
 import { bookFont } from "@/app/lib/initialFont";
 import { scriptFont } from "@/app/lib/scriptFont";
 import {
-  border, CORE_RADIUS, distanceTo, ecliptic, FIGURES, nameArc, openFigures, regionAt, REGIONS, storyState, within,
+  border, CORE_RADIUS, countAt, distanceTo, ecliptic, figuresAt, filled, LIFE_PLACES, nameArc, regionAt, regionIndex, REGIONS,
+  roman, signFigure, sized, skyFigures, starOf, storyState, within,
   type Figure, type LifeStar, type Point, type Sky, type StoryStar, type StoryState,
 } from "@/app/lib/sky";
 import h from "@/app/styles/headings.module.css";
@@ -17,10 +18,16 @@ import styles from "./SkyMap.module.css";
 // star in a figure, in the colour of its last run (until players can start adventures
 // only an admin's test buttons add some, SkyTest.tsx).
 //
-// Each region shows its open figures, the first a birth sign; the stars of the others
-// are only loose stars. The sky rests; every few seconds one star wakes with its name
-// (a hero's with their sign), and one region's name, and fades again. A tap names what
-// is there at once: a star, a figure with its region, or the region.
+// Openings (backend/sky.py): every region shows three sets of figures - large, middle
+// and grey. At the start only the large ones are in colour; the middle ones the sky
+// starts with are silver-grey, the grey ones a dull grey, and neither can be tapped. A
+// story takes a star in its region's large set; when the large set is full the region
+// opens: a popup, then its stars drift (outer regions out toward the rim, the centre
+// toward its middle) and a new large set blends in. Large and middle stars can be lived
+// again; grey ones are frozen. The sky rests; every few seconds one star wakes with its
+// name (a hero's with their sign), a named figure, and one region's name. A tap names
+// what is there at once: a story's star, a figure with its region, or the region; a
+// hero's star only when no real star is there (they are an add-on beneath the figures).
 //
 // Two layers, so the disc isn't painted again when something fades above it.
 
@@ -72,9 +79,14 @@ function Field({ disc }: { disc: number }) {
   );
 }
 
-/** What never changes on a disc; `turning`: its ground and small stars are a layer of their own (Field). */
-const Ground = memo(function Ground({ disc, open, turning }: { disc: number; open: Set<number>; turning?: boolean }) {
-  const figures = FIGURES.filter((f) => f.disc === disc);
+/** How a figure looks: in colour (large or middle, lived and to live), silver-grey (a middle
+ *  set the sky starts with), dull grey (a grey set: frozen). */
+const figureLook = (f: Figure) => (f.size >= 2 ? "grey" : f.opening < 0 ? "pre" : f.size === 1 ? "middle" : "large");
+const STAR_SIZE = { large: [2.1, 1.5], middle: [1.6, 1.2], pre: [1.5, 1.15], grey: [1, 0.85] } as const;
+
+/** A disc's figures as the player's sky shows them now; `turning`: its ground and small stars are a layer of their own (Field). */
+const Ground = memo(function Ground({ disc, figures: all, turning }: { disc: number; figures: Figure[]; turning?: boolean }) {
+  const figures = all.filter((f) => f.disc === disc);
   return (
     <>
       {!turning && <Field disc={disc} />}
@@ -90,17 +102,24 @@ const Ground = memo(function Ground({ disc, open, turning }: { disc: number; ope
         <circle cx={R} cy={R} r={CORE_RADIUS * DISC} />
         {REGIONS.map((g, i) => g.disc === disc && g.from !== null && <path key={g.group} d={path(border(i))} />)}
       </g>
-      {figures.map((f) => (
-        <g key={f.index}>
-          {open.has(f.index) && <path d={f.lines.map(([a, b]) => path([f.stars[a], f.stars[b]])).join("")} className={styles.line} />}
-          {f.stars.map(([x, y], i) => (
-            <circle key={i} cx={(R + x * DISC).toFixed(1)} cy={(R + y * DISC).toFixed(1)} r={!open.has(f.index) ? 0.8 + (i % 3) * 0.25 : i ? 1.5 : 2.1} className={styles.star} opacity={open.has(f.index) ? 0.85 : 0.5} />
-          ))}
-        </g>
-      ))}
+      {figures.map((f) => <FigureDrawing key={f.key} figure={f} />)}
     </>
   );
 });
+
+/** A figure's lines and stars in its look (figureLook). */
+function FigureDrawing({ figure: f, opacity }: { figure: Figure; opacity?: number }) {
+  const look = figureLook(f);
+  const [first, rest] = STAR_SIZE[look];
+  return (
+    <g className={styles[`set_${look}`]} opacity={opacity}>
+      <path d={f.lines.map(([a, b]) => path([f.stars[a], f.stars[b]])).join("")} className={styles.line} />
+      {f.stars.map(([x, y], i) => (
+        <circle key={i} cx={(R + x * DISC).toFixed(1)} cy={(R + y * DISC).toFixed(1)} r={i ? rest : first} className={styles.star} />
+      ))}
+    </g>
+  );
+}
 
 // ── The stars ───────────────────────────────────────────────────────────────
 
@@ -144,7 +163,7 @@ function FadeLine({ id, a, b, from, to, className }: { id: string; a: Point; b: 
   );
 }
 
-function Star({ kind, at: p, faint, awake }: { kind: Look; at: Point; faint: boolean; awake: boolean }) {
+function Star({ kind, at: p, faint, awake, small }: { kind: Look; at: Point; faint: boolean; awake: boolean; small?: boolean }) {
   const [x, y] = px(p);
   const look = `${styles.life} ${faint ? styles.faint : ""} ${awake ? styles.awake : ""}`;
   if (kind === "ring") {
@@ -155,7 +174,7 @@ function Star({ kind, at: p, faint, awake }: { kind: Look; at: Point; faint: boo
       </g>
     );
   }
-  const size = faint ? 4 : 6;
+  const size = (faint ? 4 : 6) * (small ? 0.75 : 1);
   return (
     <g className={`${styles[kind]} ${look}`}>
       {kind !== "gone" && <circle cx={x} cy={y} r={size * 3.6} fill={`url(#sky-${kind})`} className={styles.halo} />}
@@ -181,9 +200,9 @@ interface Label {
   box: [left: number, top: number, right: number, bottom: number];
 }
 
-/** A disc's open figures as points, where a name should not lie. */
-const linePoints = (disc: number, open: Set<number>) =>
-  FIGURES.filter((f) => f.disc === disc && open.has(f.index)).flatMap((f) =>
+/** A disc's figures (but the grey) as points, where a name should not lie. */
+const linePoints = (disc: number, figures: Figure[]) =>
+  figures.filter((f) => f.disc === disc && f.size < 2).flatMap((f) =>
     f.lines.flatMap(([a, b]) =>
       Array.from({ length: 9 }, (_, i): [number, number] => {
         const [p, q] = [px(f.stars[a]), px(f.stars[b])];
@@ -234,7 +253,7 @@ const nameLines = (name: string) => {
   return name.length > 17 && cut > 0 ? [name.slice(0, cut), name.slice(cut + 1)] : [name];
 };
 
-const figureName = (f: Figure) => f.name ?? BIRTHSIGNS.find((b) => b.id === f.birthsign)?.name ?? "";
+const figureName = (f: { name?: string; birthsign?: string }) => f.name ?? BIRTHSIGNS.find((b) => b.id === f.birthsign)?.name ?? "";
 const figureLines = (f: Figure) => f.lines.map(([a, b]) => path([f.stars[a], f.stars[b]])).join("");
 
 const SPARKLE_MS = 1700;
@@ -243,15 +262,17 @@ const SPARKLE_MS = 1700;
  *  every fourth time one of the stars one can tap (a hero's, a story's) glows a little.
  *  One thing at a time per disc, chosen by a timer, so the sky stays cheap to draw; none
  *  while the disc is out of sight or the player asks for less motion. */
-function Sparkles({ disc, glowing }: { disc: number; glowing: Spot[] }) {
+function Sparkles({ disc, glowing, figures }: { disc: number; glowing: Spot[]; figures: Figure[] }) {
   const [now, setNow] = useState<{ n: number; at: Point; glow?: Look } | null>(null);
   const spot = useRef<SVGGElement>(null);
   const tappable = useRef(glowing);
   tappable.current = glowing;
+  const shown = useRef(figures);
+  shown.current = figures;
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const stars = FIGURES.filter((f) => f.disc === disc).flatMap((f) => f.stars);
+    const stars = () => shown.current.filter((f) => f.disc === disc && f.size < 2).flatMap((f) => f.stars);
     let inView = false;
     let n = 0;
     let timer = 0;
@@ -263,7 +284,8 @@ function Sparkles({ disc, glowing }: { disc: number; glowing: Spot[] }) {
           const s = glow[Math.floor(Math.random() * glow.length)];
           setNow({ n, at: s.at, glow: s.kind });
         } else {
-          setNow({ n, at: stars[Math.floor(Math.random() * stars.length)] });
+          const all = stars();
+          if (all.length) setNow({ n, at: all[Math.floor(Math.random() * all.length)] });
         }
       }
       timer = window.setTimeout(tick, SPARKLE_MS);
@@ -291,8 +313,9 @@ function Sparkles({ disc, glowing }: { disc: number; glowing: Spot[] }) {
   );
 }
 
-/** A figure someone asked for: brighter, with its name above or below it. */
-function Lit({ figure }: { figure: Figure }) {
+/** A figure someone asked for: brighter, with its name above or below it (a birth sign
+ *  always, any other once all its stars are lived; an unnamed one only brighter). */
+function Lit({ figure, named }: { figure: Figure; named: boolean }) {
   const points = figure.stars.map(px);
   const [top, bottom] = [Math.min(...points.map((p) => p[1])), Math.max(...points.map((p) => p[1]))];
   const y = top > 44 ? top - 10 : bottom + 20;
@@ -301,7 +324,7 @@ function Lit({ figure }: { figure: Figure }) {
   return (
     <>
       <path d={figureLines(figure)} className={styles.litLine} />
-      <text x={Math.min(R + half, Math.max(R - half, middle))} y={y} className={styles.figureName}>{figureName(figure)}</text>
+      {named && <text x={Math.min(R + half, Math.max(R - half, middle))} y={y} className={styles.figureName}>{figureName(figure)}</text>}
     </>
   );
 }
@@ -328,33 +351,39 @@ interface Spot {
   title?: string;
   /** More to say on a tap, or all there is for a deleted hero. */
   lines: string[];
-  /** The hero a tap opens on the sky of all heroes. */
-  opens?: string;
   /** A hero's sign wakes with them. */
   sign?: Figure;
-  /** A life star's thin line to a star of its sign, the same for good. */
-  tether?: { to: Point; figure: number; star: number };
+  /** A life star's thin line to the nearest star one can tap. */
+  tether?: { to: Point; figure: string; star: number };
+  /** A middle-sized story star: drawn a little smaller. */
+  small?: boolean;
 }
 
 const FIRST = ["alive", "dead", "gone"];
 const ENDED = { success: "success", alive: "came back", died: "died there" };
 const NO_STORIES: StoryStar[] = [];
+const NO_LEVELS: Record<string, number> = {};
 
-/** The life stars, one spot per place near a birth sign. */
-function heroSpots(sky: Sky, hero?: { id: string; alive: boolean }): Spot[] {
-  const places = new Map<string, { sign: Figure; at: Point; linked: number; heroes: LifeStar[] }>();
+/** The stars one can tap on a disc (large and middle sets, not those the sky starts with). */
+const activeStars = (figures: Figure[], disc: number) =>
+  figures.filter((f) => f.disc === disc && f.active).flatMap((f) => f.stars.map((at, star) => ({ at, figure: f.key, star })));
+
+/** The life stars, one spot per place near a birth sign; each with its thin line to the
+ *  nearest star one can tap (they are an add-on: figures may lie over them). */
+function heroSpots(sky: Sky, figures: Figure[], hero?: { id: string; alive: boolean }): Spot[] {
+  const places = new Map<string, { disc: number; at: Point; heroes: LifeStar[]; birthsign: string }>();
   for (const star of sky.heroes) {
-    const sign = FIGURES.find((f) => f.birthsign === star.birthsign);
-    const spot = sign?.lifePlaces[star.place];
-    if (!sign || !spot) continue;
+    const spot = LIFE_PLACES[star.birthsign]?.[star.place];
+    const region = REGIONS.findIndex((_, i) => figuresAt(i, 0, 0)[0]?.birthsign === star.birthsign);
+    if (!spot || region < 0) continue;
     const key = `${star.birthsign} ${star.place}`;
-    const place = places.get(key) ?? { sign, at: spot, linked: sign.lifeLinks[star.place], heroes: [] };
+    const place = places.get(key) ?? { disc: REGIONS[region].disc, at: spot, heroes: [], birthsign: star.birthsign };
     // The open page knows its hero's state best (a death just now).
     place.heroes.push(star.id === hero?.id ? { ...star, state: hero.alive ? "alive" : "dead" } : star);
     places.set(key, place);
   }
-  return [...places].map(([key, { sign, at: spot, linked, heroes }]) => {
-    const link = sign.stars[linked];
+  const tappable = [0, 1].map((disc) => activeStars(figures, disc));
+  return [...places].map(([key, { disc, at: spot, heroes, birthsign }]) => {
     heroes.sort((a, b) => Number(b.id === hero?.id) - Number(a.id === hero?.id) || FIRST.indexOf(a.state) - FIRST.indexOf(b.state));
     const [first] = heroes;
     const won = sky.stories.some((s) => s.heroes[first.id] === "success");
@@ -363,43 +392,43 @@ function heroSpots(sky: Sky, hero?: { id: string; alive: boolean }): Spot[] {
       : nameLines(first.name);
     const gone = first.state === "gone";
     const other = !!hero && first.id !== hero.id;
+    const nearest = tappable[disc].reduce<{ at: Point; figure: string; star: number } | null>(
+      (best, s) => (!best || Math.hypot(s.at[0] - spot[0], s.at[1] - spot[1]) < Math.hypot(best.at[0] - spot[0], best.at[1] - spot[1]) ? s : best), null);
     return {
       key,
-      disc: sign.disc,
+      disc,
       at: spot,
-      sign,
+      sign: signFigure(figures, birthsign),
       kind: gone ? "ring" : first.state === "dead" ? "dead" : won ? "gold" : "silver",
       faint: other,
       title: gone || other ? undefined : first.name,
       lines: gone ? [...names, "gone"] : heroes.length > 1 || other ? names : [],
-      opens: gone ? undefined : first.id,
-      tether: link && { to: link, figure: sign.index, star: linked },
+      tether: nearest ? { to: nearest.at, figure: nearest.figure, star: nearest.star } : undefined,
     };
   });
 }
 
-/** The stars of lived stories. */
-function storySpots(sky: Sky, heroId?: string): Spot[] {
+/** The stars of lived stories one can tap (large and middle sets); grey ones are part of their grey figure. */
+function storySpots(sky: Sky, figures: Figure[], heroId?: string): Spot[] {
   const name = new Map(sky.heroes.map((s) => [s.id, s.name]));
   return sky.stories.flatMap((story): Spot[] => {
-    const figure = FIGURES[story.figure];
-    const spot = figure?.stars[story.star];
-    if (!spot) return [];
+    const where = starOf(figures, story);
+    if (!where || !where.figure.active) return [];
     const state = storyState(story, sky.heroes, heroId);
     const been = Object.entries(story.heroes).map(([id, result]) => `${name.get(id) ?? "Someone forgotten"}: ${ENDED[result]}`);
     return [{
       key: `story ${story.id}`,
-      disc: figure.disc,
-      at: spot,
+      disc: where.figure.disc,
+      at: where.at,
       kind: LOOK[state],
       faint: state === "others",
+      small: where.figure.size === 1,
       title: state === "others" ? undefined : story.title,
       lines: [...nameLines(story.title), ...been.slice(0, 4), ...(been.length > 4 ? [`and ${been.length - 4} more`] : [])],
     }];
   });
 }
 
-/** Where the blue ends, as a share of a disc's half width: a click beyond it is the background. */
 /** One example star, drawn as on the map (its glow comes from the map's own gradients). */
 function KeyStar({ kind, faint }: { kind: Look; faint?: boolean }) {
   return (
@@ -421,7 +450,14 @@ const KEY: [Look, boolean, ReactNode][] = [
 /** A small figure of three gold stars: a constellation filled. */
 const KEY_FIGURE: Point[] = [[-0.11, 0.035], [0, -0.04], [0.11, 0.025]];
 
-/** Under the map over the whole screen: what the colours mean, and what a filled figure brings. */
+/** A star's way through openings: large, middle, grey. */
+const KEY_OPENING: { kind: Look; at: Point; small?: boolean }[] = [
+  { kind: "silver", at: [-0.1, 0] },
+  { kind: "silver", at: [0.01, 0], small: true },
+  { kind: "gone", at: [0.1, 0], small: true },
+];
+
+/** Under the map over the whole screen: what the colours mean, how a region opens, and what a filled figure brings. */
 function SkyKey() {
   return (
     <div className={styles.key}>
@@ -436,13 +472,24 @@ function SkyKey() {
       </ul>
       <p className={styles.gifts}>
         <svg viewBox={`${R - 28} ${R - 14} 56 28`} aria-hidden="true">
+          {KEY_OPENING.map((s, i) => <Star key={i} kind={s.kind} at={s.at} faint={false} awake={!s.small} small={s.small} />)}
+        </svg>
+        <span>
+          <b className={styles.goldWord}>The sky opens</b>: a story lights a star in the large figures of its
+          region. When every one of them is lit, the region opens - the large figures shrink to middle size,
+          new large ones come, and the middle ones turn grey. Large and middle stars change with every run;
+          grey ones are frozen, and a story lived again takes a new star.
+        </span>
+      </p>
+      <p className={styles.gifts}>
+        <svg viewBox={`${R - 28} ${R - 14} 56 28`} aria-hidden="true">
           <path d={path(KEY_FIGURE)} className={styles.keyFigureLine} />
           {KEY_FIGURE.map((p, i) => <Star key={i} kind="gold" at={p} faint={false} awake />)}
         </svg>
         <span>
-          <b className={styles.goldWord}>Fill a constellation</b>: when every star of a figure is gold for
-          a hero, the figure shines gold and closes a wound in the sky. That hero will receive a gift
-          (coming soon).
+          <b className={styles.goldWord}>Fill a constellation</b>: when every star of a large or middle figure is
+          gold for a hero, the figure shines gold and closes a wound in the sky. That hero will receive a gift
+          (coming soon). A figure that turns grey before it is all gold is lost.
         </span>
       </p>
     </div>
@@ -451,7 +498,8 @@ function SkyKey() {
 
 export const DISC_SHARE = RIM / R;
 
-const FIRST_OPEN = openFigures([]);
+/** The sky before any opening: what the small map shows. */
+const START = skyFigures();
 
 // The small map's two discs overlap by this much of the drawing's width.
 const THUMB_OVERLAP = 70;
@@ -459,7 +507,7 @@ const THUMB_OVERLAP = 70;
 /** Both discs, small and a little overlapping, the hero's own in front with their sign:
  *  the button that opens the whole sky. Drawn only. */
 export function SkyThumb({ birthsign, alive }: { birthsign: string; alive: boolean }) {
-  const sign = FIGURES.find((f) => f.birthsign === birthsign);
+  const sign = signFigure(START, birthsign);
   const front = sign?.disc ?? 0;
   const width = 4 * R - THUMB_OVERLAP;
   return (
@@ -476,7 +524,7 @@ export function SkyThumb({ birthsign, alive }: { birthsign: string; alive: boole
       {[1 - front, front].map((disc) => (
         <g key={disc} transform={`translate(${disc ? 2 * R - THUMB_OVERLAP : 0} 0)`}>
           <circle cx={R} cy={R} r={RIM + 4} className={styles.thumbEdge} />
-          <Ground disc={disc} open={FIRST_OPEN} />
+          <Ground disc={disc} figures={START} />
           {disc === front && sign && alive && (
             <g className={styles.thumbSign}>
               <path d={figureLines(sign)} className={styles.glow} />
@@ -489,11 +537,73 @@ export function SkyThumb({ birthsign, alive }: { birthsign: string; alive: boole
   );
 }
 
-export function SkyMap({ hero, onOpen, version, full, large }: {
+// ── The opening ─────────────────────────────────────────────────────────────
+
+const OPEN_TEXT = "The sky opens. Unknown stars await you.";
+const BANNER_MS = 2000;
+const DRIFT_MS = 1700;
+const BLEND_MS = 1100;
+const OVERLAP_MS = 350;
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const clamp = (t: number) => Math.max(0, Math.min(1, t));
+
+/** Which openings this browser has shown, per player (the first hero's id stands for them). */
+const SEEN_KEY = "wudlands.sky.seen";
+function readSeen(who: string): Record<string, number> | null {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) ?? "{}")[who] ?? null;
+  } catch {
+    return null;
+  }
+}
+function writeSeen(who: string, levels: Record<string, number>) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "{}");
+    localStorage.setItem(SEEN_KEY, JSON.stringify({ ...all, [who]: levels }));
+  } catch {
+    // no storage: the opening shows again next time
+  }
+}
+
+interface Opening {
+  /** The regions opening, by name, with the level they had before. */
+  from: Record<string, number>;
+  phase: "banner" | "move";
+  t0: number;
+}
+
+/** One moment of an opening: what was there drifts one size smaller (the grey ones on and
+ *  out), then the new large figures blend in. */
+function OpeningDrawing({ disc, opening, now }: { disc: number; opening: Opening; now: number }) {
+  const t = now - opening.t0;
+  const drift = ease(clamp(t / DRIFT_MS));
+  const blend = clamp((t - (DRIFT_MS - OVERLAP_MS)) / BLEND_MS);
+  return (
+    <>
+      {Object.entries(opening.from).flatMap(([name, n0]) => {
+        const region = regionIndex(name);
+        if (REGIONS[region].disc !== disc) return [];
+        const moving = [2, 1, 0].flatMap((size) => figuresAt(region, n0 - size, 0).map((full) => {
+          const at = (s: number) => ({ ...full, size: s, active: s <= 1 && full.opening >= 0, stars: full.stars.map((p) => sized(region, p, size + drift)) });
+          return size === 2
+            ? <FigureDrawing key={full.key} figure={at(2)} opacity={1 - drift} />
+            : (
+              <g key={full.key}>
+                <FigureDrawing figure={at(size)} opacity={1 - drift} />
+                <FigureDrawing figure={at(size + 1)} opacity={drift} />
+              </g>
+            );
+        }));
+        const coming = figuresAt(region, n0 + 1, 0).map((f) => <FigureDrawing key={f.key} figure={f} opacity={blend} />);
+        return [...moving, ...coming];
+      })}
+    </>
+  );
+}
+
+export function SkyMap({ hero, version, full, large }: {
   /** A hero's own page: this hero's star is bright, the others are faint. Without it, the sky of all heroes. */
   hero?: { id: string; birthsign: string; alive: boolean };
-  /** A tap on a hero's star opens the hero. */
-  onOpen?: (characterId: string) => void;
   /** A new value reads the sky again (the test buttons). */
   version?: number;
   /** Over the whole screen (SkyDialog): the discs as large as it allows. */
@@ -505,20 +615,67 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
   const show = useRef<(what: Named) => void>(() => {});
   const [named, setNamed] = useState<Named>({});
   const [sky, setSky] = useState<Sky | null>(null);
+  const [opening, setOpening] = useState<Opening | null>(null);
+  const [now, setNow] = useState(0);
 
   useEffect(() => {
     let left = false;
     fetch("/api/auth/me/sky", { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => !left && data && setSky({ heroes: data.heroes ?? [], stories: data.stories ?? [] }))
+      .then((data) => !left && data && setSky({ heroes: data.heroes ?? [], stories: data.stories ?? [], levels: data.levels ?? {}, opened: data.opened ?? {} }))
       .catch(() => {}); // the sky without its stars
     return () => {
       left = true;
     };
   }, [version]);
 
-  // The spots that wake in turn, heroes and stories by turns.
-  const turns = useRef<{ heroes: string[]; stories: string[] }>({ heroes: [], stories: [] });
+  // A region that opened since this browser last showed it: the popup, then the stars drift
+  // and the new ones blend in (only the popup when the player asks for less motion).
+  useEffect(() => {
+    if (!sky) return;
+    const who = sky.heroes[0]?.id ?? "none";
+    const seen = readSeen(who);
+    const levels = sky.levels;
+    if (!seen) {
+      writeSeen(who, levels);
+      return;
+    }
+    const from = Object.fromEntries(Object.entries(levels).filter(([r, n]) => n > (seen[r] ?? 0)).map(([r, n]) => [r, n - 1]));
+    if (!Object.keys(from).length) {
+      // Nothing new; a region may be back at the start (the admins' Clear tests): remember that.
+      writeSeen(who, levels);
+      return;
+    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    setOpening({ from, phase: "banner", t0: 0 });
+    const timer = window.setTimeout(() => {
+      if (still) {
+        setOpening(null);
+        writeSeen(who, levels);
+        return;
+      }
+      const t0 = performance.now();
+      setOpening({ from, phase: "move", t0 });
+      const step = (t: number) => {
+        setNow(t);
+        if (t - t0 < DRIFT_MS + BLEND_MS - OVERLAP_MS) frame = requestAnimationFrame(step);
+        else {
+          setOpening(null);
+          writeSeen(who, levels);
+        }
+      };
+      frame = requestAnimationFrame(step);
+    }, BANNER_MS);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [sky]);
+
+  // The spots that wake in turn: heroes, stories and named figures by turns.
+  const turns = useRef<{ heroes: string[]; stories: string[]; figures: string[] }>({ heroes: [], stories: [], figures: [] });
+  const byKey = useRef(new Map<string, Figure>());
 
   useEffect(() => {
     let inView = false;
@@ -537,22 +694,28 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
     // something still awake: that is what the player tapped.
     const wake = () => {
       if (inView && !document.hidden && !hide) {
-        const { heroes, stories } = turns.current;
-        const from = stories.length && (turn % 2 || !heroes.length) ? stories : heroes;
-        const nth = stories.length && heroes.length ? Math.floor(turn / 2) : turn;
-        show.current({ region: (turn * 3) % REGIONS.length, spot: from[nth % from.length] });
+        const { heroes, stories, figures } = turns.current;
+        const kinds = [heroes, stories, figures].filter((k) => k.length);
+        if (kinds.length) {
+          const from = kinds[turn % kinds.length];
+          const key = from[Math.floor(turn / kinds.length) % from.length];
+          const figure = from === figures ? byKey.current.get(key) : undefined;
+          show.current(figure ? { region: figure.region, figure } : { region: (turn * 3) % REGIONS.length, spot: key });
+        } else {
+          show.current({ region: (turn * 3) % REGIONS.length });
+        }
         turn++;
       }
       timer = window.setTimeout(wake, WAKE_EVERY_MS);
     };
     const eye = new IntersectionObserver((entries) => {
       // Out and in again may come as one report: the last of it is how things are.
-      const now = entries[entries.length - 1].isIntersecting;
-      if (now && !inView) {
+      const seenNow = entries[entries.length - 1].isIntersecting;
+      if (seenNow && !inView) {
         window.clearTimeout(timer);
         timer = window.setTimeout(wake, WAKE_FIRST_MS);
       }
-      inView = now;
+      inView = seenNow;
     });
     if (box.current) eye.observe(box.current);
     return () => {
@@ -565,32 +728,45 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
   const heroId = hero?.id;
   const heroAlive = hero?.alive;
   const stories = sky?.stories ?? NO_STORIES;
-  const open = useMemo(() => openFigures(stories), [stories]);
-  const points = useMemo(() => [0, 1].map((disc) => linePoints(disc, open)), [open]);
+  const levels = sky?.levels ?? NO_LEVELS;
+  // While a region opens it shows its level before the opening until its stars have moved.
+  const shownLevels = useMemo(() => (opening ? { ...levels, ...opening.from } : levels), [levels, opening]);
+  const figures = useMemo(() => skyFigures(shownLevels), [shownLevels]);
+  const moving = useMemo(() => new Set(opening?.phase === "move" ? Object.keys(opening.from).map(regionIndex) : []), [opening]);
+  const still = useMemo(() => (moving.size ? figures.filter((f) => !moving.has(f.region)) : figures), [figures, moving]);
+  const points = useMemo(() => [0, 1].map((disc) => linePoints(disc, still)), [still]);
   const spots = useMemo(
-    () => (sky ? [...storySpots(sky, heroId), ...heroSpots(sky, heroId ? { id: heroId, alive: !!heroAlive } : undefined)] : []),
-    [sky, heroId, heroAlive],
+    () => (sky
+      ? [...storySpots(sky, still, heroId), ...heroSpots(sky, still, heroId ? { id: heroId, alive: !!heroAlive } : undefined)]
+      : []),
+    [sky, still, heroId, heroAlive],
   );
 
-  // The birth signs of the living.
-  const glowing = hero
-    ? FIGURES.filter((f) => f.birthsign === hero.birthsign && hero.alive)
-    : FIGURES.filter((f) => sky?.heroes.some((s) => s.state === "alive" && s.birthsign === f.birthsign));
+  // A figure may be named: a birth sign always, any other once all its stars are lived.
+  const nameable = useMemo(() => (f: Figure) => !!f.birthsign || (!!f.name && filled(f, stories)), [stories]);
+  useEffect(() => {
+    byKey.current = new Map(still.map((f) => [f.key, f]));
+  }, [still]);
+
+  // The birth signs of the living (where their set is in the sky).
+  const signsOf = hero ? (hero.alive ? [hero.birthsign] : []) : (sky?.heroes ?? []).filter((s) => s.state === "alive").map((s) => s.birthsign);
+  const glowing = [...new Set(signsOf)].map((b) => signFigure(still, b)).filter((f): f is Figure => !!f);
 
   // What a figure's star shows: the look of the story lived there, if any.
   const lookAt = useMemo(() => {
     const kinds = new Map(spots.filter((s) => !s.faint).map((s) => [s.key, s.kind]));
-    return (figure: number, star: number) => {
-      const story = stories.find((s) => s.figure === figure && s.star === star);
-      return story && kinds.get(`story ${story.id}`);
+    const at = new Map(stories.map((s) => [`${regionIndex(s.region)}:${s.opening}:${s.figure}/${s.star}`, s.id]));
+    return (figure: string, star: number) => {
+      const id = at.get(`${figure}/${star}`);
+      return id ? kinds.get(`story ${id}`) : undefined;
     };
   }, [spots, stories]);
 
   // The lines between lived stories, each fading from one star's colour to the
   // other's; a gold glow where a whole figure is a success.
   const lived = useMemo(() => {
-    return FIGURES.map((f) => {
-      const looks = f.stars.map((_, i) => lookAt(f.index, i));
+    return still.filter((f) => f.active).map((f) => {
+      const looks = f.stars.map((_, i) => lookAt(f.key, i));
       const segments = f.lines
         .filter(([a, b]) => looks[a] && looks[b])
         .map(([a, b]) => ({ key: `${a}-${b}`, a: f.stars[a], b: f.stars[b], from: looks[a], to: looks[b] }));
@@ -601,7 +777,7 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
         gold: looks.every((k) => k === "gold"),
       };
     }).filter((l) => l.segments.length);
-  }, [lookAt]);
+  }, [still, lookAt]);
   // Gradient ids, unique on the page.
   const fadeId = useId().replace(/[^A-Za-z0-9_-]/g, "");
 
@@ -611,23 +787,33 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
       (((e.clientX - b.left) / b.width) * 2 * R - R) / DISC,
       (((e.clientY - b.top) / b.height) * 2 * R - R) / DISC,
     ];
-    const [near] = spots
+    const nearest = (from: Spot[]) => from
       .filter((spot) => spot.disc === disc)
       .map((spot) => ({ spot, far: Math.hypot(spot.at[0] - p[0], spot.at[1] - p[1]) }))
       .filter(({ far }) => far < 0.075)
-      .sort((x, y) => x.far - y.far);
-    if (near) {
-      if (onOpen && near.spot.opens) onOpen(near.spot.opens);
-      else show.current({ spot: near.spot.key, tapped: true });
+      .sort((x, y) => x.far - y.far)[0];
+    // A story's star first: a hero's star beneath it doesn't count.
+    const story = nearest(spots.filter((s) => s.key.startsWith("story ")));
+    if (story) {
+      show.current({ spot: story.spot.key, tapped: true });
       return;
     }
-    const [figure] = FIGURES
-      .filter((f) => f.disc === disc && open.has(f.index))
+    const [figure] = still
+      .filter((f) => f.disc === disc && f.active)
       .map((f) => ({ f, far: within(f, p) ? 0 : distanceTo(f, p) }))
       .filter(({ far }) => far < 0.08)
       .sort((x, y) => x.far - y.far);
-    const region = figure ? figure.f.region : regionAt(disc, p);
-    if (region >= 0) show.current({ region, figure: figure?.f, tapped: true });
+    if (figure) {
+      show.current({ region: figure.f.region, figure: figure.f, tapped: true });
+      return;
+    }
+    const soul = nearest(spots.filter((s) => !s.key.startsWith("story ")));
+    if (soul) {
+      show.current({ spot: soul.spot.key, tapped: true });
+      return;
+    }
+    const region = regionAt(disc, p);
+    if (region >= 0) show.current({ region, tapped: true });
   };
 
   // The names that wake in turn. Each has its room for good, so nothing jumps while it fades.
@@ -642,13 +828,17 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
   }, [spots, points]);
   useEffect(() => {
     const keys = standing.map(({ spot }) => spot.key);
-    turns.current = { heroes: keys.filter((k) => !k.startsWith("story ")), stories: keys.filter((k) => k.startsWith("story ")) };
-  }, [standing]);
+    turns.current = {
+      heroes: keys.filter((k) => !k.startsWith("story ")),
+      stories: keys.filter((k) => k.startsWith("story ")),
+      figures: still.filter((f) => f.active && nameable(f)).map((f) => f.key),
+    };
+  }, [standing, still, nameable]);
 
   // A tapped spot that has more to say than its standing name.
   const asked = named.tapped ? spots.find((s) => s.key === named.spot && s.lines.length) : undefined;
   const awakeSign = spots.find((s) => s.key === named.spot)?.sign;
-  const sign = hero && FIGURES.find((f) => f.birthsign === hero.birthsign);
+  const sign = hero && signFigure(START, hero.birthsign);
 
   return (
     <section
@@ -682,7 +872,18 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
                   </radialGradient>
                 ))}
               </defs>
-              <Ground disc={disc} open={open} turning />
+              <Ground disc={disc} figures={still} turning />
+              {opening?.phase === "move" && <OpeningDrawing disc={disc} opening={opening} now={now} />}
+              {/* Each region's sky, counted in gold: I at the start, II after its first opening... */}
+              {REGIONS.map((g, i) => {
+                if (g.disc !== disc) return null;
+                const [x, y] = px(countAt(i));
+                return (
+                  <text key={`count ${g.group}`} x={x.toFixed(1)} y={y.toFixed(1)} className={`${styles.count} ${g.from === null ? styles.countCentre : ""}`}>
+                    {roman((shownLevels[g.group] ?? 0) + 1)}
+                  </text>
+                );
+              })}
               {REGIONS.map((g, i) => g.disc === disc && (
                 <g key={g.group}>
                   <path id={`sky-name-${i}`} d={path(nameArc(i))} fill="none" />
@@ -695,18 +896,18 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
             {glowing.some((f) => f.disc === disc) && (
               <svg viewBox={`0 0 ${2 * R} ${2 * R}`} className={styles.sign} aria-hidden="true">
                 {glowing.filter((f) => f.disc === disc).map((f) => (
-                  <g key={f.index} className={awakeSign === f ? styles.awake : ""}>
+                  <g key={f.key} className={awakeSign?.key === f.key ? styles.awake : ""}>
                     <path d={figureLines(f)} className={styles.glow} />
                     <path d={figureLines(f)} className={styles.signLine} />
                     {f.stars.map(([x, y], i) => (
-                      <circle key={i} cx={R + x * DISC} cy={R + y * DISC} r={i ? 2 : 2.7} className={styles.signStar} />
+                      <circle key={i} cx={R + x * DISC} cy={R + y * DISC} r={(i ? 2 : 2.7) * (f.size ? 0.75 : 1)} className={styles.signStar} />
                     ))}
                   </g>
                 ))}
               </svg>
             )}
             <svg viewBox={`0 0 ${2 * R} ${2 * R}`} className={styles.above} aria-hidden="true">
-              <Sparkles disc={disc} glowing={spots} />
+              <Sparkles disc={disc} glowing={spots} figures={still} />
               {spots.filter((spot) => spot.disc === disc && spot.tether).map((spot, i) => (
                 <FadeLine
                   key={`line ${spot.key}`}
@@ -719,12 +920,12 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
                 />
               ))}
               {lived.filter((l) => l.figure.disc === disc).map((l) => (
-                <g key={l.figure.index}>
+                <g key={l.figure.key}>
                   {l.gold && <path d={l.path} className={styles.goldGlow} />}
                   {l.segments.map((s) => (
                     <FadeLine
                       key={s.key}
-                      id={`${fadeId}-${l.figure.index}-${s.key}`}
+                      id={`${fadeId}-${l.figure.key.replace(/[^0-9a-z-]/gi, "_")}-${s.key}`}
                       a={s.a}
                       b={s.b}
                       from={s.from}
@@ -734,9 +935,9 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
                   ))}
                 </g>
               ))}
-              {named.figure?.disc === disc && <Lit figure={named.figure} />}
+              {named.figure?.disc === disc && <Lit figure={named.figure} named={nameable(named.figure)} />}
               {spots.filter((spot) => spot.disc === disc).map((spot) => (
-                <Star key={spot.key} kind={spot.kind} at={spot.at} faint={spot.faint} awake={named.spot === spot.key} />
+                <Star key={spot.key} kind={spot.kind} at={spot.at} faint={spot.faint} small={spot.small} awake={named.spot === spot.key} />
               ))}
               {standing.filter(({ spot }) => spot.disc === disc && spot !== asked).map(({ spot, label, lines }) => (
                 <Words key={spot.key} label={label} lines={lines} awake={named.spot === spot.key} />
@@ -747,9 +948,13 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
             </svg>
           </div>
         ))}
+        <div className={`${styles.banner} ${opening?.phase === "banner" ? styles.bannerOn : ""}`} aria-live="polite">
+          {opening ? OPEN_TEXT : ""}
+        </div>
       </div>
       {sky && sky.heroes.length > 0 && (
         <ul className={h.visuallyHidden}>
+          {REGIONS.map((g) => <li key={g.group}>{g.group}: sky {(levels[g.group] ?? 0) + 1}</li>)}
           {sky.heroes.map((s) => <li key={s.id}>{s.name}: {s.state}</li>)}
           {stories.map((s) => <li key={s.id}>{s.title}: {ENDED[storyState(s, sky.heroes) as keyof typeof ENDED] ?? "its heroes are gone"}</li>)}
         </ul>
@@ -761,7 +966,7 @@ export function SkyMap({ hero, onOpen, version, full, large }: {
           <>
             Every hero has a star near the sign they were born under: <span className={styles.aliveWord}>silver</span> while
             they live, <span className={styles.goldWord}>gold</span> once a story went well, <span className={styles.deadWord}>red</span> when they die, <span className={styles.goneWord}>grey</span> when
-            they are gone. Tap a hero&apos;s star to go to them.
+            they are gone. A full region opens: new stars come, the oldest turn grey.
           </>
         )}
       </p>

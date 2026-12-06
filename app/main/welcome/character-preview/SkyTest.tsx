@@ -8,7 +8,9 @@ import styles from "./SkyTest.module.css";
 // "live" a story, to try the map before adventures open. The same id updates the same
 // star. Only the player's own map changes - the hero doesn't die of it, nothing is won or lost (routes /me/sky/test);
 // each Send uses one of the hero's 52 weeks and joins their last 10 runs; Clear tests takes
-// both back.
+// both back (and, with only tests in the sky, its openings). Fill the region: test stories
+// with random outcomes take every free star of the large figures of the genre's region, so
+// it opens (no weeks, no runs).
 
 const RESULTS = [["success", "Success"], ["alive", "Came back without success"], ["ran", "Ran away"], ["died", "Died there"]] as const;
 const isTest = (story: StoryStar) => story.id.startsWith("test-");
@@ -45,19 +47,20 @@ export function SkyTest({ characterId, onChange }: {
     };
   }, []);
 
-  const send = async (method: "POST" | "DELETE") => {
+  const send = async (method: "POST" | "DELETE", fill = false) => {
     setBusy(true);
     setMessage("");
     try {
-      const res = await fetch("/api/auth/me/sky/test", {
+      const res = await fetch(fill ? "/api/auth/me/sky/test/fill" : "/api/auth/me/sky/test", {
         method,
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: method === "POST" ? JSON.stringify({ characterId, storyId, genre, result }) : undefined,
+        body: method === "POST" ? JSON.stringify(fill ? { characterId, genre } : { characterId, storyId, genre, result }) : undefined,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That didn't work");
       read(data);
+      if (fill && typeof data.added === "number") setMessage(`${data.added} test stories filled the region: it opened.`);
       onChange({
         weeksUsed: typeof data.weeksUsed === "number" ? data.weeksUsed : undefined,
         recentRuns: Array.isArray(data.recentRuns) ? data.recentRuns : undefined,
@@ -108,6 +111,7 @@ export function SkyTest({ characterId, onChange }: {
       </label>
       <div className={styles.buttons}>
         <button type="submit" disabled={busy}>Send</button>
+        <button type="button" disabled={busy || known} onClick={() => void send("POST", true)}>Fill the region</button>
         <button type="button" disabled={busy || !tests.length} onClick={() => void send("DELETE")}>Clear tests</button>
       </div>
       {message && <p role="alert" className={styles.message}>{message}</p>}

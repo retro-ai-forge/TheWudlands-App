@@ -344,7 +344,7 @@ export function WelcomeView() {
       </div>
       {showing === "sky" && (
         <div role="tabpanel" aria-labelledby="view-tab-sky" className={`${styles.characterMatrix} ${styles.skyView}`} aria-busy={loadingCharacter}>
-          <SkyMap onOpen={openCharacter} large />
+          <SkyMap large />
         </div>
       )}
       {showing !== "sky" && (previews === null || loadingCharacter) && <SoulSlotGridSkeleton />}
