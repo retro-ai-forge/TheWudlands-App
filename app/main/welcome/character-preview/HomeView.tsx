@@ -290,9 +290,10 @@ export function HomeView({
   const canBulk = homeVisible.hasAny;
 
   // One loop or the other while home is open, switched the moment the first item lands
-  // or the last one leaves (as dropped.png / campfire_lit.png do). The night wind reads
-  // as much louder than the campfire at the same volume, so it plays at half.
-  useAmbientLoop(hasHomeItems ? HOME_ITEMS_SOUND : HOME_EMPTY_SOUND, hasHomeItems ? 1 : 0.5);
+  // or the last one leaves (as dropped.png / campfire_lit.png do). The campfire above its
+  // file's level - it peaks at -5 dB, so about 1.75 is the most before it clips; the night
+  // wind reads as much louder at the same volume, so it plays at half that.
+  useAmbientLoop(hasHomeItems ? HOME_ITEMS_SOUND : HOME_EMPTY_SOUND, hasHomeItems ? 1.7 : 0.85);
 
   // A family:"backpack" instance sitting unequipped in home (e.g. this
   // character unequipped it here, still holding whatever was packed in it

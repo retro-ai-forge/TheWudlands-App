@@ -712,7 +712,8 @@ export function SkyMap({ hero, version, full, large, children }: {
   /** Laid over the discs, placed by its own CSS (SkyDialog's Close). */
   children?: ReactNode;
 }) {
-  useAmbientLoop(SOUND);
+  // As loud as home's night wind: its file sounds 28 LU louder than the campfire's (-16 LUFS against -44).
+  useAmbientLoop(SOUND, 0.09);
   const box = useRef<HTMLDivElement>(null);
   const show = useRef<(what: Named) => void>(() => {});
   const [named, setNamed] = useState<Named>({});
