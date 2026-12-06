@@ -10,8 +10,9 @@ import styles from "./LegendCircles.module.css";
 // toward its level. Tapping a row tells its level and number. Except for fame/infamy a
 // pair is one scale, so it shows one side; fame and infamy have a row each.
 // Folded - always, when the page opens - only a scale from dark to bright with a word: all
-// bright points (the first name of every pair, renown too) against all dark ones, read as
-// how the world sees the hero (Unknown, Honored, Trusted, Grey, Shunned, Feared; leanWord).
+// bright points (the first name of every pair) against all dark ones, Renown and Obscurity
+// left out (decided 2026-12-06: how far a name carries, fed by Fame and Infamy alike), read as
+// how the world sees the hero (Unknown, Honored, Trusted, Grey, Shadowed, Feared; leanWord).
 
 const STEPS = [10, 30, 50, 70, 90];
 const RADIUS = 4.4;
@@ -93,12 +94,17 @@ function rays(x: number, y: number, outer: number, inner: number) {
   }).join("");
 }
 
+/** Renown and Obscurity are reach, not a side: Infamy echoes into Renown as much as Fame
+ *  does, so counting it as bright pulled the infamous toward Grey. */
+const REACH = "renown";
+
 /** Where the hero leans, -1 dark to 1 bright, how much there is to lean with, and the
  *  lead of the stronger side in points. */
 function leaning(legend: Record<string, number> | undefined) {
   let bright = 0;
   let dark = 0;
   for (const [a, b] of LEGEND_PAIRS) {
+    if (a === REACH) continue;
     bright += legend?.[a] ?? 0;
     dark += legend?.[b] ?? 0;
   }
@@ -110,15 +116,16 @@ function leaning(legend: Record<string, number> | undefined) {
 const CLEAR_LEAD = 10;
 
 /** How the world sees the hero, in the words of the Create page's "Honored or feared"
- *  (decided 2026-12-04): Honored, Trusted, Grey, Shunned, Feared - one kind deed makes a
- *  hero trusted, not yet honored. */
+ *  (decided 2026-12-04): Honored, Trusted, Grey, Shadowed, Feared - one kind deed makes a
+ *  hero trusted, not yet honored. Shadowed (was Shunned, 2026-12-06): the dark side's
+ *  first step, in the dark without being condemned for it. */
 function leanWord(lean: number, total: number, lead: number) {
   if (total < 1) return "Unknown";
   if (lean >= 0.6) return lead >= CLEAR_LEAD ? "Honored" : "Trusted";
   if (lean >= 0.2) return "Trusted";
   if (lean > -0.2) return "Grey";
-  if (lean > -0.6) return "Shunned";
-  return lead >= CLEAR_LEAD ? "Feared" : "Shunned";
+  if (lean > -0.6) return "Shadowed";
+  return lead >= CLEAR_LEAD ? "Feared" : "Shadowed";
 }
 
 export function LegendCircles({ legend }: { legend: Record<string, number> | undefined }) {
