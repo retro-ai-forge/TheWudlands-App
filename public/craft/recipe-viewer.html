@@ -145,6 +145,13 @@
   .recipePickerOption.processed { color: var(--text-dim); }
   .recipePickerOption.processed[aria-selected="true"] { color: var(--accent); }
   .recipePickerEmpty { color: var(--text-dim); font-style: italic; padding: 8px 10px; font-size: 13px; }
+  /* Touch screens: an iPhone zooms the whole page in when a text field under
+     16px is focused (and stays zoomed), and fingers need rows about 44px
+     tall - the picker's entries are about 33px at 13px. */
+  @media (pointer: coarse) {
+    input[type="text"] { font-size: 16px; }
+    .recipePickerOption { min-height: 44px; }
+  }
   /* All / Free / Ready / Blueprints - only on the crafting page
      (?filters=1); character creation always lists everything. */
   .listFilters { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px; font-size: 13px; }
@@ -1123,6 +1130,13 @@ function syncPicker() {
 }
 
 pickerButton.addEventListener("click", () => (pickerIsOpen() ? closePicker() : openPicker()));
+// A tap anywhere else in the viewer folds it shut - except in the search box,
+// whose typing keeps the matches open to pick from.
+document.addEventListener("pointerdown", (e) => {
+  if (!pickerIsOpen()) return;
+  if (pickerList.contains(e.target) || pickerButton.contains(e.target) || e.target === filterBox) return;
+  closePicker();
+});
 pickerButton.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowDown") return;
   e.preventDefault();

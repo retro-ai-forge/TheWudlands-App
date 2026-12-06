@@ -1,0 +1,116 @@
+/* FoldPicker: the wizard's own drop-down (FoldPicker.tsx), in the colours of
+   the native select it replaced on the Trappings page (brown frame,
+   parchment text, green once chosen). The list lies in the page's flow under
+   the button - not floating - so nothing is cut off at a screen's edge. */
+.picker {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  background: rgba(10, 8, 4, 0.9);
+  border: 1px solid #6f532f;
+  color: #d4c9a8;
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+}
+
+.button.chosen {
+  border-color: #4ade80;
+}
+
+.button:focus-visible,
+.button[aria-expanded="true"] {
+  outline: none;
+  border-color: #4ade80;
+}
+
+.buttonLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: #8f8160;
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: #8f8160;
+  transition: transform 0.15s ease;
+}
+
+.button[aria-expanded="true"] .arrow {
+  transform: rotate(180deg);
+  color: #4ade80;
+}
+
+.list {
+  position: relative;
+  margin-top: 0.3rem;
+  max-height: 18rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(10, 8, 4, 0.95);
+  border: 1px solid #6f532f;
+  border-radius: 6px;
+}
+
+.list[hidden] {
+  display: none;
+}
+
+/* "Your trade" / "Also useful": stays at the top while its entries scroll. */
+.group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #1c150b;
+  color: #8f8160;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #3a2c18;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-align: left;
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  color: #d4c9a8;
+  /* Fingers, not a mouse: rows at least 44px tall. */
+  min-height: 2.75rem;
+  padding: 0.5rem 0.6rem 0.5rem calc(0.6rem - 3px);
+  cursor: pointer;
+}
+
+.option:hover,
+.option:focus-visible {
+  outline: none;
+  background: rgba(111, 83, 47, 0.35);
+  color: #f0e2bb;
+}
+
+.option[aria-selected="true"] {
+  border-left-color: #4ade80;
+  color: #4ade80;
+}

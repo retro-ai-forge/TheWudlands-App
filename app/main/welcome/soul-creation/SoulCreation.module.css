@@ -175,28 +175,6 @@
   color: #c9a45c;
 }
 
-.trappingsBlueprintSelect {
-  font-family: inherit;
-  font-size: 0.9rem;
-  background: rgba(10, 8, 4, 0.9);
-  border: 1px solid #6f532f;
-  color: #d4c9a8;
-  border-radius: 6px;
-  padding: 0.45rem 0.6rem;
-  width: 100%;
-  cursor: pointer;
-}
-
-.trappingsBlueprintSelectChosen {
-  border-color: #4ade80;
-}
-
-.trappingsBlueprintSelect:focus {
-  outline: none;
-  border-color: #4ade80;
-}
-
-
 .trappingsAmount {
   min-width: 2rem;
   text-align: center;

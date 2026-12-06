@@ -28,6 +28,7 @@ import SoulBulb from "./SoulBulb";
 import { useHeaderVisibility } from "@/app/main/HeaderVisibilityProvider";
 import { useWallet } from "@/app/main/WalletProvider";
 import { PortraitEditor, type PortraitArea } from "../PortraitEditor";
+import { FoldPicker } from "./FoldPicker";
 import { ItemInfoCard, formatResourceLabel, type BlueprintTierInfo } from "../character-preview/VaultTab";
 import { getItemCatalog } from "../character-preview/catalogCache";
 
@@ -1439,33 +1440,27 @@ export function SoulCreation({
                           const value = blueprintSelections[slotKey] ?? "";
                           return (
                             <div key={slotKey} className={`${styles.trappingsRow} ${styles.trappingsBlueprintRow}`}>
-                              <select
-                                className={`${styles.trappingsBlueprintSelect}${value ? ` ${styles.trappingsBlueprintSelectChosen}` : ""}`}
-                                value={value}
-                                onChange={(e) =>
-                                  setBlueprintSelections((prev) => ({ ...prev, [slotKey]: e.target.value }))
-                                }
-                              >
-                                <option value="">— choose —</option>
-                                {(() => {
-                                  const choices = pool.items.filter((item) => item.id === value || !taken.has(item.id));
-                                  const option = (item: TrappingsItem) => (
-                                    <option key={item.id} value={item.id}>
-                                      {item.name.replace("Blueprint: ", "")} (T{item.tier})
-                                    </option>
-                                  );
-                                  // The professions' own trade first, then what they also use.
-                                  const byName = (a: TrappingsItem, b: TrappingsItem) => a.name.localeCompare(b.name);
-                                  const own = choices.filter((item) => item.own).sort(byName);
-                                  const offered = choices.filter((item) => !item.own).sort(byName);
-                                  return (
-                                    <>
-                                      {own.length > 0 && <optgroup label="Your trade">{own.map(option)}</optgroup>}
-                                      {offered.length > 0 && <optgroup label="Also useful">{offered.map(option)}</optgroup>}
-                                    </>
-                                  );
-                                })()}
-                              </select>
+                              {(() => {
+                                const choices = pool.items.filter((item) => item.id === value || !taken.has(item.id));
+                                const option = (item: TrappingsItem) => ({
+                                  value: item.id,
+                                  label: `${item.name.replace("Blueprint: ", "")} (T${item.tier})`,
+                                });
+                                // The professions' own trade first, then what they also use.
+                                const byName = (a: TrappingsItem, b: TrappingsItem) => a.name.localeCompare(b.name);
+                                return (
+                                  <FoldPicker
+                                    value={value}
+                                    placeholder="— choose a blueprint —"
+                                    label={BLUEPRINT_SOURCE_LABELS[pool.source] ?? "Blueprints"}
+                                    groups={[
+                                      { label: "Your trade", options: choices.filter((item) => item.own).sort(byName).map(option) },
+                                      { label: "Also useful", options: choices.filter((item) => !item.own).sort(byName).map(option) },
+                                    ]}
+                                    onChange={(next) => setBlueprintSelections((prev) => ({ ...prev, [slotKey]: next }))}
+                                  />
+                                );
+                              })()}
                               {(() => {
                                 const picked = pool.items.find((item) => item.id === value);
                                 if (!picked) return null;
