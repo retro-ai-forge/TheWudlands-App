@@ -301,7 +301,7 @@ export default function KeyPopup({
             <KeyText value={savedKey} />
             <KeyActions value={savedKey} daysAway={daysAway} />
             <button ref={mainButton} type="button" className={styles.enter} onClick={onClose}>
-              [ YES, IT&apos;S WRITTEN DOWN ]
+              {"[\u00a0I WROTE IT DOWN\u00a0]"}
             </button>
           </>
         )}

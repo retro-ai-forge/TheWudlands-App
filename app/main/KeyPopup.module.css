@@ -55,7 +55,10 @@
   background: var(--c-bg);
   border: 3px double var(--c-muted);
   border-radius: var(--r-box);
-  font-size: 1.05rem;
+  /* Each half of the key on one line (.key span): on a phone the type shrinks
+     with the screen ("WUDLANDS-7K2M-Q9XD-4HTR-" broke before its last group
+     at 360px). */
+  font-size: min(1.05rem, 4.1vw);
   font-weight: bold;
   letter-spacing: 0.08em;
   line-height: 1.6;
@@ -66,6 +69,7 @@
 
 .key span {
   display: block;
+  white-space: nowrap;
 }
 
 .actions,
@@ -148,6 +152,15 @@
   max-width: 100%;
   white-space: normal;
   padding: 0.9rem 1.25rem;
+}
+
+/* The answer to "Did you write down your key?": short enough for one line on
+   a 320px phone, a little less spaced than the landing page's button. */
+@media (max-width: 420px) {
+  .modal .enter {
+    letter-spacing: 0.1em;
+    padding: 0.8rem 1rem;
+  }
 }
 
 .modal .enter:disabled {
