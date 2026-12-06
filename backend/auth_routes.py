@@ -12,11 +12,13 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Literal, Optional
+import asyncio
 import hashlib
+import logging
 import os
 import secrets
 import time
-from pymongo.errors import DuplicateKeyError
+from pymongo.errors import DuplicateKeyError, PyMongoError
 from backend.auth import (
     validate_auth_message,
     create_session,
@@ -2900,8 +2902,29 @@ async def create_character(
 
     if await run_in_transaction(create) is None:
         raise HTTPException(status_code=404, detail="No player record found for this address")
-    player = await get_player(address)
-    return player.to_dict()
+    return await _player_after_commit(address)
+
+
+async def _player_after_commit(address: str) -> dict:
+    """The player for the answer to a write that has already committed.
+
+    A failed read here must not report the write as failed: on 2026-12-06 a
+    character was saved and the read after it hit an expired database login
+    (Firestore code 391, which PyMongo's one re-login didn't get past), so the
+    wizard said "Could not save" for a hero that existed and refused every
+    retry as "slot taken". Two more tries a moment apart; if the read still
+    fails, the answer is the bare player (the wizard reads only the status,
+    and the next load shows everything).
+    """
+    for wait in (0.3, 1.0, None):
+        try:
+            return (await get_player(address)).to_dict()
+        except PyMongoError:
+            if wait is None:
+                logging.getLogger(__name__).exception("Reading %s after a committed write failed", address)
+                return {"address": address, "characters": []}
+            await asyncio.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 @player_router.delete("/me/characters/{character_id}", response_model=PlayerDataResponse)

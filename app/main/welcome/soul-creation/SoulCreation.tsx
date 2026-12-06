@@ -955,6 +955,7 @@ export function SoulCreation({
 
     setSubmitError(null);
     setIsSubmitting(true);
+    let saved = false;
     try {
       const raceGroup = RACES.find((r) => r.id === race)?.category ?? "Common";
       const res = await fetch("/api/auth/me/characters", {
@@ -988,7 +989,14 @@ export function SoulCreation({
           selectedBlueprints: Object.values(blueprintSelections).filter(Boolean),
         }),
       });
-      if (!res.ok) {
+      if (res.ok) {
+        saved = true;
+      } else if (await savedAnyway()) {
+        // The character is in its slot although the answer said otherwise:
+        // the server failed after its commit (a 500), or this is a retry of a
+        // save whose answer never arrived (the slot is now taken, a 400).
+        saved = true;
+      } else {
         // A refusal the backend explains (e.g. a name it doesn't accept) is
         // shown as-is; anything else gets the generic message below.
         const detail = res.status === 400 ? (await res.json().catch(() => null))?.detail : null;
@@ -996,15 +1004,37 @@ export function SoulCreation({
           setSubmitError(detail);
           return;
         }
-        throw new Error("Failed to save character");
       }
-      // A key player is asked once whether the key is written down.
-      remindKeyAfterHero();
-      onExit();
     } catch {
-      setSubmitError("Could not save your character. Please try again.");
+      // No answer at all (a dropped connection) - the save may still have landed.
+      saved = await savedAnyway();
     } finally {
       setIsSubmitting(false);
+    }
+    if (!saved) {
+      setSubmitError("Could not save your character. Please try again.");
+      return;
+    }
+    // A key player is asked once whether the key is written down.
+    remindKeyAfterHero();
+    onExit();
+  }
+
+  // Whether this wizard's character is in its slot now, for a save whose
+  // answer was an error or never came: on 2026-12-06 a save committed and the
+  // server then failed re-reading the player (an expired database login), so
+  // the player stayed here with "Could not save" while the hero existed, and
+  // every retry was refused as "slot taken". The wizard only opens on an
+  // empty slot (create_character refuses a taken one), so a character in it
+  // now is this one.
+  async function savedAnyway(): Promise<boolean> {
+    try {
+      const res = await fetch("/api/auth/me/characters/previews", { credentials: "include" });
+      if (!res.ok) return false;
+      const data: { characters?: { slotNumber?: number }[] } = await res.json();
+      return (data.characters ?? []).some((c) => c.slotNumber === slotNumber);
+    } catch {
+      return false;
     }
   }
 
