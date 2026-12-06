@@ -89,17 +89,22 @@ if ! $check_only; then
 fi
 
 step "Check: both engines answer (with your own login, as the project's owner)"
-token="$(g auth print-identity-token)"
+# Time limits, so nothing waits silently: gcloud may wait for a new login,
+# and a call to an engine that doesn't start would wait for Cloud Run.
+if ! token="$(timeout 60 gcloud --project "$PROJECT" --quiet auth print-identity-token)"; then
+  echo "FAILED: no login token from gcloud within 60 s - run gcloud auth login, then rav run gcp_engine_check"
+  exit 1
+fi
 for svc in engine-test engine-live; do
-  url="$(g run services describe "$svc" --region "$REGION" --format='value(status.url)')"
-  printf '%-12s %s  ' "$svc" "$url"
-  if ! curl -fsS -H "Authorization: Bearer $token" "$url/health"; then
+  url="$(timeout 60 gcloud --project "$PROJECT" --quiet run services describe "$svc" --region "$REGION" --format='value(status.url)')"
+  printf '%-12s %s\n' "$svc" "$url"
+  if ! curl -fsS --max-time 60 -H "Authorization: Bearer $token" "$url/health"; then
     echo
     echo "FAILED: $svc doesn't answer /health - see its log (Cloud Run > $svc > Logs)"
     exit 1
   fi
   echo
-  printf '%-12s without a token: HTTP %s (must be 403)\n' "$svc" "$(curl -s -o /dev/null -w '%{http_code}' "$url/health")"
+  printf '%-12s without a token: HTTP %s (must be 403)\n' "$svc" "$(curl -s --max-time 60 -o /dev/null -w '%{http_code}' "$url/health")"
 done
 
 step "Check: settings of the deployed engines"
