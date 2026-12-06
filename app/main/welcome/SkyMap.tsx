@@ -8,13 +8,14 @@ import {
   type Figure, type LifeStar, type Point, type Sky, type StoryStar, type StoryState,
 } from "@/app/lib/sky";
 import h from "@/app/styles/headings.module.css";
+import { milkyWay, WHOLE, type GlowTone, type Patch, type TintTone } from "./milkyWay";
 import styles from "./SkyMap.module.css";
 
 // The sky of souls (ARCHITECTURE.md "The sky of souls"; the figures are in
 // backend/data/sky.json, app/lib/sky.ts): one map per player, shown below a hero's
 // stats and, for all heroes, in place of the soul slots. Each hero has a life star near
-// their birth sign - silver, gold while a story of theirs is a success, red when dead,
-// grey once deleted - and the birth signs of the living glow. Each lived story has a
+// their birth sign - grey while they live, red once dead, a grey ring once deleted
+// ("gone") - and the birth signs of the living glow. Each lived story has a
 // star in a figure, in the colour of its last run (until players can start adventures
 // only an admin's test buttons add some, SkyTest.tsx).
 //
@@ -65,16 +66,98 @@ const TICKS = Array.from({ length: 144 }, (_, i) => {
   return `M${point(DISC + 1)}L${point(i % 2 ? DISC + 3 : i % 4 ? DISC + 4.5 : DISC + 6)}`;
 }).join("");
 
-/** The night ground, the dashed ecliptic and the small stars - one picture, which on the
- *  big map turns; the rim with its numbers stays. */
-function Field({ disc }: { disc: number }) {
+/** The night ground, the Milky Way, the dashed ecliptic and the small stars - one picture,
+ *  which on the big map turns; the rim with its numbers stays. Drawn once. */
+const Field = memo(function Field({ disc }: { disc: number }) {
   return (
     <>
       <circle cx={R} cy={R} r={RIM} fill={`url(#sky-ground-${disc})`} />
+      <MilkyWay disc={disc} />
       <path d={path(ecliptic(disc))} className={styles.ecliptic} />
       {FIELD[disc].map((s, i) => (
         <circle key={i} cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(2)} className={styles.star} opacity={s.bright.toFixed(2)} />
       ))}
+    </>
+  );
+});
+
+// Each layer of the Milky Way blurred (in the drawing's units), and how far round it (in % of
+// its size) the blur may reach.
+const MILKY_BLUR = { mist: [14, 40], soft: [6, 30], tint: [9, 30], haze: [3, 20], dust: [2, 20] } as const;
+const MILKY_TONE: Record<GlowTone | TintTone, string> = {
+  edge: styles.milkyEdge,
+  haze: styles.milkyHaze,
+  glow: styles.milkyGlow,
+  core: styles.milkyCore,
+  tan: styles.milkyTan,
+  rust: styles.milkyRust,
+  umber: styles.milkyUmber,
+  cream: styles.milkyCream,
+  blue: styles.milkyBlue,
+  rose: styles.milkyRose,
+};
+
+/** A soft round patch of the Milky Way. */
+function MilkyPatch({ patch: { at: p, r }, alpha, className }: { patch: Patch; alpha: string; className?: string }) {
+  const [x, y] = px(p);
+  return <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r={(r * DISC).toFixed(1)} fillOpacity={alpha} className={className} />;
+}
+
+/** The Milky Way (milkyWay.ts): a broad faint glow, colour, star clouds, the dark dust and
+ *  its own small stars, each layer soft, clipped to the disc. The small map and the big one
+ *  each have their own filters. */
+function MilkyWay({ disc }: { disc: number }) {
+  const id = useId().replace(/[^A-Za-z0-9_-]/g, "");
+  const { glow, tints, clouds, lanes, holes, stars } = milkyWay(disc);
+  const url = (name: string) => `url(#${id}-${name})`;
+  const ends = ({ from, to }: { from: Point; to: Point }) => {
+    const [[x1, y1], [x2, y2]] = [px(from), px(to)];
+    return { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1) };
+  };
+  // Its stars, one path per brightness: a thousand circles would be a thousand elements.
+  const dots = new Map<string, string>();
+  for (const s of stars) {
+    const [x, y] = px(s.at);
+    const [r, d] = [s.r.toFixed(2), (2 * s.r).toFixed(2)];
+    const o = s.a.toFixed(2);
+    dots.set(o, `${dots.get(o) ?? ""}M${(x - s.r).toFixed(2)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${d} 0a${r} ${r} 0 1 0 -${d} 0`);
+  }
+  return (
+    <>
+      <defs>
+        <clipPath id={`${id}-clip`}>
+          <circle cx={R} cy={R} r={RIM} />
+        </clipPath>
+        {Object.entries(MILKY_BLUR).map(([name, [blur, reach]]) => (
+          <filter key={name} id={`${id}-${name}`} x={`-${reach}%`} y={`-${reach}%`} width={`${100 + 2 * reach}%`} height={`${100 + 2 * reach}%`}>
+            <feGaussianBlur stdDeviation={blur} />
+          </filter>
+        ))}
+      </defs>
+      <g clipPath={url("clip")} opacity={WHOLE[disc]} className={styles.milky}>
+        <g filter={url("mist")}>
+          <path d={`${path(glow[0].points)}Z`} fillOpacity={glow[0].alpha.toFixed(3)} className={MILKY_TONE[glow[0].tone]} />
+        </g>
+        <g filter={url("soft")}>
+          {glow.slice(1).map((l) => (
+            <path key={l.tone} d={`${path(l.points)}Z`} fillOpacity={l.alpha.toFixed(3)} className={MILKY_TONE[l.tone]} />
+          ))}
+        </g>
+        <g filter={url("tint")}>
+          {tints.map((t, i) => <MilkyPatch key={i} patch={t} alpha={t.a.toFixed(3)} className={MILKY_TONE[t.tone]} />)}
+        </g>
+        <g filter={url("haze")}>
+          {clouds.map((c, i) => <MilkyPatch key={i} patch={c} alpha={c.a.toFixed(3)} className={c.warm ? styles.milkyWarm : styles.milkyCool} />)}
+        </g>
+        <g filter={url("tint")} className={styles.milkyFringe}>
+          {lanes.map((l, i) => <line key={i} {...ends(l)} strokeOpacity={(l.a * 0.28).toFixed(2)} strokeWidth={(l.w * DISC * 2.6).toFixed(2)} />)}
+        </g>
+        <g filter={url("dust")} className={styles.milkyDust}>
+          {lanes.map((l, i) => <line key={i} {...ends(l)} strokeOpacity={l.a.toFixed(2)} strokeWidth={(l.w * DISC).toFixed(2)} />)}
+          {holes.map((hole, i) => <MilkyPatch key={`hole ${i}`} patch={hole} alpha={hole.a.toFixed(2)} />)}
+        </g>
+        {[...dots].map(([o, d]) => <path key={o} d={d} opacity={o} className={styles.star} />)}
+      </g>
     </>
   );
 }
@@ -137,13 +220,16 @@ function rays(x: number, y: number, size: number, count: number, inner: number, 
 
 const FATAL = [2.1, 1, 1.75, 1.1, 3.4, 1.1, 1.75, 1];
 
-/** A hero's star, or a story's: the same colours mean the same. "ring": a deleted hero. */
-type Look = "silver" | "gold" | "dead" | "gone" | "ring";
+/** A story's star (gold, silver, red, grey) or a hero's own: "living" grey, "dead" red, "ring"
+ *  once deleted (gone). Gold and silver are only for stories. */
+type Look = "silver" | "gold" | "dead" | "gone" | "ring" | "living";
+/** The looks with a glow of their own (a gradient sky-<look>): the others stay plain. */
+const GLOWS = (kind: Look) => kind === "silver" || kind === "gold" || kind === "dead";
 const LOOK: Record<StoryState, Look> = { success: "gold", alive: "silver", died: "dead", gone: "gone", others: "silver" };
 
 /** A line's colour at one end: its star's look, or a sign's plain star. */
 const FADE: Record<Look | "sign", string> = {
-  silver: styles.fadeSilver, gold: styles.fadeGold, dead: styles.fadeDead, gone: styles.fadeGrey, ring: styles.fadeGrey, sign: styles.fadeSign,
+  silver: styles.fadeSilver, gold: styles.fadeGold, dead: styles.fadeDead, gone: styles.fadeGrey, ring: styles.fadeGrey, living: styles.fadeGrey, sign: styles.fadeSign,
 };
 
 /** A line between two stars that starts in the colour of one and ends in the other's. */
@@ -174,10 +260,11 @@ function Star({ kind, at: p, faint, awake, small }: { kind: Look; at: Point; fai
       </g>
     );
   }
-  const size = (faint ? 4 : 6) * (small ? 0.75 : 1);
+  // The red one (a death) has long rays: a quarter smaller, so it doesn't outweigh the others.
+  const size = (faint ? 4 : 6) * (small ? 0.75 : 1) * (kind === "dead" ? 0.75 : 1);
   return (
     <g className={`${styles[kind]} ${look}`}>
-      {kind !== "gone" && <circle cx={x} cy={y} r={size * 3.6} fill={`url(#sky-${kind})`} className={styles.halo} />}
+      {GLOWS(kind) && <circle cx={x} cy={y} r={size * 3.6} fill={`url(#sky-${kind})`} className={styles.halo} />}
       {kind === "dead" ? (
         <>
           <path d={rays(x, y, size * 0.95, 8, 0.66, FATAL)} />
@@ -279,7 +366,7 @@ function Sparkles({ disc, glowing, figures }: { disc: number; glowing: Spot[]; f
     const tick = () => {
       if (inView && !document.hidden) {
         n++;
-        const glow = tappable.current.filter((s) => s.disc === disc && s.kind !== "gone" && s.kind !== "ring");
+        const glow = tappable.current.filter((s) => s.disc === disc && GLOWS(s.kind));
         if (n % 4 === 0 && glow.length) {
           const s = glow[Math.floor(Math.random() * glow.length)];
           setNow({ n, at: s.at, glow: s.kind });
@@ -386,7 +473,6 @@ function heroSpots(sky: Sky, figures: Figure[], hero?: { id: string; alive: bool
   return [...places].map(([key, { disc, at: spot, heroes, birthsign }]) => {
     heroes.sort((a, b) => Number(b.id === hero?.id) - Number(a.id === hero?.id) || FIRST.indexOf(a.state) - FIRST.indexOf(b.state));
     const [first] = heroes;
-    const won = sky.stories.some((s) => s.heroes[first.id] === "success");
     const names = heroes.length > 1
       ? [...heroes.slice(0, 4).map((s) => s.name), ...(heroes.length > 4 ? [`and ${heroes.length - 4} more`] : [])]
       : nameLines(first.name);
@@ -399,7 +485,7 @@ function heroSpots(sky: Sky, figures: Figure[], hero?: { id: string; alive: bool
       disc,
       at: spot,
       sign: signFigure(figures, birthsign),
-      kind: gone ? "ring" : first.state === "dead" ? "dead" : won ? "gold" : "silver",
+      kind: gone ? "ring" : first.state === "dead" ? "dead" : "living",
       faint: other,
       title: gone || other ? undefined : first.name,
       lines: gone ? [...names, "gone"] : heroes.length > 1 || other ? names : [],
@@ -444,7 +530,8 @@ const KEY: [Look, boolean, ReactNode][] = [
   ["dead", false, <><b className={styles.deadWord}>Red</b>: a hero died there. The death counts, even if they were brought back.</>],
   ["gone", false, <><b className={styles.goneWord}>Grey</b>: nobody from the last run is left.</>],
   ["silver", true, <>Faint: only your other heroes have lived it.</>],
-  ["ring", false, <>Every hero has a star of their own near their birth sign, in the same colours - and a small grey ring once they are deleted.</>],
+  ["living", false, <>Every hero has a star of their own near their birth sign: <b className={styles.goneWord}>grey</b> while they live, <b className={styles.deadWord}>red</b> once they died.</>],
+  ["ring", false, <><b className={styles.goneWord}>Gone</b>: a small grey ring once the hero is deleted.</>],
 ];
 
 /** A small figure of three gold stars: a constellation filled. */
@@ -964,8 +1051,8 @@ export function SkyMap({ hero, version, full, large }: {
         {!hero && sky && sky.heroes.length === 0 && "The sky waits for your first hero."}
         {!hero && sky && sky.heroes.length > 0 && (
           <>
-            Every hero has a star near the sign they were born under: <span className={styles.aliveWord}>silver</span> while
-            they live, <span className={styles.goldWord}>gold</span> once a story went well, <span className={styles.deadWord}>red</span> when they die, <span className={styles.goneWord}>grey</span> when
+            Every hero has a star near the sign they were born under: <span className={styles.goneWord}>grey</span> while
+            they live, <span className={styles.deadWord}>red</span> when they die, a <span className={styles.goneWord}>grey ring</span> once
             they are gone. A full region opens: new stars come, the oldest turn grey.
           </>
         )}

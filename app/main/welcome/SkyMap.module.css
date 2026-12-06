@@ -1,14 +1,16 @@
 /* The sky of souls (SkyMap.tsx): night blue and gold, also in the game's palette.
-   The stars' colours have a meaning, so they are written here. */
+   The stars' colours have a meaning, so they are written here. The small map beside a
+   hero's portrait (.thumb) lies outside .sky and needs them too. */
 
-.sky {
+.sky,
+.thumb {
   --silver: #cfd8ea;
   --gold: #ffd36b;
   --fatal: #e3101c;
   --grey: #9a9aa2;
   /* Openings: a middle set the sky starts with (never filled), and a grey set (frozen). */
   --set-silver: #7d838f;
-  --set-grey: #3f4148;
+  --set-grey: #555a66;
 }
 
 /* Below a hero's stats. */
@@ -113,12 +115,12 @@
 
 .set_grey .line {
   stroke: var(--set-grey);
-  stroke-opacity: 0.4;
+  stroke-opacity: 0.5;
 }
 
 .set_grey .star {
   fill: var(--set-grey);
-  opacity: 0.55;
+  opacity: 0.7;
 }
 
 /* A region has opened: shown before its stars drift (SkyMap.tsx). */
@@ -223,6 +225,54 @@
 
 .hemisphere {
   font-size: 62px;
+}
+
+/* The Milky Way (milkyWay.ts) in the colours of a photo of it: blue-grey at its edges, cream
+   toward its middle, tan, rust and umber dust with a little blue and rose, dark brown rifts
+   with a rusty fringe. How strongly each part shows is set there. */
+.milky {
+  --milky-edge: #b9c6e0;
+  --milky-haze: #c9d4e8;
+  --milky-glow: #efe3cc;
+  --milky-core: #f3dcae;
+  --milky-warm: #f1dcae;
+  --milky-cool: #dfe6f5;
+  --milky-tan: #b08a5a;
+  --milky-rust: #8a4f2c;
+  --milky-umber: #6b4528;
+  --milky-cream: #e8d2a3;
+  --milky-blue: #8fa6cf;
+  --milky-rose: #b06a7a;
+  --milky-fringe: #7a4220;
+  --milky-dust: #140b06;
+}
+
+.milkyEdge { fill: var(--milky-edge); }
+.milkyHaze { fill: var(--milky-haze); }
+.milkyGlow { fill: var(--milky-glow); }
+.milkyCore { fill: var(--milky-core); }
+.milkyWarm { fill: var(--milky-warm); }
+.milkyCool { fill: var(--milky-cool); }
+.milkyTan { fill: var(--milky-tan); }
+.milkyRust { fill: var(--milky-rust); }
+.milkyUmber { fill: var(--milky-umber); }
+.milkyCream { fill: var(--milky-cream); }
+.milkyBlue { fill: var(--milky-blue); }
+.milkyRose { fill: var(--milky-rose); }
+
+.milkyFringe line {
+  stroke: var(--milky-fringe);
+  stroke-linecap: round;
+}
+
+/* The dust's lanes, and its dark specks (circles: filled, no outline). */
+.milkyDust {
+  fill: var(--milky-dust);
+}
+
+.milkyDust line {
+  stroke: var(--milky-dust);
+  stroke-linecap: round;
 }
 
 .ecliptic {
@@ -441,7 +491,9 @@
   fill: #1c0004;
 }
 
+/* A story nobody from its last run is left of, a living hero's own star, a deleted hero's. */
 .gone,
+.living,
 .ring {
   fill: var(--grey);
 }

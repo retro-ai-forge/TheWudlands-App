@@ -225,15 +225,24 @@ export function nameArc(region: number): Point[] {
   return Array.from({ length: 25 }, (_, i) => onDisc(middle + (below ? 1 : -1) * half * (1 - i / 12), lat - (below && from !== null ? 3 : 0)));
 }
 
+/** The sun's way: tilted against the rim (the equator) - steeper than the real one's 23
+ *  degrees - and where on the first disc it starts. */
+const ECLIPTIC = { tilt: 34, from: 200 };
+
+/** A point of the sun's way: `way` 0..180 crosses a disc from rim to rim; outside that it
+ *  lies past the rim, where it runs on in the other disc (the Milky Way, milkyWay.ts, goes
+ *  that far). */
+export function eclipticAt(disc: number, way: number): Point {
+  const lat = Math.atan(Math.tan(ECLIPTIC.tilt * RAD) * Math.sin(way * RAD)) / RAD;
+  const lon = (ECLIPTIC.from + way + (disc ? 180 : 0)) * RAD;
+  const r = (90 - lat) / 90;
+  return [Math.sin(lon) * r, -Math.cos(lon) * r];
+}
+
 /** A sweeping dashed line as on old charts: the sun's way, half of it on each disc, from
- *  rim to rim (the rim is the equator). Steeper than the real one's 23 degrees. */
+ *  rim to rim. */
 export function ecliptic(disc: number): Point[] {
-  const [tilt, from] = [34, 200];
-  return Array.from({ length: 41 }, (_, i) => {
-    const way = i * 4.5;
-    const lat = Math.atan(Math.tan(tilt * RAD) * Math.sin(way * RAD)) / RAD;
-    return onDisc(from + way + (disc ? 180 : 0), disc ? -lat : lat);
-  });
+  return Array.from({ length: 41 }, (_, i) => eclipticAt(disc, i * 4.5));
 }
 
 /** The region a point on a disc lies in, or -1 outside it. */

@@ -398,9 +398,9 @@ def build_disc(disc):
             del S['ages'][a][k0:]
         S['lines'] = [(u, v) for u, v in S['lines'] if u < k0 and v < k0]
 
-    def try_fill(rg, j, steps, qg, d):
-        """A figure of 3-4 stars for set j whose copy at size `steps` lies in the gap at qg:
-        tried out first (placed, checked, taken back), kept only when it reaches 3 stars."""
+    def try_fill(rg, j, steps, qg, d, grow=(2, 3)):
+        """A figure of 3-4 stars (1 + one of `grow`) for set j whose copy at size `steps` lies in
+        the gap at qg: tried out first (placed, checked, taken back), kept when it reaches 3 stars."""
         S = made[rg][j]
         q0 = unshrink(rg, qg, steps)
         near = lambda q: math.hypot(*(lambda a: (a[0] - qg[0], a[1] - qg[1]))(q if steps == 0 else g.aged(rg, j, steps, q)))
@@ -415,7 +415,7 @@ def build_disc(disc):
             k0 = len(S['stars'])
             place(rg, j, seed_q, -99)
             plan = []  # (local parent, new star)
-            for _ in range(rnd.choice((2, 3))):
+            for _ in range(rnd.choice(grow)):
                 options = []
                 for _ in range(400):
                     xl = len(plan) if rnd.random() < 0.7 else rnd.randrange(len(plan) + 1)
@@ -440,31 +440,37 @@ def build_disc(disc):
                 return True
         return False
 
-    gap_figures, gap_tries = 0, 0
-    HARD, HARD_NB = [0.064, 0.064, 0.025], [0.085, 0.07, 0.03]  # gap figures: a little closer, still within the rules
-    for L in range(CYCLE):
-        tried = []
-        for _ in range(8):
-            d, qg = biggest_gap(L, tried)
-            if qg is None or d < 0.13:
-                break
-            tried.append(qg)
-            # the region it lies in, and a neighbour whose figures may reach over their lines to it
-            owners = [r_ for r_ in [region_of(qg)] + regions if r_ is not None and (r_ == region_of(qg) or g.fits_region(r_, qg))]
-            owners = list(dict.fromkeys(owners))
-            if not owners:
-                continue
-            gap_tries += 1
-            done_here = False
-            for rg in owners:
-                # the set large in this picture, or the one middle-sized, or the grey one
-                for j, steps in ((L, 0), ((L + 1) % CYCLE, 1), ((L + 2) % CYCLE, 2)):
-                    if try_fill(rg, j, steps, qg, d):
-                        gap_figures += 1
-                        done_here = True
-                        break
-                if done_here:
+    def fill_gaps(today=True, grow=(2, 3)):
+        """In each of the five pictures the biggest gaps, each filled if a small figure fits;
+        `today`: also with a figure in today's sky (set 0); `grow`: stars it may take on."""
+        gap_figures, gap_tries = 0, 0
+        for L in range(CYCLE):
+            tried = []
+            for _ in range(8):
+                d, qg = biggest_gap(L, tried)
+                if qg is None or d < 0.13:
                     break
+                tried.append(qg)
+                # the region it lies in, and a neighbour whose figures may reach over their lines to it
+                owners = [r_ for r_ in [region_of(qg)] + regions if r_ is not None and (r_ == region_of(qg) or g.fits_region(r_, qg))]
+                owners = list(dict.fromkeys(owners))
+                if not owners:
+                    continue
+                gap_tries += 1
+                done_here = False
+                for rg in owners:
+                    # the set large in this picture, or the one middle-sized, or the grey one
+                    for j, steps in ((L, 0), ((L + 1) % CYCLE, 1), ((L + 2) % CYCLE, 2)):
+                        if (today or j) and try_fill(rg, j, steps, qg, d, grow):
+                            gap_figures += 1
+                            done_here = True
+                            break
+                    if done_here:
+                        break
+        return gap_figures, gap_tries
+
+    HARD, HARD_NB = [0.064, 0.064, 0.025], [0.085, 0.07, 0.03]  # gap figures: a little closer, still within the rules
+    gap_figures, gap_tries = fill_gaps()
     say(f'disc {disc}: {gap_figures} small figures put into {gap_tries} of the last gaps')
 
     # figures with fewer than 3 stars (a seed that could not grow) are dropped
@@ -508,6 +514,151 @@ def build_disc(disc):
             if 'labels' in S:
                 S['labels'] += [None] * (max(figs) + 1 - len(S['labels']))
             S['dropped'] = dropped
+
+    # The seeds dropped just now were counted as filled sky by the gap pass above, so where one
+    # lay the sky can be empty (2026-12-06: the middle of Roads & Ruins at its fourth sky). Look
+    # again without them. This only adds figures at the end of their sets: every star made
+    # before keeps its place and number (stories are stored by them), and none to today's sky
+    # (set 0): stories stored before openings fill it, and a region they filled opens.
+    for grid in (*stars, *segs, every_star, every_seg):
+        grid.cells.clear()
+    for rg in regions:
+        for j, S in made[rg].items():
+            for k in range(len(S['stars'])):
+                for a in range(3):
+                    stars[level_of(j, a)].add_point(S['ages'][a][k], (rg, j, a, k))
+                    every_star.add_point(S['ages'][a][k], (rg, j, a, k))
+            for u, v in S['lines']:
+                for a in range(3):
+                    segs[level_of(j, a)].add_seg(S['ages'][a][u], S['ages'][a][v], (rg, j))
+                    every_seg.add_seg(S['ages'][a][u], S['ages'][a][v], (rg, j))
+    known = {(rg, j): (max(S['fig']) + 1 if S['fig'] else 0, len(S['stars'])) for rg in regions for j, S in made[rg].items()}
+    # (as large as the room allows, up to 6 stars: these were too small at 3-4)
+    after_figures, after_tries = fill_gaps(today=False, grow=(4, 5))
+    say(f'disc {disc}: {after_figures} more small figures put into {after_tries} gaps the dropped seeds left')
+
+    # Those small figures (3-4 stars) are joined to a figure of their set nearby where one more
+    # line keeps every rule at all three sizes - the shortest first, up to FIG_MAX stars. Only
+    # they are joined into another (their numbers aren't stored anywhere yet); a figure from
+    # before may take one on, its own stars keeping their numbers.
+    def join_ok(rg, j, x, y):
+        S = made[rg][j]
+        for a in range(3):
+            A, B = S['ages'][a][x], S['ages'][a][y]
+            L = level_of(j, a)
+            box = (min(A[0], B[0]) - 0.08, min(A[1], B[1]) - 0.08, max(A[0], B[0]) + 0.08, max(A[1], B[1]) + 0.08)
+            for (c, d), item in segs[L].near(*box):
+                if item[0] == rg and g.crosses(A, B, c, d):
+                    return False
+            for (c, d), item in every_seg.near(*box):
+                if item[0] != rg and g.crosses(A, B, c, d):
+                    return False
+            for p, (org, oj, oa, ok) in stars[L].near(*box):
+                if org == rg and not (oj == j and ok in (x, y)) and g.seg_dist(p, A, B) < LINE_GAP[a]:
+                    return False
+            for p, (org, oj, oa, ok) in every_star.near(*box):
+                if org != rg and g.seg_dist(p, A, B) < NB_LINE[max(a, oa)]:
+                    return False
+        return True
+
+    joined = 0
+    for rg in regions:
+        for j, S in made[rg].items():
+            first_new, first_star = known[(rg, j)]
+            if len(S['stars']) == first_star:
+                continue
+            while True:
+                degree = defaultdict(int)
+                for u, v in S['lines']:
+                    degree[u] += 1
+                    degree[v] += 1
+                size = defaultdict(int)
+                for f in S['fig']:
+                    size[f] += 1
+                best, pairs = None, []
+                for v in range(first_star, len(S['stars'])):
+                    b = S['fig'][v]
+                    if b < first_new or degree[v] >= 3:
+                        continue
+                    for u in range(len(S['stars'])):
+                        a = S['fig'][u]
+                        if a == b or degree[u] >= 3 or size[a] + size[b] > FIG_MAX:
+                            continue
+                        d = math.hypot(S['stars'][u][0] - S['stars'][v][0], S['stars'][u][1] - S['stars'][v][1])
+                        if d <= EMAX and (best is None or d < best[0]) and join_ok(rg, j, u, v):
+                            best = (d, u, v, None)
+                        if 0.15 < d <= 2 * EMAX and size[a] + size[b] < FIG_MAX:
+                            pairs.append((d, u, v))
+                if best is None:
+                    # no straight line: a star between them, joined to both (two shorter lines
+                    # can pass what one can't)
+                    for d, u, v in sorted(pairs)[:12]:
+                        U, V = S['stars'][u], S['stars'][v]
+                        ux, uy = (V[0] - U[0]) / d, (V[1] - U[1]) / d
+                        tried = []
+                        for _ in range(160):
+                            t, n = rnd.uniform(0.3, 0.7), rnd.uniform(-0.14, 0.14)
+                            q = (U[0] + ux * d * t - uy * n, U[1] + uy * d * t + ux * n)
+                            du, dv = math.hypot(q[0] - U[0], q[1] - U[1]), math.hypot(q[0] - V[0], q[1] - V[1])
+                            if 0.1 <= du <= EMAX and 0.1 <= dv <= EMAX and in_spawn(rg, q) and hard_ok(rg, j, q) and line_ok(rg, j, u, q):
+                                tried.append((score(rg, j, q) - 2 * (du + dv), q, du + dv))
+                        for _, q, length in sorted(tried, key=lambda c: -c[0])[:6]:
+                            k0 = len(S['stars'])
+                            place(rg, j, q, -99, u)
+                            fits = join_ok(rg, j, k0, v)
+                            unplace(rg, j, k0)
+                            if fits:
+                                best = (length, u, v, q)
+                                break
+                        if best:
+                            break
+                if best is None:
+                    break
+                _, u, v, q = best
+                a, b = S['fig'][u], S['fig'][v]
+                keep, gone = (a, b) if a < b else (b, a)
+                if q is not None:  # the star between them, joined to u; then on to v below
+                    u = place(rg, j, q, keep, u)
+                S['fig'] = [keep if f == gone else f for f in S['fig']]
+                S['lines'].append((u, v))
+                for age in range(3):
+                    segs[level_of(j, age)].add_seg(S['ages'][age][u], S['ages'][age][v], (rg, j))
+                    every_seg.add_seg(S['ages'][age][u], S['ages'][age][v], (rg, j))
+                joined += 1
+            # the new figures' numbers again without holes, and their stars listed so that each
+            # touches an earlier one of its figure (the order stories take them in)
+            ids = sorted(set(S['fig'][first_star:]) - set(range(first_new)))
+            renumber = {f: first_new + i for i, f in enumerate(ids)}
+            S['fig'] = [renumber.get(f, f) for f in S['fig']]
+            nbr = defaultdict(list)
+            for u, v in S['lines']:
+                nbr[u].append(v)
+                nbr[v].append(u)
+            order = []
+            for f in sorted(set(S['fig'][first_star:])):
+                tail = [k for k in range(first_star, len(S['stars'])) if S['fig'][k] == f]
+                old = [k for k in range(first_star) if S['fig'][k] == f]
+                start = [k for k in tail if any(n in old for n in nbr[k])] if old else tail[:1]
+                seen, queue = set(start), list(start)
+                while queue:
+                    k = queue.pop(0)
+                    order.append(k)
+                    for n in sorted(nbr[k]):
+                        if n >= first_star and n not in seen and S['fig'][n] == f:
+                            seen.add(n)
+                            queue.append(n)
+            assert sorted(order) == list(range(first_star, len(S['stars']))), (rg, j)
+            index = list(range(first_star)) + order
+            where = {k: i for i, k in enumerate(index)}
+            S['stars'] = [S['stars'][k] for k in index]
+            S['fig'] = [S['fig'][k] for k in index]
+            S['ages'] = [[S['ages'][age][k] for k in index] for age in range(3)]
+            S['lines'] = [(where[u], where[v]) for u, v in S['lines']]
+    say(f'disc {disc}: {joined} of them joined to a figure nearby')
+    for rg in regions:
+        for j, S in made[rg].items():
+            if 'labels' in S and S['fig']:
+                S['labels'] += [None] * (max(S['fig']) + 1 - len(S['labels']))
     for rg in regions:
         say(f"{rg}: figures per set {[max(made[rg][j]['fig']) + 1 if made[rg][j]['fig'] else 0 for j in range(CYCLE)]}, "
             f"stars {[len(made[rg][j]['stars']) for j in range(CYCLE)]}, dropped {[made[rg][j]['dropped'] for j in range(CYCLE)]}")
