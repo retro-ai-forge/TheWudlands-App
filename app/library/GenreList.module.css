@@ -13,8 +13,8 @@
 .intro {
   margin: 0 0 0.6rem;
   padding: 0.9rem 1rem;
-  font-size: 0.85rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
+  line-height: 1.7;
   text-wrap: pretty;
   color: var(--c-text);
   background: var(--bg-ash);

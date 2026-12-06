@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import data from "./coming-soon.json";
+import h from "@/app/styles/headings.module.css";
 import styles from "./ComingSoon.module.css";
 import cards from "./CoverMosaic.module.css";
 import { CardBack, CoverMosaic, label, type Cover } from "./CoverMosaic";
@@ -105,7 +106,7 @@ export default function ComingSoon() {
   const [covers] = useState(() => pick(COVERS, SHOWN));
   return (
     <section className={styles.comingSoon} aria-labelledby="coming-soon-title">
-      <h3 id="coming-soon-title" className={styles.title}>Coming soon</h3>
+      <h3 id="coming-soon-title" className={h.sub}>Coming soon</h3>
       <p className={styles.note}>
         Three of the {COVERS.length} stories on their way to the shelf, drawn anew on every visit. Tap a cover to turn it.
       </p>

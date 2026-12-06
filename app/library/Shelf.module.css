@@ -4,10 +4,11 @@
   margin-bottom: 3rem;
 }
 
+/* The page's notes are all 0.95rem, line height 1.7: the Guide's text in its cards. */
 .empty {
   margin: 0 0 2.5rem;
-  font-size: 0.9rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
+  line-height: 1.7;
   color: var(--c-text-2);
 }
 
@@ -97,6 +98,7 @@
 
 .note {
   margin: 0 0 1rem;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
   color: var(--c-text-2);
 }

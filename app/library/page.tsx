@@ -637,13 +637,12 @@ export default function ReviewStatus() {
     <div className={styles.page}>
       <section style={{ maxWidth: "800px", margin: "0 auto" }}>
         <OpenCoverProvider>
-        <h1 className={h.pageTitle}>
-          Library
-        </h1>
-        <h2 className={h.section}>On the shelf</h2>
+        {/* The header bar already names the page (as on the Guide): the headline is for screen readers. */}
+        <h1 className={h.visuallyHidden}>Library</h1>
+        <h2 className={h.section} style={{ marginTop: 0 }}>On the shelf</h2>
         <Shelf />
         <h2 className={h.section}>At the press</h2>
-        <p style={{ fontFamily: mono, color: "var(--c-text-2)", fontSize: "0.85rem", lineHeight: 1.6, marginBottom: "1.5rem" }}>
+        <p style={{ fontFamily: mono, color: "var(--c-text-2)", fontSize: "0.95rem", lineHeight: 1.7, marginBottom: "1.5rem" }}>
           Herein lie all tales submitted for judgement. Each is granted seven days&rsquo; grace — revise as you will, and the hourglass turns anew. When the last grain falls, the tale passes to the reviewers.
           {entries !== null && entries.length > 0 && " Tap a cover to turn it."}
         </p>
