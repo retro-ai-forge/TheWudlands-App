@@ -5,6 +5,7 @@
 .sky,
 .thumb {
   --silver: #cfd8ea;
+  --silver-rgb: 207, 216, 234;
   --gold: #ffd36b;
   --fatal: #e3101c;
   --grey: #9a9aa2;

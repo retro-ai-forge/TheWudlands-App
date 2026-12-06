@@ -8,6 +8,7 @@ import {
   type Figure, type LifeStar, type Point, type Sky, type StoryStar, type StoryState,
 } from "@/app/lib/sky";
 import h from "@/app/styles/headings.module.css";
+import { useAmbientLoop } from "../useAmbientLoop";
 import { milkyWay, WHOLE, type GlowTone, type Patch, type TintTone } from "./milkyWay";
 import styles from "./SkyMap.module.css";
 
@@ -29,7 +30,8 @@ import styles from "./SkyMap.module.css";
 // name (a hero's with their sign), a named figure, and one region's name. A tap names
 // what is there at once: a story's star, a figure with its region, or the region; a
 // hero's star only when no figure is there - near one of its lines or within its outline
-// (hero stars are an add-on beneath the figures).
+// (hero stars are an add-on beneath the figures). While the map is open (the soul slots'
+// Stars, a hero's full-screen map; not the small one beside a portrait) its sound loops.
 //
 // Two layers, so the disc isn't painted again when something fades above it.
 
@@ -41,6 +43,8 @@ const DISC = 179;
 const EDGE = 176;
 const at = ([x, y]: Point) => `${(R + x * DISC).toFixed(1)} ${(R + y * DISC).toFixed(1)}`;
 const path = (points: Point[]) => `M${points.map(at).join("L")}`;
+
+const SOUND = "/sounds/star_rough.mp3";
 
 const WAKE_FIRST_MS = 1500;
 const WAKE_EVERY_MS = 8000;
@@ -591,8 +595,6 @@ function SkyKey() {
   );
 }
 
-export const DISC_SHARE = RIM / R;
-
 /** The sky before any opening: what the small map shows. */
 const START = skyFigures();
 
@@ -698,7 +700,7 @@ function OpeningDrawing({ disc, opening, now }: { disc: number; opening: Opening
   );
 }
 
-export function SkyMap({ hero, version, full, large }: {
+export function SkyMap({ hero, version, full, large, children }: {
   /** A hero's own page: this hero's star is bright, the others are faint. Without it, the sky of all heroes. */
   hero?: { id: string; birthsign: string; alive: boolean };
   /** A new value reads the sky again (the test buttons). */
@@ -707,7 +709,10 @@ export function SkyMap({ hero, version, full, large }: {
   full?: boolean;
   /** The soul slots screen: on a desktop the discs as large as over the whole screen. */
   large?: boolean;
+  /** Laid over the discs, placed by its own CSS (SkyDialog's Close). */
+  children?: ReactNode;
 }) {
+  useAmbientLoop(SOUND);
   const box = useRef<HTMLDivElement>(null);
   const show = useRef<(what: Named) => void>(() => {});
   const [named, setNamed] = useState<Named>({});
@@ -1051,6 +1056,7 @@ export function SkyMap({ hero, version, full, large }: {
         <div className={`${styles.banner} ${opening?.phase === "banner" ? styles.bannerOn : ""}`} aria-live="polite">
           {opening ? OPEN_TEXT : ""}
         </div>
+        {children}
       </div>
       {sky && sky.heroes.length > 0 && (
         <ul className={h.visuallyHidden}>

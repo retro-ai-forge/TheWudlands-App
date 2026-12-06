@@ -4,8 +4,10 @@
    in a box centred on the stone - not in the rotated stone itself, or the star
    would turn with it. Each gem sets its own cycle, so they never fall into
    step: --pale-every / --pale-at and --blood-every / --blood-at; --glint-size
-   is the star's reach (96px, the bloom about three quarters of it). Only
-   opacity and transform move, so phones keep up. */
+   is the star's reach (96px, the bloom about three quarters of it), and
+   --glint-rgb / --glint-hi-rgb the pale one's glow and core (the gate plaque's
+   light gold if unset; the star map's Close sets its silver). Only opacity and
+   transform move, so phones keep up. */
 .glint {
   --size: var(--glint-size, 96px);
   position: absolute;
@@ -23,8 +25,8 @@
 /* Pale: a four-point star with a hot core, turning as it flashes. --c is the
    glow, --h the core. */
 .pale {
-  --c: var(--c-ok-rgb);
-  --h: var(--c-ok-hi-rgb);
+  --c: var(--glint-rgb, var(--c-ok-rgb));
+  --h: var(--glint-hi-rgb, var(--c-ok-hi-rgb));
   background:
     radial-gradient(circle, rgba(var(--h), 1) 0, rgba(var(--c), 0.7) 6%, rgba(var(--c), 0.12) 22%, transparent 40%),
     linear-gradient(90deg, transparent 0, rgba(var(--c), 0.9) 50%, transparent 100%) center / 100% 2px no-repeat,

@@ -1,6 +1,7 @@
 /* The Sky of Souls over the whole screen (SkyDialog.tsx). */
 
 .backdrop {
+  --night: rgb(3, 5, 12);
   position: fixed;
   inset: 0;
   z-index: 3000;
@@ -9,37 +10,138 @@
   align-items: center;
   padding: 1rem 0.75rem 1.5rem;
   overflow-y: auto;
+  /* Never sideways: Close's glints reach past the screen's edge on a phone. */
+  overflow-x: hidden;
   overscroll-behavior: contain;
-  background: rgb(3, 5, 12);
+  background: var(--night);
   outline: none;
-  cursor: pointer;
 }
 
-/* The map itself isn't "outside". */
-.backdrop section {
-  cursor: default;
-}
-
-/* Only for the keyboard: a click outside the discs closes it. */
-.close {
+/* Where Close lies over the discs (SkyMap.module.css .full): one above the other, on the
+   right where the two meet - over a disc's width (as .full .disc), so on a tablet it
+   stays beside them; side by side, below between them. */
+.closeSpot {
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  padding: 0.4rem 0.9rem;
-  font: inherit;
-  color: var(--c-text);
-  background: var(--c-surface);
-  border: 1px solid var(--c-line);
-  opacity: 0;
+  inset: 0;
+  z-index: 2;
+  width: min(100%, 46svh);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   pointer-events: none;
 }
 
-.close:focus-visible {
-  opacity: 1;
+@media (orientation: landscape) {
+  .closeSpot {
+    width: auto;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 4%;
+  }
+}
+
+/* Close: the front page's gate plaque (EnterWudlandsButton.module.css), smaller and in
+   the sky's blue - a blue frame and diamonds on a night-blue face, silver words. */
+.close {
+  position: relative;
+  padding: 0.55rem 1.3rem;
+  font-family: var(--font-plaque), "IM Fell English", Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--silver);
+  text-shadow: 0 0 6px rgba(var(--c-noble-hi-rgb), 0.7);
+  background: linear-gradient(180deg, var(--c-noble-hi) 0%, var(--c-noble) 50%, var(--c-noble-lo) 100%);
+  border: 2px solid var(--c-noble-hi);
+  border-radius: 0;
+  cursor: pointer;
   pointer-events: auto;
+  box-shadow:
+    0 0 0 4px var(--night),
+    0 0 0 5px rgba(var(--c-noble-hi-rgb), 0.6),
+    0 8px 18px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.25s, text-shadow 0.25s;
+}
+
+.close::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(var(--silver-rgb), 0.3);
+  pointer-events: none;
+}
+
+.close:hover,
+.close:focus-visible {
+  outline: none;
+  text-shadow: 0 0 6px rgba(var(--silver-rgb), 0.8);
+  box-shadow:
+    0 0 0 4px var(--night),
+    0 0 0 5px var(--c-noble-hi),
+    0 0 26px rgba(var(--c-noble-hi-rgb), 0.7),
+    0 8px 18px rgba(0, 0, 0, 0.6);
+}
+
+.close:active {
+  transform: translateY(1px);
+}
+
+@media (orientation: landscape) and (min-width: 900px) {
+  .close {
+    padding: 0.7rem 1.8rem;
+    font-size: 1.25rem;
+  }
+}
+
+/* A diamond's centre sits on the frame's left or right edge; its glints are the gate
+   plaque's (app/styles/gem.module.css), the pale one in the sky's silver. */
+.gemSpot {
+  --glint-size: 72px;
+  --glint-rgb: var(--silver-rgb);
+  --glint-hi-rgb: var(--silver-rgb);
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.left {
+  left: -1px;
+  --pale-every: 10s;
+  --pale-at: 2s;
+  --blood-every: 26s;
+  --blood-at: 15s;
+}
+
+.right {
+  right: -1px;
+  --pale-every: 12.5s;
+  --pale-at: 6.5s;
+  --blood-every: 31s;
+  --blood-at: 21s;
+}
+
+.gem {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  background: var(--c-noble-hi);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px var(--night), 0 0 0 3px var(--c-noble-hi);
+  transition: background 0.25s;
+}
+
+.close:hover .gem,
+.close:focus-visible .gem {
+  background: var(--silver);
 }
 
 .tests {
   width: 100%;
-  cursor: default;
 }

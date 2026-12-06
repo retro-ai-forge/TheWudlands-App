@@ -1,15 +1,25 @@
-import type { MouseEvent } from "react";
 import { createPortal } from "react-dom";
-import { DISC_SHARE, SkyMap } from "../SkyMap";
+import { plaqueFont } from "@/app/lib/plaqueFont";
+import { GemGlints } from "../../GemGlints";
+import { SkyMap } from "../SkyMap";
 import { SkyTest } from "./SkyTest";
 import { useModal } from "./useModal";
 import type { RecentRun } from "../types";
 import styles from "./SkyDialog.module.css";
 
 // The Sky of Souls over the whole screen, opened by the small map beside a hero's
-// portrait - the only way to it from a hero's page. A click outside the blue discs, or
-// Escape, closes it; what is clicked on the discs (a star, a figure) stays with the map.
-// Admins find their test buttons below it.
+// portrait - the only way to it from a hero's page. Its Close plaque, or Escape, closes
+// it; a click anywhere else stays with the map. Admins find their test buttons below it.
+
+/** One of Close's diamonds, as on the front page's gate plaque. */
+function Gem({ side }: { side: "left" | "right" }) {
+  return (
+    <span className={`${styles.gemSpot} ${styles[side]}`} aria-hidden="true">
+      <i className={styles.gem} />
+      <GemGlints />
+    </span>
+  );
+}
 
 export function SkyDialog({ hero, version, onTested, onClose }: {
   hero: { id: string; birthsign: string; alive: boolean };
@@ -19,23 +29,18 @@ export function SkyDialog({ hero, version, onTested, onClose }: {
 }) {
   const box = useModal<HTMLDivElement>(onClose);
 
-  const onClick = (e: MouseEvent<HTMLDivElement>) => {
-    const target = e.target as Element;
-    if (target.closest("[data-keep-open]")) return;
-    const disc = target.closest("[data-disc]");
-    if (disc) {
-      const b = disc.getBoundingClientRect();
-      const far = Math.hypot(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2));
-      if (far <= (b.width / 2) * DISC_SHARE) return;
-    }
-    onClose();
-  };
-
   return createPortal(
-    <div ref={box} className={styles.backdrop} role="dialog" aria-modal="true" aria-labelledby="sky-title" tabIndex={-1} onClick={onClick}>
-      <button type="button" className={styles.close} onClick={onClose}>Close</button>
-      <SkyMap hero={hero} version={version} full />
-      <div data-keep-open className={styles.tests}>
+    <div ref={box} className={styles.backdrop} role="dialog" aria-modal="true" aria-labelledby="sky-title" tabIndex={-1}>
+      <SkyMap hero={hero} version={version} full>
+        <div className={styles.closeSpot}>
+          <button type="button" className={`${styles.close} ${plaqueFont}`} onClick={onClose}>
+            <Gem side="left" />
+            Close
+            <Gem side="right" />
+          </button>
+        </div>
+      </SkyMap>
+      <div className={styles.tests}>
         <SkyTest characterId={hero.id} onChange={onTested} />
       </div>
     </div>,

@@ -24,37 +24,12 @@ import {
 } from "./VaultTab";
 import { getItemCatalog, getResourceCatalog, getToolCatalog } from "./catalogCache";
 import type { SlotCharacterSummary } from "../types";
-import { useSound } from "../../SoundProvider";
+import { useAmbientLoop } from "../../useAmbientLoop";
 import type { MarketSelection } from "./MarketView";
 
+// Home's loop: the crackling campfire while something is here, else a night wind.
 const HOME_ITEMS_SOUND = "/sounds/campfire_west_wolf.mp3";
-// Ambient loop while home is empty (hasHomeItems false) - swapped in for
-// HOME_ITEMS_SOUND above, same loop/mute/cleanup behavior either way
-// (see the shared useEffect below), just a quieter night-wind backdrop
-// instead of the crackling campfire.
 const HOME_EMPTY_SOUND = "/sounds/camp_night_wind.mp3";
-
-// How long the ambient loop takes to fade to silence before actually
-// pausing - covers every way the effect below tears an in-flight loop
-// down (hasHomeItems flipping, muting, or leaving home outright), so none
-// of them cut the sound off mid-note.
-const HOME_AMBIENT_FADE_MS = 600;
-const HOME_AMBIENT_FADE_STEPS = 12;
-
-function fadeOutAudio(audio: HTMLAudioElement) {
-  const startVolume = audio.volume;
-  const stepMs = HOME_AMBIENT_FADE_MS / HOME_AMBIENT_FADE_STEPS;
-  let step = 0;
-  const interval = setInterval(() => {
-    step += 1;
-    if (step >= HOME_AMBIENT_FADE_STEPS) {
-      clearInterval(interval);
-      audio.pause();
-      return;
-    }
-    audio.volume = startVolume * (1 - step / HOME_AMBIENT_FADE_STEPS);
-  }, stepMs);
-}
 
 // Stable empty fallback — keeps useMemo([homeInstances, homeBalances])
 // caching intact when home data hasn't loaded yet.
@@ -100,8 +75,6 @@ export function HomeView({
   footerVisible?: boolean;
   storageType?: "home" | "camp";
 }) {
-  const { muted } = useSound();
-
   const [footerBottomPx, setFooterBottomPx] = useState(0);
   useEffect(() => {
     if (!footerVisible) return;
@@ -316,35 +289,10 @@ export function HomeView({
   // Burn, pack and salvage only work on what's shown - nothing shown, nothing to do.
   const canBulk = homeVisible.hasAny;
 
-  // Tracks hasHomeItems live, not just at open - one ambient loop or the
-  // other is always playing (HOME_ITEMS_SOUND with something here,
-  // HOME_EMPTY_SOUND's night wind otherwise), switching the moment
-  // hasHomeItems itself flips (the last item leaving home, or the first
-  // one landing while already standing here - same trigger dropped.png/
-  // campfire_lit.png already react to), same trigger HomeView unmounting
-  // outright (leaving home) already stops it on too. Only re-runs when
-  // hasHomeItems/muted actually flip, not on every render where
-  // quantities change but home's emptiness doesn't - useEffect's own
-  // dependency comparison already skips re-firing when hasHomeItems
-  // stays the same boolean across renders.
-  useEffect(() => {
-    if (muted) return;
-    const audio = new Audio(hasHomeItems ? HOME_ITEMS_SOUND : HOME_EMPTY_SOUND);
-    audio.loop = true;
-    // The night-wind loop reads as a lot more present than the campfire
-    // one at the same volume - toned down on its own rather than
-    // touching HOME_ITEMS_SOUND's own level.
-    if (!hasHomeItems) audio.volume = 0.5;
-    audio.play().catch(() => {
-      // Autoplay can still be blocked without a preceding user gesture in
-      // some browsers - opening home is itself a click, so this should
-      // normally succeed, but fail silently either way rather than an
-      // unhandled promise rejection.
-    });
-    return () => {
-      fadeOutAudio(audio);
-    };
-  }, [hasHomeItems, muted]);
+  // One loop or the other while home is open, switched the moment the first item lands
+  // or the last one leaves (as dropped.png / campfire_lit.png do). The night wind reads
+  // as much louder than the campfire at the same volume, so it plays at half.
+  useAmbientLoop(hasHomeItems ? HOME_ITEMS_SOUND : HOME_EMPTY_SOUND, hasHomeItems ? 1 : 0.5);
 
   // A family:"backpack" instance sitting unequipped in home (e.g. this
   // character unequipped it here, still holding whatever was packed in it
