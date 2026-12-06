@@ -220,16 +220,17 @@ function rays(x: number, y: number, size: number, count: number, inner: number, 
 
 const FATAL = [2.1, 1, 1.75, 1.1, 3.4, 1.1, 1.75, 1];
 
-/** A story's star (gold, silver, red, grey) or a hero's own: "living" grey, "dead" red, "ring"
- *  once deleted (gone). Gold and silver are only for stories. */
-type Look = "silver" | "gold" | "dead" | "gone" | "ring" | "living";
-/** The looks with a glow of their own (a gradient sky-<look>): the others stay plain. */
-const GLOWS = (kind: Look) => kind === "silver" || kind === "gold" || kind === "dead";
-const LOOK: Record<StoryState, Look> = { success: "gold", alive: "silver", died: "dead", gone: "gone", others: "silver" };
+/** A story's star (gold, silver, "ran" silver with a black dot, red, grey) or a hero's own:
+ *  "living" grey, "dead" red, "ring" once deleted (gone). Gold and silver only for stories. */
+type Look = "silver" | "gold" | "ran" | "dead" | "gone" | "ring" | "living";
+/** The looks with a glow of their own, and its gradient (sky-<name>): the others stay plain. */
+const HALO: Partial<Record<Look, "silver" | "gold" | "dead">> = { silver: "silver", gold: "gold", ran: "silver", dead: "dead" };
+const LOOK: Record<StoryState, Look> = { success: "gold", alive: "silver", ran: "ran", died: "dead", gone: "gone", others: "silver" };
 
 /** A line's colour at one end: its star's look, or a sign's plain star. */
 const FADE: Record<Look | "sign", string> = {
-  silver: styles.fadeSilver, gold: styles.fadeGold, dead: styles.fadeDead, gone: styles.fadeGrey, ring: styles.fadeGrey, living: styles.fadeGrey, sign: styles.fadeSign,
+  silver: styles.fadeSilver, gold: styles.fadeGold, ran: styles.fadeSilver, dead: styles.fadeDead, gone: styles.fadeGrey, ring: styles.fadeGrey,
+  living: styles.fadeGrey, sign: styles.fadeSign,
 };
 
 /** A line between two stars that starts in the colour of one and ends in the other's. */
@@ -260,20 +261,25 @@ function Star({ kind, at: p, faint, awake, small }: { kind: Look; at: Point; fai
       </g>
     );
   }
-  // The red one (a death) has long rays: a quarter smaller, so it doesn't outweigh the others.
-  const size = (faint ? 4 : 6) * (small ? 0.75 : 1) * (kind === "dead" ? 0.75 : 1);
+  // The red one (a death) has long rays: smaller, so it doesn't outweigh the others - on a
+  // large figure a little more than on a middle one.
+  const size = (faint ? 4 : 6) * (small ? 0.75 : 1) * (kind === "dead" ? (small ? 0.75 : 0.62) : 1);
   return (
-    <g className={`${styles[kind]} ${look}`}>
-      {GLOWS(kind) && <circle cx={x} cy={y} r={size * 3.6} fill={`url(#sky-${kind})`} className={styles.halo} />}
-      {kind === "dead" ? (
-        <>
-          <path d={rays(x, y, size * 0.95, 8, 0.66, FATAL)} />
-          <circle cx={x} cy={y} r={size * 0.36} className={styles.heart} />
-        </>
-      ) : (
-        <path d={rays(x, y, size, 6, 0.34)} />
-      )}
-    </g>
+    <>
+      <g className={`${styles[kind]} ${look}`}>
+        {HALO[kind] && <circle cx={x} cy={y} r={size * 3.6} fill={`url(#sky-${HALO[kind]})`} className={styles.halo} />}
+        {kind === "dead" ? (
+          <>
+            <path d={rays(x, y, size * 0.95, 8, 0.66, FATAL)} />
+            <circle cx={x} cy={y} r={size * 0.36} className={styles.heart} />
+          </>
+        ) : (
+          <path d={rays(x, y, size, 6, 0.34)} />
+        )}
+      </g>
+      {/* Ran away: a black dot on top, outside the star's dimming, so it stays black. */}
+      {kind === "ran" && <circle cx={x} cy={y} r={size * 0.23} className={styles.ranDot} />}
+    </>
   );
 }
 
@@ -350,7 +356,7 @@ const SPARKLE_MS = 1700;
  *  One thing at a time per disc, chosen by a timer, so the sky stays cheap to draw; none
  *  while the disc is out of sight or the player asks for less motion. */
 function Sparkles({ disc, glowing, figures }: { disc: number; glowing: Spot[]; figures: Figure[] }) {
-  const [now, setNow] = useState<{ n: number; at: Point; glow?: Look } | null>(null);
+  const [now, setNow] = useState<{ n: number; at: Point; glow?: string } | null>(null);
   const spot = useRef<SVGGElement>(null);
   const tappable = useRef(glowing);
   tappable.current = glowing;
@@ -366,10 +372,10 @@ function Sparkles({ disc, glowing, figures }: { disc: number; glowing: Spot[]; f
     const tick = () => {
       if (inView && !document.hidden) {
         n++;
-        const glow = tappable.current.filter((s) => s.disc === disc && GLOWS(s.kind));
+        const glow = tappable.current.filter((s) => s.disc === disc && HALO[s.kind]);
         if (n % 4 === 0 && glow.length) {
           const s = glow[Math.floor(Math.random() * glow.length)];
-          setNow({ n, at: s.at, glow: s.kind });
+          setNow({ n, at: s.at, glow: HALO[s.kind] });
         } else {
           const all = stars();
           if (all.length) setNow({ n, at: all[Math.floor(Math.random() * all.length)] });
@@ -447,7 +453,7 @@ interface Spot {
 }
 
 const FIRST = ["alive", "dead", "gone"];
-const ENDED = { success: "success", alive: "came back", died: "died there" };
+const ENDED = { success: "success", alive: "came back", ran: "ran", died: "died there" };
 const NO_STORIES: StoryStar[] = [];
 const NO_LEVELS: Record<string, number> = {};
 
@@ -526,7 +532,8 @@ function KeyStar({ kind, faint }: { kind: Look; faint?: boolean }) {
 
 const KEY: [Look, boolean, ReactNode][] = [
   ["gold", false, <><b className={styles.goldWord}>Gold</b>: the last run was a success, and nobody died.</>],
-  ["silver", false, <><b className={styles.aliveWord}>Silver</b>: back alive without a success - a failure, running away, or a story left alone.</>],
+  ["silver", false, <><b className={styles.aliveWord}>Silver</b>: came back without a success - a failure, or a story left alone.</>],
+  ["ran", false, <><b className={styles.aliveWord}>Silver with a black dot</b>: they ran away.</>],
   ["dead", false, <><b className={styles.deadWord}>Red</b>: a hero died there. The death counts, even if they were brought back.</>],
   ["gone", false, <><b className={styles.goneWord}>Grey</b>: nobody from the last run is left.</>],
   ["silver", true, <>Faint: only your other heroes have lived it.</>],
@@ -634,7 +641,9 @@ const OVERLAP_MS = 350;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 
-/** Which openings this browser has shown, per player (the first hero's id stands for them). */
+/** Which openings this browser has shown, per player (the first hero's id stands for them) and
+ *  view: the sky of all heroes, and the heroes' own (one record for all of them). So an opening
+ *  plays at most twice: on the sky of all heroes, and on the first hero's own sky opened after it. */
 const SEEN_KEY = "wudlands.sky.seen";
 function readSeen(who: string): Record<string, number> | null {
   try {
@@ -717,10 +726,12 @@ export function SkyMap({ hero, version, full, large }: {
   }, [version]);
 
   // A region that opened since this browser last showed it: the popup, then the stars drift
-  // and the new ones blend in (only the popup when the player asks for less motion).
+  // and the new ones blend in (only the popup when the player asks for less motion) - once on
+  // the sky of all heroes and once on a hero's own (readSeen).
+  const ownSky = !!hero;
   useEffect(() => {
     if (!sky) return;
-    const who = sky.heroes[0]?.id ?? "none";
+    const who = `${sky.heroes[0]?.id ?? "none"}${ownSky ? " hero" : ""}`;
     const seen = readSeen(who);
     const levels = sky.levels;
     if (!seen) {
@@ -758,7 +769,7 @@ export function SkyMap({ hero, version, full, large }: {
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
-  }, [sky]);
+  }, [sky, ownSky]);
 
   // The spots that wake in turn: heroes, stories and named figures by turns.
   const turns = useRef<{ heroes: string[]; stories: string[]; figures: string[] }>({ heroes: [], stories: [], figures: [] });

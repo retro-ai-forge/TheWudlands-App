@@ -228,8 +228,9 @@ class Character:
     # member of a party carries the same sessionId, which is how the soul
     # preview groups them. Cleared when the adventure ends.
     adventure: Optional[dict] = None
-    # storyIds of every adventure this character finished (not ran away
-    # from) - for stories that require others to be completed first.
+    # storyIds of every adventure this character finished, with any ending
+    # (running away too) - for stories that require others to be completed
+    # first. How it ended the last time: the doc's storyEndings (adventures).
     completed_stories: list = field(default_factory=list)
     adventure_finished: int = 0
     adventure_run_away: int = 0

@@ -397,7 +397,12 @@ class CharacterResponse(BaseModel):
     )
     completedStories: List[str] = Field(
         default_factory=list,
-        description="storyIds of every adventure this character finished (not ran away from)",
+        description="storyIds of every adventure this character finished, with any ending (running away too)",
+    )
+    storyEndings: Dict[str, Dict[str, Any]] = Field(
+        default_factory=dict,
+        description="How the character ended each story the last time, by storyId: "
+        "{ending: success|failure, ran: bool (ran away - always a failure), died: bool, at}",
     )
     attrNow: Optional[CharacterAttributeResponse] = Field(
         None,
@@ -943,7 +948,7 @@ class SkyTestRequest(BaseModel):
     storyId: str = Field(min_length=1, max_length=100)
     # The region of a new one; a story that has its star keeps it.
     genre: str
-    # "ran": ran away - the star map shows it like any return without success ("alive").
+    # "ran": ran away - silver on the star map like "alive", worded "ran" (sky.RESULTS).
     result: Literal["success", "alive", "ran", "died"]
 
 
@@ -962,14 +967,13 @@ async def add_my_sky_test(payload: SkyTestRequest, address: str = Depends(get_cu
         raise HTTPException(status_code=404, detail="Character not found")
     # Hashed: what is typed may hold dots or dollar signs, which a database key can't.
     story_id = sky.TEST_PREFIX + hashlib.sha256(title.lower().encode()).hexdigest()[:16]
-    sky_result = "alive" if payload.result == "ran" else payload.result
-    if not await sky.record(address, story_id, title, [payload.genre.strip().lower()], {payload.characterId: sky_result}):
+    if not await sky.record(address, story_id, title, [payload.genre.strip().lower()], {payload.characterId: payload.result}):
         raise HTTPException(status_code=409, detail="No star for this story: its genre has no region")
     # Each test outcome also uses one of the hero's 52 adventure weeks and joins their last
     # runs, so the stats page's weeks bar and run dots can be tried. Nothing else writes
     # `weeksUsed` or `recentRuns` yet: adventures will once they count weeks and record their
     # endings (ARCHITECTURE.md). A test, so no transaction.
-    hero = await _record_test_run(address, payload.characterId, payload.result)
+    hero = await _record_test_run(address, payload.characterId, story_id, payload.result)
     return {**await sky.get_sky(address), **hero}
 
 
@@ -1000,14 +1004,18 @@ TEST_WEEKS_PER_YEAR = 52
 RECENT_RUNS = 10
 
 
-async def _record_test_run(address: str, character_id: str, result: str) -> dict:
+async def _record_test_run(address: str, character_id: str, story_id: str, result: str) -> dict:
     characters = get_database().characters
     doc = await characters.find_one({"address": address, "id": character_id}, {"weeksUsed": 1, "recentRuns": 1}) or {}
     weeks = min(TEST_WEEKS_PER_YEAR, int(doc.get("weeksUsed") or 0) + 1)
-    run = {"result": result, "at": datetime.now(timezone.utc).isoformat(), "test": True}
+    at = datetime.now(timezone.utc).isoformat()
+    run = {"result": result, "at": at, "test": True}
     runs = (list(doc.get("recentRuns") or []) + [run])[-RECENT_RUNS:]
+    # How the hero ended the test story, as an adventure keeps it (adventures._release_character).
+    ending = {"ending": "success" if result == "success" else "failure", "ran": result == "ran", "died": result == "died", "at": at}
     await characters.update_one(
-        {"address": address, "id": character_id}, {"$set": {"weeksUsed": weeks, "recentRuns": runs}}
+        {"address": address, "id": character_id},
+        {"$set": {"weeksUsed": weeks, "recentRuns": runs, f"storyEndings.{story_id}": ending}},
     )
     return {"weeksUsed": weeks, "recentRuns": runs}
 
@@ -1018,14 +1026,17 @@ async def clear_my_sky_tests(address: str = Depends(get_current_address)):
     if not await roles.is_admin(address):
         raise HTTPException(status_code=403, detail="Only admins can clear test outcomes")
     await sky.forget_tests(address)
-    # And gives the test weeks back and drops the test runs (only the test buttons write them so far).
+    # And gives the test weeks back and drops the test runs and the test stories' endings
+    # (only the test buttons write them so far).
     characters = get_database().characters
-    async for doc in characters.find({"address": address}, {"id": 1, "weeksUsed": 1, "recentRuns": 1}):
+    async for doc in characters.find({"address": address}, {"id": 1, "weeksUsed": 1, "recentRuns": 1, "storyEndings": 1}):
         runs = [run for run in doc.get("recentRuns") or [] if not run.get("test")]
-        if doc.get("weeksUsed") or runs != (doc.get("recentRuns") or []):
-            await characters.update_one(
-                {"address": address, "id": doc["id"]}, {"$set": {"weeksUsed": 0, "recentRuns": runs}}
-            )
+        tests = {f"storyEndings.{k}": "" for k in doc.get("storyEndings") or {} if k.startswith(sky.TEST_PREFIX)}
+        if doc.get("weeksUsed") or runs != (doc.get("recentRuns") or []) or tests:
+            update: dict = {"$set": {"weeksUsed": 0, "recentRuns": runs}}
+            if tests:
+                update["$unset"] = tests
+            await characters.update_one({"address": address, "id": doc["id"]}, update)
     return {**await sky.get_sky(address), "weeksUsed": 0}
 
 

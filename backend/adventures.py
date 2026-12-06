@@ -70,8 +70,9 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from backend import condition, food, foraging
-from backend.character import vital_status_list
+from backend.character import is_alive, vital_status_list
 from backend.db import find_one_and_update_checked, get_database
+from backend.story_rules import ending_kind
 from backend.twine_graph import LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, step_allowed
 
 # Hard party-size cap, whatever a story declares in $meta_maxCharNum.
@@ -405,10 +406,28 @@ async def _count_run_away(db, session: dict) -> None:
             await _sync_pc(db, member["address"], member["characterId"], doc)
 
 
+async def _ending_of(db, session: dict) -> Optional[str]:
+    """How a finished run ended: "success" or "failure" - what the ending scene's $isEnding
+    says in the step graph; when its <<if>> branches end differently, the value the story
+    set (its vars). Running away always ends in a failure. None when it can't be told."""
+    if session.get("ranAway"):
+        return "failure"
+    graph = await _story_graph(db, session["storyVersion"])
+    values = (graph.get("endingValues") or {}).get(session.get("endingPassage") or "") or []
+    kinds = {ending_kind(v) for v in values} & {"success", "failure"}
+    if len(kinds) == 1:
+        return next(iter(kinds))
+    try:
+        told = ending_kind(json.loads(session.get("vars") or "{}").get("isEnding"))
+    except (ValueError, AttributeError):
+        told = None
+    return told if told in kinds else None
+
+
 async def _release_character(
     db, address: str, character_id: str, session_id: str,
     outcome: Optional[str] = None, story_id: Optional[str] = None,
-    ran_away: bool = False,
+    ran_away: bool = False, ending: Optional[str] = None, ended_at: Optional[str] = None,
 ) -> None:
     """Take a character out of a session and apply the run's outcome to it.
 
@@ -421,7 +440,9 @@ async def _release_character(
     run away the moment they clicked it (_count_run_away) and never counts as
     finished too - the stats tab's Stalwart/Craven bar adds the two up; any
     other ending counts as finished. Every ending, the Retreat story's
-    failures too, adds the story to completedStories.
+    failures too, adds the story to completedStories, and keeps how the
+    character ended it (the last time) in storyEndings.<storyId>:
+    {ending: success|failure, ran, died, at} - `died`: dead when released.
 
     Food (backend.food), only for a real ending (finished - not a failed
     start, a recovered orphan or a platform fault): every preserved
@@ -448,6 +469,14 @@ async def _release_character(
         update["$inc"] = {"stats.adventureFinished": 1}
     if outcome == "finished" and story_id:
         update["$addToSet"] = {"completedStories": story_id}
+        # (a story id is a key there: never one with a dot or a leading $)
+        if ending and "." not in story_id and not story_id.startswith("$"):
+            update["$set"][f"storyEndings.{story_id}"] = {
+                "ending": ending,
+                "ran": ran_away,
+                "died": not is_alive((before or {}).get("vitalStatus", "alive")),
+                "at": ended_at,
+            }
     if food_unset:
         update["$unset"] = food_unset
 
@@ -587,10 +616,12 @@ async def _finalize(db, session: dict) -> dict:
 
         if session.get("ranAway"):
             await _count_run_away(db, session)  # in case the click's count was cut off
+        ending = await _ending_of(db, session) if session.get("outcome") == "finished" else None
         for member in session.get("members", []):
             await _release_character(
                 db, member["address"], member["characterId"], session_id,
                 session.get("outcome"), session.get("storyId"), bool(session.get("ranAway")),
+                ending, session.get("endedAt"),
             )
 
         await db.adventure_sessions.update_one(

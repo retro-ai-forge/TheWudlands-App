@@ -234,6 +234,30 @@ async def test_the_last_result_counts_for_all_and_for_each_hero(db):
     assert (await _stories())["s1"] == later
 
 
+async def test_a_test_run_keeps_how_the_hero_ended_it_until_the_tests_are_cleared(db, monkeypatch):
+    elara = await _hero("Elara")
+    story = sky.TEST_PREFIX + "abc"
+    await auth_routes._record_test_run(ADDRESS, elara, story, "ran")
+    doc = await get_database().characters.find_one({"address": ADDRESS, "id": elara})
+    assert {k: v for k, v in doc["storyEndings"][story].items() if k != "at"} == {"ending": "failure", "ran": True, "died": False}
+
+    async def admin(_):
+        return True
+    monkeypatch.setattr(roles, "is_admin", admin)
+    await auth_routes.clear_my_sky_tests(ADDRESS)
+    doc = await get_database().characters.find_one({"address": ADDRESS, "id": elara})
+    assert story not in (doc.get("storyEndings") or {})
+
+
+async def test_running_away_is_its_own_result(db):
+    """Ran away: kept as "ran" (silver on the map like "alive", worded "ran", not "came back")."""
+    assert "ran" in sky.RESULTS
+    elara, grim = await _hero("Elara"), await _hero("Grim")
+    assert await sky.record(ADDRESS, "s1", "The Wanderer", ["travel"], {elara: "ran", grim: "alive"}, "2026-12-01T10:00")
+    story = (await _stories())["s1"]
+    assert story["last"] == story["heroes"] == {elara: "ran", grim: "alive"}
+
+
 async def test_stories_at_the_same_moment_take_different_stars(db):
     hero_id = await _hero("Elara")
     await asyncio.gather(*(sky.record(ADDRESS, f"s{i}", f"S{i}", ["travel"], {hero_id: "success"}) for i in range(5)))

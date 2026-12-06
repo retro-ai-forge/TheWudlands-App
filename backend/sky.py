@@ -52,8 +52,9 @@ _SETS: dict[str, list[list[dict]]] = {r["group"]: r["sets"] for r in _DATA["regi
 # Birth sign -> how many places for life stars lie near it.
 LIFE_PLACES: dict[str, int] = {sign: len(places) for sign, places in _DATA["lifePlaces"].items()}
 
-# How a run can end for a hero: gold, silver (back alive without a success), red.
-RESULTS = ("success", "alive", "died")
+# How a run can end for a hero: gold (success); silver, back alive without a success - "came
+# back" (alive: a failure, or a story left alone) or "ran" (ran away); red (died).
+RESULTS = ("success", "alive", "ran", "died")
 
 # Genre -> its region.
 _REGION_OF: dict[str, str] = {g["id"]: c["title"] for c in story_genres.CATEGORIES for g in c["genres"]}

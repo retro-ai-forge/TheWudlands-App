@@ -491,6 +491,16 @@
   fill: #1c0004;
 }
 
+/* Ran away: a silver star with a black dot. */
+.ran {
+  color: var(--silver);
+  fill: var(--silver);
+}
+
+.ranDot {
+  fill: #000;
+}
+
 /* A story nobody from its last run is left of, a living hero's own star, a deleted hero's. */
 .gone,
 .living,

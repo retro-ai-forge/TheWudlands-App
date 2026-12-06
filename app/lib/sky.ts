@@ -52,8 +52,9 @@ export interface LifeStar {
   state: "alive" | "dead" | "gone";
 }
 
-/** How a run ended for a hero (backend/sky.py RESULTS). */
-export type RunResult = "success" | "alive" | "died";
+/** How a run ended for a hero (backend/sky.py RESULTS): "alive" came back without a success,
+ *  "ran" ran away - both silver. */
+export type RunResult = "success" | "alive" | "ran" | "died";
 
 /** Where a story's star is: region (its name), the opening its set was large at, figure and star. */
 export interface StarPlace {
@@ -93,7 +94,7 @@ export function storyState(story: { last: Record<string, RunResult>; heroes?: Re
   const there = new Set(heroes.filter((h) => h.state !== "gone").map((h) => h.id));
   const results = Object.values(story.last);
   if (!Object.keys(story.last).some((id) => there.has(id))) return "gone";
-  return (["died", "success"] as const).find((r) => results.includes(r)) ?? "alive";
+  return (["died", "success", "alive", "ran"] as const).find((r) => results.includes(r)) ?? "alive";
 }
 
 const { core, twist } = skyData;

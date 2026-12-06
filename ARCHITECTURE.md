@@ -293,7 +293,8 @@ A star map of the stories a player's heroes have lived. The same sky is shown tw
 | Colour | Last run |
 |---|---|
 | gold | `success`, and nobody died |
-| silver | came back alive without a success (a failure, running away); also an `abandoned` run (decided 2026-12-04) |
+| silver | came back alive without a success: `alive`, worded "came back" (a failure; also an `abandoned` run, decided 2026-12-04) |
+| silver with a black dot | `ran`, worded "ran": the party ran away (its own result and look since 2026-12-06) |
 | red, the most fatal look | a hero died there, also when the rest of the party succeeded, and also when they were revived or turned undead in the same run: the death counts (decided 2026-12-04) |
 | grey | nobody from the last run is left (all deleted) |
 | faint | on a hero's own sky: only other heroes have lived it |

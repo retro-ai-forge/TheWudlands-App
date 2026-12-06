@@ -203,6 +203,9 @@ export interface SlotCharacterSummary {
   weeksUsed?: number;
   /** The hero's last 10 runs, oldest first - so far only the admins' sky test buttons write them. */
   recentRuns?: RecentRun[];
+  /** How the hero ended each story the last time, by story id (backend adventures._release_character):
+   *  running away is always a failure (`ran`); `died` can come with either ending. */
+  storyEndings?: Record<string, { ending: "success" | "failure"; ran: boolean; died: boolean; at: string }>;
   /** Your Legend reputation values, {name: 0-100} (backend/legend.py), e.g. { mercy: 12, cruelty: 0 }. */
   legend?: Record<string, number>;
   pcStatus?: string[];

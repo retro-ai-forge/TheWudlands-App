@@ -316,6 +316,7 @@ async def test_reaching_an_ending_logs_releases_and_counts(world):
         assert doc["availability"]["adventure"] is None
         assert doc["stats"]["adventureFinished"] == 1
         assert doc["completedStories"] == [STORY_ID]
+        assert doc["storyEndings"] == {STORY_ID: {"ending": "success", "ran": False, "died": False, "at": log["endedAt"]}}
         entry = await _pc_entry(db, cid)
         assert entry["availability"]["adventure"] is None
         assert "free" in entry["status"] and "adventuring" not in entry["status"]
@@ -353,6 +354,8 @@ async def test_retreat_counts_as_run_away(world):
         doc = await _char(db, cid)
         assert doc["stats"]["adventureFinished"] == 0
         assert doc["completedStories"] == [STORY_ID]
+        # Running away is a failure, and kept as such.
+        assert doc["storyEndings"][STORY_ID]["ending"] == "failure" and doc["storyEndings"][STORY_ID]["ran"] is True
 
 
 async def test_a_cut_off_run_away_count_is_made_up_at_the_end(world):
@@ -530,6 +533,20 @@ async def test_run_away_then_last_resort_refunds_the_run_and_counts_once(world):
     stats = (await _char(db, ids[0]))["stats"]
     assert stats["adventureRunAway"] == 1
     assert stats["adventureFinished"] == 0
+    # A platform fault is no ending of the story: nothing kept.
+    assert "storyEndings" not in await _char(db, ids[0])
+
+
+async def test_an_ending_with_two_ways_is_the_one_the_story_set(world):
+    """One ending scene whose <<if>> branches end differently: the value the story set
+    (its vars) tells which; without one it can't be told."""
+    db, _ = world
+    adventures._cache_graph("two-ways", {"endingValues": {"End": ["success:rescued", "failure"]}})
+    session = {"storyVersion": "two-ways", "endingPassage": "End"}
+    assert await adventures._ending_of(db, {**session, "vars": '{"isEnding":"success:rescued"}'}) == "success"
+    assert await adventures._ending_of(db, {**session, "vars": '{"isEnding":"failure"}'}) == "failure"
+    assert await adventures._ending_of(db, {**session, "vars": "{}"}) is None
+    assert await adventures._ending_of(db, {**session, "ranAway": True}) == "failure"
 
 
 async def test_last_resort_gives_the_run_back(world):
