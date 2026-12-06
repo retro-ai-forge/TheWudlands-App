@@ -19,6 +19,7 @@ import {
   SOUL_ATTRIBUTES,
 } from "@/app/lib/characterOptions";
 import { LEGEND_LEVELS, LEGEND_PAIRS, LEGEND_STATS } from "@/app/lib/legend";
+import Embers from "@/app/main/embers/Embers";
 
 // GET /api/auth/profession-blueprints - lore/reference data, not player-specific:
 // every blueprint each profession can start with, each family with its tiers 1-6.
@@ -78,6 +79,7 @@ export default function Characters() {
 
   return (
     <div className={`${g.page} ${g.sidesPage}`}>
+      <Embers />
       <section className={`${g.guidelines} ${g.wide}`}>
         <h1 className={h.pageTitle}>Origins</h1>
 

@@ -10,6 +10,7 @@ import { AFFECTION_DOORS, AFFECTION_FLARES } from "./affectionLights";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
 import { initialParagraph } from "@/app/lib/initialFont";
+import Embers from "@/app/main/embers/Embers";
 
 export const metadata: Metadata = pageMetadata({
   title: "The World",
@@ -149,6 +150,7 @@ const CONTENTS = [
 export default function TheWorld() {
   return (
     <div className={`${styles.page} ${styles.sidesPage}`}>
+      <Embers />
       <section className={styles.content}>
         <h1 className={h.pageTitle}>The World</h1>
 

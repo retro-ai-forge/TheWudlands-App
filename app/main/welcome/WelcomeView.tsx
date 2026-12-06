@@ -11,6 +11,7 @@ import { SkyMap } from "./SkyMap";
 import { SoulCreation } from "./soul-creation/SoulCreation";
 import { CharacterPreview, type TabKey } from "./character-preview/CharacterPreview";
 import type { SlotCharacterSummary, SlotCharacterPreview } from "./types";
+import Embers from "@/app/main/embers/Embers";
 
 /** The latest update, as a small note above the soul slots: change both with the next one. */
 const NEWS = { date: "2026-12-03", text: "Sky of Souls added" };
@@ -289,6 +290,9 @@ export function WelcomeView() {
 
   return (
     <>
+      {/* Embers come up from the red under the soul slots, not under the star
+          map, which has its own sky (app/main/embers/Embers.tsx). */}
+      {showing === "slots" && <Embers />}
       <h1 className={h.visuallyHidden}>The Wudlands</h1>
       <p className={styles.news}>
         <strong>{newsDay()}:</strong> {NEWS.text}

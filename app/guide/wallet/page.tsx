@@ -10,6 +10,7 @@ import { initialParagraph } from "@/app/lib/initialFont";
 import { NOVA_BROWSER_ADDRESS, NOVA_WALLET_SITE } from "@/app/lib/wallet";
 import WalletGuide from "../WalletGuide";
 import KeyWords from "../KeyWords";
+import Embers from "@/app/main/embers/Embers";
 
 // "Keep your heroes" (strategy paper, /guide/wallet): a wallet keeps heroes for
 // good. On a phone that is Nova Wallet, played inside its own Browser tab (phone
@@ -35,6 +36,7 @@ export default function KeepYourHeroes() {
 
   return (
     <div className={`${styles.page} ${styles.sidesPage}`}>
+      <Embers />
       <section className={styles.guidelines}>
         <h1 className={h.pageTitle}>Keep your heroes</h1>
 

@@ -10,6 +10,7 @@ import DungeonMap from "./DungeonMap";
 import HelpCard from "./HelpCard";
 import RotatingLine from "./RotatingLine";
 import { initialParagraph } from "@/app/lib/initialFont";
+import Embers from "@/app/main/embers/Embers";
 
 // Create (strategy paper, step 5): a welcome for new authors, the 80% share, then
 // the way into the tutorial and the tools. The long world texts live in /create/world.
@@ -47,6 +48,7 @@ const WORLD_CARDS = [
 export default function Create() {
   return (
     <div className={`${styles.page} ${styles.sidesPage}`}>
+      <Embers />
       <section className={`${styles.guidelines} ${styles.createWide}`}>
         <h1 className={h.pageTitle}>Make them remember</h1>
 

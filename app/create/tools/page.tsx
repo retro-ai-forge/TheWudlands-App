@@ -9,6 +9,7 @@ import fold from "@/app/styles/fold.module.css";
 import ImageGallery from "../ImageGallery";
 import PcOnlyLink from "../PcOnlyLink";
 import { LEGEND_STATS } from "@/app/lib/legend";
+import Embers from "@/app/main/embers/Embers";
 
 // The integrated Twine editor, served under /twine/ in both dev (Next proxies to
 // the vite dev server started by `npm run dev`) and production (static build).
@@ -129,6 +130,7 @@ export default function Storyteller() {
   }, [openSection]);
   return (
     <div className={`${styles.page} ${styles.sidesPage}`}>
+      <Embers />
       <section className={styles.guidelines}  style={{ maxWidth: "800px" }}>
         <h1 className={h.pageTitle}>Tools for Creators</h1>
 

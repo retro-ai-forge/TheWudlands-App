@@ -12,6 +12,7 @@ import { initialParagraph } from "@/app/lib/initialFont";
 import LivingPicture from "../main/picture/LivingPicture";
 import { FAME_PATHS, FAME_SIZE } from "./famePaths";
 import { FAME_DOORS, FAME_FLARES } from "./fameLights";
+import Embers from "@/app/main/embers/Embers";
 
 // The Guide: the road, seen by an adventurer (strategy paper, "Page by page").
 // At most 40 words per section, one picture per topic. The longer world texts
@@ -67,6 +68,7 @@ function Topic({
 export default function Guide() {
   return (
     <div className={`${styles.page} ${styles.sidesPage}`}>
+      <Embers />
       <section className={`${styles.guidelines} ${styles.wide}`}>
 
         {/* The page's name for search engines and screen readers; everyone else

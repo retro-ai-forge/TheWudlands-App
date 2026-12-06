@@ -10,6 +10,7 @@ import GenreList, { STORY_TAGS_ANCHOR } from "./GenreList";
 import Shelf from "./Shelf";
 import styles from "./page.module.css";
 import { Countdown, shortAddress, StateWord, storyCover, storyTitle, type StoryDoc } from "./StoryCover";
+import Embers from "@/app/main/embers/Embers";
 
 // A story stays open for 7 days from its last submission. Resubmitting a story
 // refreshes submittedAt on the backend, which restarts this countdown. Once it
@@ -635,6 +636,7 @@ export default function ReviewStatus() {
 
   return (
     <div className={styles.page}>
+      <Embers />
       <section style={{ maxWidth: "800px", margin: "0 auto" }}>
         <OpenCoverProvider>
         {/* The header bar already names the page (as on the Guide): the headline is for screen readers. */}

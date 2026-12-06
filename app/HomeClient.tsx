@@ -6,6 +6,7 @@ import { useWallet } from "./main/WalletProvider";
 import { LandingView } from "./main/landing/LandingView";
 import { WelcomeView } from "./main/welcome/WelcomeView";
 import BannerSlideshow from "./main/landing/BannerSlideshow";
+import Embers from "./main/embers/Embers";
 import { DUNGEON_FLAVOR_LINES } from "./dungeonFlavorText";
 
 type View = "join" | "pending" | "game";
@@ -142,6 +143,7 @@ export default function HomeClient() {
 
   return (
     <main className={view === "game" ? styles.welcomeScreen : `${styles.screen} ${styles.sidesPage}`}>
+      {view !== "game" && <Embers />}
       {view === "join" && (
         <>
           <BannerSlideshow />

@@ -1,0 +1,15 @@
+/* The sparks' canvas (Embers.tsx): the size of the screen, fixed to it, never
+   in the way of a tap. Hidden while the page's lower half is off screen, so
+   the browser composites nothing then. */
+.embers {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.on {
+  visibility: visible;
+}

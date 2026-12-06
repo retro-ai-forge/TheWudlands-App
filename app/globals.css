@@ -60,6 +60,10 @@
   /* Its deep end: the bottom of the Guide and Create pages (--bg-sides). */
   --c-blood-lo: #2a070a;
   --c-blood-lo-rgb: 42, 7, 10;
+  /* Embers coming up from the red (app/main/embers/Embers.tsx): a spark's
+     pale hot core and its orange glow; the deep ones glow --c-blood-hi. */
+  --c-ember-core-rgb: 255, 226, 176;
+  --c-ember-rgb: 255, 122, 30;
   /* The "noble" tone (first on the Developers roadmap): a night blue.
      --bg-noble fades a box from the surface brown into it and out again -
      for boxes that hold reading matter (fold-outs, cards, contents lists). */
@@ -221,6 +225,15 @@ html {
    middle is the game's own dark (--c-bg under data-view="game"). */
 :root[data-view="game"] .pageContent {
   background: var(--bg-sides);
+}
+
+/* Pages with embers (app/main/embers/Embers.tsx adds the class to its
+   parent): the sparks' canvas is the page's first element and its top-level
+   blocks are drawn after it, so the sparks stay behind them - without making
+   the page a layer of its own, which would trap its lightboxes and overlays
+   under the header. No weight (:where), so a block's own position wins. */
+:where(.embersHost > *) {
+  position: relative;
 }
 
 
