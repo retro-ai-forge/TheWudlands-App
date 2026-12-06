@@ -88,6 +88,17 @@
   transform: translateY(1px);
 }
 
+/* An upright phone: the discs one above the other leave Close only the narrow wedge where
+   they meet, at the right - a smaller plaque (79 x 31px), 4px clear of both discs at
+   340px and just meeting them at 320px (the full one overlapped both by 9px at 340px). */
+@media (orientation: portrait) and (max-width: 480px) {
+  .close {
+    padding: 0.4rem 0.85rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.07em;
+  }
+}
+
 @media (orientation: landscape) and (min-width: 900px) {
   .close {
     padding: 0.7rem 1.8rem;
