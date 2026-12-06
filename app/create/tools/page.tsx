@@ -31,8 +31,9 @@ const FLIRT_LINES = [
 // Your Legend: ten reputation axes, rows in pairs (the table frames each pair).
 // Every character carries each name in lower case (in stories $lead.mercy),
 // 0-100. Both names of a pair can be used; except for Fame/Infamy the engine keeps a pair as one
-// scale, so only one side of it is ever above 0. The texts are shared with
-// Origins (app/lib/legend.ts).
+// scale, so only one side of it is ever above 0. What each one means is on Origins
+// ("The ten pairs", linked above the table); here only how it plays in a story
+// (app/lib/legend.ts, shared).
 const STORY_STATS = LEGEND_STATS;
 
 const LEGEND_PREVIEWS = [
@@ -662,11 +663,16 @@ export default function Storyteller() {
           Push too hard in one direction and its opposite diminishes into shadow.
         </p>
 
+        <p className={styles.body}>
+          What each name means for a hero, bright side and dark, is under{" "}
+          <Link href="/guide/origins#legend-pairs" className={styles.inlineLink}>The ten pairs</Link> on Origins. Here is
+          how each one plays out in a story:
+        </p>
+
         <table className={styles.table}>
           <thead>
             <tr>
               <th>Stat</th>
-              <th>Description</th>
               <th>In-story Use</th>
             </tr>
           </thead>
@@ -677,7 +683,6 @@ export default function Storyteller() {
                   {row.stat}
                   <span className={styles.code} style={{ marginLeft: "0.75rem" }}>{row.stat.toLowerCase()}</span>
                 </td>
-                <td>{row.description}</td>
                 <td>{row.storyUse}</td>
               </tr>
             ))}

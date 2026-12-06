@@ -29,8 +29,8 @@ export const LEGEND_LEVELS: { min: number; max: number; name: string; meaning: s
 ];
 
 /** Every Legend name in pair order (bright, then dark): what it is and what it
- *  brings in a story. Creator Tools' table for writers, Origins' "The ten pairs"
- *  for players. */
+ *  brings in a story. Origins' "The ten pairs" shows both; Creator Tools' table
+ *  for writers only what it brings, and links to Origins for the rest. */
 export const LEGEND_STATS: { stat: string; description: string; storyUse: string }[] = [
   { stat: "Fame",       description: "Known among the common folk as a hero: celebrated, and expected to come whenever they call", storyUse: "Strangers offer aid, villagers share food and secrets; every village in trouble sends for you, and a refusal travels faster than a song" },
   { stat: "Infamy",     description: "A name that clears the road before you: the common folk call it infamy", storyUse: "Crowds part and debts are paid on time, the desperate bring you deeds no hero would touch; honest folk bar their doors and hide their children" },
