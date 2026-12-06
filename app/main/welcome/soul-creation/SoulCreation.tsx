@@ -1286,13 +1286,17 @@ export function SoulCreation({
                   })}
                 </div>
               </div>
-              <button
-                type="button"
-                className={styles.randomizeButton}
-                onClick={handleRandomizeBodyAttributes}
-              >
-                Randomize
-              </button>
+              <div className={styles.fateRow}>
+                <button
+                  type="button"
+                  className={styles.fateButton}
+                  onClick={handleRandomizeBodyAttributes}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a fixed 60px icon */}
+                  <img src="/icons/tag-fate.png" alt="" width={60} height={60} className={styles.fateIcon} />
+                  Randomize
+                </button>
+              </div>
               <div className={styles.attrDescriptions}>
                 {BODY_ATTRIBUTES.map((attr) => (
                   <div key={attr.id} className={styles.attrDescItem}>
@@ -1360,13 +1364,17 @@ export function SoulCreation({
                   })}
                 </div>
               </div>
-              <button
-                type="button"
-                className={styles.randomizeButton}
-                onClick={handleRandomizeSoulAttributes}
-              >
-                Randomize
-              </button>
+              <div className={styles.fateRow}>
+                <button
+                  type="button"
+                  className={styles.fateButton}
+                  onClick={handleRandomizeSoulAttributes}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a fixed 60px icon */}
+                  <img src="/icons/tag-fate.png" alt="" width={60} height={60} className={styles.fateIcon} />
+                  Randomize
+                </button>
+              </div>
               <div className={styles.attrDescriptions}>
                 {SOUL_ATTRIBUTES.map((attr) => (
                   <div key={attr.id} className={styles.attrDescItem}>
@@ -1581,13 +1589,17 @@ export function SoulCreation({
                     })}
                   </div>
                   {shufflesRemaining > 0 && (
-                    <button
-                      type="button"
-                      className={styles.randomizeButton}
-                      onClick={handleShuffleKit}
-                    >
-                      {shufflesRemaining === 3 ? "Shuffle 3 times" : shufflesRemaining === 2 ? "Shuffle twice" : "Shuffle last"}
-                    </button>
+                    <div className={styles.fateRow}>
+                      <button
+                        type="button"
+                        className={styles.fateButton}
+                        onClick={handleShuffleKit}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed 60px icon */}
+                        <img src="/icons/tag-fate.png" alt="" width={60} height={60} className={styles.fateIcon} />
+                        {shufflesRemaining === 3 ? "Shuffle 3 times" : shufflesRemaining === 2 ? "Shuffle twice" : "Shuffle last"}
+                      </button>
+                    </div>
                   )}
                 </>
               )}
@@ -1894,7 +1906,7 @@ export function SoulCreation({
             onClick={handleContinueClick}
             disabled={isLastPage && isSubmitting}
           >
-            {isLastPage && isSubmitting ? "Saving…" : page === 4 && !isPortraitReady ? "Loading image…" : "Continue"}
+            {isLastPage && isSubmitting ? "Saving…" : page === 4 && !isPortraitReady ? "Loading…" : "Continue"}
           </button>
         )}
       </div>

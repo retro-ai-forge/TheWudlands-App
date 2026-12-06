@@ -395,22 +395,7 @@
   text-align: center;
 }
 
-.starterKitWarningButton {
-  background: linear-gradient(180deg, #d4b57a, #a67c41);
-  color: #1b130b;
-  border: 1px solid #6f532f;
-  border-radius: 8px;
-  padding: 0.45rem 1.2rem;
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  box-shadow: 0 3px 0 #6b4e28;
-  cursor: pointer;
-}
-
-.starterKitWarningButton:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 #6b4e28;
-}
+/* .starterKitWarningButton: with Continue, below. */
 
 /* The embedded recipe viewer's own <h1> is suppressed (see "?embedded=1" in
    SoulCreation.tsx) since it would just repeat this label - this is the
@@ -756,26 +741,56 @@
   flex-direction: column;
 }
 
-.randomizeButton {
-  align-self: center;
+/* Randomize on the Body and Soul pages and the starter kit's Shuffle on
+   Trappings: the Fate genre's dice (/icons/tag-fate.png) in Continue's
+   frame, at the left edge of the column - clear of Continue, at
+   the right (fixed in the corner, or under the recipe viewer). */
+.fateRow {
+  display: flex;
   width: 100%;
   max-width: 28rem;
   margin-top: 1rem;
-  font-family: inherit;
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: rgba(10, 8, 4, 0.9);
-  border: 1px solid #6f532f;
-  color: #d4c9a8;
-  border-radius: 6px;
-  padding: 0.55rem 0.6rem;
-  cursor: pointer;
 }
 
-.randomizeButton:hover {
-  border-color: #c07a3a;
-  color: #e6b85c;
+.fateButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 1rem 0.2rem 0.35rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--c-accent-hi);
+  background: rgba(var(--c-bg-rgb), 0.92);
+  border: 1px solid var(--c-accent-lo);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.fateButton:hover,
+.fateButton:focus-visible {
+  outline: none;
+  border-color: var(--c-accent);
+  color: var(--c-text);
+}
+
+.fateIcon {
+  width: 1.75rem;
+  height: 1.75rem;
+  transition: transform 0.25s ease;
+}
+
+/* The dice tumble a little under the finger. */
+.fateButton:hover .fateIcon,
+.fateButton:active .fateIcon {
+  transform: rotate(-18deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fateIcon {
+    transition: none;
+  }
 }
 
 .attrSectionHeader {
@@ -1231,6 +1246,51 @@
   margin-top: 0.5rem;
 }
 
+/* Continue - fixed or inline - the starter kit warning's Continue and the
+   character preview's Save (decided 2026-12-06): a thin amber outline round
+   "Continue" in the wizard's own book type, a pill like the website's
+   buttons but small - the website's monospace capitals were too heavy here.
+   The variables take the game view's values (globals.css,
+   data-view="game"). Filled dark, since the fixed one floats over the text. */
+.continue,
+.continueInline,
+.starterKitWarningButton {
+  padding: 0.4rem 1rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--c-accent-hi);
+  background: rgba(var(--c-bg-rgb), 0.92);
+  border: 1px solid var(--c-accent-lo);
+  border-radius: var(--r-pill);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+  /* Never wider than a third of the page (decided 2026-12-06): on a phone
+     the side padding gives way first, then a long word ("Loading image…")
+     wraps inside the pill. */
+  max-width: calc(100vw / 3);
+  padding-left: min(1rem, 3vw);
+  padding-right: min(1rem, 3vw);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.continue:hover:not(:disabled),
+.continueInline:hover:not(:disabled),
+.starterKitWarningButton:hover,
+.continue:focus-visible,
+.continueInline:focus-visible,
+.starterKitWarningButton:focus-visible {
+  transform: none;
+  outline: none;
+  border-color: var(--c-accent);
+  color: var(--c-text);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
 /* Character preview's exit button — bottom-right corner. */
 .close {
   bottom: 1.25rem;
@@ -1245,13 +1305,6 @@
      where the two formulas agree), or 1.25rem from the virtual 900px
      column's edge on wider ones, whichever sits further from the edge. */
   right: max(1.25rem, calc((100vw - 900px) / 2 + 1.25rem));
-  background: linear-gradient(180deg, #cf9b51, #614724);
-  border-color: #554323;
-  box-shadow: 0 3px 0 #362818;
-}
-
-.continue:hover:not(:disabled) {
-  box-shadow: 0 4px 0 #4a3620;
 }
 
 /* Character preview's delete button — bottom-left corner (mirroring Close's

@@ -567,7 +567,7 @@ export function CharacterPreview({
             onClick={handleSavePortrait}
             disabled={isSavingPortrait || !isPortraitReady}
           >
-            {isSavingPortrait ? "Saving…" : isPortraitReady ? "Save" : "Loading image…"}
+            {isSavingPortrait ? "Saving…" : isPortraitReady ? "Save" : "Loading…"}
           </button>
         </div>
       )}
