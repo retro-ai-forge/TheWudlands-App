@@ -675,7 +675,10 @@ def test_no_test_characters_scene_means_no_party():
 
 # --- every choice in a scene has its own text -----------------------------------
 # The player's click comes back to the server as the choice's text, never as
-# where it leads, so two choices a scene can show together must differ.
+# where it leads, so two choices a scene can show together must differ. In
+# branches that exclude each other only one is ever shown, and the engine's
+# seeded random numbers make the scene it shows again for the click take the
+# branch the player saw (twinejs-integrated engine/test/play.test.js).
 
 
 @pytest.mark.parametrize(
@@ -690,12 +693,12 @@ def test_no_test_characters_scene_means_no_party():
         "<<if $a>>[[Rest|Camp]]<</if>> <<if $b>>[[Rest|Inn]]<</if>>",
         "<<if $a>>[[Rest|Camp]]<<if $b>>[[Rest|Inn]]<</if>><</if>>",
         "[[Rest|Camp]] <<if $a>>[[Rest|Inn]]<</if>>",
-        # Also in branches that exclude each other: a text names one link, so
-        # the server knows where a click leads without running the scene.
-        "<<if $hasKey>>[[Open the door|Hall]]<<else>>[[Open the door|Locked]]<</if>>",
-        "<<if $a>>[[Rest|Camp]]<<elseif $b>>[[Rest|Inn]]<</if>>",
-        '<<switch $guard>><<case "asleep">>[[Sneak past|Hall]]<<default>>[[Sneak past|Cell]]<</switch>>',
-        "<<if $a>>[[Go on|Cave]]<<else>>[[Go on|Cave]]<</if>>",
+        # Branches of one <<if>> exclude each other, but not what stands outside it.
+        "<<if $a>>[[Rest|Camp]]<<else>>[[Rest|Inn]]<</if>> [[Rest|Hut]]",
+        "<<if $a>>[[Rest|Camp]]<<else>>[[Rest|Inn]]<</if>><<if $b>>[[Rest|Hut]]<</if>>",
+        # Twice in one branch.
+        "<<if $a>>[[Rest|Camp]] [[Rest|Inn]]<<else>>[[Wait|Hut]]<</if>>",
+        '<<switch $guard>><<case "asleep">>[[Sneak past|Hall]]<<if $a>>[[Sneak past|Cell]]<</if>><<default>>[[Wait|Cell]]<</switch>>',
     ],
 )
 def test_two_choices_with_the_same_text_are_refused(text):
@@ -708,6 +711,17 @@ def test_two_choices_with_the_same_text_are_refused(text):
     [
         "<<if $hasKey>>[[Unlock the door|Hall]]<<else>>[[Try the door|Locked]]<</if>>",
         '<<switch $guard>><<case "asleep">>[[Sneak past|Hall]]<<default>>[[Wait in the dark|Cell]]<</switch>>',
+        # The same text in branches that exclude each other: only one is shown.
+        "<<if $hasKey>>[[Open the door|Hall]]<<else>>[[Open the door|Locked]]<</if>>",
+        "<<if $a>>[[Rest|Camp]]<<elseif $b>>[[Rest|Inn]]<<else>>[[Rest|Hut]]<</if>>",
+        '<<switch $guard>><<case "asleep">>[[Sneak past|Hall]]<<case "awake">>[[Sneak past|Cell]]<<default>>[[Sneak past|Hut]]<</switch>>',
+        "<<if $a>>[[Go on|Cave]]<<else>>[[Go on|Cave]]<</if>>",
+        # Nested: the outer <<if>> keeps them apart.
+        "<<if $a>><<if $b>>[[Rest|Camp]]<</if>><<else>>[[Rest|Inn]]<</if>>",
+        "<<if $a>><<if $b>>[[Rest|Camp]]<<else>>[[Rest|Inn]]<</if>><<else>>[[Rest|Hut]]<</if>>",
+        # The dungeon's ending: a random win or loss, the same way on.
+        '<<set _win to random(1, 6)>><<if _win gte 3>>You win.<<button "Go on">><<goto "Won">><</button>>'
+        '<<else>>You lose.<<button "Go on">><<goto "Lost">><</button>><</if>>',
         # Hotspots and image links have no text of their own.
         "[img[gate.webp][Gate]] [img[gate.webp][Gate]] <<area 0.10 0.20 0.30 0.40 [[Gate]]>> <<area 0.50 0.20 0.30 0.40 [[Gate]]>>",
         "[[Go north|North]] [[Walk north->North]] [[North<-Head north]]",
@@ -741,6 +755,17 @@ def test_no_choices_inside_a_loop_over_the_party():
 def test_every_pickable_text_appears_once_in_a_scene(text):
     problems = check_scene("Scene", text)
     assert any("is in this scene twice" in p for p in problems), problems
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '<<if $a>><label><<radiobutton "$x" true>> Yes</label><<else>><label><<radiobutton "$y" true>> Yes</label><</if>>',
+        '<<if $a>><<listbox "$w">><<option "Sword" "a">><</listbox>><<else>>[[Sword|Camp]]<</if>>',
+    ],
+)
+def test_pickable_texts_in_branches_that_exclude_each_other_pass(text):
+    assert check_scene("Scene", text) == []
 
 
 @pytest.mark.parametrize(

@@ -1434,7 +1434,8 @@ class _Scene:
         self.genres: Optional[list] = None  # $meta_genres, StoryInit only
         self.genres_seen = False  # $meta_genres is set at all, also refused
         self.destinations: list = []  # (scene, leads there)
-        self.labels: set = set()  # visible choice texts so far, see choice_label
+        self.labels: dict = {}  # choice text -> the branches it was found in, see choice_label
+        self._branching = 0  # numbers each <<if>> and <<switch>>, see branch_path
         self.open_label: Optional[dict] = None  # the <label> being read, see open_label_tag
         self._seen: set = set()
 
@@ -1894,14 +1895,29 @@ class _Scene:
 
     # -- choice texts --
 
+    def branch_path(self) -> tuple:
+        """Where in the scene's <<if>>s and <<switch>>es a text is: per
+        enclosing one, its number and which branch (if: 0, each <<elseif>> or
+        <<else>> one more; switch: each <<case>> or <<default>> one more)."""
+        return tuple((f["id"], f["branch"]) for f in self.frames if f["kind"] in ("if", "switch"))
+
+    @staticmethod
+    def exclusive(a: tuple, b: tuple) -> bool:
+        """Two places only one of which can be shown: inside one shared <<if>>
+        or <<switch>> they are in different branches."""
+        branches = dict(a)
+        return any(frame in branches and branches[frame] != branch for frame, branch in b)
+
     def choice_label(self, pos: int, label: str) -> None:
         """A text the player can pick: a link's or button's text, a radio
         button's or checkbox's label, an option. The player's click or pick
         comes back as this text (the engine never sends where a choice leads
-        or what it stores), so every such text appears once in a scene's
-        source - also across the branches of an <<if>> or <<switch>>, so a
-        text always names one choice and the server knows what it does
-        without running the scene. Inside <<for>> a choice would be shown
+        or what it stores), so a text the scene can show must name one choice:
+        the same text twice is fine only where the two can never be shown
+        together - in different branches of one <<if>> or <<switch>>. The
+        engine's random numbers are seeded, so the scene it shows again for a
+        click takes the branch the player saw (APP_INTEGRATION_HEADLESS.md
+        "Random numbers in a story"). Inside <<for>> a choice would be shown
         once per character."""
         if any(f["kind"] == "for" for f in self.frames):
             self.refuse(
@@ -1912,27 +1928,34 @@ class _Scene:
             )
             return
         key = " ".join(label.split()).casefold()
-        if key in self.labels:
+        here = self.branch_path()
+        if any(not self.exclusive(here, there) for there in self.labels.get(key, ())):
             self.refuse(
                 pos,
                 f"the choice '{' '.join(label.split())}' is in this scene twice - every link, button, "
-                "radio button, checkbox and option needs its own text, also in different branches of "
-                "an <<if>> (the player's choice comes back as its text)",
+                "radio button, checkbox and option the scene shows at the same time needs its own text "
+                "(the player's choice comes back as its text); the same text is fine in different "
+                "branches of one <<if>> or <<switch>>",
                 UNSUPPORTED,
             )
-        self.labels.add(key)
+        self.labels.setdefault(key, []).append(here)
 
     def cmd_set(self, pos: int, raw: str) -> None:
         _Expression(raw, self).assignments()
 
+    def next_branching(self) -> int:
+        self._branching += 1
+        return self._branching
+
     def cmd_if(self, pos: int, raw: str) -> None:
-        self.open(pos, "if", else_seen=False)
+        self.open(pos, "if", else_seen=False, id=self.next_branching(), branch=0)
         _Expression(raw, self).condition()
 
     def cmd_elseif(self, pos: int, raw: str) -> None:
         top = self.top()
         if not top or top["kind"] != "if":
             raise _Refused("<<elseif>> goes inside <<if>> ... <</if>>", UNSUPPORTED)
+        top["branch"] += 1
         if top["else_seen"]:
             raise _Refused("<<elseif>> comes before <<else>>", UNSUPPORTED)
         _Expression(raw, self).condition()
@@ -1941,6 +1964,7 @@ class _Scene:
         top = self.top()
         if not top or top["kind"] != "if":
             raise _Refused("<<else>> goes inside <<if>> ... <</if>>", UNSUPPORTED)
+        top["branch"] += 1
         if raw.strip():
             raise _Refused("write <<elseif condition>> for another condition")
         if top["else_seen"]:
@@ -1948,13 +1972,14 @@ class _Scene:
         top["else_seen"] = True
 
     def cmd_switch(self, pos: int, raw: str) -> None:
-        self.open(pos, "switch", head=True, cases=0, default=False, field=None)
+        self.open(pos, "switch", head=True, cases=0, default=False, field=None, id=self.next_branching(), branch=0)
         self.top()["field"] = _Expression(raw, self).switch_value()
 
     def cmd_case(self, pos: int, raw: str) -> None:
         top = self.top()
         if not top or top["kind"] != "switch":
             raise _Refused("<<case>> goes inside <<switch>> ... <</switch>>", UNSUPPORTED)
+        top["branch"] += 1
         top["head"] = False
         top["cases"] += 1
         if top["default"]:
@@ -1975,6 +2000,7 @@ class _Scene:
         top = self.top()
         if not top or top["kind"] != "switch":
             raise _Refused("<<default>> goes inside <<switch>> ... <</switch>>", UNSUPPORTED)
+        top["branch"] += 1
         if raw.strip():
             raise _Refused("<<default>> takes nothing else", NOTE)
         if top["default"]:

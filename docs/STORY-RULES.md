@@ -248,6 +248,7 @@ Every shown value appears as plain text, exactly as stored.
 [[North<-Head north]]
 [[Drink|Well][$water to 3]]
 <<if $hasKey>>[[Unlock the door|Hall]]<<else>>[[Try the door|Locked]]<</if>>
+<<if $hasKey>>[[Open the door|Hall]]<<else>>[[Open the door|Locked]]<</if>>
 [img[oasis.webp]]
 [img[gate.webp][Gate]]
 <<area 0.10 0.20 0.30 0.40 [[Gate]]>>
@@ -255,7 +256,7 @@ Every shown value appears as plain text, exactly as stored.
 ```
 
 - Destinations are always written out: a scene name, never a variable.
-- Every link and button in a scene has its own text (`[[Cave]]` counts as the text "Cave"; upper and lower case and extra spaces don't make a difference). The player's choice comes back to the server as its text, never as where it leads, so two choices with the same text would be ambiguous. That holds across the branches of an `<<if>>` or `<<switch>>` too, although only one branch is shown: a text always stands for one link, so the server knows where a click leads without running the scene. Write `[[Unlock the door|Hall]]` and `[[Try the door|Locked]]`, not "Open the door" twice. Links and buttons don't go inside `<<for>>`, which would show them once per character. Hotspots and image links have no text of their own and aren't counted. Radio buttons, checkboxes and options count too (see Choices): no two choices in a scene share a text.
+- Every link and button a scene shows at the same time has its own text (`[[Cave]]` counts as the text "Cave"; upper and lower case and extra spaces don't make a difference). The player's choice comes back to the server as its text, never as where it leads, so two choices with the same text side by side would be ambiguous. The same text is fine in different branches of one `<<if>>` or `<<switch>>` (`<<if>>`, `<<elseif>>`, `<<else>>`; each `<<case>>` and `<<default>>`), since only one of them is ever shown: "Open the door" leading to `Hall` with the key and to `Locked` without it. Not in two separate `<<if>>`s, which can both be true, nor once inside an `<<if>>` and once outside it. Links and buttons don't go inside `<<for>>`, which would show them once per character. Hotspots and image links have no text of their own and aren't counted. Radio buttons, checkboxes and options count too (see Choices): no two choices in a scene share a text.
 
 Not accepted:
 
@@ -263,7 +264,7 @@ Not accepted:
 [[Go on|Cave]] [[Go on|Camp]]
 [[Cave]] <<button "Cave" "Camp">><</button>>
 <<if $a>>[[Rest|Camp]]<</if>> <<if $b>>[[Rest|Inn]]<</if>>
-<<if $hasKey>>[[Open the door|Hall]]<<else>>[[Open the door|Locked]]<</if>>
+<<if $hasKey>>[[Open the door|Hall]]<<else>>[[Open the door|Locked]]<</if>> [[Open the door|Yard]]
 <<for _i, _c range $char>><<button [[Help|Camp]]>><</button>><</for>>
 ```
 - Link and button texts are plain words: letters, digits, spaces and `. , ! ? ' : ; -` (typographic quotes, dashes and `…` too, but no straight `"`). SugarCube runs a link's text as program code before showing it, so brackets, `=`, `+`, `$`, `_` and the like are refused there.
@@ -299,6 +300,7 @@ Not accepted:
 - The backquotes are needed: without them SugarCube reads the pick as a scene name and never jumps. These two shapes are the only backquotes accepted, with written-out scene names and whole numbers only.
 - For uneven odds, roll a number and pick the scene with `<<if>>`, as in the third line.
 - Like every `<<goto>>`, a random jump sits between a button's or link's tags.
+- A number rolled in the scene's own text, like `<<set _win to random(1, 6)>>` before an `<<if>>` that shows a win or a loss, stays as the player saw it: when the player clicks, the server rolls the scene's dice the same way again, so the choice clicked is the one the player saw. A roll inside a button or link is new each time the player clicks it.
 
 Not accepted:
 
@@ -321,7 +323,7 @@ Not accepted:
 [[Continue|Next]]
 ```
 
-Players only pick from the options you wrote; they never type anything. Each radio button and checkbox sits inside its own `<label>`, with plain words as its text (like a link's text) and nothing else in it. Every text a player can pick appears once in a scene: link and button texts, radio button and checkbox labels, and the options of drop-downs and cycles, also across different lists and in different branches of an `<<if>>`, because the player's pick comes back as its text. A choice stores into your own story variable (never `$char`, `$lead`, `$isEnding` or a `$meta_` value). Also accepted: `checked` or `autocheck` after a radio button or checkbox, `autoselect` after the variable of a listbox or cycle, and `selected` after an option.
+Players only pick from the options you wrote; they never type anything. Each radio button and checkbox sits inside its own `<label>`, with plain words as its text (like a link's text) and nothing else in it. Every text a player can pick appears once among what a scene shows at the same time: link and button texts, radio button and checkbox labels, and the options of drop-downs and cycles, also across different lists, because the player's pick comes back as its text. As with links, the same text may stand in different branches of one `<<if>>` or `<<switch>>`. A choice stores into your own story variable (never `$char`, `$lead`, `$isEnding` or a `$meta_` value). Also accepted: `checked` or `autocheck` after a radio button or checkbox, `autoselect` after the variable of a listbox or cycle, and `selected` after an option.
 
 Options are always written out with `<<option>>`. `<<optionsfrom>>` isn't accepted: its texts would come from a variable while the story is played, so the check couldn't read them. For options that change during the story, put radio buttons inside `<<if>>`, like `<<if $hasRope>><label><<radiobutton "$tool" "rope">> Rope</label><</if>>`.
 
