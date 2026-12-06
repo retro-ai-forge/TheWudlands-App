@@ -632,7 +632,9 @@ docker build --platform=linux/amd64 -f engine/Dockerfile -t $IMAGE .
 docker push $IMAGE
 cd ..
 
-# Unreviewed stories: single-use workers, never more than one instance
+# Both engines give every click a fresh worker, nothing shared (decided 2026-12-06,
+# ARCHITECTURE.md "Engines").
+# Unreviewed stories: never more than one instance
 gcloud run deploy engine-test --image $IMAGE --region $REGION \
   --service-account engine-sa@$PROJECT.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min-instances 0 --max-instances 1 \
@@ -647,13 +649,13 @@ gcloud run deploy engine-test --image $IMAGE --region $REGION \
 # and queues the rest, so at most 4 requests per instance; engine-live then starts
 # more instances, engine-test answers 429 (busy) instead of keeping testers waiting.
 
-# Live stories: shared workers, grows with players
-# (--min-instances 0 until players play on it, then 1, see ARCHITECTURE.md "Settings")
+# Live stories: grows with players
+# (--min-instances 0 until players buy runs, then 1, see ARCHITECTURE.md "Settings")
 gcloud run deploy engine-live --image $IMAGE --region $REGION \
   --service-account engine-sa@$PROJECT.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min-instances 0 --max-instances 20 \
-  --cpu 2 --memory 1Gi --set-env-vars WORKER_MODE=shared \
-  --concurrency 4 --timeout 30 \
+  --cpu 1 --memory 1Gi --set-env-vars WORKER_MODE=single-use \
+  --no-cpu-throttling --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine \
   --vpc-egress all-traffic
 ```

@@ -59,10 +59,12 @@ if ! $check_only; then
   docker push "$IMAGE"
   docker push "$IMAGE_BASE:latest"
 
+  # Both engines: a fresh worker for every click, nothing shared (decided
+  # 2026-12-06, ARCHITECTURE.md "Engines").
   # --no-cpu-throttling: the next fresh worker starts between calls (measured
   # 2026-11-22: with CPU only during requests a step took 1.3-1.9 s, near the
   # 2 s limit). Billed while the instance is up; it still scales to zero.
-  step "Deploy engine-test (unreviewed stories: single-use workers, one instance at most)"
+  step "Deploy engine-test (unreviewed stories: one instance at most)"
   g run deploy engine-test --image "$IMAGE" --region "$REGION" \
     --service-account "$ENGINE_SA" \
     --no-allow-unauthenticated --min-instances 0 --max-instances 1 \
@@ -70,11 +72,12 @@ if ! $check_only; then
     --no-cpu-throttling \
     "${LOAD_FLAGS[@]}" "${NETWORK_FLAGS[@]}"
 
-  step "Deploy engine-live (live stories: shared workers; min 0 until players play on it)"
+  step "Deploy engine-live (live stories; min 0 until players buy runs)"
   g run deploy engine-live --image "$IMAGE" --region "$REGION" \
     --service-account "$ENGINE_SA" \
     --no-allow-unauthenticated --min-instances 0 --max-instances 20 \
-    --cpu 2 --memory 1Gi --set-env-vars WORKER_MODE=shared \
+    --cpu 1 --memory 1Gi --set-env-vars WORKER_MODE=single-use \
+    --no-cpu-throttling \
     "${LOAD_FLAGS[@]}" "${NETWORK_FLAGS[@]}"
 
   step "Only the main service ($MAIN_SA) may call the engines"

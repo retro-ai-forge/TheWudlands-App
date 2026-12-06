@@ -20,7 +20,7 @@ How Twine and SugarCube behave inside (what SugarCube runs as code, the story ch
 | `engine-live` | SugarCube for one click at a time, for **live** stories (`twine_live`) played by players | Deployed 2026-11-22; not called by the backend yet |
 | `engine-test` | SugarCube for one click at a time, for **submitted** stories (`twine_review`) played by their author and by reviewers | Deployed 2026-11-22; not called by the backend yet |
 
-Both engines are the same image, tagged with the `twinejs-integrated` commit it was built from. Only their settings differ (`WORKER_MODE` and the instance limits, see "Settings"). They answer `/health` and pass the deploy checks, but no route in `serverless-wudlands` calls them yet: that is the control layer, steps 3 and 4 of "Order of work".
+Both engines are the same image, tagged with the `twinejs-integrated` commit it was built from, and both give every click a fresh worker (decided 2026-12-06, see "Engines"). Only their instance limits differ (see "Settings"). They answer `/health` and pass the deploy checks, but no route in `serverless-wudlands` calls them yet: that is the control layer, steps 3 and 4 of "Order of work".
 
 ## Rights
 
@@ -366,16 +366,17 @@ A star map of the stories a player's heroes have lived. The same sky is shown tw
 - **Code and API:** the engine lives in `twinejs-integrated/engine/` (decided 2026-11-22), next to the editor code it reuses; its calls (`/start`, `/step`, `/move`), fields and answers are in the engine document, "The engine's API". Each frame keeps the engine version that saved its state.
 - **One click per call:** restore the frame's saved state, set `$char`/`$lead`, apply the picks, click the chosen element, return the scene and the new state. How that works inside SugarCube and jsdom is in the engine document.
 - **Story pages cached per snapshot ID** in the parent process, which never runs story code.
-- **`engine-live`, shared workers:** one worker per vCPU plays many clicks of reviewed stories and is replaced after 300 calls (`recycleAfter` in `engine/src/pool.js`).
-- **`engine-test`, single-use workers:** every click gets a fresh, clean worker, ended afterwards, so an unreviewed story can only damage its own click. One clean worker is kept started in advance (`spare`); the next one starts after each call, which is why `engine-test` runs with CPU always on. Workers are worker threads, each its own JavaScript world; the permission model holds in them too (engine document, "What story code could do in the engine").
+- **A fresh worker for every click, on both engines** (`WORKER_MODE=single-use`; decided 2026-12-06, nothing shared any more): every click gets a clean worker, ended afterwards, so a story can only damage its own click - never another player's scene or variables, not even its own next click. One clean worker is kept started in advance (`spare`); the next one starts after each call, which is why both engines run with CPU always on. Workers are worker threads, each its own JavaScript world; the permission model holds in them too (engine document, "What story code could do in the engine"). Before, `engine-live` let one worker per vCPU play many clicks of reviewed stories, replaced after 300 calls; `pool.js` still has that `shared` mode, unused.
+- **Why it's worth it:** a fresh worker costs about 0.35 s of CPU per click more than a shared one (laptop), about 1 vCPU-second per click on Cloud Run (estimated, not yet measured under load). For a run of about 40 clicks that is $0.0008-0.0016 instead of $0.0003-0.0006: about $1 a month at 1,000 runs, about $10 at 4,500. The always-on instance costs the same either way (see "Settings").
+- **Why two engines all the same:** a fresh worker is a thread in the same process as the other clicks of that moment, and Node treats neither worker threads nor its permission model as a defence against harmful code. The wall between Cloud Run services is the strong one, so unreviewed stories never run on the machines that serve players. And `engine-test` stays capped at one instance: a story that burns its 2 seconds on every click slows only the testers' queue and can't make `engine-live` start instances we pay for.
 - **Limits:** Node's permission model (no child processes, no files beyond its own), a time limit per click (2 seconds) and a memory limit.
 
 ## Settings
 
-As deployed on 2026-11-23. `scripts/deploy_engines.sh` (`rav run gcp_engine_deploy`) does all of it: runs the engine tests, builds and pushes the image, deploys both engines, gives the main service the invoker role, and checks. The checks are both engines answering `/health` with a login and refusing without one, their service account and network settings, and the outbound check job `engine-egress-check`. `--check` runs only the checks. The private network and `engine-sa` are set up once with `scripts/setup_engine_network.sh` (`SETUP.md`, "Story engines: private network and service account").
+`scripts/deploy_engines.sh` (`rav run gcp_engine_deploy`) does all of it: runs the engine tests, builds and pushes the image, deploys both engines, gives the main service the invoker role, and checks. The checks are both engines answering `/health` with a login and refusing without one, their service account and network settings, and the outbound check job `engine-egress-check`. `--check` runs only the checks. The private network and `engine-sa` are set up once with `scripts/setup_engine_network.sh` (`SETUP.md`, "Story engines: private network and service account").
 
 ```bash
-# Unreviewed stories: single-use workers, never more than one instance
+# Unreviewed stories: never more than one instance
 gcloud run deploy engine-test --image <engine image> --region europe-west1 \
   --service-account engine-sa@thewudlands.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min-instances 0 --max-instances 1 \
@@ -383,12 +384,12 @@ gcloud run deploy engine-test --image <engine image> --region europe-west1 \
   --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine --vpc-egress all-traffic
 
-# Live stories: shared workers, grows with players
-# --min-instances 0 until players play on it; then 1, so nobody waits for a cold start
+# Live stories: grows with players
+# --min-instances 0 until players buy runs; then 1, so nobody waits for a cold start
 gcloud run deploy engine-live --image <engine image> --region europe-west1 \
   --service-account engine-sa@thewudlands.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min-instances 0 --max-instances 20 \
-  --cpu 2 --memory 1Gi --set-env-vars WORKER_MODE=shared \
+  --cpu 1 --memory 1Gi --set-env-vars WORKER_MODE=single-use --no-cpu-throttling \
   --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine --vpc-egress all-traffic
 
@@ -400,20 +401,23 @@ for svc in engine-test engine-live; do
 done
 ```
 
+`engine-live` was deployed with shared workers at 2 vCPU and CPU only during requests until the decision of 2026-12-06; the next deploy brings these settings. **What the always-on instance costs** (Cloud Run's rate with CPU always on, $0.000018 per vCPU-second and $0.000002 per GiB-second): about $50 a month for one instance of 1 vCPU and 1 GiB, kept running so nobody waits for a start. Steps (2026-12-06): `--min-instances 0` until players buy runs; then 1 (about $50 a month), which about 750-900 paid runs a month cover (the platform keeps 20% of $1 for 3 runs). Extra instances at busy times cost only while they are up.
+
 **At most 4 requests per instance, 30 s per request** (2026-11-23). An instance runs one click per vCPU at a time and queues the rest; the 2-second limit only starts when a worker takes the click. With Cloud Run's defaults (40 requests, 300 s) a burst waited in one instance instead of Cloud Run starting more. Now `engine-live` spreads a burst over more instances. `engine-test`, with one instance at most, turns a crowd away quickly: Cloud Run answers 429 when its 4 places are taken, and the control layer shows the tester "the test engine is busy, try again in a moment" instead of waiting.
 
 Optional on top: `--ingress internal` on both engines, which needs `serverless-wudlands` to send its outgoing traffic through a VPC. The engines' missing internet access is enforced by the platform, because Node's permission model can't block the network: all their outgoing traffic goes into the private network `engine-net`, which has no route out (its default route to the internet is deleted, 2026-11-23), a firewall rule denying everything, and a DNS policy that answers no name lookups, so not even a lookup of `<data>.attacker.example` can carry data out (logged, so a story trying it shows up). How to set it up, the service account without roles, and how to check it: `SETUP.md`, "Story engines: private network and service account".
 
 ## Capacity (estimates)
 
-Measured on a laptop on 2026-11-19 with the prototype, and again on 2026-11-22 with the engine: about 175 ms per call in one worker, 190 ms through shared workers, and 520 ms through single-use workers, so starting a fresh worker costs about 0.35 s. Measured on Cloud Run after the first deploy: a step took 0.55-0.63 s on `engine-live`, and 1.3-1.9 s on `engine-test` before the next fresh worker started between calls with CPU always on; not measured since that change. Every call logs its duration (`engine`, `call`, `status`, `ms`) in Cloud Run's logs. An active player clicks about every 20 seconds. Node uses one core, so one worker per vCPU.
+Measured on a laptop on 2026-11-19 with the prototype, and again on 2026-11-22 with the engine: about 175 ms per call in one worker, 190 ms through shared workers, and 520 ms through single-use workers, so starting a fresh worker costs about 0.35 s. Measured on Cloud Run after the first deploy: a step took 0.55-0.63 s on `engine-live` (then shared), and 1.3-1.9 s on `engine-test` before the next fresh worker started between calls with CPU always on; not measured since that change. Every call logs its duration (`engine`, `call`, `status`, `ms`) in Cloud Run's logs. An active player clicks about every 20 seconds. Node uses one core, so one worker per vCPU.
 
-| | `engine-live` (shared) | `engine-test` (single-use) |
+| | `engine-live` | `engine-test` |
 |---|---|---|
-| Memory per worker | about 250 MB at worst (256 MB limit), plus about 4 MB per cached story | about 88 MB, only during the click |
-| Time per click | 0.19 s on a laptop; 0.55-0.63 s per step on Cloud Run | 0.52 s on a laptop, fresh worker included; on Cloud Run not measured since CPU is always on |
-| One instance | 2 vCPU, 1 GiB, 2 workers: at the laptop's 0.19 s about 10 clicks/s, about 200 players at the same moment; at Cloud Run's 0.6 s about 3 clicks/s, about 65 players | 1 vCPU, 1 GiB: about 2 clicks/s, about 20 testers at the same moment |
-| Scaling | Up to 20 instances (raise as needed) | Exactly one instance at most |
+| Workers | A fresh one per click | A fresh one per click |
+| Memory per worker | about 88 MB, only during the click | about 88 MB, only during the click |
+| Time per click | 0.52 s on a laptop, fresh worker included; about 1 vCPU-second on Cloud Run (estimated) | the same |
+| One instance | 1 vCPU, 1 GiB: about 1 click/s, about 10-20 players at the same moment | 1 vCPU, 1 GiB: about 1 click/s, about 10-20 testers at the same moment |
+| Scaling | Up to 20 instances, about 200-400 players at the same moment (raise as needed; `serverless-wudlands`, at most 2 instances of 10 requests, needs raising about as soon) | Exactly one instance at most |
 
 The Cloud Run step times include the network from the laptop and may include building the story page for a first call, so the true engine time per click is somewhere between the two figures. Measure it under load before players come: many steps on a cached page, reading the `ms` field of the log lines. A stack adds no engine cost: only the top frame runs, and a parked frame is about 2 KB of saved state in the session document. Also still to measure: memory with large stories.
 

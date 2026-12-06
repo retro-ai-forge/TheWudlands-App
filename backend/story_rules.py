@@ -16,7 +16,8 @@ submission: CODE (program code, or something the check can't read - the story
 is marked hasCode) and UNSUPPORTED (something the platform can't play yet)
 make the story wait - it isn't approved until there are rules for it - and
 NOTE leaves it to the reviewer. When in doubt a finding is CODE, so nothing
-the check can't read reaches the shared engine workers.
+the check can't read goes live: the control layer couldn't follow where it
+leads, and reviewers couldn't read what it shows players.
 
 Used by auth_routes._check_twine_syntax, which runs on submit, on a
 reviewer's Save review and again on Approve. The structure rules (links lead to
@@ -2463,7 +2464,7 @@ def check_story(passages: list, story_data: dict) -> StoryCheck:
             )
 
     # The Story JavaScript: allowed to be handed in, but the story waits until
-    # there are rules for JavaScript (it would run on the shared engine workers).
+    # there are rules for JavaScript (the check can't read what it does).
     script = (story_data or {}).get("script") or ""
     if script.strip():
         result.has_code = True

@@ -4989,8 +4989,8 @@ async def approve_twine_review(
             "Open it in the editor, fix it and use Save review - or reject it if only "
             "its author can fix it (the story's name).",
         )
-    # A story with JavaScript, or something the platform can't play yet, runs
-    # on the shared engine workers once live: it waits until there are rules.
+    # A story with JavaScript, or something the platform can't play yet, waits
+    # until there are rules: the check can't follow what it does once live.
     if check["held"]:
         first = next(w for w in check["findings"] if w["kind"] in story_rules.HOLDING_KINDS)
         raise HTTPException(
