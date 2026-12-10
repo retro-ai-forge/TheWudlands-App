@@ -44,6 +44,11 @@
     "(none back to Start); 'loopCounter' = the same, counting its rounds - a story value counted up in",
     "the loop and started as a number in StoryInit or 'from', or visited() - asked for in an <<if>> in",
     "the loop. No check wants a way out of a loop: an endless one is the writer's choice.",
+    "'diceRoll' = a scene's own text rolls (random()/either() in an <<if>>, or a value set from one",
+    "that an <<if>>/<<switch>> asks for); 'clickRoll' = a button or link rolls on its click and leads",
+    "on by the roll to two scenes or more with text; 'randomJump' = a button or link jumps at random",
+    "(<<goto `either(...)`>> or `\"P\" + random(1, n)`) to 'count' scenes or more with text; 'dangerGrows'",
+    "= a roll in an <<if>> against a story value counted up and started in StoryInit or Start.",
     "The quests go in order across the sets too: Quest 9, Storyteller's first, after Quest 8.",
     "A tutorial's title is at most 15 characters: 'Quest N: title' fits one line of the panel beside the",
     "editor (tests/test_tutorials.py).",
@@ -243,6 +248,17 @@
             { "id": "ring", "title": "A Ring of Scenes", "check": { "kind": "loopFrom", "from": "Start", "count": 3 } },
             { "id": "count-rounds", "title": "Count the Rounds", "check": { "kind": "loopCounter", "from": "Start", "count": 3 } },
             { "id": "out-or-never", "title": "Out or Never", "check": { "kind": "told" } }
+          ]
+        },
+        {
+          "id": "dice",
+          "title": "Dice and Danger",
+          "starTitle": "Rolled the Bones",
+          "steps": [
+            { "id": "roll", "title": "Roll the Dice", "check": { "kind": "diceRoll" } },
+            { "id": "click-roll", "title": "Roll on a Click", "check": { "kind": "clickRoll" } },
+            { "id": "fate", "title": "Fate Decides", "check": { "kind": "randomJump", "count": 3 } },
+            { "id": "danger", "title": "Harder Each Time", "check": { "kind": "dangerGrows" } }
           ]
         }
       ]

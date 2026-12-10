@@ -56,9 +56,9 @@ from backend.auth_routes import TutorialStepRequest, check_twine_story
 from backend.db import get_database
 
 PLAYER = "5TestTutorialsPlayer"
-T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14 = (
+T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15 = (
     "getting-around", "imports", "help", "scene-window", "choices", "testing", "story-map", "merging", "pictures",
-    "hotspots", "story-tab", "text-width", "both-ways", "loops")
+    "hotspots", "story-tab", "text-width", "both-ways", "loops", "dice")
 EASY_PEASY = (T1, T2, T3, T4, T5, T6, T7, T8)
 LOCALES = Path(__file__).parent.parent / "twinejs-integrated" / "public" / "locales"
 
@@ -862,6 +862,46 @@ async def test_the_loop_quest_wants_a_ring_and_its_rounds_counted(db):
 
     await _earn("out-or-never", tutorial=T14)
     assert (await tutorials.progress(PLAYER))["tutorials"][T14]["finishedAt"]
+
+
+async def test_the_dice_quest_wants_rolls_in_text_and_clicks_a_jump_and_growing_danger(db):
+    await _quests_done(db, *EASY_PEASY, T9, T10, T11, T12, T13, T14, story="s9")
+    start = {"name": "Start", "text": "<<set $danger to 0>>[[Cross|Bridge]]"}
+
+    async def check(step, bridge, *more, first=start):
+        scenes = [first, {"name": "Bridge", "text": bridge + " [[Go on|Road]]"}, {"name": "Road", "text": "Dust."}]
+        await _story(db, "s9", "The Gap", scenes + list(more), when="2026-12-10T12:00:00Z")
+        return await tutorials.attempt(PLAYER, T15, step, "s9")
+
+    assert "No scene rolls the dice" in (await check("roll", "A bridge."))["problems"][0]
+    in_button = '<<button "Roll">><<set $roll to random(1, 6)>><<goto "Road">><</button>>'
+    assert "No scene rolls the dice" in (await check("roll", in_button))["problems"][0]
+    rolled = "<<set $roll to random(1, 6)>>You roll $roll. <<if $roll gte 4>>It holds.<<else>>It snaps.<</if>>"
+    assert (await check("roll", rolled))["credited"]
+
+    jump_gap = ('<<button "Jump the gap">><<if random(1, 6) gte 4>><<goto "Far Side">><<else>>'
+                '<<goto "Fall">><</if>><</button>>')
+    assert "No button rolls on its click" in (await check("click-roll", rolled))["problems"][0]
+    missing = await check("click-roll", jump_gap, {"name": "Far Side", "text": "Made it."})
+    assert "\"Fall\", but there's no scene" in missing["problems"][0] and "+ New" in missing["problems"][0]
+    sides = [{"name": "Far Side", "text": "Made it."}, {"name": "Fall", "text": "Down."}]
+    assert (await check("click-roll", jump_gap, *sides))["credited"]
+
+    doors = [{"name": n, "text": "Behind the door."} for n in ("Treasure", "Trap", "Empty")]
+    assert "No button jumps at random" in (await check("fate", jump_gap, *sides))["problems"][0]
+    two = '<<button "Open a door">><<goto `either("Treasure", "Trap")`>><</button>>'
+    assert "reaches 2 scenes - list at least 3" in (await check("fate", two, *doors))["problems"][0]
+    three = '<<button "Open a door">><<goto `either("Treasure", "Trap", "Empty")`>><</button>>'
+    home = '<<button "Open a door">><<goto `either("Treasure", "Trap", "Start")`>><</button>>'
+    assert (await check("fate", home, *doors))["problems"] == [tutorials.NO_WAY_BACK_TO_START]
+    assert (await check("fate", three, *doors))["credited"]
+
+    assert "No roll gets harder" in (await check("danger", rolled))["problems"][0]
+    guard = "<<set $danger += 1>><<if random(1, 6) gt $danger>>You slip past.<<else>>The guard turns.<</if>>"
+    unstarted = await check("danger", guard, first={"name": "Start", "text": "[[Cross|Bridge]]"})
+    assert "$danger starts as nothing" in unstarted["problems"][0]
+    done = await check("danger", guard)
+    assert done["credited"] and done["finished"]
 
 
 def test_a_visit_count_counts_the_rounds_too():

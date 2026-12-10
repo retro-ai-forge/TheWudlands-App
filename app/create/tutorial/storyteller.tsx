@@ -496,4 +496,87 @@ export const STORYTELLER: Record<string, TutorialText> = {
       },
     },
   },
+  dice: {
+    intro: (
+      <>The rope may hold, the door may hide gold or a trap. Let chance into your story - and let the danger grow.</>
+    ),
+    steps: {
+      roll: {
+        body: (
+          <>
+            <p className={styles.body}>
+              A fresh story will do. Give <strong>Start</strong> a way to <strong>Bridge</strong>, and write into
+              Bridge, with a way on:
+            </p>
+            <p className={styles.body}>
+              {code("<<set $roll to random(1, 6)>>You roll $roll.")}
+              <br />
+              {code("<<if $roll gte 4>>The rope holds.<<else>>A plank snaps under you.<</if>>")}
+            </p>
+            <p className={styles.body}>
+              {code("random(1, 6)")} picks a whole number from 1 to 6, like a die. Test it a few times. This roll
+              is made as the scene is shown, so the player reads how it went before choosing. On Wudlands a scene
+              keeps its roll: shown again, it shows the same - no rolling again by reloading.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      "click-roll": {
+        body: (
+          <>
+            <p className={styles.body}>
+              Sometimes the player should choose first and learn later. Put the roll into a button, in Bridge:
+            </p>
+            <p className={styles.body}>
+              {code('<<button "Jump the gap">><<if random(1, 6) gte 4>><<goto "Far Side">><<else>><<goto "Fall">><</if>><</button>>')}
+            </p>
+            <p className={styles.body}>
+              Twine draws no arrow for a {code("<<goto>>")} and makes no scene for it. Click <strong>+ New</strong>{" "}
+              and rename the new scene to <strong>Far Side</strong>, then again for <strong>Fall</strong>, each with a
+              line. Place them right beside Bridge, so the map still shows what belongs together.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      fate: {
+        body: (
+          <>
+            <p className={styles.body}>
+              Let fate pick the scene itself. {code("either()")} picks one of the scenes it lists, each as likely:
+            </p>
+            <p className={styles.body}>
+              {code('<<button "Open a door">><<goto `either("Treasure", "Trap", "Empty")`>><</button>>')}
+            </p>
+            <p className={styles.body}>
+              Mind the backquotes {code("`")} around {code("either(...)")}. Make <strong>Treasure</strong>,{" "}
+              <strong>Trap</strong> and <strong>Empty</strong> with + New and place them together. For many doors,{" "}
+              {code('<<goto `"Door" + random(1, 5)`>>')} reaches Door1 to Door5.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      danger: {
+        body: (
+          <>
+            <p className={styles.body}>
+              A roll can get harder each time. In <strong>Start</strong>: {code("<<set $danger to 0>>")}. In a scene
+              the player comes back to - a ring like the last quest&apos;s:
+            </p>
+            <p className={styles.body}>
+              {code("<<set $danger += 1>>")}
+              <br />
+              {code("<<if random(1, 6) gt $danger>>You slip past the guard.<<else>>The guard turns.<</if>>")}
+            </p>
+            <p className={styles.body}>
+              The first time five rolls in six get past; the sixth time none does. Press{" "}
+              <strong>[Quest check]</strong>.
+            </p>
+          </>
+        ),
+      },
+    },
+  },
 };

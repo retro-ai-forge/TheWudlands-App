@@ -1456,6 +1456,132 @@ async def _loop_counter(address, state, check, story_id):
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 
+# ── Dice and danger (quest 15) ──
+
+# A button or link with what its click does: <<button "Go">>...<</button>>.
+_CLICK_BLOCK = re.compile(r"<<(button|link)\b.*?>>(.*?)<</\1>>", re.S)
+_ROLLED = re.compile(r"(?:<<set\s+|,\s*)([$_]\w+)\s+to\s+(?:random|either)\(")
+_RANDOM_GOTO = re.compile(r"<<goto\s+`[^`]*\b(?:random|either)\(")
+_SWITCH_ON = re.compile(r"<<switch\s+([$_]\w+)")
+ROLL_EXAMPLE = "<<set $roll to random(1, 6)>>You roll $roll. <<if $roll gte 4>>The rope holds.<<else>>A plank snaps.<</if>>"
+CLICK_ROLL_EXAMPLE = ('<<button "Jump the gap">><<if random(1, 6) gte 4>><<goto "Far Side">><<else>>'
+                      '<<goto "Fall">><</if>><</button>>')
+JUMP_EXAMPLE = '<<button "Open a door">><<goto `either("Treasure", "Trap", "Empty")`>><</button>>'
+
+
+def _rolls(text: str) -> bool:
+    """An <<if>> or <<switch>> in the text asks for a roll: random()/either()
+    in its condition, or a value set from one."""
+    rolled = set(_ROLLED.findall(text))
+    for condition, _ in _if_blocks(text):
+        if "random(" in condition or "either(" in condition or any(
+                re.search(rf"{re.escape(v)}\b", condition) for v in rolled):
+            return True
+    return any(v in rolled for v in _SWITCH_ON.findall(text))
+
+
+def _click_ways(texts: dict, test) -> tuple:
+    """(scene, the scenes its click leads to) for the first button or link in
+    the story whose body passes `test` and leads to two scenes or more."""
+    for scene, text in texts.items():
+        if scene in ("StoryInit", "TestCharacters"):
+            continue
+        for m in _CLICK_BLOCK.finditer(text):
+            if test(m.group(2)):
+                ways = story_rules.macro_exits(scene, m.group(0))
+                if len(ways) >= 2:
+                    return scene, ways
+    return None, []
+
+
+def _ways_problems(scene: str, ways: list, texts: dict) -> list:
+    if START_SCENE in ways:
+        return [NO_WAY_BACK_TO_START]
+    for way in ways:
+        if way not in texts:
+            return [f"{scene} can lead to \"{way}\", but there's no scene with that name. Twine makes no scene for a "
+                    f"<<goto>>: click + New, then rename the new scene to {way}."]
+        if not texts[way].strip():
+            return [f"{way} is still empty. Double-click it and write a sentence into it."]
+    return _loop_findings(texts, [scene, *ways])
+
+
+async def _dice_step(address, state, story_id, find):
+    """Shared by the dice steps: `find(texts)` gives (problems, the scenes to check)."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []}
+    problems = find(texts)
+    if problems:
+        return problems, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _dice_roll(address, state, check, story_id):
+    """A scene's own text rolls - random()/either() in an <<if>>, or a value set
+    from one that an <<if>>/<<switch>> asks for - and the check finds nothing in it."""
+    def find(texts):
+        for name, text in texts.items():
+            if name not in ("StoryInit", "TestCharacters") and _rolls(_CLICK_BLOCK.sub("", text)):
+                return _loop_findings(texts, [name])
+        return [f"No scene rolls the dice yet. Write into one: {ROLL_EXAMPLE}"]
+    return await _dice_step(address, state, story_id, find)
+
+
+async def _click_roll(address, state, check, story_id):
+    """A button or link rolls when clicked and leads on by the roll to two
+    scenes or more with text; the check finds nothing in them."""
+    def find(texts):
+        scene, ways = _click_ways(texts, lambda body: _rolls(body) and not _RANDOM_GOTO.search(body))
+        if scene is None:
+            return [f"No button rolls on its click yet. Write one: {CLICK_ROLL_EXAMPLE}"]
+        return _ways_problems(scene, ways, texts)
+    return await _dice_step(address, state, story_id, find)
+
+
+async def _random_jump(address, state, check, story_id):
+    """A button or link jumps at random - <<goto `either(...)`>> or
+    <<goto `"P" + random(1, n)`>> - to `count` scenes or more with text."""
+    wanted = check.get("count", 2)
+
+    def find(texts):
+        scene, ways = _click_ways(texts, lambda body: bool(_RANDOM_GOTO.search(body)))
+        if scene is None:
+            return [f"No button jumps at random yet. Write one: {JUMP_EXAMPLE}"]
+        if len(ways) < wanted:
+            return [f"{scene}'s jump reaches {len(ways)} scenes - list at least {wanted}."]
+        return _ways_problems(scene, ways, texts)
+    return await _dice_step(address, state, story_id, find)
+
+
+async def _danger_grows(address, state, check, story_id):
+    """A roll is measured against a story value that grows - counted up in
+    the story and started as a number in StoryInit or Start - so each try is
+    harder; the check finds nothing in that scene."""
+    def find(texts):
+        counted = {v for n, t in texts.items() for v in _COUNTS.findall(t)}
+        started = {v for v in counted
+                   if any(re.search(rf"(?:<<set\s+|,\s*)\${v}\s+to\s+-?\d", texts.get(n, ""))
+                          for n in ("StoryInit", START_SCENE))}
+        for name, text in texts.items():
+            if name in ("StoryInit", "TestCharacters"):
+                continue
+            rolled = set(_ROLLED.findall(text))
+            for condition, _ in _if_blocks(text):
+                rolls = "random(" in condition or any(re.search(rf"{re.escape(v)}\b", condition) for v in rolled)
+                grows = [v for v in started if re.search(rf"\${v}\b", condition)]
+                if rolls and grows:
+                    return _loop_findings(texts, [name])
+                if rolls and not grows and any(re.search(rf"\${v}\b", condition) for v in counted):
+                    v = next(v for v in sorted(counted) if re.search(rf"\${v}\b", condition))
+                    return [f"${v} starts as nothing, and nothing plus 1 isn't a number. Give it 0 in "
+                            f"{START_SCENE}: <<set ${v} to 0>>"]
+        return ["No roll gets harder yet. Count the danger up and roll against it: <<set $danger += 1>>"
+                "<<if random(1, 6) gt $danger>>You slip past.<<else>>The guard turns.<</if>>"]
+    return await _dice_step(address, state, story_id, find)
+
+
 CHECKS = {
     "told": _told,
     "login": _login,
@@ -1500,6 +1626,10 @@ CHECKS = {
     "latticeMemory": _lattice_memory,
     "loopFrom": _loop_from,
     "loopCounter": _loop_counter,
+    "diceRoll": _dice_roll,
+    "clickRoll": _click_roll,
+    "randomJump": _random_jump,
+    "dangerGrows": _danger_grows,
 }
 
 for _a_set, _one, _place in _TUTORIALS.values():
