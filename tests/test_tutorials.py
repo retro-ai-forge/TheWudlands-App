@@ -23,7 +23,12 @@
   Start, Dark Cave and Tunnel in a row, the start moved to Dark Cave, Ledge
   deleted with no link left to it and the start back at Start; Merging: a
   fresh story, Start's three choices meeting again in one scene, which asks
-  with an <<if>> for a value set on the way).
+  with an <<if>> for a value set on the way; Pictures: the Images list holds
+  a picture, Start shows one from it and its card is Tall or Large, a
+  picture as a link to a scene with text, the cover alone in StoryInit;
+  Click a Picture: areas on Gate's picture to scenes with text, inside the
+  picture, two apart).
+- The quests go in order across the sets: Quest 9 waits for Quest 8.
 - The tag colour Twine gives a new tag is computed as the editor does.
 - The last step records the tutorial's star in the player's sky, in Uncharted,
   with the tutorial's star title.
@@ -46,8 +51,10 @@ from backend.auth_routes import TutorialStepRequest, check_twine_story
 from backend.db import get_database
 
 PLAYER = "5TestTutorialsPlayer"
-T1, T2, T3, T4, T5, T6, T7, T8 = (
-    "getting-around", "imports", "help", "scene-window", "choices", "testing", "story-map", "merging")
+T1, T2, T3, T4, T5, T6, T7, T8, T9, T10 = (
+    "getting-around", "imports", "help", "scene-window", "choices", "testing", "story-map", "merging", "pictures",
+    "hotspots")
+EASY_PEASY = (T1, T2, T3, T4, T5, T6, T7, T8)
 LOCALES = Path(__file__).parent.parent / "twinejs-integrated" / "public" / "locales"
 
 
@@ -604,3 +611,103 @@ async def test_the_merging_quest_wants_ways_that_meet_again_and_remember(db):
     await _earn("watch-it", tutorial=T8)
     assert (await tutorials.progress(PLAYER))["tutorials"][T8]["finishedAt"]
 
+
+
+@pytest.fixture
+def images(monkeypatch):
+    """The story's Images list, as twine_images.list_images would give it (no bucket in tests)."""
+    files: set = set()
+
+    def list_images(wallet, stage, story_id):
+        assert (wallet, stage, story_id) == (PLAYER, "create", "s9")
+        return [{"filename": f} for f in sorted(files)]
+
+    monkeypatch.setattr(tutorials.twine_images, "list_images", list_images)
+    return files
+
+
+async def test_the_quests_go_in_order_across_the_sets(db, images):
+    await _quests_done(db, *EASY_PEASY[:-1])
+    refused = await tutorials.attempt(PLAYER, T9, "upload", "s9")
+    assert refused["problems"] == ['Finish "Merging" first - the quests go in order.']
+
+
+async def test_the_pictures_quest_reads_the_images_list_a_card_a_picture_link_and_the_cover(db, images):
+    await _quests_done(db, *EASY_PEASY, story="s9")
+
+    async def check(step, *scenes):
+        await _story(db, "s9", "The River", list(scenes), when="2026-12-10T12:00:00Z")
+        return await tutorials.attempt(PLAYER, T9, step, "s9")
+
+    start = {"name": "Start", "text": "The river.", "width": 100, "height": 100}
+    assert "Images list is still empty" in (await check("upload", start))["problems"][0]
+    images.add("gate.webp")
+    assert (await check("upload", start))["credited"]
+
+    assert "shows no picture yet" in (await check("show-picture", start))["problems"][0]
+    as_link = {**start, "text": "[img[gate.webp][Gate]] The river."}
+    assert "as a link - that comes later" in (await check("show-picture", as_link))["problems"][0]
+    missing = await check("show-picture", {**start, "text": "[img[river.webp]] The river."})
+    assert missing["problems"][0].startswith("river.webp isn't in this story's Images list")
+    outside = await check("show-picture", {**start, "text": "[img[https://example.com/a.webp]] The river."})
+    assert "loads from outside the story" in outside["problems"][0]
+    shown = {**start, "text": "[img[gate.webp]]\nThe river. [[Wade in|River]]"}
+    assert (await check("show-picture", shown))["credited"]
+
+    small = await check("card", shown)
+    assert small["problems"][0].startswith("Start's card is Small")
+    assert (await check("card", {**shown, "height": 200}))["credited"]
+
+    tall = {**shown, "height": 200}
+    assert "no picture as a link yet" in (await check("picture-link", tall))["problems"][0]
+    linked = {**tall, "text": "[img[gate.webp][Gate]]\nThe river."}
+    assert "no scene with that name" in (await check("picture-link", linked))["problems"][0]
+    assert "Gate is still empty" in (await check("picture-link", linked, {"name": "Gate", "text": ""}))["problems"][0]
+    to_start = {**tall, "text": "[img[gate.webp][Start]]"}
+    assert (await check("picture-link", to_start))["problems"] == [tutorials.NO_WAY_BACK_TO_START]
+    gate = {"name": "Gate", "text": "The gate creaks."}
+    assert (await check("picture-link", linked, gate))["credited"]
+
+    assert "no StoryInit scene yet" in (await check("cover", linked, gate))["problems"][0]
+    two = {"name": "StoryInit", "text": "[img[gate.webp]][img[cover.webp]]"}
+    assert "one picture only" in (await check("cover", linked, gate, two))["problems"][0]
+    a_link = {"name": "StoryInit", "text": "[img[gate.webp][Gate]]"}
+    assert "not a link" in (await check("cover", linked, gate, a_link))["problems"][0]
+    cover = {"name": "StoryInit", "text": "<<set $meta_title to 'The River'>>\n[img[cover.webp]]"}
+    assert "cover.webp isn't in" in (await check("cover", linked, gate, cover))["problems"][0]
+    images.add("cover.webp")
+    done = await check("cover", linked, gate, cover)
+    assert done["credited"] and done["finished"]
+
+
+async def test_the_hotspot_quest_wants_areas_on_the_picture_and_apart(db, images):
+    await _quests_done(db, *EASY_PEASY, T9, story="s9")
+    images.add("gate.webp")
+    yard, wall = {"name": "Courtyard", "text": "Cobbles."}, {"name": "Wall", "text": "Stones."}
+
+    async def check(step, gate_text, *scenes):
+        await _story(db, "s9", "The River", [{"name": "Gate", "text": gate_text}, yard, wall, *scenes],
+                     when="2026-12-10T12:00:00Z")
+        return await tutorials.attempt(PLAYER, T10, step, "s9")
+
+    pic = "[img[gate.webp]]\nThe gate.\n"
+    assert "no clickable area yet" in (await check("first-area", pic))["problems"][0]
+    as_link = "[img[gate.webp][Wall]]\n<<area 0.10 0.20 0.30 0.40 [[Courtyard]]>>"
+    assert "first picture is a link" in (await check("first-area", as_link))["problems"][0]
+    past = await check("first-area", pic + "<<area 0.80 0.20 0.30 0.40 [[Courtyard]]>>")
+    assert "reaches past the picture" in past["problems"][0]
+    nowhere = await check("first-area", pic + "<<area 0.10 0.20 0.30 0.40 [[Untitled Passage]]>>")
+    assert "no scene with that name" in nowhere["problems"][0]
+    home = await check("first-area", pic + "<<area 0.10 0.20 0.30 0.40 [[Start]]>>", {"name": "Start", "text": "x"})
+    assert home["problems"] == [tutorials.NO_WAY_BACK_TO_START]
+    one = pic + "<<area 0.10 0.20 0.30 0.40 [[Courtyard]]>>"
+    assert (await check("first-area", one))["credited"]
+
+    assert "lead to 1 scene." in (await check("two-areas", one))["problems"][0]
+    overlapping = one + "\n<<area 0.30 0.30 0.30 0.40 [[Wall]]>>"
+    assert "overlap" in (await check("two-areas", overlapping))["problems"][0]
+    two = one + "\n<<area 0.60 0.20 0.40 0.40 [[Wall]]>>"
+    assert (await check("two-areas", two))["credited"]
+
+    await _earn("outlines", "phone", tutorial=T10)
+    assert (await tutorials.progress(PLAYER))["tutorials"][T10]["finishedAt"]

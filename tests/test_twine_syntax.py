@@ -642,7 +642,7 @@ def test_area_hotspot_out_of_range_coords_rejected():
             ]
         )
     )
-    assert any("between 0 and 1" in e for e in result["errors"])
+    assert any("from 0 to 1" in e for e in result["errors"])
 
 
 def test_area_hotspot_wrong_coord_count_rejected():
@@ -659,19 +659,23 @@ def test_area_hotspot_wrong_coord_count_rejected():
     assert any("4 numbers" in e for e in result["errors"])
 
 
-def test_area_hotspot_overflow_warns():
-    result = _check_twine_syntax(
-        _story(
-            [
-                _p("0", "StoryInit", VALID_INIT),
-                _p("1", "Start", "[img[g.webp]]\n<<area 0.6 0 0.6 1 [[Go->End]]>>"),
-                _p("2", "End", "<<set $isEnding to 'success'>>"),
-                _p("3", "LastResort", "Lost. <<set $isEnding to 'lastresort'>>"),
-            ]
+def test_area_hotspot_past_the_picture_is_refused():
+    def start(area):
+        return _check_twine_syntax(
+            _story(
+                [
+                    _p("0", "StoryInit", VALID_INIT),
+                    _p("1", "Start", f"[img[g.webp]]\n{area}"),
+                    _p("2", "End", "<<set $isEnding to 'success'>>"),
+                    _p("3", "LastResort", "Lost. <<set $isEnding to 'lastresort'>>"),
+                ]
+            )
         )
-    )
-    assert result["errors"] == []
-    assert any("past the image edge" in w for w in result["warnings"])
+
+    assert any("an area lies on the picture" in e for e in start("<<area 0.6 0 0.6 1 [[Go->End]]>>")["errors"])
+    # The hotspot editor rounds each number to two decimals: 0.555 + 0.445 is written 0.56 + 0.45.
+    rounded = start("<<area 0.56 0 0.45 1 [[Go->End]]>>")
+    assert rounded["errors"] == [] and rounded["warnings"] == []
 
 
 def test_ending_node_with_outgoing_links_rejected():
@@ -719,7 +723,7 @@ def test_area_hotspot_without_image_rejected():
         )
     )
     assert any(
-        "hotspots but no image" in e for e in result["errors"]
+        "this scene shows none" in e for e in result["errors"]
     )
 
 

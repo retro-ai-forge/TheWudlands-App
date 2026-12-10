@@ -29,13 +29,14 @@ story step saw, for the page's before/after; `claimedBy`/`claimedAt` once its
 star went to a hero.
 """
 
+import asyncio
 import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from backend import sky, story_rules
+from backend import sky, story_rules, twine_images
 from backend.character import is_alive
 from backend.db import get_database, transactional
 from backend.twine_graph import passage_links
@@ -53,6 +54,8 @@ for _a_set in _DATA["sets"]:
         if _one["id"] in _TUTORIALS:
             raise ValueError(f"tutorials.json: tutorial id {_one['id']!r} twice")
         _TUTORIALS[_one["id"]] = (_a_set, _one, _place)
+# Every tutorial in the order they are done, across the sets.
+_ORDER: list = [_one for _a_set in _DATA["sets"] for _one in _a_set["tutorials"]]
 
 
 class UnknownTutorial(LookupError):
@@ -207,12 +210,14 @@ async def _links_from(address, state, check, story_id):
 SCENE_FINDINGS_SHOWN = 5
 
 
-def _findings_answer(where: str, findings: list) -> list:
+def _findings_answer(where: str, findings: list, ai: bool = True) -> list:
     """The story check's findings, word for word (at most SCENE_FINDINGS_SHOWN),
-    under a line telling the player to hand them back to the AI."""
+    under a line telling the player to hand them back to the AI (`ai`) or fix them."""
     shown = findings[:SCENE_FINDINGS_SHOWN]
     if len(findings) > len(shown):
         shown.append(f"... and {len(findings) - len(shown)} more")
+    if not ai:
+        return [f"The story check found something in {where}:"] + shown
     return [f"The story check found something in {where}. Paste these lines back into the AI chat "
             "and ask it to fix them:"] + shown
 
@@ -765,6 +770,273 @@ async def _reimported(address, state, check, story_id):
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 
+# ── Pictures (quest 9) ──
+
+# [img[file]] and a picture as a link, [img[file][Scene]], as SugarCube reads
+# them (auth_routes._IMG_MACRO_RE, plus the link part); `title|file` names the file last.
+_PICTURE = re.compile(r"\[[<>]?img\[([^\[\]]+?)\](?:\[([^\[\]]*)\])?\]", re.IGNORECASE)
+IMAGES_UNREADABLE = "The Images list couldn't be read just now - press Quest check again in a moment."
+UPLOAD_HOW = ("Open a scene, click Images, then Upload image and pick a picture "
+              "(.jpg, .png or .webp).")
+
+
+def _pictures(text: str) -> list:
+    """Each picture in a scene's text: (file, the scene it leads to or None)."""
+    return [(m.group(1).split("|")[-1].strip(), (m.group(2) or "").strip() or None)
+            for m in _PICTURE.finditer(text)]
+
+
+async def _story_images(address: str, story_id: str) -> Optional[set]:
+    """The file names in the story's Images list (the editor's stage), None if unreadable."""
+    try:
+        listed = await asyncio.to_thread(twine_images.list_images, address, twine_images.STAGE_CREATE, story_id)
+    except Exception:
+        return None
+    return {image["filename"] for image in listed}
+
+
+def _picture_problems(name: str, text: str, images: set) -> list:
+    """The submit check's image rules for one scene, and every picture really in the Images list."""
+    from backend import auth_routes  # it imports this module
+
+    problems = auth_routes._image_rule_errors([{"name": name, "text": text}])
+    for file, _target in _pictures(text):
+        if file not in images:
+            problems.append(f"{file} isn't in this story's Images list. Click Images in the scene window and "
+                            "click your picture's name there: that copies it exactly, as [img[...]].")
+    return problems
+
+
+async def _picture_story(address, state, story_id):
+    """The quest's story and its Images list, or the problems."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return None, None, problems
+    images = await _story_images(address, doc["storyId"])
+    if images is None:
+        return doc, None, [IMAGES_UNREADABLE]
+    return doc, images, []
+
+
+async def _image_uploaded(address, state, check, story_id):
+    """The story's Images list holds at least one picture."""
+    doc, images, problems = await _picture_story(address, state, story_id)
+    if problems:
+        return problems, doc and _story_view(doc), {}
+    if not images:
+        return [f"This story's Images list is still empty. {UPLOAD_HOW}"], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _picture_shown(address, state, check, story_id):
+    """Scene `scene` shows a picture of its own (not as a link) from the Images
+    list, and the story check finds nothing in the scene."""
+    doc, images, problems = await _picture_story(address, state, story_id)
+    if problems:
+        return problems, doc and _story_view(doc), {}
+    name = check["scene"]
+    scene = _scene(doc, name)
+    if scene is None:
+        return [f"No scene is called {name} - rename your first scene to {name}."], _story_view(doc), {}
+    text = scene.get("text") or ""
+    pictures = _pictures(text)
+    if not any(target is None for _file, target in pictures):
+        if pictures:
+            return [f"{name} shows a picture as a link - that comes later. First a picture on its own: "
+                    "[img[yourpicture.webp]]."], _story_view(doc), {}
+        return [f"{name} shows no picture yet. Open it, click Images, click your picture's name (that copies "
+                f"[img[...]]) and paste it into {name}."], _story_view(doc), {}
+    problems = _picture_problems(name, text, images)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = story_rules.check_scene(name, text)
+    if findings:
+        return _findings_answer(name, findings, ai=False), _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _card_shows(address, state, check, story_id):
+    """Scene `scene`'s card shows its picture: the first picture of its text is
+    in the Images list (the card shows that one) and the card is Tall or Large,
+    so the picture leaves room for the name and the first words."""
+    doc, images, problems = await _picture_story(address, state, story_id)
+    if problems:
+        return problems, doc and _story_view(doc), {}
+    name = check["scene"]
+    scene = _scene(doc, name)
+    if scene is None:
+        return [f"No scene is called {name} - rename your first scene to {name}."], _story_view(doc), {}
+    pictures = _pictures(scene.get("text") or "")
+    if not pictures:
+        return [f"{name} shows no picture any more. Put [img[yourpicture.webp]] back into it."], \
+            _story_view(doc), {}
+    first = pictures[0][0]
+    if first not in images:
+        return [f"The card shows {name}'s first picture, {first}, but it isn't in the Images list. Upload it, or "
+                "copy its name from the Images list."], _story_view(doc), {}
+    size = (round(scene.get("width") or 100), round(scene.get("height") or 100))
+    if size[1] < 200:
+        now = TWINE_SIZES.get(size, f"{size[0]} x {size[1]}")
+        return [f"{name}'s card is {now}: the picture fills it and pushes the words out. Open {name}, click Size "
+                "and choose Tall - or Large to see the picture bigger."], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _picture_link(address, state, check, story_id):
+    """Scene `from` holds a picture as a link, [img[file][Scene]], from the
+    Images list to a scene with text (never Start), and the story check finds
+    nothing in it."""
+    doc, images, problems = await _picture_story(address, state, story_id)
+    if problems:
+        return problems, doc and _story_view(doc), {}
+    source = check["from"]
+    scene = _scene(doc, source)
+    if scene is None:
+        return [f"No scene is called {source} - rename your first scene to {source}."], _story_view(doc), {}
+    text = scene.get("text") or ""
+    targets = [target for _file, target in _pictures(text) if target]
+    if not targets:
+        return [f"{source} has no picture as a link yet. Write the picture, then the scene it leads to in "
+                "brackets of its own: [img[yourpicture.webp][Gate]]."], _story_view(doc), {}
+    for target in targets:
+        if target == START_SCENE:
+            return [NO_WAY_BACK_TO_START], _story_view(doc), {}
+        found = _scene(doc, target)
+        if found is None:
+            return [f"The picture in {source} leads to {target}, but there's no scene with that name. Add one "
+                    f"(Passage > + New, then Rename) called {target}."], _story_view(doc), {}
+        if not (found.get("text") or "").strip():
+            return [f"{target} is still empty. Double-click it and write a sentence into it."], _story_view(doc), {}
+    problems = _picture_problems(source, text, images)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = story_rules.check_scene(source, text)
+    if findings:
+        return _findings_answer(source, findings, ai=False), _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _cover_set(address, state, check, story_id):
+    """StoryInit holds exactly one picture, on its own, from the Images list:
+    the story's cover (auth_routes._story_cover, the submit check's rule)."""
+    doc, images, problems = await _picture_story(address, state, story_id)
+    if problems:
+        return problems, doc and _story_view(doc), {}
+    scene = _scene(doc, "StoryInit")
+    if scene is None:
+        return ["Your story has no StoryInit scene yet. Add a scene (Passage > + New), rename it StoryInit and "
+                "put your cover into it: [img[yourcover.webp]]."], _story_view(doc), {}
+    text = scene.get("text") or ""
+    pictures = _pictures(text)
+    if not pictures:
+        return ["StoryInit shows no picture yet. Put your cover into it: [img[yourcover.webp]]."], \
+            _story_view(doc), {}
+    if len(pictures) > 1:
+        return ["StoryInit holds one picture only: the story's cover. Remove the others."], _story_view(doc), {}
+    if pictures[0][1]:
+        return ["The cover is a picture on its own, not a link: write [img[yourcover.webp]] without the scene "
+                "after it."], _story_view(doc), {}
+    problems = _picture_problems("StoryInit", text, images)
+    if problems:
+        return problems, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+# ── Clickable pictures (quest 10) ──
+
+# <<area x y width height [[link]]>> as the editor's hotspot editor writes it
+# (twinejs-integrated src/util/hotspots.ts AREA_RE); the areas lie on the scene's first picture.
+_AREA = re.compile(r"<<area\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+\[\[([^\]]*)\]\]\s*>>")
+# The editor writes two decimals: a little slack for an area drawn to the picture's edge.
+AREA_SLACK = story_rules.AREA_SLACK
+
+
+def _link_target(inner: str) -> str:
+    """The scene a [[link]]'s inside leads to, any of its forms."""
+    if "|" in inner:
+        return inner.split("|", 1)[1].strip()
+    if "->" in inner:
+        return inner.split("->", 1)[1].strip()
+    if "<-" in inner:
+        return inner.split("<-", 1)[0].strip()
+    return inner.strip()
+
+
+def _areas(text: str) -> list:
+    """Each <<area>>: ((x, y, width, height) or None when not numbers, the scene it leads to)."""
+    areas = []
+    for m in _AREA.finditer(text):
+        try:
+            box = tuple(float(m.group(i)) for i in range(1, 5))
+        except ValueError:
+            box = None
+        areas.append((box, _link_target(m.group(5))))
+    return areas
+
+
+def _overlap(a: tuple, b: tuple) -> bool:
+    return (min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]) > AREA_SLACK
+            and min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]) > AREA_SLACK)
+
+
+async def _hotspots(address, state, check, story_id):
+    """Scene `scene` shows a picture from the Images list, on its own, first,
+    with <<area>>s on it to at least `count` different scenes with text (never
+    Start), each inside the picture; with `apart` no two overlap; and the
+    story check finds nothing in the scene."""
+    doc, images, problems = await _picture_story(address, state, story_id)
+    if problems:
+        return problems, doc and _story_view(doc), {}
+    name, count = check["scene"], check.get("count", 1)
+    scene = _scene(doc, name)
+    if scene is None:
+        return [f"No scene is called {name} - do Quest 9 first: its picture leads to {name}."], _story_view(doc), {}
+    text = scene.get("text") or ""
+    pictures = _pictures(text)
+    if not pictures:
+        return [f"{name} shows no picture yet. Put one at the top: [img[yourpicture.webp]]."], _story_view(doc), {}
+    if pictures[0][1]:
+        return [f"{name}'s first picture is a link. The areas lie on the first picture, so show it on its own: "
+                "[img[yourpicture.webp]]."], _story_view(doc), {}
+    areas = _areas(text)
+    if not areas:
+        return [f"{name} has no clickable area yet. Open it, click Hotspot and drag a box on the picture."], \
+            _story_view(doc), {}
+    for box, target in areas:
+        if box is None or box[2] <= 0 or box[3] <= 0:
+            return [f"The area to {target} needs four numbers: left, top, width and height. Draw it again in "
+                    "the Hotspot window."], _story_view(doc), {}
+        if min(box[0], box[1]) < -AREA_SLACK or box[0] + box[2] > 1 + AREA_SLACK or box[1] + box[3] > 1 + AREA_SLACK:
+            return [f"The area to {target} reaches past the picture. Drag it back onto the picture in the Hotspot "
+                    "window."], _story_view(doc), {}
+        if target == START_SCENE:
+            return [NO_WAY_BACK_TO_START], _story_view(doc), {}
+        found = _scene(doc, target) if target else None
+        if found is None:
+            return [f"An area in {name} leads to \"{target}\", but there's no scene with that name. Choose a scene "
+                    "for it in the Hotspot window."], _story_view(doc), {}
+        if not (found.get("text") or "").strip():
+            return [f"{target} is still empty. Click Edit scene beside the area and write a sentence into it."], \
+                _story_view(doc), {}
+    targets = {target for _box, target in areas}
+    if len(targets) < count:
+        return [f"The areas in {name} lead to {len(targets)} scene{'s' if len(targets) != 1 else ''}. Draw "
+                f"{count} areas, each to a scene of its own."], _story_view(doc), {}
+    if check.get("apart"):
+        for i, a in enumerate(areas):
+            for b in areas[i + 1:]:
+                if _overlap(a[0], b[0]):
+                    return [f"The areas to {a[1]} and {b[1]} overlap: a tap there opens only one of them. Move them "
+                            "apart in the Hotspot window."], _story_view(doc), {}
+    problems = _picture_problems(name, text, images)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = story_rules.check_scene(name, text)
+    if findings:
+        return _findings_answer(name, findings, ai=False), _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
 CHECKS = {
     "told": _told,
     "login": _login,
@@ -791,6 +1063,12 @@ CHECKS = {
     "rememberStory": _remember_story,
     "sameStory": _same_story,
     "reimported": _reimported,
+    "imageUploaded": _image_uploaded,
+    "pictureShown": _picture_shown,
+    "cardShows": _card_shows,
+    "pictureLink": _picture_link,
+    "coverSet": _cover_set,
+    "hotspots": _hotspots,
 }
 
 for _a_set, _one, _place in _TUTORIALS.values():
@@ -806,9 +1084,10 @@ def _next_open(tutorial: dict, state: dict) -> Optional[dict]:
     return next((s for s in tutorial["steps"] if s["id"] not in done), None)
 
 
-def _blocking_tutorial(the_set: dict, index: int, tutorials: dict) -> Optional[dict]:
-    """The earlier tutorial of the set still to finish, if any."""
-    for earlier in the_set["tutorials"][:index]:
+def _blocking_tutorial(tutorial_id: str, tutorials: dict) -> Optional[dict]:
+    """The earlier tutorial still to finish, if any: the quests go in order
+    across the sets too (Quest 9, the first of Storyteller, after Quest 8)."""
+    for earlier in _ORDER[:next(i for i, t in enumerate(_ORDER) if t["id"] == tutorial_id)]:
         if not (tutorials.get(earlier["id"]) or {}).get("finishedAt"):
             return earlier
     return None
@@ -840,7 +1119,7 @@ async def progress(address: str) -> dict:
 async def attempt(address: str, tutorial_id: str, step_id: str, story_id: Optional[str] = None) -> dict:
     """Check a step for the player and earn it if it is their next open one.
     Raises UnknownTutorial for a tutorial or step that doesn't exist."""
-    the_set, tutorial, index = _tutorial(tutorial_id)
+    _, tutorial, _ = _tutorial(tutorial_id)
     step = _step(tutorial, step_id)
     db = get_database()
     doc = await db.tutorial_progress.find_one({"_id": address}) or {}
@@ -853,7 +1132,7 @@ async def attempt(address: str, tutorial_id: str, step_id: str, story_id: Option
     }
 
     if not done:
-        blocking = _blocking_tutorial(the_set, index, tutorials)
+        blocking = _blocking_tutorial(tutorial_id, tutorials)
         if blocking is not None:
             result["problems"] = [f"Finish \"{blocking['title']}\" first - the quests go in order."]
             result["progress"] = _public(doc)

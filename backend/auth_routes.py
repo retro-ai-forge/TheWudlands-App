@@ -3419,18 +3419,11 @@ _AREA_RE = _re.compile(r"<<area\b(.*?)>>", _re.DOTALL)
 
 
 def _check_area_macros(name: str, text: str, errors: list, warnings: list):
-    """Validate the geometry of every ``<<area>>`` hotspot macro in a passage."""
-    matches = list(_AREA_RE.finditer(text))
-
-    # Hotspots are clickable regions overlaid on the scene image, so a passage
-    # with <<area>> macros but no [img[...]] has nothing for them to sit on.
-    if matches and "[img[" not in text:
-        errors.append(
-            f"Passage '{name}': has <<area>> hotspots but no image "
-            "([img[...]]) for them to sit on"
-        )
-
-    for match in matches:
+    """Every ``<<area>>`` hotspot macro has four numbers and a [[link]]. That
+    the scene shows a picture and each area lies on it (0 to 1, past the edge
+    only by the editor's rounding) is the story check's (story_rules
+    _Scene.cmd_area), so the rules document's examples test it."""
+    for match in _AREA_RE.finditer(text):
         body = match.group(1).strip()
         link = _re.search(r"\[\[.+?\]\]", body)
 
@@ -3450,25 +3443,10 @@ def _check_area_macros(name: str, text: str, errors: list, warnings: list):
             continue
 
         try:
-            x, y, w, h = (float(c) for c in coords)
+            [float(c) for c in coords]
         except ValueError:
             errors.append(
                 f"Passage '{name}': <<area>> coordinates must be numbers between 0 and 1"
-            )
-            continue
-
-        if not all(0.0 <= v <= 1.0 for v in (x, y, w, h)):
-            errors.append(
-                f"Passage '{name}': <<area>> coordinates must be between 0 and 1 "
-                "(fractions of the image)"
-            )
-        elif w <= 0 or h <= 0:
-            errors.append(
-                f"Passage '{name}': <<area>> width and height must be greater than 0"
-            )
-        elif x + w > 1.0 or y + h > 1.0:
-            warnings.append(
-                f"Passage '{name}': <<area>> hotspot extends past the image edge"
             )
 
 

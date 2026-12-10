@@ -1416,6 +1416,10 @@ def _random_goto_targets(argument: str) -> list:
 
 # ── One scene ────────────────────────────────────────────────────────────────
 
+# The hotspot editor writes an area's four numbers with two decimals each, so
+# left + width may come out 0.01 past the picture's edge though it was drawn on it.
+AREA_SLACK = 0.01
+
 
 class _Scene:
     """Reads one scene from start to end, the way SugarCube's wikifier finds
@@ -1436,6 +1440,7 @@ class _Scene:
         self.genres_seen = False  # $meta_genres is set at all, also refused
         self.destinations: list = []  # (scene, leads there)
         self.labels: dict = {}  # choice text -> the branches it was found in, see choice_label
+        self.first_area: Optional[int] = None  # where the first <<area>> is, see cmd_area
         self._branching = 0  # numbers each <<if>> and <<switch>>, see branch_path
         self.open_label: Optional[dict] = None  # the <label> being read, see open_label_tag
         self.source = None  # story_paste.SourceMap when widgets or includes were pasted in
@@ -1562,6 +1567,13 @@ class _Scene:
             self.refuse(self.open_label["pos"], "<label> is never closed with </label>", UNSUPPORTED)
         for frame in reversed(self.frames):
             self.refuse(frame["pos"], f"<<{frame['kind']}>> is never closed with <</{frame['kind']}>>", UNSUPPORTED)
+        if self.first_area is not None and not _IMAGE_OPEN.search(self.text):
+            self.refuse(
+                self.first_area,
+                "<<area>> makes part of the scene's picture clickable, and this scene shows none - "
+                "put the picture first, like [img[gate.webp]]",
+                BLOCK,
+            )
 
     def inside_label(self, i: int) -> None:
         """Inside a <label> only its text and one radio button or checkbox:
@@ -2100,6 +2112,21 @@ class _Scene:
             problem = plain_text_problem(link.text)
             if problem:
                 raise _Refused(f"{problem}, like <<area 0.10 0.20 0.30 0.40 [[Open the gate->Gate]]>>")
+        x, y, width, height = (float(value) for _kind, value in args[:4])
+        if width <= 0 or height <= 0:
+            raise _Refused("an area needs a width and a height above 0, like <<area 0.10 0.20 0.30 0.40 [[Gate]]>>",
+                           BLOCK)
+        if x < 0 or y < 0 or x + width > 1 + AREA_SLACK or y + height > 1 + AREA_SLACK:
+            raise _Refused(
+                "an area lies on the picture: left, top, width and height are parts of it from 0 to 1, and "
+                "left + width and top + height are at most 1 - draw it again in the Hotspot window",
+                BLOCK,
+            )
+        if self.first_area is None:
+            self.first_area = pos
+        # No choice_label: the engine reports a tap on an area by a handle, never
+        # by its text, which players don't get (engine/src/clean.js), so two areas
+        # - or an area and a link - may have the same text.
 
     def choice_variable(self, arg: tuple, example: str) -> None:
         kind, value = arg

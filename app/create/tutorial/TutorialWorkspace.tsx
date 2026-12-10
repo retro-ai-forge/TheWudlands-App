@@ -6,6 +6,7 @@ import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
 import { useWallet } from "@/app/main/WalletProvider";
 import {
+  ALL_TUTORIALS,
   FINISH_KINDS,
   RESULT_MESSAGE,
   STEP_MESSAGE,
@@ -17,9 +18,8 @@ import {
   type StepAttempt,
   type Tutorial,
   type TutorialProgress,
-  type TutorialSet,
 } from "@/app/lib/tutorials";
-import { EASY_PEASY } from "./easyPeasy";
+import { QUEST_TEXTS } from "./questTexts";
 import TutorialConstellation from "./TutorialConstellation";
 import { HANDBOOK_ANCHORS } from "../tools/handbookAnchors";
 
@@ -47,7 +47,6 @@ const TOLD_KEY = "wudlands_tutorial_told";
 const LOGGED_IN_MESSAGE = "wudlands-tutorial-logged-in";
 const LOGIN_REQUEST_MESSAGE = "wudlands-tutorial-login";
 
-const ALL_TUTORIALS = TUTORIAL_SETS.flatMap((set) => set.tutorials.map((tutorial, index) => ({ set, tutorial, index })));
 const FIRST: Pick = { kind: "tutorial", id: ALL_TUTORIALS[0].tutorial.id };
 
 const pickKey = (p: Pick) => `t:${p.id}`;
@@ -105,7 +104,7 @@ function Notice() {
 
 /** A tutorial as plain reading (phones, search engines): every step, no buttons. */
 function TutorialReading({ tutorial, index }: { tutorial: Tutorial; index: number }) {
-  const text = EASY_PEASY[tutorial.id];
+  const text = QUEST_TEXTS[tutorial.id];
   return (
     <section id={`tutorial-${tutorial.id}`} className={styles.level} aria-labelledby={`tutorial-${tutorial.id}-title`}>
       <h2 id={`tutorial-${tutorial.id}-title`} className={h.section}>Quest {index + 1}: {tutorial.title}</h2>
@@ -252,9 +251,9 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
 
   const finished = useCallback((tutorialId: string) => Boolean(progress?.tutorials[tutorialId]?.finishedAt), [progress]);
 
-  /** The earlier tutorial of the set still to finish, if any. */
+  /** The earlier tutorial still to finish, if any - across the sets too (backend _blocking_tutorial). */
   const blocking = useCallback(
-    (set: TutorialSet, index: number) => set.tutorials.slice(0, index).find((t) => !finished(t.id)) ?? null,
+    (index: number) => ALL_TUTORIALS.slice(0, index).find(({ tutorial }) => !finished(tutorial.id))?.tutorial ?? null,
     [finished],
   );
 
@@ -471,10 +470,10 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
         onChange={(e) => choose(parsePick(e.target.value) ?? FIRST)}
       >
         {TUTORIAL_SETS.map((set) => (
-          <optgroup key={set.id} label="Quests">
-            {set.tutorials.map((t, i) => (
+          <optgroup key={set.id} label={`Quests: ${set.title}`}>
+            {ALL_TUTORIALS.filter((q) => q.set === set).map(({ tutorial: t, index: i }) => (
               <option key={t.id} value={`t:${t.id}`}>
-                {`${i + 1}. ${t.title}${finished(t.id) ? " ★" : blocking(set, i) ? " (later)" : ""}`}
+                {`${i + 1}. ${t.title}${finished(t.id) ? " ★" : blocking(i) ? " (later)" : ""}`}
               </option>
             ))}
           </optgroup>
@@ -489,10 +488,10 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
 
   let content: React.ReactNode;
   if (current && step) {
-    const { set, tutorial, index } = current;
-    const text = EASY_PEASY[tutorial.id];
+    const { tutorial, index } = current;
+    const text = QUEST_TEXTS[tutorial.id];
     const doneHere = done(tutorial.id);
-    const locked = blocking(set, index);
+    const locked = blocking(index);
     const stepText = text?.steps[step.id];
     const steps = tutorial.steps;
     const start = stepIndex;

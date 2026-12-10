@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 // The quest page: the quests beside the story editor (TutorialWorkspace, words in
-// easyPeasy.tsx). The Handbook that followed the quests moved to Creator Tools
+// easyPeasy.tsx and storyteller.tsx, one file per set). The Handbook that followed the quests moved to Creator Tools
 // (app/create/tools/Handbook.tsx, decided 2026-12-10).
 export default function Tutorial() {
   // The intro's picture, on the readable page (phones, search engines).

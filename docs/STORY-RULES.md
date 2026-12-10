@@ -40,6 +40,7 @@ Accepted:
 
 ```
 <<button [[Take the sword|Cave]]>><<set $hasSword to true>><</button>>
+[img[gate.webp]]
 <<area 0.10 0.20 0.30 0.40 [[Gate]]>>
 <<for _i, _c range $char>><<if _c.equipment.includes("rope")>><<set _hasRope to true>><</if>><</for>>
 ```
@@ -271,7 +272,16 @@ Not accepted:
 - The part in the second brackets (`[$water to 3]`) runs when the player clicks.
 - Images are uploaded files from the story's Images list, written as the plain file name: a name of letters, digits, `_` and `-`, then `.webp`, `.png` or `.jpg`, like `[img[gate_open.webp]]`. No folders, web addresses, `data:` images, variables or tooltips (`[img[text|file]]`), and every image must be uploaded before you submit. An image may sit inside `<<if>>` to show it only sometimes; put its `<<area>>` lines in the same branch. The clickable areas always belong to the top-most picture of the scene.
 - Nothing else may show a picture: no `<img>`, `<svg>`, `<picture>` or media tags, no `src=`, and no `url(...)` or `@import` in styles. Scenes tagged `Twine.image` aren't accepted.
-- `<<area>>` makes a clickable area on the scene's image (the first one, if there are several). The editor's hotspot tool writes these lines at the end of the scene: x, y, width and height as fractions of the image size with two decimals, then the link. A label that differs from the scene name is written as `[[Label->Scene]]`.
+- `<<area>>` makes a clickable area on the scene's image (the first one, if there are several). The editor's hotspot tool writes these lines at the end of the scene: x, y, width and height as fractions of the image size with two decimals, then the link. A label that differs from the scene name is written as `[[Label->Scene]]`. Players never get that label: the platform reports a tap on an area without its text, so areas may share a text with each other or with a link.
+- An area lies on the picture: a scene with `<<area>>` shows a picture, and each area stays inside it - x and y from 0, width and height above 0, x + width and y + height at most 1 (0.01 more is accepted, as two rounded numbers may add up past the edge). An area off the picture or a scene without one is refused.
+
+Not accepted:
+
+```
+<<area 0.10 0.20 0.30 0.40 [[Gate]]>>
+[img[gate.webp]] <<area 0.80 0.20 0.30 0.40 [[Gate]]>>
+[img[gate.webp]] <<area 0.10 0.20 0 0.40 [[Gate]]>>
+```
 
 ### Buttons
 

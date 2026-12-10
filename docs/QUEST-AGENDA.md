@@ -60,8 +60,8 @@ Editor skills and story craft alternate.
 
 | # | Quest | Steps | Tab / part | Check |
 |---|---|---|---|---|
-| 9 | Pictures | Images list (upload; sizes from Creator Tools), `[img[...]]`, the card's thumbnail (Tall), a picture as a link | scene window: Images | *new* pictureShown |
-| 10 | Clickable pictures | Hotspot editor, `<<area>>`, Debug outlines, try it at phone width | scene window: Hotspot | *new* hotspot |
+| 9 | Pictures (built 2026-12-10: Upload a Picture, Show It in Start, The Card Shows It - Tall or Large, A Picture as a Link to `Gate`, The Cover in StoryInit) | Images list (upload; sizes from Creator Tools), `[img[...]]`, the card's thumbnail (Tall), a picture as a link, the cover | scene window: Images | *new* imageUploaded, pictureShown, cardShows, pictureLink, coverSet |
+| 10 | Click a Picture (built 2026-12-10: Draw an Area on `Gate`'s picture, Two Ways On - apart, See the Outlines, On a Phone) | Hotspot editor, `<<area>>`, Debug outlines, try it at phone width | scene window: Hotspot | *new* hotspots |
 | 11 | The Story tab and the look | Stylesheet: the scene's font and colours; the default look (pictures full width, text 20px in) and `--scene-gutter` 0-48px; two pictures side by side; Details (words, broken links); Find and Replace; Passage Tags; JavaScript: don't | Story (inside a story) | *new* stylesheetRule, noBrokenLinks |
 | 12 | Both ways [n:m] | two scenes that both lead to the same two; values instead of copies | - | *new* lattice |
 | 13 | Loops with a way out | 1→2→3→4→1; a `$` counter (`_` values vanish with the scene) or `visited()`; out after a few rounds; why the check can't see a trap | - | *new* loopWithExit (an ending reachable from every scene of the loop) |

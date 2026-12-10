@@ -24,7 +24,15 @@
     "'inRow' = 'scenes' stand in one row, in that order; 'startAt' = the story starts at 'scene';",
     "'deleted' = 'scene' is gone, nothing leads to it, and the story starts at 'start';",
     "'mergeFrom' = 'from' offers 'count' choices that all lead on to one scene; 'mergeWithMemory' = the",
-    "same, with a value set on the way that the meeting scene asks for in an <<if>> or <<switch>>.",
+    "same, with a value set on the way that the meeting scene asks for in an <<if>> or <<switch>>;",
+    "'imageUploaded' = the story's Images list holds a picture; 'pictureShown' = 'scene' shows a picture",
+    "from it on its own, [img[file]], and the check finds nothing in the scene; 'cardShows' = the first",
+    "picture of 'scene' is in the list and its card is Tall or Large; 'pictureLink' = 'from' holds",
+    "[img[file][Scene]] to a scene with text (never Start); 'coverSet' = StoryInit holds one picture",
+    "from the list, on its own: the story's cover; 'hotspots' = 'scene' shows a picture from the list",
+    "first, on its own, with <<area>>s inside it to 'count' different scenes with text, with 'apart' none",
+    "overlapping.",
+    "The quests go in order across the sets too: Quest 9, Storyteller's first, after Quest 8.",
     "A tutorial's title is at most 15 characters: 'Quest N: title' fits one line of the panel beside the",
     "editor (tests/test_tutorials.py).",
     "defaultStoryNames: the editor's 'Untitled Story' in every language it speaks (its",
@@ -150,6 +158,35 @@
             { "id": "ways-meet", "title": "Ways Meet Again", "check": { "kind": "mergeFrom", "from": "Start", "count": 3 } },
             { "id": "remember-way", "title": "Remember the Way", "check": { "kind": "mergeWithMemory", "from": "Start", "count": 3 } },
             { "id": "watch-it", "title": "Watch It Work", "check": { "kind": "told" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "storyteller",
+      "title": "Storyteller",
+      "tutorials": [
+        {
+          "id": "pictures",
+          "title": "Pictures",
+          "starTitle": "Painted the Gate",
+          "steps": [
+            { "id": "upload", "title": "Upload a Picture", "check": { "kind": "imageUploaded" } },
+            { "id": "show-picture", "title": "Show It in Start", "check": { "kind": "pictureShown", "scene": "Start" } },
+            { "id": "card", "title": "The Card Shows It", "check": { "kind": "cardShows", "scene": "Start" } },
+            { "id": "picture-link", "title": "A Picture as a Link", "check": { "kind": "pictureLink", "from": "Start" } },
+            { "id": "cover", "title": "The Cover", "check": { "kind": "coverSet" } }
+          ]
+        },
+        {
+          "id": "hotspots",
+          "title": "Click a Picture",
+          "starTitle": "Opened the Picture",
+          "steps": [
+            { "id": "first-area", "title": "Draw an Area", "check": { "kind": "hotspots", "scene": "Gate", "count": 1 } },
+            { "id": "two-areas", "title": "Two Ways On", "check": { "kind": "hotspots", "scene": "Gate", "count": 2, "apart": true } },
+            { "id": "outlines", "title": "See the Outlines", "check": { "kind": "told" } },
+            { "id": "phone", "title": "On a Phone", "check": { "kind": "told" } }
           ]
         }
       ]

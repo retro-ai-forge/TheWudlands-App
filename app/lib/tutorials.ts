@@ -5,7 +5,7 @@
 import data from "../../backend/data/tutorials.json";
 
 export type CheckKind =
-  | "told" | "login" | "newStory" | "openStory" | "sceneNamed" | "linksFrom" | "sceneAccepted" | "importedScenes" | "sceneText" | "linkForms" | "sceneTagged" | "sceneSize" | "renamed" | "fanOut" | "sceneClean" | "clickSets" | "valueShown" | "inRow" | "startAt" | "deleted" | "mergeFrom" | "mergeWithMemory" | "rememberStory" | "sameStory" | "reimported";
+  | "told" | "login" | "newStory" | "openStory" | "sceneNamed" | "linksFrom" | "sceneAccepted" | "importedScenes" | "sceneText" | "linkForms" | "sceneTagged" | "sceneSize" | "renamed" | "fanOut" | "sceneClean" | "clickSets" | "valueShown" | "inRow" | "startAt" | "deleted" | "mergeFrom" | "mergeWithMemory" | "rememberStory" | "sameStory" | "reimported" | "imageUploaded" | "pictureShown" | "cardShows" | "pictureLink" | "coverSet" | "hotspots";
 
 export interface TutorialStep {
   id: string;
@@ -25,6 +25,7 @@ export interface TutorialStep {
     scenes?: string[];
     linked?: string;
     start?: string;
+    apart?: boolean;
   };
 }
 
@@ -42,6 +43,11 @@ export interface TutorialSet {
 }
 
 export const TUTORIAL_SETS = data.sets as unknown as TutorialSet[];
+
+/** Every tutorial in the order they are done, across the sets; `index` + 1 is its quest number (Quest 9 opens Storyteller). */
+export const ALL_TUTORIALS = TUTORIAL_SETS.flatMap((set) => set.tutorials.map((tutorial) => ({ set, tutorial }))).map(
+  (entry, index) => ({ ...entry, index }),
+);
 
 export const STAR_PREFIX = "tutorial-";
 
@@ -99,15 +105,12 @@ export interface StepAttempt {
   progress?: TutorialProgress;
 }
 
-/** "Quest 2" for a tutorial's star (its place in its set; players see tutorials as quests), or null for any other story. */
+/** "Quest 2" for a tutorial's star (its quest number; players see tutorials as quests), or null for any other story. */
 export function tutorialStarLabel(storyId: string): string | null {
   if (!storyId.startsWith(STAR_PREFIX)) return null;
   const id = storyId.slice(STAR_PREFIX.length);
-  for (const set of TUTORIAL_SETS) {
-    const index = set.tutorials.findIndex((t) => t.id === id);
-    if (index >= 0) return `Quest ${index + 1}`;
-  }
-  return "Quest";
+  const quest = ALL_TUTORIALS.find(({ tutorial }) => tutorial.id === id);
+  return quest ? `Quest ${quest.index + 1}` : "Quest";
 }
 
 /** Asks the server to check a step (and earn it if it is the player's next). */
