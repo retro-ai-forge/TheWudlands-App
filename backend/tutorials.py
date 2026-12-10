@@ -1037,6 +1037,198 @@ async def _hotspots(address, state, check, story_id):
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 
+# ── The Story tab (quest 11) ──
+
+# A property that changes the look of text or page: colour, background, font.
+_LOOK_PROPERTY = re.compile(r"[{;]\s*(color|background(?:-color)?|font(?:-family|-size)?)\s*:", re.I)
+_CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
+# An element with classes holding the pictures shown side by side.
+_CLASSED = re.compile(r"<(div|p|span)\s+class\s*=\s*\"([\w\s-]+)\"\s*>(.*?)</\1\s*>", re.I | re.S)
+ROW_EXAMPLE = '<div class="row">[img[left.webp]][img[right.webp]]</div>'
+ROW_CSS = ".row { display: flex; gap: 8px; } .row img { width: 50%; margin: 0; }"
+
+
+def _stylesheet(doc: dict) -> str:
+    return (doc.get("storyData") or {}).get("stylesheet") or ""
+
+
+def _stylesheet_problems(css: str) -> list:
+    """The submit check's stylesheet rules: nothing from outside, none of the platform's parts."""
+    from backend import auth_routes  # it imports this module
+
+    return (story_rules.stylesheet_errors("Story Stylesheet", css)
+            + auth_routes._image_rule_errors([{"name": "Story Stylesheet", "text": css}]))
+
+
+async def _own_look(address, state, check, story_id):
+    """The Story Stylesheet sets a colour, background or font, and the check accepts it."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    css = _stylesheet(doc)
+    if not css.strip():
+        return ["The Story Stylesheet is still empty. Click Story > Stylesheet and write a rule such as "
+                ".passage { color: #e8d9b0; font-family: Georgia, serif; }"], _story_view(doc), {}
+    if not _LOOK_PROPERTY.search(_CSS_COMMENT.sub("", css)):
+        return ["The Story Stylesheet changes no colour or font yet. Give .passage a color, background or "
+                "font-family, such as .passage { color: #e8d9b0; }"], _story_view(doc), {}
+    problems = _stylesheet_problems(css)
+    if problems:
+        return problems, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _side_by_side(address, state, check, story_id):
+    """A scene shows two pictures from the Images list inside an element with a
+    class the Story Stylesheet styles, and the checks accept scene and stylesheet."""
+    doc, images, problems = await _picture_story(address, state, story_id)
+    if problems:
+        return problems, doc and _story_view(doc), {}
+    css = _CSS_COMMENT.sub("", _stylesheet(doc))
+    found = None  # (scene, class names) of the first element with two pictures
+    for passage in doc.get("passages") or []:
+        text = passage.get("text") or ""
+        for m in _CLASSED.finditer(text):
+            if len(_pictures(m.group(3))) < 2:
+                continue
+            classes = m.group(2).split()
+            found = found or (passage, classes)
+            if any(re.search(r"\." + re.escape(c) + r"(?![\w-])", css) for c in classes):
+                name = passage.get("name", "")
+                problems = _picture_problems(name, text, images) + _stylesheet_problems(_stylesheet(doc))
+                if problems:
+                    return problems, _story_view(doc), {}
+                findings = story_rules.check_scene(name, text)
+                if findings:
+                    return _findings_answer(name, findings, ai=False), _story_view(doc), {}
+                return [], _story_view(doc), {"story": doc["storyId"]}
+    if found is None:
+        return [f"No scene shows two pictures side by side yet. Put them in one element with a class of "
+                f"your own: {ROW_EXAMPLE}"], _story_view(doc), {}
+    name = found[1][0]
+    return [f"The Story Stylesheet has no rule for .{name} yet, so the pictures stand one under the other. "
+            f"Add: {ROW_CSS.replace('.row', '.' + name)}"], _story_view(doc), {}
+
+
+async def _no_broken_links(address, state, check, story_id):
+    """No scene leads to a scene that doesn't exist (what Story > Details counts as broken links)."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    names = {p.get("name") for p in doc.get("passages") or []}
+    broken = []
+    for passage in doc.get("passages") or []:
+        name = passage.get("name", "")
+        if name in ("StoryInit", "TestCharacters"):
+            continue
+        broken += [(name, t) for t in _ways_on(name, passage.get("text") or "") if t not in names]
+    if broken:
+        lines = [f"{source} leads to \"{target}\", which doesn't exist." for source, target in broken[:3]]
+        more = f" ... and {len(broken) - 3} more." if len(broken) > 3 else ""
+        return [f"Your story has {len(broken)} broken link{'s' if len(broken) != 1 else ''}. Fix each: make "
+                "the scene, point the link at one that exists, or remove it."] + lines + ([more] if more else []), \
+            _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _no_script(address, state, check, story_id):
+    """The Story JavaScript is empty: a story with JavaScript waits for its review (story_rules CODE)."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    if ((doc.get("storyData") or {}).get("script") or "").strip():
+        return ["The Story JavaScript isn't empty. Click Story > JavaScript and delete everything in it - "
+                "even a comment counts."], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+# ── Text and width (quest 12) ──
+
+_CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+_SCENE_CLASSES = re.compile(r"class\s*=\s*\"([\w\s-]+)\"", re.I)
+_GUTTER_ZERO = re.compile(r"--scene-gutter\s*:\s*0(?:\.0+)?(?:px|rem|em)?\s*(?:;|\}|$)", re.I)
+_FONT_SIZE = re.compile(r"(?:^|;)\s*font(?:-size)?\s*:", re.I)
+_INSET = re.compile(r"(?:^|;)\s*(?:padding|margin)(?:-(?:left|right|inline))?\s*:", re.I)
+_FANCY_SELECTOR = re.compile(r"::?first-(?:letter|line)\b", re.I)
+_FANCY_PROPERTY = re.compile(r"(?:^|;)\s*(?:text-transform|letter-spacing|text-shadow|font-variant)\s*:", re.I)
+
+
+def _css_rules(css: str) -> list:
+    """(selector, body) of each rule, also those inside @media; comments left out."""
+    return [(m.group(1).strip(), m.group(2)) for m in _CSS_RULE.finditer(_CSS_COMMENT.sub("", css))]
+
+
+def _scene_classes(doc: dict) -> set:
+    """Every class a scene's HTML uses."""
+    return {c for p in doc.get("passages") or [] for m in _SCENE_CLASSES.finditer(p.get("text") or "")
+            for c in m.group(1).split()}
+
+
+def _names_class(selector: str, classes: set) -> bool:
+    return any(re.search(r"\." + re.escape(c) + r"(?![\w-])", selector) for c in classes)
+
+
+async def _stylesheet_step(address, state, story_id, test):
+    """The quest's story, its stylesheet accepted by the check, and `test`(doc, css) -> problems."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    css = _stylesheet(doc)
+    problems = test(doc, css) or _stylesheet_problems(css)
+    if problems:
+        return problems, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _font_size(address, state, check, story_id):
+    """The Story Stylesheet sets a font size."""
+    def test(doc, css):
+        if not any(_FONT_SIZE.search(";" + body) for _sel, body in _css_rules(css)):
+            return ["The Story Stylesheet sets no font size yet. Add one to .passage, such as "
+                    ".passage { font-size: 1.15em; line-height: 1.6; }"]
+        return []
+    return await _stylesheet_step(address, state, story_id, test)
+
+
+async def _gutter_zero(address, state, check, story_id):
+    """The Story Stylesheet sets --scene-gutter to 0: the text reaches the edges."""
+    def test(doc, css):
+        if not _GUTTER_ZERO.search(_CSS_COMMENT.sub("", css)):
+            return ["The text is still inset by the platform. Add :root { --scene-gutter: 0px; } to the Story "
+                    "Stylesheet."]
+        return []
+    return await _stylesheet_step(address, state, story_id, test)
+
+
+async def _own_inset(address, state, check, story_id):
+    """A class a scene uses gets padding or margin from the Story Stylesheet: the writer's own inset."""
+    def test(doc, css):
+        classes = _scene_classes(doc) - {"passage"}
+        if not classes:
+            return ['No scene uses a class of your own yet. Put text in one, such as <div class="text">The '
+                    'river is wide.</div>']
+        if not any(_names_class(sel, classes) and _INSET.search(";" + body) for sel, body in _css_rules(css)):
+            name = sorted(classes)[0]
+            return [f"No class of yours has an inset yet. Give one padding in the Story Stylesheet, such as "
+                    f".{name} {{ padding: 0 24px; }}"]
+        return []
+    return await _stylesheet_step(address, state, story_id, test)
+
+
+async def _fancy_css(address, state, check, story_id):
+    """A rule for .passage or a class a scene uses with a first letter or line,
+    capitals, letter spacing or a shadow."""
+    def test(doc, css):
+        classes = _scene_classes(doc) | {"passage"}
+        if not any(_names_class(sel, classes) and (_FANCY_SELECTOR.search(sel) or _FANCY_PROPERTY.search(";" + body))
+                   for sel, body in _css_rules(css)):
+            return ["No fancy rule yet. Give a paragraph a large first letter: <p class=\"opening\"> in a scene and "
+                    ".opening::first-letter { float: left; font-size: 3em; line-height: 1; } in the Story "
+                    "Stylesheet - or capitals, letter spacing or a shadow."]
+        return []
+    return await _stylesheet_step(address, state, story_id, test)
+
+
 CHECKS = {
     "told": _told,
     "login": _login,
@@ -1069,6 +1261,14 @@ CHECKS = {
     "pictureLink": _picture_link,
     "coverSet": _cover_set,
     "hotspots": _hotspots,
+    "ownLook": _own_look,
+    "sideBySide": _side_by_side,
+    "noBrokenLinks": _no_broken_links,
+    "noScript": _no_script,
+    "fontSize": _font_size,
+    "gutterZero": _gutter_zero,
+    "ownInset": _own_inset,
+    "fancyCss": _fancy_css,
 }
 
 for _a_set, _one, _place in _TUTORIALS.values():

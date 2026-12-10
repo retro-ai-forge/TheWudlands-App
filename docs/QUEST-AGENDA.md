@@ -17,7 +17,7 @@ Draft, 2026-12-10. What is decided so far is in section 8; of it only the Handbo
 
 1. **A tab-by-tab tour spends stars on buttons that don't matter here.** Publish to File (stories go out by Submit), Story Formats (locked to SugarCube 2.37.3), Story JavaScript (makes a story wait), Archive (only the browser's copy; logged-in stories are in the cloud). The useful buttons are best learnt doing something with them.
 2. **Two of your topics wait for features that aren't built:** test runs on the server with the test party (Order of work step 3) and `$keep_` story memory (step 7; the Handbook already says "coming soon"). Skill checks and "pick a member" (step 5) too. A star for something that does nothing yet teaches the wrong thing.
-3. **A real submit is a costly lesson.** Each author has one free story; every submission is public in the Library's Days of Grace (`GET /twine-reviews` needs no login); the author can delete it only in the 7 days of grace, after that it waits for the reviewers; submitting needs a wallet (key accounts can't). So the quests submit for real only from quest 22 on, few of them, and each submit is deleted again (see Set 3). Your final quest (test play on the test engine) needs a real submit by design.
+3. **A real submit is a costly lesson.** Each author has one free story; every submission is public in the Library's Days of Grace (`GET /twine-reviews` needs no login); the author can delete it only in the 7 days of grace, after that it waits for the reviewers; submitting needs a wallet (key accounts can't). So the quests submit for real only from quest 23 on, few of them, and each submit is deleted again (see Set 3). Your final quest (test play on the test engine) needs a real submit by design.
 4. **"Tags" for a real story are `$meta_genres`** (1-5 from the Library's Story Tags). Twine's story and scene tags are never read for genres; they stay the writer's own (colours, clusters, sorting). The quests must keep the two apart.
 5. **The story check doesn't catch a loop without a way out.** It needs one reachable ending and calls every dead end an ending, but 1→2→3→4→1 with no exit has no dead end, so it passes and traps the player (only Run away gets them out).
 6. **Players can't go back.** In Test, SugarCube's arrows step back and forth; in an adventure the server only moves forward. Back/forward is a testing tool only.
@@ -56,22 +56,23 @@ Editor skills and story craft alternate.
 | 7 | The story map (built 2026-12-10: Move a Group - `Start`, `Dark Cave`, `Tunnel` in a row; Go To and Zoom; Undo and Redo; Start Story Here; Delete a Scene - `Ledge`, its broken link, the start back) | select and move a group, Go To, zoom, undo and redo, Start Story Here vs Run here, delete | Passage tab, zoom, undo | *new* positions (three scenes in a row); told |
 | 8 | Merging [n:1] (built 2026-12-10 as the user designed it: A Fresh Story; Ways Meet Again - `Start`'s three choices all lead on to `Camp`; Remember the Way - `$way` set on each way, an `<<if>>` in `Camp`; Watch It Work) | two ways meet again; a value remembers which way was taken; `<<if>>` after the meeting; watch it in the debug tools | - | *new* mergeWithMemory |
 
-### Set 2 - Storyteller: pictures and shapes (8)
+### Set 2 - Storyteller: pictures and shapes (9)
 
 | # | Quest | Steps | Tab / part | Check |
 |---|---|---|---|---|
 | 9 | Pictures (built 2026-12-10: Upload a Picture, Show It in Start, The Card Shows It - Tall or Large, A Picture as a Link to `Gate`, The Cover in StoryInit) | Images list (upload; sizes from Creator Tools), `[img[...]]`, the card's thumbnail (Tall), a picture as a link, the cover | scene window: Images | *new* imageUploaded, pictureShown, cardShows, pictureLink, coverSet |
 | 10 | Click a Picture (built 2026-12-10: Draw an Area on `Gate`'s picture, Two Ways On - apart, See the Outlines, On a Phone) | Hotspot editor, `<<area>>`, Debug outlines, try it at phone width | scene window: Hotspot | *new* hotspots |
-| 11 | The Story tab and the look | Stylesheet: the scene's font and colours; the default look (pictures full width, text 20px in) and `--scene-gutter` 0-48px; two pictures side by side; Details (words, broken links); Find and Replace; Passage Tags; JavaScript: don't | Story (inside a story) | *new* stylesheetRule, noBrokenLinks |
-| 12 | Both ways [n:m] | two scenes that both lead to the same two; values instead of copies | - | *new* lattice |
-| 13 | Loops with a way out | 1→2→3→4→1; a `$` counter (`_` values vanish with the scene) or `visited()`; out after a few rounds; why the check can't see a trap | - | *new* loopWithExit (an ending reachable from every scene of the loop) |
-| 14 | Dice and danger | `either()`, `"P" + random()`, a roll with `<<if>>`; harder each round (a counter in the limit); a roll in the text vs in a button; the scenes a jump reaches get no lines on the map: place them together | - | *new* randomJump with a counter |
-| 15 | Choices from a list | radio buttons, checkboxes, drop-downs, cycles, each in its `<label>`; every text once; read the pick later | - | *new* choiceInputs |
-| 16 | A new version: Duplicate | why: a live story is locked for good, so a new version goes out as a new story; Duplicate gives a new id and copies the pictures; the old story stays; story tags (yours, not genres) and the View tab's filter to keep versions apart | Library screen: Story, View | *new* duplicated (a second story with the same scenes), storyTagged |
+| 11 | The Story Tab (built 2026-12-10: Your Own Look - a colour or font for `.passage`, `--scene-gutter` told; Side by Side - two pictures in a styled `<div class>`; Story Details - no broken link; Find and Replace with Passage Tags, told; No JavaScript - empty) | Stylesheet: the scene's font and colours; the default look (pictures full width, text 20px in) and `--scene-gutter` 0-48px; two pictures side by side; Details (words, broken links); Find and Replace; Passage Tags; JavaScript: don't | Story (inside a story) | *new* ownLook, sideBySide, noBrokenLinks, noScript |
+| 12 | Text and Width (added and built 2026-12-10 at the user's request: Font Size, Flush to the Edge - `--scene-gutter` 0, Your Own Inset - padding on a class a scene uses, New Lines told, Fancy CSS - `::first-letter`, capitals, letter spacing or a shadow) | text size, the platform's inset and one's own, line breaks and `<p>`, ornament | Story: Stylesheet | *new* fontSize, gutterZero, ownInset, fancyCss |
+| 13 | Both ways [n:m] | two scenes that both lead to the same two; values instead of copies | - | *new* lattice |
+| 14 | Loops with a way out | 1→2→3→4→1; a `$` counter (`_` values vanish with the scene) or `visited()`; out after a few rounds; why the check can't see a trap | - | *new* loopWithExit (an ending reachable from every scene of the loop) |
+| 15 | Dice and danger | `either()`, `"P" + random()`, a roll with `<<if>>`; harder each round (a counter in the limit); a roll in the text vs in a button; the scenes a jump reaches get no lines on the map: place them together | - | *new* randomJump with a counter |
+| 16 | Choices from a list | radio buttons, checkboxes, drop-downs, cycles, each in its `<label>`; every text once; read the pick later | - | *new* choiceInputs |
+| 17 | A new version: Duplicate | why: a live story is locked for good, so a new version goes out as a new story; Duplicate gives a new id and copies the pictures; the old story stays; story tags (yours, not genres) and the View tab's filter to keep versions apart | Library screen: Story, View | *new* duplicated (a second story with the same scenes), storyTagged |
 
 ### Set 3 - Ready for Wudlands (7)
 
-Quests 17-21 check with the Quest check (the full submit check, nothing stored). From quest 22 on, the editor's button is **Submit** (decided 2026-12-10): a real submit, each one followed by deleting it again. A practice story says so itself: `<<set $meta_quest to true>>` in `StoryInit` (proposed 2026-12-10; taught in quest 17, where `StoryInit`'s `$meta_` values come in; missing means false). A quest finishes only when no story of the writer's with `$meta_quest` true is still waiting. Real stories never carry it, so a quest never touches them, and no button has to mark anything. What `$meta_quest` true does:
+Quests 18-22 check with the Quest check (the full submit check, nothing stored). From quest 23 on, the editor's button is **Submit** (decided 2026-12-10): a real submit, each one followed by deleting it again. A practice story says so itself: `<<set $meta_quest to true>>` in `StoryInit` (proposed 2026-12-10; taught in quest 18, where `StoryInit`'s `$meta_` values come in; missing means false). A quest finishes only when no story of the writer's with `$meta_quest` true is still waiting. Real stories never carry it, so a quest never touches them, and no button has to mark anything. What `$meta_quest` true does:
 
 - **A mark in the Library:** "Quest" written diagonally across the cover's front (`StoryCover.tsx`), on a painted cover as on the drawn one - so quests can teach covers - translucent, so the painted title still reads; also on the card's back. The title stays the writer's.
 - **Never live:** Approve refuses it.
@@ -79,44 +80,44 @@ Quests 17-21 check with the Quest check (the full submit check, nothing stored).
 - **Never stuck:** it never reaches the reviewers. When its 7 days of grace end it is deleted by itself, swept when requests come in, like expired market offers. So the quest can always finish; it still asks the writer to delete it.
 - **Forgotten in a real story:** the story shows the mark in the Days of Grace and can't be approved; set it to false and submit again.
 
-The story check already accepts any `$meta_` value set in `StoryInit`; the server reads `$meta_quest` with the others (`_extract_storyinit_metadata`), as true or false only. A wallet is still needed to submit (hence quest 22), unless quest submits are let through without one (decision 4). If the public mark proves too much, the Library can show `$meta_quest` stories to their author only.
+The story check already accepts any `$meta_` value set in `StoryInit`; the server reads `$meta_quest` with the others (`_extract_storyinit_metadata`), as true or false only. A wallet is still needed to submit (hence quest 23), unless quest submits are let through without one (decision 4). If the public mark proves too much, the Library can show `$meta_quest` stories to their author only.
 
 | # | Quest | Steps | Check |
 |---|---|---|---|
-| 17 | A real story | the starter template; `StoryInit`'s `$meta_` values: title, description, author, genres (1-5, not Twine tags), access (one free story per author), party size, weeks, tier, Run away; `$meta_quest` true (this story is practice; a real one leaves it out); the cover | that part of the submit check (*new*) |
-| 18 | Endings | `$isEnding` success or failure, with names; `$meta_endings`; `Retreat` (only failures; only the Run away button leads there); `LastResort` | the endings part of the submit check (*new*) |
-| 19 | Heroes and the test party | three steps, one party each (Test, Run here and Play show it, built 2026-12-10): **1. One hero:** a `TestCharacters` scene with one character (the quest gives one to copy; checked like character creation, problems listed when Test starts); `$char[0].name`, `$char[0].equipment.includes(...)` - `$char` first, `$lead` comes later (the user, 2026-12-10). **2. A party of 2-3:** `$meta_maxCharNum` in `StoryInit`; the leader first; `$char.length`, `$char[1]`, `<<for _i, _c range $char>>`; then `$lead`, the short name for the leader (`$char[0]`). **3. One hero with Legend:** back to one character, now with Legend values (whole numbers 0-100, one side per pair); a scene that reads them (`<<if $lead.mercy gt 20>>`) and changes them (`+=`/`-=`, at most 2 pairs, 10 points); the change carries to the next scene, other writes don't; why a real run moves the numbers less | *new* testParty per step: 1 character / 2-3 characters / 1 character with a Legend value above 0, plus a scene that reads `$char[0]` (step 1), loops over `$char` and reads `$lead` (step 2), reads and changes a Legend value (step 3) |
-| 20 | Write once | widgets, `<<include>>`, `PassageHeader`/`PassageFooter`, the limits | *new* widgetCall (pastes cleanly) |
-| 21 | The full check | refused, waits, note; fix every refusal; nothing waiting, for a fast review | *new* fullCheck (nothing refused, nothing held) |
-| 22 | Key to wallet (key players only) | why Submit needs a wallet; Move to a wallet (`/guide/wallet`) | *new* walletLinked; skipped for wallet players |
-| 23 | Submit and take back | `$meta_quest` true; Submit; find it in the Library's Days of Grace (the Quest mark, the countdown); submit again (the 7 days restart); Delete it there | *new* a submission with `$meta_quest` true seen, then none waiting |
+| 18 | A real story | the starter template; `StoryInit`'s `$meta_` values: title, description, author, genres (1-5, not Twine tags), access (one free story per author), party size, weeks, tier, Run away; `$meta_quest` true (this story is practice; a real one leaves it out); the cover | that part of the submit check (*new*) |
+| 19 | Endings | `$isEnding` success or failure, with names; `$meta_endings`; `Retreat` (only failures; only the Run away button leads there); `LastResort` | the endings part of the submit check (*new*) |
+| 20 | Heroes and the test party | three steps, one party each (Test, Run here and Play show it, built 2026-12-10): **1. One hero:** a `TestCharacters` scene with one character (the quest gives one to copy; checked like character creation, problems listed when Test starts); `$char[0].name`, `$char[0].equipment.includes(...)` - `$char` first, `$lead` comes later (the user, 2026-12-10). **2. A party of 2-3:** `$meta_maxCharNum` in `StoryInit`; the leader first; `$char.length`, `$char[1]`, `<<for _i, _c range $char>>`; then `$lead`, the short name for the leader (`$char[0]`). **3. One hero with Legend:** back to one character, now with Legend values (whole numbers 0-100, one side per pair); a scene that reads them (`<<if $lead.mercy gt 20>>`) and changes them (`+=`/`-=`, at most 2 pairs, 10 points); the change carries to the next scene, other writes don't; why a real run moves the numbers less | *new* testParty per step: 1 character / 2-3 characters / 1 character with a Legend value above 0, plus a scene that reads `$char[0]` (step 1), loops over `$char` and reads `$lead` (step 2), reads and changes a Legend value (step 3) |
+| 21 | Write once | widgets, `<<include>>`, `PassageHeader`/`PassageFooter`, the limits | *new* widgetCall (pastes cleanly) |
+| 22 | The full check | refused, waits, note; fix every refusal; nothing waiting, for a fast review | *new* fullCheck (nothing refused, nothing held) |
+| 23 | Key to wallet (key players only) | why Submit needs a wallet; Move to a wallet (`/guide/wallet`) | *new* walletLinked; skipped for wallet players |
+| 24 | Submit and take back | `$meta_quest` true; Submit; find it in the Library's Days of Grace (the Quest mark, the countdown); submit again (the 7 days restart); Delete it there | *new* a submission with `$meta_quest` true seen, then none waiting |
 
 ### Set 4 - Big stories (3, with your templates)
 
 | # | Quest | Steps | Check |
 |---|---|---|---|
-| 24 | Clusters on the map | Ashwell's "Quest" pattern: clusters by place. A tag and colour per place; tags shown as names (2.12); a short name prefix per cluster, never the link's text; sizes as a key (Tall picture, Small text, Large hub, Wide gateway to another cluster); clusters placed by logic (dungeon below the castle, river beside it); few gateway links between clusters (also keeps the editor fast) | *new* clusters (each tag's scenes inside its own area, areas not overlapping, read from positions) |
-| 25 | Patterns for big stories | hub and spokes, branch and bottleneck, gauntlet, open map, floating modules (`<<include>>`/widgets), loop and grow; one template per pattern | *new* template imported, a scene added inside a cluster |
-| 26 | Finding your way in 400 scenes | Go To, Find with scene names and highlighting, Details' broken links, Run here inside a cluster, finding every use of a value | noBrokenLinks; told |
+| 25 | Clusters on the map | Ashwell's "Quest" pattern: clusters by place. A tag and colour per place; tags shown as names (2.12); a short name prefix per cluster, never the link's text; sizes as a key (Tall picture, Small text, Large hub, Wide gateway to another cluster); clusters placed by logic (dungeon below the castle, river beside it); few gateway links between clusters (also keeps the editor fast) | *new* clusters (each tag's scenes inside its own area, areas not overlapping, read from positions) |
+| 26 | Patterns for big stories | hub and spokes, branch and bottleneck, gauntlet, open map, floating modules (`<<include>>`/widgets), loop and grow; one template per pattern | *new* template imported, a scene added inside a cluster |
+| 27 | Finding your way in 400 scenes | Go To, Find with scene names and highlighting, Details' broken links, Run here inside a cluster, finding every use of a value | noBrokenLinks; told |
 
 ### Set 5 - After submit (waits for features)
 
 | # | Quest | Waits for |
 |---|---|---|
-| 27 | Test run on the server: Submit, Play on server with the test party, the real look on a phone with the platform's buttons (Run away, the settings handle, camp), every choice by its label, endings recorded; then delete the submission | Order of work step 3 |
-| 28 | Story memory: `$keep_` | step 7 |
-| 29 | Checks, picking a member, fights | step 5 |
+| 28 | Test run on the server: Submit, Play on server with the test party, the real look on a phone with the platform's buttons (Run away, the settings handle, camp), every choice by its label, endings recorded; then delete the submission | Order of work step 3 |
+| 29 | Story memory: `$keep_` | step 7 |
+| 30 | Checks, picking a member, fights | step 5 |
 
 ## 5. The Handbook: what moves where
 
 | Handbook level | Goes to |
 |---|---|
-| 1 Your first story in 10 minutes (template, `StoryInit`) | Quest 17; "The World Behind Your Story" stays as reference |
+| 1 Your first story in 10 minutes (template, `StoryInit`) | Quest 18; "The World Behind Your Story" stays as reference |
 | 2 Choices (choices, random jumps) | Quests 5, 8, 12-15 |
 | 3 Pictures | Quests 9-11 |
-| 4 Heroes and Legend (Legend, items, picking a character) | Quest 19; picking a character → Quest 29 |
-| 5 Endings (endings, story memory) | Quest 18; story memory → Quest 28 |
-| 6 Submit | Quests 21-23, 27 |
+| 4 Heroes and Legend (Legend, items, picking a character) | Quest 20; picking a character → Quest 30 |
+| 5 Endings (endings, story memory) | Quest 19; story memory → Quest 29 |
+| 6 Submit | Quests 22-24, 28 |
 
 Done 2026-12-10 (decision 7): the Handbook moved as it was to the end of Creator Tools. Once every quest exists, Creator Tools gets reworked: reference cards per topic that the quests link to, without the "Try it" boxes (the quests do that).
 
@@ -124,7 +125,7 @@ Done 2026-12-10 (decision 7): the Handbook moved as it was to the end of Creator
 
 - Twee keeps each scene's position and size (`{"position":"x,y","size":"w,h"}`, read by our importer), so a downloaded template opens with its clusters in place.
 - Suggested: castle, river and the dungeon under the castle (open map with gateways); a hub town with three side quests (hub and spokes); three acts that meet (branch and bottleneck); a gauntlet with dice.
-- 40-80 scenes each is enough to show the idea; one or two "to adapt", checked by Quest 24's cluster check.
+- 40-80 scenes each is enough to show the idea; one or two "to adapt", checked by Quest 25's cluster check.
 - Notes for the reader as comments in `StoryInit`, never a loose scene: a scene with no way on is a dead end and must be an ending.
 - Mind the size: a full 450-scene story has about 1.1 KB per scene of the 512 KB, header, footer and widgets included where they are pasted.
 
@@ -147,15 +148,15 @@ Done 2026-12-10 (decision 7): the Handbook moved as it was to the end of Creator
 1. Tabs - decided 2026-12-10: no tab tour; a quest uses the tabs and buttons it needs, the rest is left out (Publish to File, Story Formats, Archive, Preferences but tags as names).
 2. The constellations - decided 2026-12-10: a somewhat larger star picture on the quest page holding one constellation per set, 3-4 in all, about 30 stars (Set 1: 8, Set 2: 8, Set 3: 7 plus the 3 waiting quests of Set 5, Set 4: 3). Stars light up as quests finish; nothing on this page tracks or rewards a filled constellation (the gift comes from a hero's sky). Updated 2026-12-10 (the user): 2 or 3 constellations, 30 stars in all, and the picture a bit larger than today's (`TutorialConstellation.tsx`: one figure of 15 stars, `STAR_COUNT`, 3:1, at most 200px tall); built 2026-12-10 as two figures of 15 stars, 2:1, at most 300px tall. The constellations aren't tied to the sets (the user, 2026-12-10): the stars light one after another as quests finish, across the figures, so the split between them is free.
 3. Quest stars in the sky - decided 2026-12-10: fine that about 14 claimed quests open a hero's Uncharted region, and that filled figures there bring their gifts.
-4. Submit in quests - decided 2026-12-10: a real Submit from quest 22 on, each followed by a delete; a quest finishes only when the writer's practice stories are deleted, never their real ones (Set 3). Proposed the same day: practice stories carry `$meta_quest` true (from quest 17): "Quest" diagonally across their cover in the Library, never approved, not the free story, deleted by itself after the 7 days. Replaces the "Quest" title word and the button mark. Open: may a `$meta_quest` submit go through without a wallet, so key players can do Set 3 before quest 22?
+4. Submit in quests - decided 2026-12-10: a real Submit from quest 23 on, each followed by a delete; a quest finishes only when the writer's practice stories are deleted, never their real ones (Set 3). Proposed the same day: practice stories carry `$meta_quest` true (from quest 18): "Quest" diagonally across their cover in the Library, never approved, not the free story, deleted by itself after the 7 days. Replaces the "Quest" title word and the button mark. Open: may a `$meta_quest` submit go through without a wallet, so key players can do Set 3 before quest 23?
 5. The help quest - decided and built 2026-12-10: a copyable opening text for AI chats (`public/downloads/wudlands-ai-prompt.txt`: what Wudlands is with https://thewudlands.eu, the configuration - Twine 2.12, SugarCube 2.37.3 -, the accepted forms, what isn't allowed, an example story the submit check passes); no AI named.
 6. A loop with no way to an ending: also a story-check warning, besides the quest?
 7. The Handbook - decided and done 2026-12-10: off the quest page (its selector lists only quests); moved as it was to the end of Creator Tools (`app/create/tools/Handbook.tsx`), old `/create/tutorial#...` links forwarded there. Creator Tools gets cleaned up and its references reworked once every quest exists.
 8. Templates: which ones first, and how big?
 9. Order - settled by decision 1: with no tab tour, editor skills and story craft alternate as in Sets 1-2.
 10. Big stories: one story of up to 450 scenes, or chapters (follow-up stories now, side stories once built, Order of work step 6)? The editor's lag and the 512 KB limit both point to chapters.
-11. Build order - decided 2026-12-10: quests 1-23 first, none of them needs the server engine. Built along the way: the bigger star picture (decision 2) before quest 16, since today's constellation holds 15 stars; the editor's Test, Run here and Play loading the test party into `$char` and `$lead` before quest 19 (built 2026-12-10: the server checks the TestCharacters scene, `POST /api/auth/twine-test-party`); `$meta_quest` and the tutorial editor's Submit before quests 22-23 (decision 4). Then the quests pause for the engine (`ARCHITECTURE.md` Order of work steps 3-7) and continue with 24-29. Set 4 needs only the templates (decision 8), not the engine.
-12. The test party quest - decided 2026-12-10: one hero first, then a party of 2-3, then one hero with Legend values, as three steps of quest 19 rather than three quests (keeps the star count of decision 2 and the quest numbers). Open: typing a character by hand that passes the check (name rules, attribute budgets, real item ids) is hard, so step 1 gives one to copy; later a hero's stats page could offer "Copy as test character".
+11. Build order - decided 2026-12-10: quests 1-24 first, none of them needs the server engine. Built along the way: the bigger star picture (decision 2) before quest 17, since today's constellation holds 15 stars; the editor's Test, Run here and Play loading the test party into `$char` and `$lead` before quest 20 (built 2026-12-10: the server checks the TestCharacters scene, `POST /api/auth/twine-test-party`); `$meta_quest` and the tutorial editor's Submit before quests 23-24 (decision 4). Then the quests pause for the engine (`ARCHITECTURE.md` Order of work steps 3-7) and continue with 24-29. Set 4 needs only the templates (decision 8), not the engine.
+12. The test party quest - decided 2026-12-10: one hero first, then a party of 2-3, then one hero with Legend values, as three steps of quest 20 rather than three quests (keeps the star count of decision 2 and the quest numbers). Open: typing a character by hand that passes the check (name rules, attribute budgets, real item ids) is hard, so step 1 gives one to copy; later a hero's stats page could offer "Copy as test character".
 
 ## 9. Research notes
 

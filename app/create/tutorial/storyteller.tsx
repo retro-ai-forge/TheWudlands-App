@@ -177,4 +177,192 @@ export const STORYTELLER: Record<string, TutorialText> = {
       },
     },
   },
+  "story-tab": {
+    intro: (
+      <>Inside a story the Story tab holds what belongs to the whole story: its look, its numbers, and a few things to leave alone.</>
+    ),
+    steps: {
+      "own-look": {
+        body: (
+          <>
+            <p className={styles.body}>
+              Every scene starts with the platform&apos;s look: pictures across the whole width, the text 20 px in
+              from both edges. Make it your story&apos;s own: click <strong>Story &gt; Stylesheet</strong> and write
+            </p>
+            <p className={styles.body}>{code(".passage { color: #e8d9b0; font-family: Georgia, serif; }")}</p>
+            <p className={styles.body}>
+              {code(".passage")} is the scene: its colour, its font, its background. Test it to see the change. The
+              text&apos;s size and how far it sits from the edges come in the next quest, Text and Width.
+            </p>
+            <p className={styles.body}>
+              Fonts and pictures from the web are refused: {code("url(...)")}, {code("@import")} and{" "}
+              {code("@font-face")} would load something from outside the story. Fonts every device has, such as
+              Georgia or serif, always work.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      "side-by-side": {
+        body: (
+          <>
+            <p className={styles.body}>
+              Pictures stand one under the other. To show two side by side, put them in one element with a class of
+              your own - in a scene with two pictures from its Images list (or one twice):
+            </p>
+            <p className={styles.body}>{code('<div class="row">[img[left.webp]][img[right.webp]]</div>')}</p>
+            <p className={styles.body}>and in the Story Stylesheet:</p>
+            <p className={styles.body}>{code(".row { display: flex; gap: 8px; } .row img { width: 50%; margin: 0; }")}</p>
+            <p className={styles.body}>
+              Style your own classes, never the platform&apos;s parts of the page ({code(".wud-...")} and the like):
+              the check refuses those.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      details: {
+        body: (
+          <>
+            <p className={styles.body}>
+              <strong>Story &gt; Details</strong> counts your story: characters, words, scenes, links - and broken
+              links, which lead to a scene that doesn&apos;t exist. A broken link is a dead end for the player, and
+              the story check refuses it.
+            </p>
+            <p className={styles.body}>
+              If Details counts any, fix each: make the scene, point the link at one that exists, or remove it. The
+              map draws a broken link as a short red line from the card&apos;s lower right corner, ending in a no-entry sign.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      "find-replace": {
+        body: (
+          <>
+            <p className={styles.body}>
+              <strong>Story &gt; Find and Replace</strong> searches every scene at once, and the map lights up the
+              scenes that match. Find a word you used, say a name: <strong>Replace In All Passages</strong> changes
+              it everywhere. With <strong>Include Passage Names</strong> it renames scenes too - careful, links are
+              text like any other.
+            </p>
+            <p className={styles.body}>
+              <strong>Story &gt; Passage Tags</strong> lists every tag of the story: rename one there and it changes
+              on every scene, or give it another colour.
+            </p>
+            <p className={styles.body}>Try both, then press <strong>[Finish]</strong>.</p>
+          </>
+        ),
+      },
+      "no-javascript": {
+        body: (
+          <>
+            <p className={styles.body}>
+              <strong>Story &gt; JavaScript</strong> is for program code. In the Wudlands it stays empty: the server
+              plays your story, and it can&apos;t follow what JavaScript does - a story with JavaScript waits for a
+              long review instead of going live. What the platform needs, such as {code("<<area>>")}, it adds
+              itself.
+            </p>
+            <p className={styles.body}>
+              Open it and make sure it is empty - even a comment counts. Then press <strong>[Quest check]</strong>.
+            </p>
+          </>
+        ),
+      },
+    },
+  },
+  "text-width": {
+    intro: (
+      <>How big the text is, how far from the edges it sits, where its lines break - and a touch of ornament.</>
+    ),
+    steps: {
+      "font-size": {
+        body: (
+          <>
+            <p className={styles.body}>
+              In the Story Stylesheet give the scene a text size and some room between the lines:
+            </p>
+            <p className={styles.body}>{code(".passage { font-size: 1.15em; line-height: 1.6; }")}</p>
+            <p className={styles.body}>
+              {code("em")} counts from the size the player&apos;s browser reads at, so 1.15em is a little bigger on
+              every device. Most players read on a phone: test it at phone width, as in Playtesting, before you go
+              much smaller.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      flush: {
+        body: (
+          <>
+            <p className={styles.body}>
+              The platform sets the text 20 px in from both edges, while pictures reach over it to the edges. That
+              inset is a value of your story: {code("--scene-gutter")}, anything from 0 to 48 px. Set it back to
+              nothing:
+            </p>
+            <p className={styles.body}>{code(":root { --scene-gutter: 0px; }")}</p>
+            <p className={styles.body}>
+              Test it: the text now touches the edges, and the pictures stay as wide as before. A picture with
+              clickable areas always fills the whole width.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      "own-inset": {
+        body: (
+          <>
+            <p className={styles.body}>
+              With the platform&apos;s inset gone, set your own - where you want it, as much as you want, not only
+              up to 48 px. Put a scene&apos;s text in an element with a class of yours:
+            </p>
+            <p className={styles.body}>{code('<div class="text">The river is wide and slow.</div>')}</p>
+            <p className={styles.body}>and give the class room in the Story Stylesheet:</p>
+            <p className={styles.body}>{code(".text { padding: 0 24px; }")}</p>
+            <p className={styles.body}>
+              A letter or a song can have its own class and sit further in than the rest - {code(".letter { padding: 0 48px; font-style: italic; }")}.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      "new-lines": {
+        body: (
+          <>
+            <p className={styles.body}>
+              A scene shows its lines as you wrote them: every line break in the scene is a line break on the
+              screen, and an empty line leaves an empty line. Within a line, {code("<br>")} breaks it too.
+            </p>
+            <p className={styles.body}>
+              For real paragraphs with space between them, write {code("<p>")} ... {code("</p>")} around each and
+              style the gap in the Story Stylesheet: {code(".passage p { margin: 0 0 1em; }")}.
+            </p>
+            <p className={styles.body}>
+              After a picture you need no empty line: a picture is a block of its own. Try line breaks, empty lines
+              and {code("<p>")} in a scene and test them, then press <strong>[Finish]</strong>.
+            </p>
+          </>
+        ),
+      },
+      fancy: {
+        body: (
+          <>
+            <p className={styles.body}>
+              Now some ornament. A large first letter, as in old books - in a scene{" "}
+              {code('<p class="opening">Long ago, the river ran the other way.</p>')} and in the Story Stylesheet
+            </p>
+            <p className={styles.body}>
+              {code(".opening::first-letter { float: left; font-size: 3em; line-height: 1; margin-right: 6px; }")}
+            </p>
+            <p className={styles.body}>
+              Other touches the check accepts: {code("text-transform: uppercase")} for words in capitals,{" "}
+              {code("font-variant: small-caps")}, {code("letter-spacing: 0.1em")}, {code("text-shadow")}. Use one
+              of them on {code(".passage")} or on a class of your own that a scene uses.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+    },
+  },
 };

@@ -27,7 +27,10 @@
   a picture, Start shows one from it and its card is Tall or Large, a
   picture as a link to a scene with text, the cover alone in StoryInit;
   Click a Picture: areas on Gate's picture to scenes with text, inside the
-  picture, two apart).
+  picture, two apart; The Story Tab: a stylesheet with a colour or font, two
+  pictures in a styled element, no broken link, no Story JavaScript; Text and
+  Width: a font size, the inset set to 0, an inset of one's own on a class a
+  scene uses, a first letter or similar on it).
 - The quests go in order across the sets: Quest 9 waits for Quest 8.
 - The tag colour Twine gives a new tag is computed as the editor does.
 - The last step records the tutorial's star in the player's sky, in Uncharted,
@@ -51,9 +54,9 @@ from backend.auth_routes import TutorialStepRequest, check_twine_story
 from backend.db import get_database
 
 PLAYER = "5TestTutorialsPlayer"
-T1, T2, T3, T4, T5, T6, T7, T8, T9, T10 = (
+T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12 = (
     "getting-around", "imports", "help", "scene-window", "choices", "testing", "story-map", "merging", "pictures",
-    "hotspots")
+    "hotspots", "story-tab", "text-width")
 EASY_PEASY = (T1, T2, T3, T4, T5, T6, T7, T8)
 LOCALES = Path(__file__).parent.parent / "twinejs-integrated" / "public" / "locales"
 
@@ -711,3 +714,73 @@ async def test_the_hotspot_quest_wants_areas_on_the_picture_and_apart(db, images
 
     await _earn("outlines", "phone", tutorial=T10)
     assert (await tutorials.progress(PLAYER))["tutorials"][T10]["finishedAt"]
+
+
+async def test_the_story_tab_quest_reads_the_stylesheet_details_and_javascript(db, images):
+    await _quests_done(db, *EASY_PEASY, T9, T10, story="s9")
+    images.update({"left.webp", "right.webp"})
+    start = {"name": "Start", "text": "The river. [[Gate]]"}
+    gate = {"name": "Gate", "text": "The gate."}
+
+    async def check(step, *scenes, css="", script=""):
+        await _story(db, "s9", "The River", [start, gate, *scenes], when="2026-12-10T12:00:00Z")
+        await db.twine_stories.update_one({"address": PLAYER, "storyId": "s9"},
+                                          {"$set": {"storyData": {"stylesheet": css, "script": script}}})
+        return await tutorials.attempt(PLAYER, T11, step, "s9")
+
+    assert "still empty" in (await check("own-look"))["problems"][0]
+    assert "no colour or font" in (await check("own-look", css=".passage { margin: 0; }"))["problems"][0]
+    outside = await check("own-look", css=".passage { color: red; background: url(https://x.example/a.png); }")
+    assert outside["problems"]
+    platform = await check("own-look", css=".wud-hotspot { color: red; }")
+    assert "platform's part" in platform["problems"][0]
+    look = ".passage { color: #e8d9b0; font-family: Georgia, serif; }"
+    assert (await check("own-look", css=look))["credited"]
+
+    row = {"name": "Gate", "text": '<div class="row">[img[left.webp]][img[right.webp]]</div>'}
+    assert "No scene shows two pictures" in (await check("side-by-side", css=look))["problems"][0]
+    unstyled = await check("side-by-side", row, css=look)
+    assert unstyled["problems"][0].startswith("The Story Stylesheet has no rule for .row yet")
+    styled = look + " .row { display: flex; gap: 8px; } .row img { width: 50%; margin: 0; }"
+    assert (await check("side-by-side", {**row, "name": "Bridge"}, css=styled))["credited"]
+
+    broken = await check("details", {"name": "Bridge", "text": "[[Ledge]] [[Gate]]"})
+    assert broken["problems"][:2] == ["Your story has 1 broken link. Fix each: make the scene, point the link at "
+                                      "one that exists, or remove it.", 'Bridge leads to "Ledge", which doesn\'t exist.']
+    assert (await check("details", {"name": "Bridge", "text": "[[Gate]]"}))["credited"]
+    await _earn("find-replace", tutorial=T11)
+
+    assert "isn't empty" in (await check("no-javascript", script="/* later */"))["problems"][0]
+    done = await check("no-javascript", script="  \n")
+    assert done["credited"] and done["finished"]
+
+
+async def test_the_text_quest_reads_font_size_inset_and_ornament(db):
+    await _quests_done(db, *EASY_PEASY, T9, T10, T11, story="s9")
+
+    async def check(step, css, text="The river."):
+        await _story(db, "s9", "The River", [{"name": "Start", "text": text}], when="2026-12-10T12:00:00Z")
+        await db.twine_stories.update_one({"address": PLAYER, "storyId": "s9"},
+                                          {"$set": {"storyData": {"stylesheet": css}}})
+        return await tutorials.attempt(PLAYER, T12, step, "s9")
+
+    assert "no font size" in (await check("font-size", ".passage { color: red; }"))["problems"][0]
+    assert (await check("font-size", "/* big */ .passage { font-size: 1.15em; }"))["credited"]
+
+    assert "still inset" in (await check("flush", ":root { --scene-gutter: 12px; }"))["problems"][0]
+    assert "still inset" in (await check("flush", "/* :root { --scene-gutter: 0px; } */"))["problems"][0]
+    assert (await check("flush", ":root{--scene-gutter:0}"))["credited"]
+
+    text = '<div class="text">The river is wide.</div>'
+    assert "No scene uses a class" in (await check("own-inset", ".text { padding: 0 24px; }"))["problems"][0]
+    assert "No class of yours has an inset" in (await check("own-inset", ".other { padding: 4px; }", text))["problems"][0]
+    platform = await check("own-inset", ".text { padding: 0 24px; } .wud-hotspot { margin: 0; }", text)
+    assert "platform's part" in platform["problems"][0]
+    assert (await check("own-inset", "@media (min-width: 600px) { .text { padding: 0 48px; } }", text))["credited"]
+    await _earn("new-lines", tutorial=T12)
+
+    opening = '<p class="opening">Long ago.</p>'
+    assert "No fancy rule yet" in (await check("fancy", ".opening { color: red; }", opening))["problems"][0]
+    assert "No fancy rule yet" in (await check("fancy", ".unused::first-letter { font-size: 3em; }", opening))["problems"][0]
+    done = await check("fancy", ".opening::first-letter { float: left; font-size: 3em; }", opening)
+    assert done["credited"] and done["finished"]

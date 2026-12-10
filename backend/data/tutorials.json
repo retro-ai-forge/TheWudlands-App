@@ -31,7 +31,12 @@
     "[img[file][Scene]] to a scene with text (never Start); 'coverSet' = StoryInit holds one picture",
     "from the list, on its own: the story's cover; 'hotspots' = 'scene' shows a picture from the list",
     "first, on its own, with <<area>>s inside it to 'count' different scenes with text, with 'apart' none",
-    "overlapping.",
+    "overlapping; 'ownLook' = the Story Stylesheet sets a colour, background or font; 'sideBySide' = a",
+    "scene shows two pictures inside an element with a class the stylesheet styles; 'noBrokenLinks' = no",
+    "scene leads to one that doesn't exist; 'noScript' = the Story JavaScript is empty; 'fontSize' = the",
+    "stylesheet sets a font size; 'gutterZero' = it sets --scene-gutter to 0; 'ownInset' = a class a scene",
+    "uses gets padding or margin; 'fancyCss' = .passage or a class a scene uses gets a first letter or line,",
+    "capitals, letter spacing or a shadow. Every stylesheet step also needs the check's stylesheet rules.",
     "The quests go in order across the sets too: Quest 9, Storyteller's first, after Quest 8.",
     "A tutorial's title is at most 15 characters: 'Quest N: title' fits one line of the panel beside the",
     "editor (tests/test_tutorials.py).",
@@ -187,6 +192,30 @@
             { "id": "two-areas", "title": "Two Ways On", "check": { "kind": "hotspots", "scene": "Gate", "count": 2, "apart": true } },
             { "id": "outlines", "title": "See the Outlines", "check": { "kind": "told" } },
             { "id": "phone", "title": "On a Phone", "check": { "kind": "told" } }
+          ]
+        },
+        {
+          "id": "story-tab",
+          "title": "The Story Tab",
+          "starTitle": "Dressed the Story",
+          "steps": [
+            { "id": "own-look", "title": "Your Own Look", "check": { "kind": "ownLook" } },
+            { "id": "side-by-side", "title": "Side by Side", "check": { "kind": "sideBySide" } },
+            { "id": "details", "title": "Story Details", "check": { "kind": "noBrokenLinks" } },
+            { "id": "find-replace", "title": "Find and Replace", "check": { "kind": "told" } },
+            { "id": "no-javascript", "title": "No JavaScript", "check": { "kind": "noScript" } }
+          ]
+        },
+        {
+          "id": "text-width",
+          "title": "Text and Width",
+          "starTitle": "Set the Type",
+          "steps": [
+            { "id": "font-size", "title": "Font Size", "check": { "kind": "fontSize" } },
+            { "id": "flush", "title": "Flush to the Edge", "check": { "kind": "gutterZero" } },
+            { "id": "own-inset", "title": "Your Own Inset", "check": { "kind": "ownInset" } },
+            { "id": "new-lines", "title": "New Lines", "check": { "kind": "told" } },
+            { "id": "fancy", "title": "Fancy CSS", "check": { "kind": "fancyCss" } }
           ]
         }
       ]
