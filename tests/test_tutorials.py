@@ -30,7 +30,9 @@
   picture, two apart; The Story Tab: a stylesheet with a colour or font, two
   pictures in a styled element, no broken link, no Story JavaScript; Text and
   Width: a font size, the inset set to 0, an inset of one's own on a class a
-  scene uses, a first letter or similar on it).
+  scene uses, a first letter or similar on it; Both Ways: two of Start's
+  choices both lead to the same two scenes, which ask for a value set on the
+  way).
 - The quests go in order across the sets: Quest 9 waits for Quest 8.
 - The tag colour Twine gives a new tag is computed as the editor does.
 - The last step records the tutorial's star in the player's sky, in Uncharted,
@@ -54,9 +56,9 @@ from backend.auth_routes import TutorialStepRequest, check_twine_story
 from backend.db import get_database
 
 PLAYER = "5TestTutorialsPlayer"
-T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12 = (
+T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13 = (
     "getting-around", "imports", "help", "scene-window", "choices", "testing", "story-map", "merging", "pictures",
-    "hotspots", "story-tab", "text-width")
+    "hotspots", "story-tab", "text-width", "both-ways")
 EASY_PEASY = (T1, T2, T3, T4, T5, T6, T7, T8)
 LOCALES = Path(__file__).parent.parent / "twinejs-integrated" / "public" / "locales"
 
@@ -784,3 +786,39 @@ async def test_the_text_quest_reads_font_size_inset_and_ornament(db):
     assert "No fancy rule yet" in (await check("fancy", ".unused::first-letter { font-size: 3em; }", opening))["problems"][0]
     done = await check("fancy", ".opening::first-letter { float: left; font-size: 3em; }", opening)
     assert done["credited"] and done["finished"]
+
+
+async def test_the_both_ways_quest_wants_a_crossing_and_a_value_instead_of_copies(db):
+    await _quests_done(db, *EASY_PEASY, T9, T10, T11, T12, story="s9")
+    start = {"name": "Start", "text": "[[Take the forest path|Forest]] [[Climb the hills|Hills]]"}
+
+    def pair(forest="", hills="", on="[[Wade the ford|Ford]] [[Head for the tower|Tower]]"):
+        return [{"name": "Forest", "text": f"{forest}Pines. {on}"}, {"name": "Hills", "text": f"{hills}Wind. {on}"}]
+
+    async def check(step, *scenes):
+        await _story(db, "s9", "The Ford", list(scenes), when="2026-12-10T12:00:00Z")
+        return await tutorials.attempt(PLAYER, T13, step, "s9")
+
+    ford, tower = {"name": "Ford", "text": "Cold water."}, {"name": "Tower", "text": "Old stones."}
+    one = await check("two-pairs", {"name": "Start", "text": "[[Take the forest path|Forest]]"}, *pair()[:1], ford, tower)
+    assert one["problems"][0].startswith("Start leads to 1 scene so far")
+    apart = [{"name": "Forest", "text": "[[Ford]]"}, {"name": "Hills", "text": "[[Tower]]"}]
+    assert "don't lead to the same scenes" in (await check("two-pairs", start, *apart, ford, tower))["problems"][0]
+    once = await check("two-pairs", start, *pair(on="[[Ford]]"), ford)
+    assert "meet only at Ford" in once["problems"][0]
+    home = await check("two-pairs", start, *pair(on="[[Ford]] [[Again|Start]]"), ford)
+    assert home["problems"] == [tutorials.NO_WAY_BACK_TO_START]
+    empty = await check("two-pairs", start, *pair(), ford, {"name": "Tower", "text": ""})
+    assert "Tower is still empty" in empty["problems"][0]
+    assert (await check("two-pairs", start, *pair(), ford, tower))["credited"]
+
+    forgot = await check("no-copies", start, *pair(), ford, tower)
+    assert "Nothing remembers" in forgot["problems"][0]
+    sets = dict(forest='<<set $path to "forest">>', hills='<<set $path to "hills">>')
+    asks = {"name": "Ford", "text": '<<if $path is "forest">>Pine needles.<<else>>Aching legs.<</if>>'}
+    half = await check("no-copies", start, *pair(**sets), asks, tower)
+    assert "Tower doesn't ask yet" in half["problems"][0]
+    both = {"name": "Tower", "text": '<<switch $path>><<case "forest">>Pines.<<default>>Wind.<</switch>>'}
+    assert (await check("no-copies", start, *pair(**sets), asks, both))["credited"]
+    await _earn("four-journeys", tutorial=T13)
+    assert (await tutorials.progress(PLAYER))["tutorials"][T13]["finishedAt"]

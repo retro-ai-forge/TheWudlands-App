@@ -365,4 +365,65 @@ export const STORYTELLER: Record<string, TutorialText> = {
       },
     },
   },
+  "both-ways": {
+    intro: (
+      <>Two ways part, two ways go on - and every way leads to both. Four journeys from four scenes, not eight.</>
+    ),
+    steps: {
+      "two-pairs": {
+        body: (
+          <>
+            <p className={styles.body}>
+              Any story will do - a fresh one keeps the map clear. Give <strong>Start</strong> two choices:
+            </p>
+            <p className={styles.body}>{code("[[Take the forest path|Forest]] [[Climb the hills|Hills]]")}</p>
+            <p className={styles.body}>
+              Write a line into each, and give <strong>both</strong> the same two links on:
+            </p>
+            <p className={styles.body}>{code("[[Wade the ford|Ford]] [[Head for the tower|Tower]]")}</p>
+            <p className={styles.body}>
+              Write into <strong>Ford</strong> and <strong>Tower</strong> too. On the map the arrows cross: from
+              each of the first two scenes to each of the next two. Lay them out in two rows so you can see it.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      "no-copies": {
+        body: (
+          <>
+            <p className={styles.body}>
+              A player who reached the ford through the forest should hear about it. You could copy Ford into
+              &quot;Ford after the forest&quot; and &quot;Ford after the hills&quot; - and Tower too, four scenes
+              for two, eight once the next pair comes. Let a value remember the way instead.
+            </p>
+            <p className={styles.body}>
+              In <strong>Forest</strong> write {code('<<set $path to "forest">>')}, in <strong>Hills</strong>{" "}
+              {code('<<set $path to "hills">>')}. Then let <strong>Ford</strong> and <strong>Tower</strong> both
+              ask:
+            </p>
+            <p className={styles.body}>
+              {code('<<if $path is "forest">>Pine needles cling to your cloak.<<else>>Your legs ache from the climb.<</if>>')}
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      "four-journeys": {
+        body: (
+          <>
+            <p className={styles.body}>
+              Switch on <strong>Debug</strong>, click <strong>Build &gt; Test</strong> and watch {code("$path")}{" "}
+              in the Debug Bar. Take all four journeys - forest to ford, forest to tower, hills to ford, hills to
+              tower - and see each scene answer the way you came.
+            </p>
+            <p className={styles.body}>
+              The next pair after this one makes eight journeys from six scenes, with no copy anywhere. Switch Debug
+              off again, then press <strong>[Finish]</strong>.
+            </p>
+          </>
+        ),
+      },
+    },
+  },
 };

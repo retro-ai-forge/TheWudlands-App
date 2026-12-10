@@ -37,6 +37,9 @@
     "stylesheet sets a font size; 'gutterZero' = it sets --scene-gutter to 0; 'ownInset' = a class a scene",
     "uses gets padding or margin; 'fancyCss' = .passage or a class a scene uses gets a first letter or line,",
     "capitals, letter spacing or a shadow. Every stylesheet step also needs the check's stylesheet rules.",
+    "'latticeFrom' = two of 'from''s choices both lead to the same two scenes, with text, none back to",
+    "Start; 'latticeMemory' = the same, with a value set in 'from' or the first pair that both scenes of",
+    "the second pair ask for in an <<if>> or <<switch>>.",
     "The quests go in order across the sets too: Quest 9, Storyteller's first, after Quest 8.",
     "A tutorial's title is at most 15 characters: 'Quest N: title' fits one line of the panel beside the",
     "editor (tests/test_tutorials.py).",
@@ -216,6 +219,16 @@
             { "id": "own-inset", "title": "Your Own Inset", "check": { "kind": "ownInset" } },
             { "id": "new-lines", "title": "New Lines", "check": { "kind": "told" } },
             { "id": "fancy", "title": "Fancy CSS", "check": { "kind": "fancyCss" } }
+          ]
+        },
+        {
+          "id": "both-ways",
+          "title": "Both Ways",
+          "starTitle": "Crossed Paths",
+          "steps": [
+            { "id": "two-pairs", "title": "Two Pairs", "check": { "kind": "latticeFrom", "from": "Start" } },
+            { "id": "no-copies", "title": "Remember, Don't Copy", "check": { "kind": "latticeMemory", "from": "Start" } },
+            { "id": "four-journeys", "title": "Four Journeys", "check": { "kind": "told" } }
           ]
         }
       ]

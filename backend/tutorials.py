@@ -1229,6 +1229,91 @@ async def _fancy_css(address, state, check, story_id):
     return await _stylesheet_step(address, state, story_id, test)
 
 
+# ── Both ways (quest 13) ──
+
+
+def _lattice(doc: dict, start: str) -> tuple:
+    """(problems, the first pair, the second pair): two of `start`'s choices
+    that both lead to the same two scenes (none back to Start), all with text."""
+    scene = _scene(doc, start)
+    if scene is None:
+        return [f"No scene is called {start}. Rename your story's first scene to {start}."], (), ()
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []}
+    choices = _ways_on(start, texts[start])
+    lost = [c for c in choices if c not in texts]
+    if lost:
+        return [f"{start} leads to \"{lost[0]}\", but there's no scene with that name. Type the link again "
+                "and the editor makes the scene."], (), ()
+    if len(choices) < 2:
+        return [f"{start} leads to {len(choices)} scene{'' if len(choices) == 1 else 's'} so far. Give it two "
+                "choices, such as [[Take the forest path|Forest]] [[Climb the hills|Hills]]."], (), ()
+    onward = {c: set(_ways_on(c, texts[c])) - {c} for c in choices}
+    best = None  # (shared scenes, a, b)
+    for i, a in enumerate(choices):
+        for b in choices[i + 1:]:
+            shared = sorted((onward[a] & onward[b]) - {a, b, start})
+            if best is None or len(shared) > len(best[0]):
+                best = (shared, a, b)
+    shared, a, b = best
+    if START_SCENE in onward[a] | onward[b]:
+        return [NO_WAY_BACK_TO_START], (), ()
+    if not shared:
+        return [f"{a} and {b} don't lead to the same scenes yet. Give both the same two links, such as "
+                "[[Wade the ford|Ford]] [[Head for the tower|Tower]]."], (), ()
+    if len(shared) < 2:
+        return [f"{a} and {b} meet only at {shared[0]}. Give both a second link to the same scene, such as "
+                "[[Head for the tower|Tower]]."], (), ()
+    pair = tuple(shared[:2])
+    for name in pair:
+        if name not in texts:
+            return [f"{a} and {b} lead to \"{name}\", but there's no scene with that name yet."], (), ()
+        if not texts[name].strip():
+            return [f"{name} is still empty. Double-click it and write a sentence into it."], (), ()
+    return [], (a, b), pair
+
+
+async def _lattice_from(address, state, check, story_id):
+    """Two of `from`'s choices lead to the same two scenes, and the story check finds nothing in the four."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    problems, first, second = _lattice(doc, check["from"])
+    if problems:
+        return problems, _story_view(doc), {}
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []}
+    findings = [f for n in (*first, *second) for f in story_rules.check_scene(n, texts[n])]
+    if findings:
+        return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _lattice_memory(address, state, check, story_id):
+    """The crossing (as lattice_from), a value set on the way to it - in
+    `from` or the first pair - and both scenes of the second pair ask for it
+    in an <<if>> or <<switch>>; the story check finds nothing in them."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    start = check["from"]
+    problems, first, second = _lattice(doc, start)
+    if problems:
+        return problems, _story_view(doc), {}
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []}
+    values = set().union(*[_sets_of(texts[n]) for n in (start, *first)])
+    if not values:
+        return [f"Nothing remembers whether the way led through {first[0]} or {first[1]}. Set a value in each, "
+                f"such as <<set $path to \"forest\">>."], _story_view(doc), {}
+    for name in second:
+        if not re.search(r"<<(if|switch)\b", texts[name]) or not any(_reads(texts[name], v) for v in values):
+            value = sorted(values)[0]
+            return [f"{name} doesn't ask yet which way led there. Write an <<if>> there, such as "
+                    f"<<if ${value} is \"forest\">>Pine needles cling to your cloak.<</if>>."], _story_view(doc), {}
+    findings = [f for n in (start, *first, *second) for f in story_rules.check_scene(n, texts[n])]
+    if findings:
+        return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
 CHECKS = {
     "told": _told,
     "login": _login,
@@ -1269,6 +1354,8 @@ CHECKS = {
     "gutterZero": _gutter_zero,
     "ownInset": _own_inset,
     "fancyCss": _fancy_css,
+    "latticeFrom": _lattice_from,
+    "latticeMemory": _lattice_memory,
 }
 
 for _a_set, _one, _place in _TUTORIALS.values():
