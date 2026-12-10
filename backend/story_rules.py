@@ -392,8 +392,9 @@ class StoryCheck:
     `ending_scenes` every scene that sets $isEnding at all, also to a refused
     value (so it isn't called a dead end without one); `declared_endings`
     the $meta_endings list StoryInit declares, None when it declares none;
-    and `genres` the $meta_genres list (None without one; `genres_seen` when
-    StoryInit sets it at all, also to something refused)."""
+    `genres` the $meta_genres list (None without one; `genres_seen` when
+    StoryInit sets it at all, also to something refused); and `run_away_locked`
+    the scenes that switch Run away off ($meta_allowRunAway to false)."""
 
     errors: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
@@ -405,6 +406,7 @@ class StoryCheck:
     declared_endings: Optional[list] = None
     genres: Optional[list] = None
     genres_seen: bool = False
+    run_away_locked: set = field(default_factory=set)
 
     @property
     def holds(self) -> bool:
@@ -875,6 +877,22 @@ class _Expression:
                     old = "true and false aren't used any more - " if value.type == BOOL else ""
                     raise _Refused(old + _ENDING_VALUES, BLOCK)
                 self.scene.endings.append(value.literal)
+            elif name == _SCENE_META_VARIABLE and not self.scene.is_init:
+                # Run away is switched off for one scene at a time (the user,
+                # 2026-12-10): the engine sets it back to true as each scene
+                # starts, and the submit check refuses two such scenes in a row
+                # (auth_routes), so a player is never held past one scene.
+                if self.scene.in_setter or self.scene.in_action():
+                    raise _Refused(
+                        "Run away is switched off only for the scene that's shown - set $meta_allowRunAway in "
+                        "the scene's own text, never by a click",
+                        BLOCK,
+                    )
+                if not (op == "to" and value.type == BOOL and value.literal is not None):
+                    raise _Refused("$meta_allowRunAway is set to true or false, like <<set $meta_allowRunAway to false>>",
+                                   BLOCK)
+                if value.literal is False:
+                    self.scene.locks_run_away = True
             elif name.startswith("meta_") and name != _SCENE_META_VARIABLE and not self.scene.is_init:
                 raise _Refused(f"${name} is set in StoryInit", BLOCK)
             elif name == ENDINGS_VARIABLE:
@@ -1435,6 +1453,7 @@ class _Scene:
         self.endings: list = []  # the $isEnding values it sets, see check_target
         self.in_setter = False  # reading a link's [ ] part, which runs on the click
         self.ends = False  # sets $isEnding at all, also to a refused value
+        self.locks_run_away = False  # sets $meta_allowRunAway to false, see check_target
         self.declared_endings: Optional[list] = None  # $meta_endings, StoryInit only
         self.genres: Optional[list] = None  # $meta_genres, StoryInit only
         self.genres_seen = False  # $meta_genres is set at all, also refused
@@ -2482,6 +2501,8 @@ def check_story(passages: list, story_data: dict, sources: Optional[dict] = None
             result.endings[name] = list(scene.endings)
         if scene.ends:
             result.ending_scenes.add(name)
+        if scene.locks_run_away:
+            result.run_away_locked.add(name)
         if scene.is_init:
             result.declared_endings = scene.declared_endings
             result.genres = scene.genres

@@ -56,9 +56,9 @@ from backend.auth_routes import TutorialStepRequest, check_twine_story
 from backend.db import get_database
 
 PLAYER = "5TestTutorialsPlayer"
-T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13 = (
+T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14 = (
     "getting-around", "imports", "help", "scene-window", "choices", "testing", "story-map", "merging", "pictures",
-    "hotspots", "story-tab", "text-width", "both-ways")
+    "hotspots", "story-tab", "text-width", "both-ways", "loops")
 EASY_PEASY = (T1, T2, T3, T4, T5, T6, T7, T8)
 LOCALES = Path(__file__).parent.parent / "twinejs-integrated" / "public" / "locales"
 
@@ -822,3 +822,54 @@ async def test_the_both_ways_quest_wants_a_crossing_and_a_value_instead_of_copie
     assert (await check("no-copies", start, *pair(**sets), asks, both))["credited"]
     await _earn("four-journeys", tutorial=T13)
     assert (await tutorials.progress(PLAYER))["tutorials"][T13]["finishedAt"]
+
+
+async def test_the_loop_quest_wants_a_ring_and_its_rounds_counted(db):
+    await _quests_done(db, *EASY_PEASY, T9, T10, T11, T12, T13, story="s9")
+    start = {"name": "Start", "text": "<<set $rounds to 0>>[[Enter the maze|Hall]]"}
+    stairs = {"name": "Stairs", "text": "Steps. [[Go down|Cellar]]"}
+
+    def ring(hall="", cellar=""):
+        return [{"name": "Hall", "text": f"{hall}A hall. [[Go left|Stairs]]"}, stairs,
+                {"name": "Cellar", "text": f"Damp. [[Go up|Hall]]{cellar}"}]
+
+    async def check(step, *scenes):
+        await _story(db, "s9", "The Maze", list(scenes), when="2026-12-10T12:00:00Z")
+        return await tutorials.attempt(PLAYER, T14, step, "s9")
+
+    nowhere = await check("ring", {"name": "Start", "text": "Dark."}, *ring())
+    assert nowhere["problems"][0].startswith("Start doesn't lead anywhere")
+    line = await check("ring", start, {"name": "Hall", "text": "[[Go left|Stairs]]"}, {**stairs, "text": "End."})
+    assert "No way leads back round" in line["problems"][0]
+    two = await check("ring", start, {"name": "Hall", "text": "[[Go left|Stairs]]"}, {**stairs, "text": "[[Up|Hall]]"})
+    assert "Hall and Stairs lead round to each other - a loop of 2 scenes" in two["problems"][0]
+    lost = await check("ring", start, *ring(cellar=" [[Dig|Mine]]"))
+    assert '"Mine", but there\'s no scene' in lost["problems"][0]
+    home = await check("ring", start, *ring(cellar=" [[Again|Start]]"))
+    assert home["problems"] == [tutorials.NO_WAY_BACK_TO_START]
+    assert (await check("ring", start, *ring()))["credited"]
+
+    assert "Nothing counts the rounds" in (await check("count-rounds", start, *ring()))["problems"][0]
+    temp = await check("count-rounds", start, *ring(hall="<<set _rounds += 1>>"))
+    assert "_rounds is forgotten" in temp["problems"][0]
+    bare = {"name": "Start", "text": "[[Enter the maze|Hall]]"}
+    unstarted = await check("count-rounds", bare, *ring(hall="<<set $rounds += 1>>"))
+    assert "$rounds starts as nothing" in unstarted["problems"][0]
+    unasked = await check("count-rounds", start, *ring(hall="<<set $rounds to $rounds + 1>>"))
+    assert "no scene of the loop asks for it" in unasked["problems"][0]
+    counted = "<<set $rounds += 1>><<if $rounds gt 1>>Your marks.<</if>>"
+    assert (await check("count-rounds", start, *ring(hall=counted)))["credited"]
+
+    await _earn("out-or-never", tutorial=T14)
+    assert (await tutorials.progress(PLAYER))["tutorials"][T14]["finishedAt"]
+
+
+def test_a_visit_count_counts_the_rounds_too():
+    texts = {"Start": "[[In|Hall]]", "Hall": '<<if visited("Hall") gte 3>>[[Out|Daylight]]<</if>> [[On|Stairs]]',
+             "Stairs": "[[On|Cellar]]", "Cellar": "[[Up|Hall]]", "Daylight": "Sun."}
+    doc = {"passages": [{"name": n, "text": t} for n, t in texts.items()]}
+    problems, loop, _ = tutorials._loop(doc, "Start", 3)
+    assert not problems and loop == ["Hall", "Stairs", "Cellar"]
+    problems, counts = tutorials._round_counter(texts, "Start", loop)
+    assert not problems and counts(' visited("Hall") gte 3')
+    assert tutorials._if_blocks("<<if $a>>x<<if $b>>y<</if>>z<</if>>") == [(" $b", "y"), (" $a", "x<<if $b>>y<</if>>z")]

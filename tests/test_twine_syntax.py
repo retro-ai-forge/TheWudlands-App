@@ -260,6 +260,33 @@ def test_story_init_starts_with_run_away_allowed():
         assert any("must set $meta_allowRunAway to true" in e for e in result["errors"]), bad
 
 
+def test_run_away_is_switched_off_only_for_single_scenes():
+    """A scene may switch Run away off for itself, but never two in a row nor
+    one leading back to itself, and never from a click: even an endless ring
+    lets a player leave by the next scene."""
+    off = "Ambush! <<set $meta_allowRunAway to false>>"
+
+    def run(*scenes):
+        passages = [_p("0", "StoryInit", VALID_INIT), _p("1", "Start", "[[Go|Ambush]]"),
+                    _p("9", "End", "<<set $isEnding to 'success'>>"),
+                    _p("8", "LastResort", "Lost. <<set $isEnding to 'lastresort'>>")]
+        passages += [_p(str(10 + i), name, text) for i, (name, text) in enumerate(scenes)]
+        return [e for e in _check_twine_syntax(_story(passages))["errors"] if "Run away" in e]
+
+    assert run(("Ambush", off + "[[Fight|Camp]]"), ("Camp", "[[Rest|Ambush]] [[Leave|End]]")) == []
+    in_row = run(("Ambush", off + "[[Fight|Camp]]"), ("Camp", "<<set $meta_allowRunAway to false>>[[Leave|End]]"))
+    assert in_row == ["Passage 'Ambush' switches Run away off and leads to 'Camp', which switches it off too - "
+                      "Run away is switched off only for single scenes, so the next scene always offers it again"]
+    itself = run(("Ambush", off + "[[Again|Ambush]] [[Leave|End]]"))
+    assert itself and "leads back to itself" in itself[0]
+    ifs = run(("Ambush", "<<if $x>>" + off + "<</if>>[[Fight|Camp]]"),
+              ("Camp", "<<set $meta_allowRunAway to false>>[[Leave|End]]"))
+    assert len(ifs) == 1  # a switch inside an <<if>> counts too
+    click = run(("Ambush", "[[Fight|End][$meta_allowRunAway to false]]"))
+    assert click and "never by a click" in click[0]
+    assert run(("Ambush", "<<set $meta_allowRunAway to true>>[[Fight|End]]")) == []
+
+
 def test_missing_required_metadata_field():
     # StoryInit sets everything except $meta_durationWeeks.
     partial_init = VALID_INIT.replace("<<set $meta_durationWeeks to 1>>", "")

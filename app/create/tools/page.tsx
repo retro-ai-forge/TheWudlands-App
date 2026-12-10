@@ -282,7 +282,7 @@ export default function Storyteller() {
             </tr>
             <tr>
               <td>Restricted</td>
-              <td><span className={styles.code}>$meta_allowRunAway</span> controls the retreat button. It is required in <span className={styles.code}>StoryInit</span>, where <span className={styles.code}>$meta_allowRunAway: true</span> allows running away in every scene. A scene without a retreat sets <span className={styles.code}>$meta_allowRunAway: false</span>, and the scenes after it set <span className={styles.code}>$meta_allowRunAway: true</span> again, since a Twine variable keeps its value from scene to scene.</td>
+              <td><span className={styles.code}>$meta_allowRunAway</span> controls the retreat button. It is required in <span className={styles.code}>StoryInit</span>, where <span className={styles.code}>$meta_allowRunAway: true</span> allows running away in every scene. A scene without a retreat sets <span className={styles.code}>{`<<set $meta_allowRunAway to false>>`}</span> in its own text, never from a click. That holds only for that scene: the next one offers Run away again by itself. Run away is switched off only for single scenes - such a scene may not lead to another that switches it off, nor back to itself.</td>
             </tr>
             <tr>
               <td>Missing Scene Fallback</td>

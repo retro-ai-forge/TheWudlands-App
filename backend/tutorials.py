@@ -1314,6 +1314,148 @@ async def _lattice_memory(address, state, check, story_id):
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 
+# ── Round and round (quest 14) ──
+
+# A count up: <<set $rounds += 1>> or <<set $rounds to $rounds + 1>> (also after a comma).
+_COUNT_UP = r"(?:<<set\s+|,\s*){sigil}(\w+)\s*(?:\+=|to\s+{sigil}\1\s*\+)"
+_COUNTS = re.compile(_COUNT_UP.format(sigil=r"\$"))
+_TEMP_COUNTS = re.compile(_COUNT_UP.format(sigil="_"))
+_IF_TAG = re.compile(r"<<if\b(.*?)>>|<</if>>", re.S)
+LOOP_EXAMPLE = "[[Go left|Stairs]] in Hall, [[Go down|Cellar]] in Stairs and [[Go up|Hall]] in Cellar"
+# A ring needn't have a way out: an endless one is the writer's to tell (the user, 2026-12-10), so no check looks for it.
+
+
+def _if_blocks(text: str) -> list:
+    """(condition, everything up to its <</if>>, <<else>> parts included) for
+    every <<if>> in the text, nested ones too."""
+    blocks, open_ = [], []
+    for m in _IF_TAG.finditer(text):
+        if m.group(0).startswith("<</"):
+            if open_:
+                condition, start = open_.pop()
+                blocks.append((condition, text[start:m.start()]))
+        else:
+            open_.append((m.group(1), m.end()))
+    return blocks
+
+
+def _loop(doc: dict, start: str, count: int) -> tuple:
+    """(problems, the loop's scenes in story order, the scenes' texts): the
+    biggest group of scenes reached from `start` that all lead round to each
+    other, at least `count` of them, no way to a scene that doesn't exist and
+    none back to Start."""
+    if _scene(doc, start) is None:
+        return [f"No scene is called {start}. Rename your story's first scene to {start}."], [], {}
+    order = [p.get("name", "") for p in doc.get("passages") or []]
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []}
+    if not _ways_on(start, texts[start]):
+        return [f"{start} doesn't lead anywhere yet. Give it a way into the loop, such as "
+                "[[Enter the maze|Hall]]."], [], texts
+    ways, seen, todo = {}, {start}, [start]
+    while todo:
+        name = todo.pop()
+        ways[name] = _ways_on(name, texts[name])
+        for target in ways[name]:
+            if target not in texts:
+                return [f"{name} leads to \"{target}\", but there's no scene with that name. Type the link again "
+                        "and the editor makes the scene."], [], texts
+            if target not in seen:
+                seen.add(target)
+                todo.append(target)
+    if any(start in targets for targets in ways.values()):
+        return [NO_WAY_BACK_TO_START], [], texts
+
+    def reach(name: str) -> set:
+        found, todo = set(), [name]
+        while todo:
+            for target in ways[todo.pop()]:
+                if target not in found:
+                    found.add(target)
+                    todo.append(target)
+        return found
+
+    reached = {name: reach(name) for name in seen}
+    loop: list = []
+    for name in order:
+        if name in seen and name != start and name in reached[name]:
+            group = [n for n in order if n in reached[name] and name in reached[n]]
+            if len(group) > len(loop):
+                loop = group
+    if not loop:
+        return [f"No way leads back round yet. Make a ring: {LOOP_EXAMPLE}."], [], texts
+    if len(loop) < count:
+        names = ", ".join(loop[:-1]) + " and " + loop[-1]
+        return [f"{names} lead round to each other - a loop of {len(loop)} scenes. "
+                f"Make it {count} scenes, so it takes {count} steps to come round: {LOOP_EXAMPLE}."], [], texts
+    return [], loop, texts
+
+
+def _loop_findings(texts: dict, names) -> list:
+    return [f for n in names for f in story_rules.check_scene(n, texts[n])][:SCENE_FINDINGS_SHOWN]
+
+
+def _round_counter(texts: dict, start: str, loop: list) -> tuple:
+    """(problems, a test whether an <<if>>'s condition reads the rounds): a
+    story value counted up in the loop that starts as a number in StoryInit or
+    `start`, or visited(); and an <<if>> in the loop asks for it."""
+    counters = sorted({v for n in loop for v in _COUNTS.findall(texts[n])})
+    visits = any("visited(" in condition for n in loop for condition, _ in _if_blocks(texts[n]))
+    if not counters and not visits:
+        temps = sorted({v for n in loop for v in _TEMP_COUNTS.findall(texts[n])})
+        if temps:
+            return [f"_{temps[0]} is forgotten each time the scene changes, so it never gets past 1. Count with "
+                    f"a story value instead: <<set ${temps[0]} += 1>>."], None
+        return [f"Nothing counts the rounds yet. Write into {loop[0]}: <<set $rounds += 1>>"], None
+    started = [v for v in counters
+               if any(re.search(rf"(?:<<set\s+|,\s*)\${v}\s+to\s+-?\d", texts.get(n, "")) for n in ("StoryInit", start))]
+    if counters and not started and not visits:
+        return [f"${counters[0]} starts as nothing, and nothing plus 1 isn't a number. Give it 0 in {start}: "
+                f"<<set ${counters[0]} to 0>>"], None
+
+    def counts(condition: str) -> bool:
+        return "visited(" in condition or any(re.search(rf"\${v}\b", condition) for v in started)
+
+    if not any(counts(c) for n in loop for c, _ in _if_blocks(texts[n])):
+        value = f"${started[0]}" if started else 'visited("' + loop[0] + '")'
+        return [f"{value} counts the rounds, but no scene of the loop asks for it yet. Write into {loop[0]}: "
+                f"<<if {value} gt 1>>Your torch marks are on the wall.<</if>>"], None
+    return [], counts
+
+
+async def _loop_from(address, state, check, story_id):
+    """`from` leads into a loop of at least `count` scenes, and the story check finds nothing in them."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    start = check["from"]
+    problems, loop, texts = _loop(doc, start, check["count"])
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = _loop_findings(texts, [start, *loop])
+    if findings:
+        return findings, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _loop_counter(address, state, check, story_id):
+    """The loop (as loop_from) counts its rounds - a story value counted up in
+    it and started in StoryInit or `from`, or visited() - and an <<if>> in it
+    asks for the count; the story check finds nothing in those scenes."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    start = check["from"]
+    problems, loop, texts = _loop(doc, start, check["count"])
+    if not problems:
+        problems, _ = _round_counter(texts, start, loop)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = _loop_findings(texts, [start, *loop])
+    if findings:
+        return findings, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
 CHECKS = {
     "told": _told,
     "login": _login,
@@ -1356,6 +1498,8 @@ CHECKS = {
     "fancyCss": _fancy_css,
     "latticeFrom": _lattice_from,
     "latticeMemory": _lattice_memory,
+    "loopFrom": _loop_from,
+    "loopCounter": _loop_counter,
 }
 
 for _a_set, _one, _place in _TUTORIALS.values():

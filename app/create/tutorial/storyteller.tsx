@@ -426,4 +426,74 @@ export const STORYTELLER: Record<string, TutorialText> = {
       },
     },
   },
+  loops: {
+    intro: (
+      <>A maze, a guard who paces, a night that comes again: some ways go round - and some never let go.</>
+    ),
+    steps: {
+      ring: {
+        body: (
+          <>
+            <p className={styles.body}>
+              A fresh story keeps the map clear. Give <strong>Start</strong> a way in:{" "}
+              {code("[[Enter the maze|Hall]]")}. Then make a ring of three scenes, each with a line of its own:
+            </p>
+            <p className={styles.body}>
+              {code("[[Go left|Stairs]]")} in <strong>Hall</strong>, {code("[[Go down|Cellar]]")} in{" "}
+              <strong>Stairs</strong>, {code("[[Go up|Hall]]")} in <strong>Cellar</strong>.
+            </p>
+            <p className={styles.body}>
+              On the map the arrows go round. Click <strong>Build &gt; Test</strong> and walk it: round and round,
+              the same three scenes every time.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      "count-rounds": {
+        body: (
+          <>
+            <p className={styles.body}>
+              The story needs to know how often the player came round. A story value ({code("$")}) stays from scene
+              to scene; a temporary one ({code("_")}) is forgotten the moment the scene changes, so {code("_rounds")}{" "}
+              would be 1 every time.
+            </p>
+            <p className={styles.body}>
+              In <strong>Start</strong>, before the link: {code("<<set $rounds to 0>>")}. In <strong>Hall</strong>:
+            </p>
+            <p className={styles.body}>
+              {code("<<set $rounds += 1>>")}
+              <br />
+              {code("<<if $rounds gt 1>>Your torch marks are on the wall.<</if>>")}
+            </p>
+            <p className={styles.body}>
+              Or count without a value: {code('visited("Hall")')} says how often Hall was shown, as in{" "}
+              {code('<<if visited("Hall") gt 1>>')}.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      "out-or-never": {
+        body: (
+          <>
+            <p className={styles.body}>
+              A ring can let players go after a few rounds. In <strong>Cellar</strong>:
+            </p>
+            <p className={styles.body}>{code("<<if $rounds gte 3>>[[Squeeze through the crack|Daylight]]<</if>>")}</p>
+            <p className={styles.body}>
+              Or never: an endless corridor, a curse, a night that always comes again can be the story itself. The
+              story check doesn&apos;t look for a way out - a ring is yours to write. A player caught for good can always
+              leave by Run away - a scene may switch it off only for itself, never for two scenes in a row - and
+              running away counts as a failure.
+            </p>
+            <p className={styles.body}>
+              Switch on <strong>Debug</strong>, Test, and watch {code("$rounds")} go up in the Debug Bar each time
+              round. Switch Debug off again, then press <strong>[Finish]</strong>.
+            </p>
+          </>
+        ),
+      },
+    },
+  },
 };

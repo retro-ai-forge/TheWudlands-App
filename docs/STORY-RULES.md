@@ -199,7 +199,7 @@ Before the story starts the editor asks the server to check the list (no login n
 
 `$meta_endings` lists your story's endings (see "Endings"). `$meta_genres` lists 1 to 5 genres from the "Story Tags" list at the end of the Library (`backend/data/story-genres.json`), such as `adventure`, `horror` or `other`, each once; players find your story by them.
 
-`$meta_allowRunAway` is always `true` in `StoryInit`: every adventure starts with the Run away button offered. A scene may switch it off with `<<set $meta_allowRunAway to false>>` (an ambush, a locked cell) and on again with `true`.
+`$meta_allowRunAway` is always `true` in `StoryInit`: every adventure starts with the Run away button offered. A scene may switch it off for itself with `<<set $meta_allowRunAway to false>>` in its own text (an ambush, a locked cell), never from a click; the next scene offers Run away again by itself. Run away is switched off only for single scenes: a scene that switches it off may not lead to another that does, nor back to itself, so even a ring with no way out lets a player leave (decided 2026-12-10).
 
 ### Variables and maths
 

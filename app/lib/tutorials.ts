@@ -5,7 +5,7 @@
 import data from "../../backend/data/tutorials.json";
 
 export type CheckKind =
-  | "told" | "login" | "newStory" | "openStory" | "sceneNamed" | "linksFrom" | "sceneAccepted" | "importedScenes" | "sceneText" | "linkForms" | "sceneTagged" | "sceneSize" | "renamed" | "fanOut" | "sceneClean" | "clickSets" | "valueShown" | "inRow" | "startAt" | "deleted" | "mergeFrom" | "mergeWithMemory" | "rememberStory" | "sameStory" | "reimported" | "imageUploaded" | "pictureShown" | "cardShows" | "pictureLink" | "coverSet" | "hotspots" | "ownLook" | "sideBySide" | "noBrokenLinks" | "noScript" | "fontSize" | "gutterZero" | "ownInset" | "fancyCss" | "latticeFrom" | "latticeMemory";
+  | "told" | "login" | "newStory" | "openStory" | "sceneNamed" | "linksFrom" | "sceneAccepted" | "importedScenes" | "sceneText" | "linkForms" | "sceneTagged" | "sceneSize" | "renamed" | "fanOut" | "sceneClean" | "clickSets" | "valueShown" | "inRow" | "startAt" | "deleted" | "mergeFrom" | "mergeWithMemory" | "rememberStory" | "sameStory" | "reimported" | "imageUploaded" | "pictureShown" | "cardShows" | "pictureLink" | "coverSet" | "hotspots" | "ownLook" | "sideBySide" | "noBrokenLinks" | "noScript" | "fontSize" | "gutterZero" | "ownInset" | "fancyCss" | "latticeFrom" | "latticeMemory" | "loopFrom" | "loopCounter";
 
 export interface TutorialStep {
   id: string;

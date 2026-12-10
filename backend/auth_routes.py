@@ -4052,6 +4052,19 @@ def _check_twine_syntax(doc: dict) -> dict:
                 "remove its <<set $isEnding>> (an ending scene must be a dead end)"
             )
 
+    # Run away is switched off only for single scenes (the user, 2026-12-10):
+    # the engine sets $meta_allowRunAway back to true as each scene starts,
+    # and no scene that switches it off leads to another that does (itself
+    # included), so even an endless ring lets a player leave by the next scene.
+    for name in sorted(rules.run_away_locked):
+        for target in outgoing.get(name, []):
+            if target in rules.run_away_locked:
+                where = "back to itself" if target == name else f"to '{target}', which switches it off too"
+                errors.append(
+                    f"Passage '{name}' switches Run away off and leads {where} - Run away is switched off "
+                    "only for single scenes, so the next scene always offers it again"
+                )
+
     # --- Graph structure: Start story, Retreat story, isolated LastResort -----
     #
     # The playable content is two INDEPENDENT scene graphs: the main story rooted
