@@ -229,7 +229,7 @@ export default function Guide() {
         <div className={`${styles.plain} ${styles.textCard} ${styles.toneCrimson} ${styles.closingSide} ${styles.closingSideBottom}`}>
           <h2 id="keep-your-heroes" className={h.section}>Keep your heroes</h2>
           <p className={styles.body}>
-            A key account is kept while you visit within 30 days. A wallet keeps your heroes for good.
+            A free login is kept while you visit within 30 days. A wallet keeps your heroes for good.
           </p>
           <Link href="/guide/wallet" className={styles.cta}>[ Keep your heroes ]</Link>
         </div>

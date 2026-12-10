@@ -812,7 +812,7 @@ const LEVELS: Level[] = [
               <p className={styles.body}>
                 Press Submit in the editor. The story check reads your story first: a refusal names the scene and what to
                 fix, and nothing is handed in until it passes. Warnings let the story in, but code or anything the engine
-                can&apos;t play yet keeps it waiting for the reviewers. Submitting needs a wallet: a key account moves its
+                can&apos;t play yet keeps it waiting for the reviewers. Submitting needs a wallet: a free login moves its
                 key into one first (<Link href="/guide/wallet" className={styles.inlineLink}>Keep your heroes</Link>).
               </p>
             </div>

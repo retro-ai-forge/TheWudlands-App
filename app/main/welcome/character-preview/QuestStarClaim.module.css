@@ -1,13 +1,9 @@
-/* The quest stars' claim on a hero's star map (QuestStarClaim.tsx): a small card
-   over the top of the map, in the sky's night blue. */
+/* The quest stars' claim and a gift's (QuestStarClaim.tsx, GiftClaim.tsx) on a hero's
+   star map: small cards over the top of the map (SkyDialog's .cards stacks them), in the
+   sky's night blue. */
 
 .card {
-  position: fixed;
-  top: 1rem;
-  left: 50%;
-  z-index: 4;
   width: min(22rem, calc(100vw - 2rem));
-  transform: translateX(-50%);
   padding: 0.9rem 1rem;
   color: var(--c-text);
   background: var(--bg-noble);
@@ -73,4 +69,27 @@
 .button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* Keep your heroes, where a key player moves to a wallet. */
+.link {
+  color: var(--c-accent-hi);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--c-text);
+}
+
+/* A key account's "x of 16 quest stars" under the title. */
+.count {
+  margin: -0.15rem 0 0.6rem;
+  font-size: 0.85rem;
+  color: rgba(var(--c-text-rgb), 0.8);
+}
+
+.card > .count:last-child {
+  margin: 0.4rem 0 0;
 }

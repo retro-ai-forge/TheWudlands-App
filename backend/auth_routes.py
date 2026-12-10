@@ -14,10 +14,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Literal, Optional
 import asyncio
 import hashlib
+import json
 import logging
 import os
 import secrets
 import time
+from pathlib import Path
 from pymongo.errors import DuplicateKeyError, PyMongoError
 from backend.auth import (
     validate_auth_message,
@@ -33,7 +35,7 @@ from backend.active_players import (
 )
 from backend.character import AttributeStats, Character, PortraitArea, ProfStats
 from backend.db import get_database, run_in_transaction
-from backend import adventures, character_creation, character_names, food, foraging, key_accounts, market, sky, story_genres, tutorials
+from backend import adventures, character_creation, character_names, food, foraging, gifts, key_accounts, market, sky, story_genres, tutorials
 from backend.players import (
     _RECIPES_BY_FAMILY,
     _is_tracked_item,
@@ -432,7 +434,7 @@ class CharacterResponse(BaseModel):
     )
     recentRuns: List[Dict[str, Any]] = Field(
         default_factory=list,
-        description="The hero's last 10 runs, oldest first: {result: success|alive|ran|died, at, test?} - only the admins' sky test buttons write them so far",
+        description="The hero's last 13 runs, oldest first: {result: success|alive|ran|died, at, test?} - only the admins' sky test buttons write them so far",
     )
     vault: PlayerVaultResponse = Field(
         default_factory=PlayerVaultResponse,
@@ -943,6 +945,29 @@ async def get_my_sky(address: str = Depends(get_current_address)):
     return await sky.get_sky(address)
 
 
+@player_router.get("/me/gifts")
+async def get_my_gifts(address: str = Depends(get_current_address)):
+    """The gifts of the sky no hero has claimed yet (backend/gifts.py), with whether this
+    account may claim them (a key account needs a wallet first) and how long a key account
+    keeps one."""
+    return await gifts.waiting(address)
+
+
+class GiftClaimRequest(BaseModel):
+    """A gift (its constellation, as `GET /me/gifts` names it) for one hero."""
+    giftId: str = Field(min_length=1, max_length=200)
+    characterId: str = Field(min_length=1, max_length=100)
+
+
+@player_router.post("/me/gifts/claim")
+async def claim_my_gift(payload: GiftClaimRequest, address: str = Depends(get_current_address)):
+    """One gift to one of the player's living heroes; exactly one claim wins."""
+    try:
+        return await gifts.claim(address, payload.giftId, payload.characterId)
+    except gifts.GiftRefused as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc))
+
+
 class SkyTestRequest(BaseModel):
     """A made-up outcome for the star map."""
     characterId: str
@@ -984,6 +1009,8 @@ class SkyFillRequest(BaseModel):
     characterId: str
     # The region: the one of this genre.
     genre: str
+    # Every test story's result; none: a random one each (success fills figures gold: a gift).
+    result: Optional[Literal["success", "alive", "ran", "died"]] = None
 
 
 @player_router.post("/me/sky/test/fill")
@@ -998,12 +1025,12 @@ async def fill_my_sky_test(payload: SkyFillRequest, address: str = Depends(get_c
         raise HTTPException(status_code=400, detail="Unknown genre")
     if not await get_database().characters.find_one({"address": address, "id": payload.characterId}, {"_id": 1}):
         raise HTTPException(status_code=404, detail="Character not found")
-    added = await sky.fill_tests(address, payload.characterId, genre)
+    added = await sky.fill_tests(address, payload.characterId, genre, payload.result)
     return {**await sky.get_sky(address), "added": added}
 
 
 TEST_WEEKS_PER_YEAR = 52
-RECENT_RUNS = 10
+RECENT_RUNS = 13
 
 
 async def _record_test_run(address: str, character_id: str, story_id: str, result: str) -> dict:
@@ -1027,19 +1054,55 @@ async def clear_my_sky_tests(address: str = Depends(get_current_address)):
     """Admins only: take the test stories off the caller's star map again."""
     if not await roles.is_admin(address):
         raise HTTPException(status_code=403, detail="Only admins can clear test outcomes")
-    await sky.forget_tests(address)
-    # And gives the test weeks back and drops the test runs and the test stories' endings
-    # (only the test buttons write them so far).
-    characters = get_database().characters
-    async for doc in characters.find({"address": address}, {"id": 1, "weeksUsed": 1, "recentRuns": 1, "storyEndings": 1}):
-        runs = [run for run in doc.get("recentRuns") or [] if not run.get("test")]
-        tests = {f"storyEndings.{k}": "" for k in doc.get("storyEndings") or {} if k.startswith(sky.TEST_PREFIX)}
-        if doc.get("weeksUsed") or runs != (doc.get("recentRuns") or []) or tests:
-            update: dict = {"$set": {"weeksUsed": 0, "recentRuns": runs}}
-            if tests:
-                update["$unset"] = tests
-            await characters.update_one({"address": address, "id": doc["id"]}, update)
+    await sky.forget_test_runs(address)
     return {**await sky.get_sky(address), "weeksUsed": 0}
+
+
+# The Stories tab's try runs (backend/data/try-runs.json "open"): while open, every player
+# can "live" a made-up story with a hero - Start Adventure, then Success, Failure, Ran away or
+# Died - so stars, openings, gifts, the trial timer and claiming can be tried before real
+# adventures. Test stories (sky.TEST_PREFIX, ids as the admins' test buttons make them), so
+# scripts/reset_try_runs.py takes all of it back for every player.
+TRY_RUNS_OPEN: bool = json.loads((Path(__file__).parent / "data" / "try-runs.json").read_text())["open"]
+
+
+class TryRunRequest(BaseModel):
+    """How a hero's made-up adventure ended."""
+    characterId: str = Field(min_length=1, max_length=100)
+    # The story's name: the same name is the same story (and star) again.
+    title: str = Field(min_length=1, max_length=100)
+    # Its region, for a new one; a story with its star keeps it.
+    genre: str
+    # success; alive = came back without success (a failure); ran = ran away; died = a red star
+    # (the hero doesn't really die).
+    result: Literal["success", "alive", "ran", "died"]
+    # As `$meta_access` free: one star per player ever. Off: a paid story.
+    free: bool = False
+
+
+@player_router.post("/me/sky/try")
+async def try_my_story(payload: TryRunRequest, address: str = Depends(get_current_address)):
+    """A try run's end (TRY_RUNS_OPEN, else admins only): the story's star through the real
+    `sky.record` (openings, gifts, the free-story rule), and like a test outcome a week used,
+    a run dot and the story's ending on the hero. `star` false: a free story whose one star
+    for this player is gone - the run still counts."""
+    if not TRY_RUNS_OPEN and not await roles.is_admin(address):
+        raise HTTPException(status_code=403, detail="Try runs are closed")
+    genre = payload.genre.strip().lower()
+    if not story_genres.is_genre(genre):
+        raise HTTPException(status_code=400, detail="Unknown genre")
+    title = payload.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Name the story")
+    if not await get_database().characters.find_one({"address": address, "id": payload.characterId}, {"_id": 1}):
+        raise HTTPException(status_code=404, detail="Character not found")
+    story_id = sky.TEST_PREFIX + hashlib.sha256(title.lower().encode()).hexdigest()[:16]
+    star = await sky.record(
+        address, story_id, title, [genre], {payload.characterId: payload.result},
+        access="free" if payload.free else "paid",
+    )
+    hero = await _record_test_run(address, payload.characterId, story_id, payload.result)
+    return {**await sky.get_sky(address), **hero, "star": star}
 
 
 @player_router.get("/me/characters/{character_id}/home")
@@ -3301,6 +3364,19 @@ _REQUIRED_GAME_VARS: List[str] = [
     _RUN_AWAY_VAR,  # and only to true (_check_twine_syntax)
 ]
 
+# A practice story says so itself (decided 2026-12-11, docs/QUEST-AGENDA.md
+# decision 4): `<<set $meta_quest to true>>` in StoryInit, true or false only,
+# missing = false. Such a story is marked "Quest" in the Library, never goes
+# live (approve), isn't its author's one free story (_story_store_problems) and
+# never reaches the reviewers: once its 7 days of grace are over it is deleted
+# (_sweep_quest_submissions). Real stories leave it out.
+_QUEST_VAR = "meta_quest"
+
+
+def _is_quest(passages: list) -> bool:
+    return _extract_storyinit_metadata(passages, [_QUEST_VAR]).get(_QUEST_VAR) == "true"
+
+
 # Everything StoryInit must initialise = displayed metadata + game vars.
 _REQUIRED_VARS: List[str] = _METADATA_FIELDS + _REQUIRED_GAME_VARS
 
@@ -3562,16 +3638,21 @@ async def _other_free_story(db, address: str, story_id: str) -> Optional[dict]:
 
     Each author may have one free story ($meta_access 'free'). Resubmitting that
     same story is fine; a rejected story leaves the queue (twine_rejected), so it
-    doesn't count. Stories without $meta_access count as paid.
+    doesn't count. Stories without $meta_access count as paid. A practice story
+    ($meta_quest true, `quest` on its entry) is never the free story.
     """
-    return await db.twine_review.find_one(
+    cursor = db.twine_review.find(
         {
             "address": address,
             "storyId": {"$ne": story_id},
             "metadata.meta_access": "free",
         },
-        {"storyId": 1, "name": 1, "metadata.meta_title": 1},
+        {"storyId": 1, "name": 1, "metadata.meta_title": 1, "quest": 1},
     )
+    async for doc in cursor:
+        if not doc.get("quest"):
+            return doc
+    return None
 
 
 def _story_cover(passages) -> Optional[str]:
@@ -3873,6 +3954,14 @@ def _check_twine_syntax(doc: dict) -> dict:
                     f"StoryInit must set ${_RUN_AWAY_VAR} to true - every adventure starts with "
                     f"the Run away button; a scene may switch it off later "
                     f"(got <<set ${_RUN_AWAY_VAR} {raw.strip()}>>)"
+                )
+
+        # A practice story: true or false, nothing else (missing = false).
+        for raw in _re.findall(rf"<<set\s+\${_QUEST_VAR}\b\s*(.*?)>>", init_text, _re.DOTALL):
+            if not _re.fullmatch(r"(?:to\s+|=\s*)(?:true|false)", raw.strip()):
+                errors.append(
+                    f"${_QUEST_VAR} is true for a practice story and false (or left out) for a real one "
+                    f"(got <<set ${_QUEST_VAR} {raw.strip()}>>)"
                 )
 
         # Free-text fields must hold some content: at least one non-whitespace
@@ -4357,9 +4446,9 @@ async def _story_store_problems(db, owner: str, story_id: str, passages: list, i
     (the author's uploads on submit; the frozen review copy for a reviewer's
     edit, which can't add images)."""
     errors: list = []
-    # One free story per author.
+    # One free story per author; a practice story ($meta_quest true) isn't one.
     access = _extract_storyinit_metadata(passages, ["meta_access"]).get("meta_access")
-    if access == "free":
+    if access == "free" and not _is_quest(passages):
         other = await _other_free_story(db, owner, story_id)
         if other:
             title = (other.get("metadata") or {}).get("meta_title") or other.get("name") or other["storyId"]
@@ -4399,6 +4488,8 @@ def _snapshot_fields(doc: dict, passages: list) -> dict:
     return {
         "metadata": _extract_storyinit_metadata(passages, _METADATA_FIELDS),
         "privateMeta": _extract_storyinit_metadata(passages, _PRIVATE_META_FIELDS),
+        # A practice story: marked in the Library, never live, swept after its 7 days.
+        "quest": _is_quest(passages),
         # Non-PII, public queue stats.
         "sceneCount": _count_playable_scenes(played.passages),
         "tags": rules.genres or [],
@@ -4717,6 +4808,38 @@ async def list_live_stories():
     return stories
 
 
+async def _sweep_quest_submissions(db) -> int:
+    """Delete practice stories ($meta_quest true) whose 7 days of grace are over,
+    with their review-stage images: they never reach the reviewers, so a quest
+    can always finish. Lazily, when the review list is read (no background job
+    on Cloud Run), like expired market offers. Each delete is conditional on
+    the entry as read, so a resubmit in between survives. Returns how many."""
+    now = datetime.now(timezone.utc)
+    swept = 0
+    cursor = db.twine_review.find(
+        {"status": "submitted", "quest": True},
+        {"address": 1, "storyId": 1, "status": 1, "lastUpdate": 1, "submittedAt": 1},
+    )
+    async for entry in cursor:
+        if not _review_window_closed(entry, now):
+            continue
+        unchanged = {
+            field: entry[field] if field in entry else {"$exists": False}
+            for field in ("lastUpdate", "submittedAt")
+        }
+        result = await db.twine_review.delete_one(
+            {"address": entry["address"], "storyId": entry["storyId"], "status": "submitted", "quest": True,
+             **unchanged}
+        )
+        if result.deleted_count:
+            swept += 1
+            try:
+                twine_images.delete_stage(entry["address"], twine_images.STAGE_REVIEW, entry["storyId"])
+            except Exception:
+                pass  # best effort, as on Delete; scripts/cleanup_story_images.py finds leftovers
+    return swept
+
+
 @player_router.get("/twine-reviews")
 async def list_twine_reviews():
     """Public list of all stories submitted for review, from every author.
@@ -4724,8 +4847,11 @@ async def list_twine_reviews():
     `lastUpdate` is refreshed on every submission, so it anchors the 7-day review
     window - resubmitting a story restarts the countdown. This is a read-only
     preview; opening/reviewing a submission happens via a separate gated UI.
+    Practice stories past their 7 days are swept first (_sweep_quest_submissions);
+    `quest` marks the others.
     """
     db = get_database()
+    await _sweep_quest_submissions(db)
     # Only stories waiting for review; an approved entry is just a record (the
     # story itself is in twine_live).
     cursor = db.twine_review.find(
@@ -4749,6 +4875,7 @@ async def list_twine_reviews():
             "warnings": 1,
             "held": 1,
             "hasCode": 1,
+            "quest": 1,
             # Needed only to derive sceneCount/tags for older submissions that
             # predate those fields; stripped from the response below.
             "passages": 1,
@@ -4766,6 +4893,8 @@ async def list_twine_reviews():
         doc["warningCount"] = len(doc.pop("warnings", None) or [])
         doc["held"] = bool(doc.get("held"))
         doc["hasCode"] = bool(doc.get("hasCode"))
+        # A practice story: the Library marks it (older entries read it from the text).
+        doc["quest"] = bool(doc["quest"]) if "quest" in doc else _is_quest(passages)
         # Back-fill on read for entries submitted before scenes/tags existed, so
         # every preview shows its stats and tag symbols without a resubmit.
         if doc.get("sceneCount") is None:
@@ -5152,6 +5281,13 @@ async def approve_twine_review(
     # What goes live passes today's story check, also a submission made before
     # it existed: the reviewer fixes it in the editor and uses Save review.
     stored = await db.twine_review.find_one(key, {"name": 1, "passages": 1, "storyData": 1})
+    # A practice story never goes live - also one whose author forgot the mark in a real story.
+    if _is_quest((stored or {}).get("passages") or []):
+        raise HTTPException(
+            status_code=409,
+            detail=f"This is a practice story (${_QUEST_VAR} true in StoryInit): it never goes live. "
+            f"If it is meant as a real story, its author sets ${_QUEST_VAR} to false and submits it again.",
+        )
     check = _submission_check(stored or {})
     problems = check["errors"]
     if problems:

@@ -693,13 +693,20 @@
 /* ── The Create page (strategy paper, step 5) ───────────────────────────── */
 /* The welcome under the headline: on a computer much larger; its first
    letter is a large book initial (initialParagraph, app/lib/initialFont.ts).
-   Balanced lines, so no width leaves one or two words alone on the last line
-   (browsers without it wrap as before). */
+   On a phone full lines, plain wrapping: balance - and Chrome's pretty, which
+   evens out the last few lines - ended lines short and left a gap on the right
+   at 340px (checked 320-430px: no word alone on the last line). "Welcome,
+   storyteller." stands on its own line there (.phoneBreak); from 900px the
+   lines run on (pretty, .createWide .welcome). */
 .welcome {
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 
 @media (min-width: 900px) {
+  .phoneBreak {
+    display: none;
+  }
+
   .welcome {
     font-size: 1.45rem;
     line-height: 1.65;

@@ -5,7 +5,7 @@
 import data from "../../backend/data/tutorials.json";
 
 export type CheckKind =
-  | "told" | "login" | "newStory" | "openStory" | "sceneNamed" | "linksFrom" | "sceneAccepted" | "importedScenes" | "sceneText" | "linkForms" | "sceneTagged" | "sceneSize" | "renamed" | "fanOut" | "sceneClean" | "clickSets" | "valueShown" | "inRow" | "startAt" | "deleted" | "mergeFrom" | "mergeWithMemory" | "rememberStory" | "sameStory" | "reimported" | "imageUploaded" | "pictureShown" | "cardShows" | "pictureLink" | "coverSet" | "hotspots" | "ownLook" | "sideBySide" | "noBrokenLinks" | "noScript" | "fontSize" | "gutterZero" | "ownInset" | "fancyCss" | "latticeFrom" | "latticeMemory" | "loopFrom" | "loopCounter" | "diceRoll" | "clickRoll" | "randomJump" | "dangerGrows";
+  | "told" | "login" | "newStory" | "openStory" | "sceneNamed" | "linksFrom" | "sceneAccepted" | "importedScenes" | "sceneText" | "linkForms" | "sceneTagged" | "sceneSize" | "renamed" | "fanOut" | "sceneClean" | "clickSets" | "valueShown" | "inRow" | "startAt" | "deleted" | "mergeFrom" | "mergeWithMemory" | "rememberStory" | "sameStory" | "reimported" | "imageUploaded" | "pictureShown" | "cardShows" | "pictureLink" | "coverSet" | "hotspots" | "ownLook" | "sideBySide" | "noBrokenLinks" | "noScript" | "fontSize" | "gutterZero" | "ownInset" | "fancyCss" | "latticeFrom" | "latticeMemory" | "loopFrom" | "loopCounter" | "diceRoll" | "clickRoll" | "randomJump" | "dangerGrows" | "choiceInputs" | "pickRead" | "duplicated" | "versionChanged" | "storyTagged" | "templateImported" | "metaText" | "metaGenres" | "questMarked" | "initValid" | "endingNamed" | "endingsListed" | "retreatStory" | "endingsValid" | "testParty" | "includeUsed" | "frameUsed" | "widgetCall" | "nothingRefused" | "nothingWaits" | "walletLinked";
 
 export interface TutorialStep {
   id: string;
@@ -26,6 +26,12 @@ export interface TutorialStep {
     linked?: string;
     start?: string;
     apart?: boolean;
+    inputs?: string[];
+    ending?: string;
+    min?: number;
+    max?: number;
+    reads?: string;
+    legend?: boolean;
   };
 }
 
@@ -52,7 +58,7 @@ export const ALL_TUTORIALS = TUTORIAL_SETS.flatMap((set) => set.tutorials.map((t
 export const STAR_PREFIX = "tutorial-";
 
 /** Steps the browser reports and the page's Finish button sends; the others are the editor's Tutorial check. */
-export const FINISH_KINDS: ReadonlySet<CheckKind> = new Set(["told", "login", "newStory"]);
+export const FINISH_KINDS: ReadonlySet<CheckKind> = new Set(["told", "login", "newStory", "walletLinked"]);
 
 /** A story the editor shows: its name and both of its ids. */
 export interface SeenStory {
@@ -78,8 +84,14 @@ export function waitingStars(progress: TutorialProgress | null): number {
   return Object.values(progress?.tutorials ?? {}).filter((t) => t.star && !t.claimedBy).length;
 }
 
-/** Gives every waiting quest star to this hero at once (backend tutorials.claim_open_stars). */
-export async function claimStars(characterId: string): Promise<{ claimed: string[]; progress: TutorialProgress }> {
+/** Quest stars a hero has claimed (a key account gives at most 16, `Gifts.keyQuestStars`). */
+export function claimedStars(progress: TutorialProgress | null): number {
+  return Object.values(progress?.tutorials ?? {}).filter((t) => t.star && t.claimedBy).length;
+}
+
+/** Gives every waiting quest star to this hero at once (backend tutorials.claim_open_stars);
+ *  a key account only up to its limit - `left` stay waiting for a wallet. */
+export async function claimStars(characterId: string): Promise<{ claimed: string[]; left: number; progress: TutorialProgress }> {
   const res = await fetch("/api/auth/me/tutorials/claim", {
     method: "POST",
     credentials: "include",

@@ -56,9 +56,11 @@ from backend.auth_routes import TutorialStepRequest, check_twine_story
 from backend.db import get_database
 
 PLAYER = "5TestTutorialsPlayer"
-T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15 = (
+T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18 = (
     "getting-around", "imports", "help", "scene-window", "choices", "testing", "story-map", "merging", "pictures",
-    "hotspots", "story-tab", "text-width", "both-ways", "loops", "dice")
+    "hotspots", "story-tab", "text-width", "both-ways", "loops", "dice", "choice-lists", "new-version", "real-story")
+T19, T20, T21, T22, T23 = "endings", "test-party", "write-once", "full-check", "key-to-wallet"
+STORYTELLER = (T9, T10, T11, T12, T13, T14, T15, T16, T17)
 EASY_PEASY = (T1, T2, T3, T4, T5, T6, T7, T8)
 LOCALES = Path(__file__).parent.parent / "twinejs-integrated" / "public" / "locales"
 
@@ -68,6 +70,8 @@ async def _purge(db):
     await db.twine_stories.delete_many({"address": PLAYER})
     await db.tutorial_progress.delete_many({"_id": PLAYER})
     await db.player_skies.delete_many({"_id": PLAYER})
+    await db.player_gifts.delete_many({"address": PLAYER})
+    await db.key_accounts.delete_many({"_id": PLAYER})
 
 
 @pytest.fixture
@@ -174,17 +178,40 @@ async def test_a_story_gone_from_the_library_never_blocks_the_quest(db):
     await _earn("open-story", story_id="s2")
 
 
-async def test_the_last_step_records_the_star_in_uncharted(db):
+async def test_the_last_step_earns_the_star_but_the_sky_gets_it_only_when_a_hero_claims_it(db):
+    await _hero(db, "hero-a")
     await _getting_around_done(db)
 
     doc = await db.tutorial_progress.find_one({"_id": PLAYER})
     assert doc["tutorials"][T1]["finishedAt"] and doc["tutorials"][T1]["starAt"]
-    sky_doc = await db.player_skies.find_one({"_id": PLAYER})
-    star = sky_doc["stories"][tutorials.star_story_id(T1)]
-    assert star["title"] == "Found the Way In"
-    assert star["region"] == "Uncharted"
     progress = await tutorials.progress(PLAYER)
     assert progress["tutorials"][T1]["star"] is True
+    # Waiting: off the star maps, so it lights no figure and no grey set can take it.
+    sky_doc = await db.player_skies.find_one({"_id": PLAYER}) or {}
+    assert tutorials.star_story_id(T1) not in (sky_doc.get("stories") or {})
+
+    await tutorials.claim_open_stars(PLAYER, "hero-a")
+
+    star = (await db.player_skies.find_one({"_id": PLAYER}))["stories"][tutorials.star_story_id(T1)]
+    assert star["title"] == "Found the Way In"
+    assert star["region"] == "Uncharted"
+    assert star["heroes"]["hero-a"]["result"] == "success"
+
+
+async def test_a_quest_star_placed_before_claiming_existed_is_removed_once(db):
+    import scripts.remove_unclaimed_quest_stars as migration
+
+    story = {"title": "Found the Way In", "region": "Uncharted", "opening": 0, "figure": 0, "star": 0,
+             "last": {"at": "2026-12-09T00:00:00+00:00", "heroes": {}}, "heroes": {}}
+    claimed = {**story, "star": 1, "heroes": {"hero-a": {"result": "success", "at": "2026-12-09T00:00:00+00:00"}}}
+    await db.player_skies.update_one({"_id": PLAYER}, {"$set": {"stories": {
+        tutorials.star_story_id(T1): story, tutorials.star_story_id(T2): claimed,
+    }}}, upsert=True)
+
+    assert await migration.remove_for(PLAYER) == [tutorials.star_story_id(T1)]
+    stories = (await db.player_skies.find_one({"_id": PLAYER}))["stories"]
+    assert list(stories) == [tutorials.star_story_id(T2)]  # a claimed one stays
+    assert await migration.remove_for(PLAYER) == []  # safe to run again
 
 
 async def test_tutorials_go_in_order(db):
@@ -882,6 +909,9 @@ async def test_the_dice_quest_wants_rolls_in_text_and_clicks_a_jump_and_growing_
     jump_gap = ('<<button "Jump the gap">><<if random(1, 6) gte 4>><<goto "Far Side">><<else>>'
                 '<<goto "Fall">><</if>><</button>>')
     assert "No button rolls on its click" in (await check("click-roll", rolled))["problems"][0]
+    one_way = '<<button "Jump">><<if random(1, 6) gte 4>><<goto "Far Side">><</if>><</button>>'
+    single = await check("click-roll", one_way, {"name": "Far Side", "text": "Made it."})
+    assert "Bridge's button rolls, but leads on to 1 scene" in single["problems"][0]
     missing = await check("click-roll", jump_gap, {"name": "Far Side", "text": "Made it."})
     assert "\"Fall\", but there's no scene" in missing["problems"][0] and "+ New" in missing["problems"][0]
     sides = [{"name": "Far Side", "text": "Made it."}, {"name": "Fall", "text": "Down."}]
@@ -900,8 +930,278 @@ async def test_the_dice_quest_wants_rolls_in_text_and_clicks_a_jump_and_growing_
     guard = "<<set $danger += 1>><<if random(1, 6) gt $danger>>You slip past.<<else>>The guard turns.<</if>>"
     unstarted = await check("danger", guard, first={"name": "Start", "text": "[[Cross|Bridge]]"})
     assert "$danger starts as nothing" in unstarted["problems"][0]
-    done = await check("danger", guard)
+    reset = await check("danger", "<<set $danger to 0>>" + guard)
+    assert "Bridge sets $danger back to a number" in reset["problems"][0]
+    in_start = await check("danger", "A bridge.", first={"name": "Start", "text": "<<set $danger to 0>>" + guard})
+    assert "Start sets $danger back to a number" in in_start["problems"][0]
+    elseif = ("<<set $danger += 1>><<if $tired>>You rest.<<elseif either(1, 2, 3, 4, 5, 6) gt $danger>>"
+              "You slip past.<<else>>The guard turns.<</if>>")
+    done = await check("danger", elseif)
     assert done["credited"] and done["finished"]
+
+
+async def test_the_list_quest_wants_radio_buttons_a_checkbox_lists_and_the_pick_read(db):
+    await _quests_done(db, *EASY_PEASY, *STORYTELLER[:-1], story="s9")
+    start = {"name": "Start", "text": "[[Walk on|Crossroads]]"}
+    radios = '<label><<radiobutton "$path" "north">> North</label> <label><<radiobutton "$path" "south">> South</label>'
+    box = '<label><<checkbox "$careful" false true>> Move carefully</label>'
+    lists = ('<<listbox "$weapon">><<option "Sword" "sword">><<option "Bow" "bow">><</listbox>>'
+             '<<cycle "$stance">><<option "Defensive" "defensive">><<option "Bold" "bold">><</cycle>>')
+
+    async def check(step, crossroads, *more):
+        scenes = [start, {"name": "Crossroads", "text": crossroads}, *more]
+        await _story(db, "s9", "The Crossroads", scenes, when="2026-12-11T12:00:00Z")
+        return await tutorials.attempt(PLAYER, T16, step, "s9")
+
+    assert "No scene offers radio buttons" in (await check("radio", "Wind."))["problems"][0]
+    alone = await check("radio", '<label><<radiobutton "$path" "north">> North</label>')
+    assert "radio button alone in its group" in alone["problems"][0]
+    bare = await check("radio", '<<radiobutton "$path" "north">> North <<radiobutton "$path" "south">> South')
+    assert "inside a <label>" in bare["problems"][0]
+    twice = await check("radio", radios + " [[North|Road]]", {"name": "Road", "text": "Dust."})
+    assert "'North' is in this scene twice" in twice["problems"][0]
+    assert (await check("radio", radios))["credited"]
+
+    assert "No scene offers a checkbox" in (await check("checkbox", radios))["problems"][0]
+    assert (await check("checkbox", radios + box))["credited"]
+
+    one = '<<listbox "$weapon">><<option "Sword" "sword">><</listbox>>'
+    assert "drop-down offers one option" in (await check("lists", radios + box + one))["problems"][0]
+    no_cycle = await check("lists", radios + box + lists.split("<<cycle")[0])
+    assert "No scene offers a cycle" in no_cycle["problems"][0]
+    assert (await check("lists", radios + box + lists))["credited"]
+
+    road = {"name": "Road", "text": "Dust."}
+    unread = await check("read-pick", radios + box + lists + " [[Set out|Road]]", road)
+    assert "no other scene asks for it yet" in unread["problems"][0]
+    read = {"name": "Road", "text": '<<if $path is "north">>The wind bites.<<else>>Sun.<</if>> Your $weapon is ready.'}
+    done = await check("read-pick", radios + box + lists + " [[Set out|Road]]", read)
+    assert done["credited"] and done["finished"]
+
+
+async def test_the_version_quest_wants_a_copy_a_change_and_tags_apart(db):
+    await _quests_done(db, *EASY_PEASY, *STORYTELLER[:-1], story="s9")
+    scenes = [{"name": "Start", "text": "[[Walk on|Road]]"}, {"name": "Road", "text": "Dust."}]
+
+    async def tag(story_id, *tags):
+        await db.twine_stories.update_one({"address": PLAYER, "storyId": story_id},
+                                          {"$set": {"storyData.tags": list(tags)}})
+
+    await _story(db, "s9", "The Road", scenes)
+    assert "Duplicate" in (await tutorials.attempt(PLAYER, T17, "duplicate"))["problems"][0]
+    assert "No copy of The Road" in (await tutorials.attempt(PLAYER, T17, "duplicate", "s9"))["problems"][0]
+    await _story(db, "s10", "The Road 1", scenes, ifid="IFID-2")
+    assert (await tutorials.attempt(PLAYER, T17, "duplicate", "s10"))["credited"]
+
+    same = await tutorials.attempt(PLAYER, T17, "change-copy", "s10")
+    assert "are still the same" in same["problems"][0]
+    await _story(db, "s10", "The Road 1", [*scenes, {"name": "Inn", "text": "Ale."}], ifid="IFID-2")
+    assert (await tutorials.attempt(PLAYER, T17, "change-copy", "s10"))["credited"]
+
+    assert "The Road 1 has no story tag" in (await tutorials.attempt(PLAYER, T17, "tag-versions"))["problems"][0]
+    await tag("s10", "v2")
+    assert "The Road has no story tag" in (await tutorials.attempt(PLAYER, T17, "tag-versions"))["problems"][0]
+    await tag("s9", "v2")
+    assert "carry the same tags" in (await tutorials.attempt(PLAYER, T17, "tag-versions"))["problems"][0]
+    await tag("s9", "v1")
+    assert (await tutorials.attempt(PLAYER, T17, "tag-versions"))["credited"]
+    await _earn("filter", tutorial=T17)
+    assert (await tutorials.progress(PLAYER))["tutorials"][T17]["finishedAt"]
+
+
+async def test_the_real_story_quest_reads_storyinit_as_the_submit_check_does(db, images):
+    from tests.test_starter_template import _template
+
+    await _quests_done(db, *EASY_PEASY, *STORYTELLER, story="s9")
+    template = _template()
+
+    async def save(*edits):
+        passages = [dict(p) for p in template["passages"]]
+        init = next(p for p in passages if p["name"] == "StoryInit")
+        for old, new in edits:
+            assert old in init["text"], old
+            init["text"] = init["text"].replace(old, new)
+        await db.twine_stories.update_one(
+            {"address": PLAYER, "storyId": "s9"},
+            {"$set": {"address": PLAYER, "storyId": "s9", "name": "The Salt Road", "ifid": "IFID-18",
+                      "lastUpdate": "2026-12-11T12:00:00Z", "storyData": template["storyData"], "passages": passages}},
+            upsert=True)
+
+    async def check(step):
+        return await tutorials.attempt(PLAYER, T18, step, "s9")
+
+    await _story(db, "s9", "The Salt Road", [{"name": "Start", "text": "Sand."}])
+    assert "Library > Import" in (await tutorials.attempt(PLAYER, T18, "template"))["problems"][0]
+    assert "it isn't the starter template" in (await check("template"))["problems"][0]
+    await save()
+    assert (await check("template"))["credited"]
+
+    assert "still the template's \"My Wudlands Story\"" in (await check("title"))["problems"][0]
+    title = ("'My Wudlands Story'", "'The Salt Road'")
+    teaser = ("'A short teaser for the story list.'", "'A caravan, a storm, and a debt.'")
+    pen = ("'Your pen name'", "'Ash Wren'")
+    await save(title, teaser)
+    assert "$meta_author is still the template's" in (await check("title"))["problems"][0]
+    await save(title, teaser, ("'Your pen name'", "''"))
+    assert "$meta_author must be non-empty" in (await check("title"))["problems"][0]
+    await save(title, teaser, pen)
+    assert (await check("title"))["credited"]
+
+    assert "still lists the template's" in (await check("genres"))["problems"][0]
+    await save(title, teaser, pen, ("['adventure', 'island']", "['adventure', 'no-such-genre']"))
+    assert "no-such-genre" in (await check("genres"))["problems"][0]
+    genres = ("['adventure', 'island']", "['travel', 'survival']")
+    await save(title, teaser, pen, genres)
+    assert (await check("genres"))["credited"]
+
+    assert "<<set $meta_quest to true>>" in (await check("practice"))["problems"][0]
+    quest = ("<<set $gold to 0>>", "<<set $gold to 0>>\n<<set $meta_quest to true>>")
+    await save(title, teaser, pen, genres, ("<<set $gold to 0>>", "<<set $meta_quest to 'yes'>>"))
+    assert "practice story" in (await check("practice"))["problems"][0]
+    await save(title, teaser, pen, genres, quest)
+    assert (await check("practice"))["credited"]
+
+    assert "StoryInit shows no picture" in (await check("cover"))["problems"][0]
+    cover = ("<<set $gold to 0>>", "<<set $gold to 0>>\n[img[cover.webp]]")
+    images.add("cover.webp")
+    await save(title, teaser, pen, genres, quest, cover)
+    assert (await check("cover"))["credited"]
+
+    await save(title, teaser, pen, genres, quest, cover, ("<<set $meta_maxCharNum to 1>>", "<<set $meta_maxCharNum to 9>>"))
+    assert "$meta_maxCharNum must be a whole number from 1 to 4" in (await check("values"))["problems"][0]
+    await save(title, teaser, pen, genres, cover, ("<<set $meta_access to 'trial'>>", "<<set $meta_access to 'free'>>"))
+    assert "Keep <<set $meta_quest to true>>" in (await check("values"))["problems"][0]
+    await save(title, teaser, pen, genres, quest, cover)
+    done = await check("values")
+    assert done["credited"] and done["finished"]
+
+
+async def _save_template(db, scenes=None, endings=None, init_edits=(), tags=None, script=""):
+    """The starter template as the editor imports it, saved as the player's story s9: StoryInit
+    with a title, a pen name and $meta_quest true, then `init_edits` (old, new) in StoryInit,
+    `endings` as its $meta_endings, `scenes` (name -> text) changed or added, `tags` (name ->
+    tags) on them and `script` as its Story JavaScript."""
+    from tests.test_starter_template import _template
+
+    template = _template()
+    passages = [dict(p) for p in template["passages"]]
+    by_name = {p["name"]: p for p in passages}
+    edits = [("'My Wudlands Story'", "'The Salt Road'"), ("'Your pen name'", "'Ash Wren'"),
+             ("<<set $gold to 0>>", "<<set $gold to 0>>\n<<set $meta_quest to true>>"), *init_edits]
+    for old, new in edits:
+        assert old in by_name["StoryInit"]["text"], old
+        by_name["StoryInit"]["text"] = by_name["StoryInit"]["text"].replace(old, new)
+    if endings is not None:
+        init = by_name["StoryInit"]["text"]
+        start, end = init.index("<<set $meta_endings"), init.index("]>>", init.index("<<set $meta_endings")) + 3
+        listed = ", ".join(f'"{e}"' for e in endings)
+        by_name["StoryInit"]["text"] = init[:start] + f"<<set $meta_endings to [{listed}]>>" + init[end:]
+    for name, text in (scenes or {}).items():
+        if name in by_name:
+            by_name[name]["text"] = text
+        else:
+            passages.append({"id": name, "name": name, "tags": [], "text": text})
+    for p in passages:
+        if p["name"] in (tags or {}):
+            p["tags"] = tags[p["name"]]
+    await db.twine_stories.update_one(
+        {"address": PLAYER, "storyId": "s9"},
+        {"$set": {"address": PLAYER, "storyId": "s9", "name": "The Salt Road", "ifid": "IFID-19",
+                  "lastUpdate": "2026-12-11T12:00:00Z", "storyData": {**template["storyData"], "script": script},
+                  "passages": passages}},
+        upsert=True)
+
+
+async def test_the_endings_quest_reads_the_submit_checks_endings(db):
+    await _quests_done(db, *EASY_PEASY, *STORYTELLER, T18, story="s9")
+
+    async def save(scenes=None, endings=None):
+        await _save_template(db, scenes, endings)
+
+    async def check(step):
+        return await tutorials.attempt(PLAYER, T19, step, "s9")
+
+    await save()
+    assert 'Arrival ends in a plain "success"' in (await check("success"))["problems"][0]
+    arrived = 'You arrive. <<set $isEnding to "success:arrived">>'
+    await save({"Arrival": arrived + " [[Again|Lost]]"})
+    assert "Arrival ends the story, so it leads nowhere" in (await check("success"))["problems"][0]
+    await save({"Arrival": arrived})
+    assert (await check("success"))["credited"]
+
+    lost = 'You lose your way. <<set $isEnding to "failure:lost_way">>'
+    assert 'Lost ends in a plain "failure"' in (await check("failure"))["problems"][0]
+    await save({"Arrival": arrived, "Lost": lost})
+    assert (await check("failure"))["credited"]
+
+    unlisted = await check("list")
+    assert "$meta_endings list in StoryInit doesn't hold" in unlisted["problems"][0]
+    listed = ["success:arrived", "failure:lost_way", "failure:ran_away"]
+    await save({"Arrival": arrived, "Lost": lost}, listed)
+    assert (await check("list"))["credited"]
+
+    scenes = {"Arrival": arrived, "Lost": lost}
+    assert "Retreat leads to no scenes so far" in (await check("retreat"))["problems"][0]
+    away = {"Retreat": "You turn back. [[Flee into the dunes|Dunes]] [[Hide in the wreck|Wreck]]",
+            "Dunes": 'Sand everywhere. <<set $isEnding to "failure:ran_away">>',
+            "Wreck": 'Safe in the dark. <<set $isEnding to "success:hid">>'}
+    await save({**scenes, **away}, [*listed, "success:hid"])
+    assert "ending of the Retreat story" in (await check("retreat"))["problems"][0]
+    away["Wreck"] = 'Safe in the dark. <<set $isEnding to "failure:ran_away">>'
+    await save({**scenes, **away, "Start": "Your story begins. [[Go on|Arrival]] [[Give up|Lost]] [[Run|Retreat]]"},
+               listed)
+    assert "leads to Retreat" in (await check("retreat"))["problems"][0]
+    await save({**scenes, **away}, listed)
+    assert (await check("retreat"))["credited"]
+
+    await save({**scenes, **away, "LastResort": "The path collapses."}, listed)
+    assert "LastResort must contain" in (await check("all-endings"))["problems"][0]
+    await save({**scenes, **away}, listed)
+    done = await check("all-endings")
+    assert done["credited"] and done["finished"]
+
+
+async def test_the_party_quest_wants_one_hero_a_party_then_a_legend(db):
+    await _quests_done(db, *EASY_PEASY, *STORYTELLER, T18, T19, story="s9")
+    hero = json.loads(tutorials.HERO_EXAMPLE)[0]
+    elara = {**hero, "firstName": "Elara", "lastName": "Moonwhisper", "race": "elf", "gender": "f"}
+
+    async def check(step, party=None, scenes=None, init=()):
+        more = dict(scenes or {})
+        if party is not None:
+            more["TestCharacters"] = json.dumps(party)
+        await _save_template(db, more, init_edits=init)
+        return await tutorials.attempt(PLAYER, T20, step, "s9")
+
+    assert "No TestCharacters scene yet" in (await check("one-hero"))["problems"][0]
+    bad = await check("one-hero", [{**hero, "equipment": ["sword"]}])
+    assert "not items in the game: sword" in bad["problems"][0]
+    two = await check("one-hero", [hero, elara])
+    assert "at most 1 character" in two["problems"][0]  # the template's $meta_maxCharNum is 1
+    assert "No scene reads the first hero" in (await check("one-hero", [hero]))["problems"][0]
+    reads = {"Start": '$char[0].name looks around. <<if $char[0].equipment.includes("rope")>>A rope!<<else>>None.'
+                      "<</if>> [[Go on|Arrival]] [[Give up|Lost]]"}
+    assert (await check("one-hero", [hero], reads))["credited"]
+
+    party_size = [("<<set $meta_maxCharNum to 1>>", "<<set $meta_maxCharNum to 3>>")]
+    one = await check("party", [hero], reads, party_size)
+    assert "holds 1 hero - this step wants 2 to 3" in one["problems"][0]
+    loops = {"Start": "<<for _i, _c range $char>>_c.name nods. <</for>>$lead.name leads. [[Go on|Arrival]] [[Give up|Lost]]"}
+    assert "goes through the whole party" in (await check("party", [hero, elara], reads, party_size))["problems"][0]
+    assert (await check("party", [hero, elara], loops, party_size))["credited"]
+
+    assert "has a Legend value yet" in (await check("legend", [hero], loops))["problems"][0]
+    merciful = [{**hero, "mercy": 30}]
+    assert "asks for a Legend value" in (await check("legend", merciful, loops))["problems"][0]
+    spares = {"Start": "<<if $lead.mercy gt 20>>You spare him.<<set $lead.mercy += 2>><<else>>You strike."
+                       "<<set $lead.cruelty += 2>><</if>> [[Go on|Arrival]] [[Give up|Lost]]"}
+    done = await check("legend", merciful, spares)
+    assert done["credited"] and done["finished"]
+
+
+def test_a_roll_in_an_elseif_counts():
+    assert tutorials._rolls("<<if $x>>a<<elseif random(1, 6) gt 3>>b<</if>>")
+    assert not tutorials._rolls("<<if $x>>a<<elseif $y>>b<</if>>")
 
 
 def test_a_visit_count_counts_the_rounds_too():
@@ -913,3 +1213,145 @@ def test_a_visit_count_counts_the_rounds_too():
     problems, counts = tutorials._round_counter(texts, "Start", loop)
     assert not problems and counts(' visited("Hall") gte 3')
     assert tutorials._if_blocks("<<if $a>>x<<if $b>>y<</if>>z<</if>>") == [(" $b", "y"), (" $a", "x<<if $b>>y<</if>>z")]
+
+
+def _template_text(name):
+    from tests.test_starter_template import _template
+
+    return next(p["text"] for p in _template()["passages"] if p["name"] == name)
+
+
+async def test_the_write_once_quest_pastes_an_include_a_footer_and_a_widget(db):
+    await _quests_done(db, *EASY_PEASY, *STORYTELLER, T18, T19, T20, story="s9")
+    start, lost = _template_text("Start"), _template_text("Lost")
+
+    async def check(step, scenes=None, tags=None):
+        await _save_template(db, scenes, tags=tags)
+        return await tutorials.attempt(PLAYER, T21, step, "s9")
+
+    party = "Your companions follow you in silence."
+    assert "No scene pulls another in yet" in (await check("include"))["problems"][0]
+    once = {"Start": '<<include "Party">>\n' + start}
+    assert "no scene is called Party" in (await check("include", once))["problems"][0]
+    assert "is pulled into 1 scene" in (await check("include", {**once, "Party": party}))["problems"][0]
+    twice = {**once, "Lost": '<<include "Party">>\n' + lost, "Party": party}
+    linked = {**twice, "Start": twice["Start"] + " [[Rest a while|Party]]"}
+    assert "a scene of its own, not a part" in (await check("include", linked))["problems"][0]
+    assert (await check("include", twice))["credited"]
+
+    assert "No PassageHeader or PassageFooter" in (await check("frame"))["problems"][0]
+    assert "PassageFooter leads on" in (await check("frame", {"PassageFooter": "[[Home|Start]]"}))["problems"][0]
+    assert (await check("frame", {"PassageFooter": "The wind howls over the moor."}))["credited"]
+
+    widget = {"Tables": '<<widget "hurt">>Ouch.<</widget>>'}
+    tagged = {"Tables": ["widget"]}
+    assert "No widget yet" in (await check("widget"))["problems"][0]
+    assert "<<hurt>> uses no argument" in (await check("widget", widget, tagged))["problems"][0]
+    widget = {"Tables": '<<widget "hurt">>You lose _args[0] torches.<</widget>>'}
+    one = {**widget, "Start": "<<hurt 2>>\n" + start}
+    assert "with an argument in 1 scene" in (await check("widget", one, tagged))["problems"][0]
+    held = await check("widget", {**one, "Lost": "<<hurt $n>>\n" + lost}, tagged)
+    assert "Lost calls it without a written-out argument" in held["problems"][0]
+    done = await check("widget", {**one, "Lost": '<<hurt "two">>\n' + lost}, tagged)
+    assert done["credited"] and done["finished"], done["problems"]
+
+
+async def test_the_full_check_quest_wants_nothing_refused_then_nothing_waiting(db):
+    await _quests_done(db, *EASY_PEASY, *STORYTELLER, T18, T19, T20, T21, story="s9")
+    start = _template_text("Start")
+
+    async def check(step, scenes=None, script=""):
+        await _save_template(db, scenes, script=script)
+        return await tutorials.attempt(PLAYER, T22, step, "s9")
+
+    refused = await check("refusals", {"Start": "<<script>>alert(1)<</script>>\n" + start})
+    assert refused["problems"][0] == "The submit check refuses:" and len(refused["problems"]) > 1
+    assert (await check("refusals"))["credited"]
+
+    waits = await check("waiting", script="setup.x = 1;")
+    assert "would wait for these" in waits["problems"][0] and "Story JavaScript" in waits["problems"][1]
+    done = await check("waiting")
+    assert done["credited"] and done["finished"]
+
+
+async def test_the_key_to_wallet_quest_passes_once_a_wallet_signed_in(db, monkeypatch):
+    from datetime import datetime, timezone
+
+    await _quests_done(db, *EASY_PEASY, *STORYTELLER, T18, T19, T20, T21, T22, story="s9")
+    now = datetime.now(timezone.utc)
+    await db.key_accounts.insert_one({"_id": PLAYER, "address": PLAYER, "createdAt": now, "lastVisitAt": now,
+                                      "walletLoginAt": None})
+    try:
+        # A set marked walletNeeded earns nothing for a key account (Set 4 on; none yet).
+        the_set = tutorials._TUTORIALS[T23][0]
+        monkeypatch.setitem(the_set, "walletNeeded", True)
+        gated = await tutorials.attempt(PLAYER, T23, "words")
+        assert "needs a wallet" in gated["problems"][0] and not gated["credited"]
+        monkeypatch.delitem(the_set, "walletNeeded")
+
+        assert (await tutorials.attempt(PLAYER, T23, "words"))["credited"]
+        key = await tutorials.attempt(PLAYER, T23, "signed")
+        assert "No wallet has signed in" in key["problems"][0]
+        await db.key_accounts.update_one({"_id": PLAYER}, {"$set": {"walletLoginAt": now}})
+        done = await tutorials.attempt(PLAYER, T23, "signed")
+        assert done["credited"] and done["finished"]
+    finally:
+        await db.key_accounts.delete_one({"_id": PLAYER})
+
+
+def test_three_sets_of_eight_eight_and_seven_quests():
+    sizes = [len(s["tutorials"]) for s in tutorials._DATA["sets"]]
+    assert sizes == [8, 8, 7]
+    assert [t["id"] for t in tutorials._DATA["sets"][2]["tutorials"]] == [T17, T18, T19, T20, T21, T22, T23]
+
+
+async def test_a_key_player_gives_16_quest_stars_and_the_rest_wait_for_a_wallet(db):
+    """A login key gives its heroes at most 16 quest stars, oldest quest first: exactly the
+    three figures of Uncharted's start (5 + 6 + 3, then 2 of the next 3), so its three gifts
+    and no figure past them. The rest wait, none lost, and join the sky once a wallet signed
+    in - the 17th fills the fourth figure then, with its gift."""
+    from datetime import datetime, timezone
+
+    from backend import key_accounts
+
+    now = datetime.now(timezone.utc)
+    await db.key_accounts.insert_one({"_id": PLAYER, "address": PLAYER, "createdAt": now, "lastVisitAt": now,
+                                      "walletLoginAt": None})
+    await _hero(db, "hero-a")
+    order = [t["id"] for t in tutorials._ORDER]
+    quests = order[:20]
+
+    async def finish(ids):
+        await db.tutorial_progress.update_one(
+            {"_id": PLAYER},
+            {"$set": {"address": PLAYER, **{f"tutorials.{t}.finishedAt": "2026-12-11T10:00:00Z" for t in ids},
+                      **{f"tutorials.{t}.starAt": "2026-12-11T10:00:00Z" for t in ids}}},
+            upsert=True)
+
+    # Ten first, then ten more: the second claim gives only the six that fit.
+    await finish(list(reversed(quests[:10])))
+    first = await tutorials.claim_open_stars(PLAYER, "hero-a")
+    assert first["claimed"] == quests[:10] and first["left"] == 0
+    await finish(quests[10:])
+    second = await tutorials.claim_open_stars(PLAYER, "hero-a")
+    assert second["claimed"] == quests[10:16] and second["left"] == 4
+    assert key_accounts.QUEST_STARS_WITHOUT_WALLET == 16
+
+    held = [g async for g in db.player_gifts.find({"address": PLAYER})]
+    assert len(held) == key_accounts.GIFTS_WITHOUT_WALLET
+    filled = (await db.player_skies.find_one({"_id": PLAYER}))["filled"]
+    assert len(filled) == 3 and not any(m.get("keyFull") for m in filled.values())
+
+    # Full: nothing more goes, nothing is lost.
+    again = await tutorials.claim_open_stars(PLAYER, "hero-a")
+    assert again["claimed"] == [] and again["left"] == 4
+    waiting = [t for t, v in again["progress"]["tutorials"].items() if v["star"] and not v["claimedBy"]]
+    assert sorted(waiting, key=order.index) == quests[16:]
+
+    # A wallet signs in: the four join the sky, the 17th fills the fourth figure - its gift too.
+    await db.key_accounts.update_one({"_id": PLAYER}, {"$set": {"walletLoginAt": now}})
+    last = await tutorials.claim_open_stars(PLAYER, "hero-a")
+    assert last["claimed"] == quests[16:] and last["left"] == 0
+    filled = (await db.player_skies.find_one({"_id": PLAYER}))["filled"]
+    assert len(filled) == 4 and not any(m.get("keyFull") for m in filled.values())
+    assert await db.player_gifts.count_documents({"address": PLAYER}) == 4

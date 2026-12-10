@@ -429,6 +429,9 @@ async def ensure_indexes() -> None:
         [("address", 1), ("storyAuthor", 1), ("storyId", 1)], unique=True
     )
 
+    # Gifts of the sky (backend.gifts): a player's gifts, read with every sky.
+    await db.player_gifts.create_index("address")
+
     # Trade market (backend.market): open offers listed newest first, the
     # lazy expiry sweep by expiresAt, a seller's own offers. No TTL - closed
     # offers stay until their seller deletes them.

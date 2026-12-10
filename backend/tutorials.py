@@ -12,14 +12,16 @@ A finished step can be checked again (it reports, never earns twice), a step
 further on is refused, and a step once earned is never taken back - unless the
 player starts an unfinished tutorial over (`reset`, Quest 2's Reset button).
 
-When the last step of a tutorial is earned, the tutorial is recorded in the
-player's sky like a story run (sky.record: story id 'tutorial-<id>', result
-success for no hero yet, title its starTitle, genre 'other' = the Uncharted
-region) - in the same transaction as the step. That star waits ("not claimed
-yet") until the player opens a hero's star map and claims: `claim_open_stars`
-gives every waiting quest star to that one hero at once (decided 2026-12-08;
-spreading them over heroes happens by claiming again after more quests), as a
-success of theirs in the sky, and marks the quests `claimedBy`/`claimedAt`.
+When the last step of a tutorial is earned, its star is earned (`starAt`), but it
+stays off the star maps (decided 2026-12-11): only the quest page shows it, and a
+hero's star map offers the claim. `claim_open_stars` gives every waiting quest star
+to that one hero at once (decided 2026-12-08; spreading them over heroes happens
+by claiming again after more quests): each is recorded in the player's sky then,
+like a story run (sky.record: story id 'tutorial-<id>', a success of that hero's,
+title its starTitle, genre 'other' = the Uncharted region), taking its star in the
+large set, and the quests are marked `claimedBy`/`claimedAt`. So a waiting quest
+star lights no figure and is never lost to a set turning grey. Stars placed before
+2026-12-11 with no hero: scripts/remove_unclaimed_quest_stars.py.
 
 Progress: collection `tutorial_progress`, `_id` = address (and `address`, so
 the key account cleanup finds it), `{tutorials: {tutorialId: {steps: {stepId:
@@ -36,7 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from backend import sky, story_rules, twine_images
+from backend import sky, story_rules, test_characters, twine_images
 from backend.character import is_alive
 from backend.db import get_database, transactional
 from backend.twine_graph import passage_links
@@ -1469,20 +1471,35 @@ CLICK_ROLL_EXAMPLE = ('<<button "Jump the gap">><<if random(1, 6) gte 4>><<goto 
 JUMP_EXAMPLE = '<<button "Open a door">><<goto `either("Treasure", "Trap", "Empty")`>><</button>>'
 
 
+_CONDITION = re.compile(r"<<(?:else)?if\b(.*?)>>", re.S)
+
+
+def _conditions(text: str) -> list:
+    """The condition of every <<if>> and <<elseif>> in the text."""
+    return _CONDITION.findall(text)
+
+
+def _rolled_in(condition: str, rolled) -> bool:
+    """The condition asks for a roll: random()/either() in it, or a value set from one."""
+    return ("random(" in condition or "either(" in condition
+            or any(re.search(rf"{re.escape(v)}\b", condition) for v in rolled))
+
+
 def _rolls(text: str) -> bool:
-    """An <<if>> or <<switch>> in the text asks for a roll: random()/either()
-    in its condition, or a value set from one."""
+    """An <<if>>, <<elseif>> or <<switch>> in the text asks for a roll:
+    random()/either() in its condition, or a value set from one."""
     rolled = set(_ROLLED.findall(text))
-    for condition, _ in _if_blocks(text):
-        if "random(" in condition or "either(" in condition or any(
-                re.search(rf"{re.escape(v)}\b", condition) for v in rolled):
-            return True
+    if any(_rolled_in(condition, rolled) for condition in _conditions(text)):
+        return True
     return any(v in rolled for v in _SWITCH_ON.findall(text))
 
 
 def _click_ways(texts: dict, test) -> tuple:
-    """(scene, the scenes its click leads to) for the first button or link in
-    the story whose body passes `test` and leads to two scenes or more."""
+    """(scene, the scenes its click leads to, near) for the first button or
+    link in the story whose body passes `test` and leads to two scenes or
+    more; else (None, [], near), `near` being (scene, ways) of one that passes
+    `test` but leads to fewer, or None."""
+    near = None
     for scene, text in texts.items():
         if scene in ("StoryInit", "TestCharacters"):
             continue
@@ -1490,8 +1507,9 @@ def _click_ways(texts: dict, test) -> tuple:
             if test(m.group(2)):
                 ways = story_rules.macro_exits(scene, m.group(0))
                 if len(ways) >= 2:
-                    return scene, ways
-    return None, []
+                    return scene, ways, None
+                near = near or (scene, ways)
+    return None, [], near
 
 
 def _ways_problems(scene: str, ways: list, texts: dict) -> list:
@@ -1533,7 +1551,11 @@ async def _click_roll(address, state, check, story_id):
     """A button or link rolls when clicked and leads on by the roll to two
     scenes or more with text; the check finds nothing in them."""
     def find(texts):
-        scene, ways = _click_ways(texts, lambda body: _rolls(body) and not _RANDOM_GOTO.search(body))
+        scene, ways, near = _click_ways(texts, lambda body: _rolls(body) and not _RANDOM_GOTO.search(body))
+        if scene is None and near:
+            return [f"{near[0]}'s button rolls, but leads on to {len(near[1]) or 'no'} scene"
+                    f"{'' if len(near[1]) == 1 else 's'} - give each side of the roll its own <<goto>>: "
+                    f"{CLICK_ROLL_EXAMPLE}"]
         if scene is None:
             return [f"No button rolls on its click yet. Write one: {CLICK_ROLL_EXAMPLE}"]
         return _ways_problems(scene, ways, texts)
@@ -1546,7 +1568,9 @@ async def _random_jump(address, state, check, story_id):
     wanted = check.get("count", 2)
 
     def find(texts):
-        scene, ways = _click_ways(texts, lambda body: bool(_RANDOM_GOTO.search(body)))
+        scene, ways, near = _click_ways(texts, lambda body: bool(_RANDOM_GOTO.search(body)))
+        if scene is None and near:
+            scene, ways = near
         if scene is None:
             return [f"No button jumps at random yet. Write one: {JUMP_EXAMPLE}"]
         if len(ways) < wanted:
@@ -1558,28 +1582,737 @@ async def _random_jump(address, state, check, story_id):
 async def _danger_grows(address, state, check, story_id):
     """A roll is measured against a story value that grows - counted up in
     the story and started as a number in StoryInit or Start - so each try is
-    harder; the check finds nothing in that scene."""
+    harder; the check finds nothing in that scene. A value set back to a
+    number in the scene that rolls, or in every scene that counts it up, never
+    grows, so it doesn't count."""
     def find(texts):
-        counted = {v for n, t in texts.items() for v in _COUNTS.findall(t)}
-        started = {v for v in counted
-                   if any(re.search(rf"(?:<<set\s+|,\s*)\${v}\s+to\s+-?\d", texts.get(n, ""))
-                          for n in ("StoryInit", START_SCENE))}
-        for name, text in texts.items():
-            if name in ("StoryInit", "TestCharacters"):
-                continue
+        scenes = {n: t for n, t in texts.items() if n not in ("StoryInit", "TestCharacters")}
+
+        def resets(v, text):
+            return re.search(rf"(?:<<set\s+|,\s*)\${v}\s+to\s+-?\d", text)
+
+        counted = {v for t in scenes.values() for v in _COUNTS.findall(t)}
+        started = {v for v in counted if any(resets(v, texts.get(n, "")) for n in ("StoryInit", START_SCENE))}
+        reset_note = None
+        for name, text in scenes.items():
             rolled = set(_ROLLED.findall(text))
-            for condition, _ in _if_blocks(text):
-                rolls = "random(" in condition or any(re.search(rf"{re.escape(v)}\b", condition) for v in rolled)
-                grows = [v for v in started if re.search(rf"\${v}\b", condition)]
-                if rolls and grows:
-                    return _loop_findings(texts, [name])
-                if rolls and not grows and any(re.search(rf"\${v}\b", condition) for v in counted):
-                    v = next(v for v in sorted(counted) if re.search(rf"\${v}\b", condition))
-                    return [f"${v} starts as nothing, and nothing plus 1 isn't a number. Give it 0 in "
-                            f"{START_SCENE}: <<set ${v} to 0>>"]
+            for condition in _conditions(text):
+                if not _rolled_in(condition, rolled):
+                    continue
+                asked = [v for v in sorted(counted) if re.search(rf"\${v}\b", condition)]
+                for v in asked:
+                    counters = [n for n, t in scenes.items() if v in _COUNTS.findall(t)]
+                    growing = [n for n in counters if not resets(v, scenes[n])]
+                    if v in started and growing and not resets(v, text):
+                        return _loop_findings(texts, [name])
+                    if v not in started:
+                        return [f"${v} starts as nothing, and nothing plus 1 isn't a number. Give it 0 in "
+                                f"{START_SCENE}: <<set ${v} to 0>>"]
+                    where = name if resets(v, text) else counters[0]
+                    reset_note = reset_note or (
+                        f"{where} sets ${v} back to a number each time it's shown, so the danger never grows. "
+                        f"Start it once, in StoryInit or {START_SCENE}, and only count it up after that.")
+        if reset_note:
+            return [reset_note]
         return ["No roll gets harder yet. Count the danger up and roll against it: <<set $danger += 1>>"
                 "<<if random(1, 6) gt $danger>>You slip past.<<else>>The guard turns.<</if>>"]
     return await _dice_step(address, state, story_id, find)
+
+
+# ── Choices from a list (quest 16) ──
+
+_INPUT = re.compile(r"<<(radiobutton|checkbox)\s+\"\$(\w+)\"")
+_LIST = re.compile(r"<<(listbox|cycle)\s+\"\$(\w+)\"[^>]*>>(.*?)<</\1>>", re.S)
+_OPTION = re.compile(r"<<option\s")
+INPUT_EXAMPLES = {
+    "radiobutton": ('<label><<radiobutton "$path" "north">> North</label> '
+                    '<label><<radiobutton "$path" "south">> South</label>'),
+    "checkbox": '<label><<checkbox "$careful" false true>> Move carefully</label>',
+    "listbox": '<<listbox "$weapon">><<option "Sword" "sword">><<option "Bow" "bow">><</listbox>>',
+    "cycle": '<<cycle "$stance">><<option "Defensive" "defensive">><<option "Bold" "bold">><</cycle>>',
+}
+INPUT_NAMES = {"radiobutton": "radio buttons", "checkbox": "a checkbox", "listbox": "a drop-down",
+               "cycle": "a cycle"}
+
+
+def _inputs(text: str) -> list:
+    """(kind, value, options) of every choice input in a scene: radio buttons and
+    checkboxes one by one (options 1), drop-downs and cycles with their options."""
+    found = [(m.group(1), m.group(2), 1) for m in _INPUT.finditer(text)]
+    found += [(m.group(1), m.group(2), len(_OPTION.findall(m.group(3)))) for m in _LIST.finditer(text)]
+    return found
+
+
+def _input_problem(kind: str, texts: dict) -> tuple:
+    """(problem or None, the scene holding a good input of that kind)."""
+    near = None
+    for name, text in texts.items():
+        inputs = [i for i in _inputs(text) if i[0] == kind]
+        if kind == "radiobutton":
+            groups: dict = {}
+            for _, value, _ in inputs:
+                groups[value] = groups.get(value, 0) + 1
+            if any(n >= 2 for n in groups.values()):
+                return None, name
+            if inputs:
+                near = near or (f"{name} has a radio button alone in its group. Radio buttons of one group store "
+                                f"into the same value - give it a second: {INPUT_EXAMPLES[kind]}")
+        elif kind in ("listbox", "cycle"):
+            if any(options >= 2 for _, _, options in inputs):
+                return None, name
+            if inputs:
+                near = near or (f"{name}'s {'drop-down' if kind == 'listbox' else 'cycle'} offers one option - "
+                                f"give it two or more: {INPUT_EXAMPLES[kind]}")
+        elif inputs:
+            return None, name
+    return near or f"No scene offers {INPUT_NAMES[kind]} yet. Write into one: {INPUT_EXAMPLES[kind]}", None
+
+
+async def _choice_inputs(address, state, check, story_id):
+    """A scene offers each kind of choice input named in `inputs` (radio buttons:
+    two of one group; drop-downs and cycles: two options or more), and the story
+    check finds nothing in it - labels, every text once."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []
+             if p.get("name") not in ("StoryInit", "TestCharacters")}
+    scenes = []
+    for kind in check["inputs"]:
+        problem, scene = _input_problem(kind, texts)
+        if problem:
+            return [problem], _story_view(doc), {}
+        scenes.append(scene)
+    findings = _loop_findings(texts, dict.fromkeys(scenes))
+    if findings:
+        return findings, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _pick_read(address, state, check, story_id):
+    """A value a choice input stores into in one scene is shown or asked for in
+    another, and the story check finds nothing in either."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []
+             if p.get("name") not in ("StoryInit", "TestCharacters")}
+    picked = {name: sorted({value for _, value, _ in _inputs(text)}) for name, text in texts.items()}
+    if not any(picked.values()):
+        return [f"No scene offers a choice from a list yet. Write into one: {INPUT_EXAMPLES['radiobutton']}"], \
+            _story_view(doc), {}
+    findings: list = []
+    for a, values in picked.items():
+        for value in values:
+            for b, text in texts.items():
+                if b != a and _reads(text, value):
+                    findings = _loop_findings(texts, [a, b])
+                    if not findings:
+                        return [], _story_view(doc), {"story": doc["storyId"]}
+    if findings:
+        return findings, _story_view(doc), {}
+    scene = next(a for a, values in picked.items() if values)
+    value = picked[scene][0]
+    return [f"{scene} stores the pick in ${value}, but no other scene asks for it yet. Give {scene} a way on and "
+            f"write into the next scene: <<if ${value} is \"north\">>The wind bites.<<else>>The sun warms you."
+            f"<</if>>"], _story_view(doc), {}
+
+
+# ── A new version: Duplicate (quest 17) ──
+
+DUPLICATE_HOW = ("In the library, select your story and click Story > Duplicate. The copy is called like the story "
+                 "with a number at the end - open it and press Quest check there.")
+
+
+def _names(doc: dict) -> set:
+    return {p.get("name", "") for p in doc.get("passages") or []}
+
+
+async def _twin(address: str, doc: dict) -> Optional[dict]:
+    """The player's other story sharing the most scene names with this one -
+    at least two and at least half of this one's: its copy or its original."""
+    names = _names(doc)
+    best, shared = None, 0
+    async for other in get_database().twine_stories.find({"address": address, "storyId": {"$ne": doc["storyId"]}}):
+        count = len(names & _names(other))
+        if count > shared:
+            best, shared = other, count
+    if best is None or shared < 2 or shared * 2 < len(names):
+        return None
+    return best
+
+
+def _version(doc: dict) -> dict:
+    return {p.get("name", ""): (p.get("text") or "").strip() for p in doc.get("passages") or []}
+
+
+async def _duplicated(address, state, check, story_id):
+    """The story the editor sends has a copy in the library: another story with
+    the same scenes, its own ids. Remembers the story it was checked in."""
+    if not story_id:
+        return [DUPLICATE_HOW], None, {}
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    if len(_names(doc)) < 2:
+        return [f"{doc.get('name', '')} has fewer than two scenes. Duplicate a story with a few scenes - the one "
+                "from the last quest will do."], _story_view(doc), {}
+    twin = await _twin(address, doc)
+    if twin is None or _names(twin) != _names(doc):
+        return [f"No copy of {doc.get('name', '')} in your library yet. {DUPLICATE_HOW}"], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _version_changed(address, state, check, story_id):
+    """The story and its copy differ now: a scene changed, added or removed in one."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    twin = await _twin(address, doc)
+    if twin is None:
+        return [f"No copy of {doc.get('name', '')} in your library any more. {DUPLICATE_HOW}"], _story_view(doc), {}
+    if _version(doc) == _version(twin):
+        return [f"{doc.get('name', '')} and {twin.get('name', '')} are still the same. Change a scene in one of "
+                "them - write a new line, or add a scene."], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+def _story_tags(doc: dict) -> set:
+    return {str(t) for t in (doc.get("storyData") or {}).get("tags") or []}
+
+
+async def _story_tagged(address, state, check, story_id):
+    """The story and its copy each carry a story tag, and not the same ones, so
+    the library's Show Tags filter tells the versions apart."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    twin = await _twin(address, doc)
+    if twin is None:
+        return [f"No copy of {doc.get('name', '')} in your library any more. {DUPLICATE_HOW}"], _story_view(doc), {}
+    for one in (doc, twin):
+        if not _story_tags(one):
+            return [f"{one.get('name', '')} has no story tag yet. In the library, select it and click Story > Tag - "
+                    "\"v1\" for the old one, \"v2\" for the copy."], _story_view(doc), {}
+    if _story_tags(doc) == _story_tags(twin):
+        return [f"{doc.get('name', '')} and {twin.get('name', '')} carry the same tags, so a filter shows both or "
+                "neither. Give each a tag of its own, like \"v1\" and \"v2\"."], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+# ── A real story (quest 18) ──
+
+TEMPLATE_SCENES = ("StoryInit", "Start", "Retreat", "LastResort")
+# The starter template's placeholders (public/downloads/wudlands-starter.twee):
+# a real story says something of its own instead.
+TEMPLATE_VALUES = {
+    "meta_title": story_rules.TEMPLATE_TITLE,
+    "meta_description": "A short teaser for the story list.",
+    "meta_author": "Your pen name",
+}
+TEMPLATE_GENRES = ["adventure", "island"]
+TEMPLATE_HOW = ("Download the starter template from Creator Tools (the Handbook's level 1), then in the editor's "
+                "library click Library > Import and pick the file. Open the story and press Quest check there.")
+_GENRE_LIST = re.compile(r"<<set\s+\$meta_genres\s+to\s+\[(.*?)\]\s*>>", re.S)
+
+
+def _init_findings(doc: dict, names) -> list:
+    """The submit check's problems that name one of these StoryInit values
+    ($meta_title...), word for word: what a real submit would say about them.
+    `names` are patterns (plain names, or "meta_[A-Za-z]+" for all of them)."""
+    from backend import auth_routes  # it imports this module
+
+    errors = auth_routes._check_twine_syntax(doc)["errors"]
+    wanted = [re.compile(rf"\${n}\b") for n in names]
+    return [e for e in errors if any(w.search(e) for w in wanted)]
+
+
+def _init_value(doc: dict, name: str):
+    from backend.twine_graph import _extract_set_value
+
+    scene = _scene(doc, "StoryInit")
+    return _extract_set_value(scene.get("text") or "", name) if scene else None
+
+
+async def _real_story(address, state, story_id):
+    """The quest's story, which must still be the template's shape."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return None, problems
+    missing = [n for n in TEMPLATE_SCENES if _scene(doc, n) is None]
+    if missing:
+        return doc, [f"{doc.get('name', '')} has no {' or '.join(missing)} scene - it isn't the starter template. "
+                     f"{TEMPLATE_HOW}"]
+    return doc, []
+
+
+async def _template_imported(address, state, check, story_id):
+    """The story the editor sends is the starter template: StoryInit, Start,
+    Retreat and LastResort, and StoryInit sets the story's values."""
+    if not story_id:
+        return [TEMPLATE_HOW], None, {}
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    if _init_value(doc, "meta_title") is None:
+        return ["StoryInit doesn't set $meta_title - import the starter template again, it holds every value a "
+                "story needs."], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _meta_text(address, state, check, story_id):
+    """$meta_title, $meta_description and $meta_author say something of the
+    writer's own, not the template's, and pass the submit check."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    for name, placeholder in TEMPLATE_VALUES.items():
+        value = _init_value(doc, name)
+        if isinstance(value, str) and " ".join(value.split()).casefold() == placeholder.casefold():
+            return [f"${name} is still the template's \"{placeholder}\" - write your own in StoryInit."], \
+                _story_view(doc), {}
+    findings = _init_findings(doc, TEMPLATE_VALUES)
+    if findings:
+        return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _meta_genres(address, state, check, story_id):
+    """$meta_genres lists 1 to 5 genres from the Library's Story Tags, the
+    writer's own choice rather than the template's two, and passes the check."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = _init_findings(doc, ["meta_genres", "meta_genre"])
+    if findings:
+        return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    m = _GENRE_LIST.search((_scene(doc, "StoryInit") or {}).get("text") or "")
+    listed = re.findall(r"[\"']([^\"']*)[\"']", m.group(1)) if m else []
+    if listed == TEMPLATE_GENRES:
+        return ["$meta_genres still lists the template's \"adventure\" and \"island\". Pick the genres of your "
+                "story from the Library's Story Tags - 1 to 5."], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _quest_marked(address, state, check, story_id):
+    """StoryInit says the story is practice: <<set $meta_quest to true>>."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = _init_findings(doc, ["meta_quest"])
+    if findings:
+        return findings, _story_view(doc), {}
+    if _init_value(doc, "meta_quest") != "true":
+        return ["StoryInit doesn't mark this story as practice yet. Add a line to it: <<set $meta_quest to true>>"], \
+            _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _init_valid(address, state, check, story_id):
+    """Every value StoryInit sets passes the submit check, and the story is still marked as practice."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = _init_findings(doc, ["meta_[A-Za-z]+"])
+    if findings:
+        return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    if _init_value(doc, "meta_quest") != "true":
+        return ["Keep <<set $meta_quest to true>> in StoryInit while this is a practice story."], \
+            _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+# ── Endings (quest 19) ──
+
+RETREAT = "Retreat"
+LAST_RESORT = "LastResort"
+_ENDING_WORDS = re.compile(r"\$isEnding|\$meta_endings|ending|Retreat|LastResort|lastresort")
+ENDING_EXAMPLES = {"success": '<<set $isEnding to "success:found_the_well">>',
+                   "failure": '<<set $isEnding to "failure:lost_in_the_storm">>'}
+
+
+def _ending_findings(doc: dict) -> list:
+    """The submit check's problems about endings, Retreat and LastResort, word for word."""
+    from backend import auth_routes  # it imports this module
+
+    return [e for e in auth_routes._check_twine_syntax(doc)["errors"] if _ENDING_WORDS.search(e)]
+
+
+def _reached(texts: dict, root: str) -> set:
+    """The scenes reached from `root`, itself included."""
+    found, todo = {root}, [root]
+    while todo:
+        name = todo.pop()
+        for target in _ways_on(name, texts.get(name, "")):
+            if target in texts and target not in found:
+                found.add(target)
+                todo.append(target)
+    return found
+
+
+def _endings(doc: dict) -> tuple:
+    """(scene -> the $isEnding values it sets, the scene texts, the $meta_endings list or None)."""
+    rules = story_rules.check_story(doc.get("passages") or [], doc.get("storyData") or {})
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []}
+    return rules.endings, texts, rules.declared_endings
+
+
+async def _ending_named(address, state, check, story_id):
+    """A dead end of the main story (not the Retreat story, not LastResort) sets
+    $isEnding to a named `kind`, "success:found_the_well", and the story check
+    finds nothing in that scene."""
+    kind = check["ending"]
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    endings, texts, _ = _endings(doc)
+    retreat = _reached(texts, RETREAT) if RETREAT in texts else set()
+    plain = None
+    for name, values in endings.items():
+        if name in retreat or name == LAST_RESORT:
+            continue
+        for value in values:
+            if story_rules.ending_kind(value) != kind:
+                continue
+            if ":" not in value:
+                plain = plain or name
+                continue
+            if _ways_on(name, texts[name]):
+                return [f"{name} ends the story, so it leads nowhere: take its links out - an ending is a dead "
+                        "end."], _story_view(doc), {}
+            findings = story_rules.check_scene(name, texts[name])
+            if findings:
+                return _findings_answer(name, findings, ai=False), _story_view(doc), {}
+            return [], _story_view(doc), {"story": doc["storyId"]}
+    if plain:
+        return [f"{plain} ends in a plain \"{kind}\". Give it a name after a colon, so the Wudlands remember which "
+                f"{kind} it was: {ENDING_EXAMPLES[kind]}"], _story_view(doc), {}
+    return [f"No scene of the main story ends in a named {kind} yet. Write into a scene that leads nowhere: "
+            f"{ENDING_EXAMPLES[kind]}"], _story_view(doc), {}
+
+
+async def _endings_listed(address, state, check, story_id):
+    """StoryInit's $meta_endings lists every success and failure a scene sets,
+    named ones included, as the submit check wants."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = [f for f in _ending_findings(doc) if "$meta_endings" in f]
+    if findings:
+        return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    endings, _, declared = _endings(doc)
+    named = sorted({v for values in endings.values() for v in values if ":" in v
+                    and story_rules.ending_kind(v) in story_rules.RECORDED_KINDS})
+    if not named or declared is None:
+        return ["StoryInit doesn't list your named endings yet: add them to $meta_endings."], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _retreat_story(address, state, check, story_id):
+    """Retreat leads on to `count` scenes or more - a small story of running
+    away - nothing else leads to it, and its endings are failures, as the
+    submit check wants."""
+    wanted = check.get("count", 2)
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []}
+    ways = [w for w in _ways_on(RETREAT, texts[RETREAT]) if w != RETREAT]
+    if len(ways) < wanted:
+        return [f"Retreat leads to {len(ways) or 'no'} scene{'' if len(ways) == 1 else 's'} so far. Give the "
+                f"running away a choice - {wanted} ways on, like [[Flee into the dunes|Dunes]] [[Hide in the "
+                "wreck|Wreck]] - each ending in a failure."], _story_view(doc), {}
+    findings = [f for f in _ending_findings(doc) if RETREAT in f or "failure" in f]
+    if findings:
+        return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    for way in ways:
+        if way not in texts:
+            return [f"Retreat leads to \"{way}\", but there's no scene with that name. Type the link again and the "
+                    "editor makes the scene."], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _endings_valid(address, state, check, story_id):
+    """Everything the submit check says about endings passes: a success in the
+    main story, failures only in the Retreat story, every ending listed,
+    LastResort as the platform wants it."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = _ending_findings(doc)
+    if findings:
+        return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+# ── Heroes and the test party (quest 20) ──
+
+TEST_CHARACTERS = "TestCharacters"
+# The hero to copy (tutorials.json "testHero", docs/STORY-RULES.md "Test characters"):
+# typing one that passes the creation rules by hand is hard (docs/QUEST-AGENDA.md decision 12).
+HERO_EXAMPLE = json.dumps(_DATA["testHero"])
+_LEGEND_NAMES = "|".join(sorted(story_rules.LEGEND_FIELDS, key=len, reverse=True))
+_WHO = r"\$(?:lead|char\[\d\])"
+_LEGEND_READ = re.compile(rf"{_WHO}\.(?:{_LEGEND_NAMES})\b")
+_LEGEND_CHANGE = re.compile(rf"<<set\s+{_WHO}\.(?:{_LEGEND_NAMES})\s*(?:\+=|-=)")
+_FOR_PARTY = re.compile(r"<<for\s+_\w+\s*,\s*_\w+\s+range\s+\$char\s*>>")
+PARTY_READS = {
+    "char0": ("reads the first hero: their name and their equipment",
+              '$char[0].name looks around. <<if $char[0].equipment.includes("rope")>>A rope!<<else>>No rope.<</if>>',
+              lambda text: bool(re.search(r"\$char\[0\]\.name\b", text))
+              and bool(re.search(r"\$char\[0\]\.equipment\.includes\(", text))),
+    "party": ("goes through the whole party and names the leader",
+              "<<for _i, _c range $char>>_c.name nods. <</for>>$lead.name leads the way.",
+              lambda text: bool(_FOR_PARTY.search(text)) and bool(re.search(r"\$lead\b", text))),
+    "legend": ("asks for a Legend value and changes one",
+               "<<if $lead.mercy gt 20>>You spare him.<<set $lead.mercy += 2>><<else>>You strike."
+               "<<set $lead.cruelty += 2>><</if>>",
+               lambda text: any(_LEGEND_READ.search(c) for c in _conditions(text))
+               and bool(_LEGEND_CHANGE.search(text))),
+}
+
+
+async def _test_party(address, state, check, story_id):
+    """The TestCharacters scene holds `min` to `max` heroes that pass the submit
+    check's party check (test_characters.read_party, the StoryInit's
+    $meta_maxCharNum included) - with `legend`, a Legend value above 0 - and a
+    scene `reads` them as the step teaches, the story check finding nothing in it."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    scene = _scene(doc, TEST_CHARACTERS)
+    if scene is None:
+        return [f"No {TEST_CHARACTERS} scene yet. Add a scene (+ New), rename it {TEST_CHARACTERS} and paste this "
+                f"hero into it: {HERO_EXAMPLE}"], _story_view(doc), {}
+    party, problems = test_characters.read_party(scene.get("text") or "", _init_value(doc, "meta_maxCharNum"))
+    if problems:
+        return problems[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    low, high = check["min"], check["max"]
+    if not low <= len(party) <= high:
+        wanted = f"{low}" if low == high else f"{low} to {high}"
+        return [f"{TEST_CHARACTERS} holds {len(party)} hero{'' if len(party) == 1 else 'es'} - this step wants "
+                f"{wanted}."], _story_view(doc), {}
+    if check.get("legend") and not any(hero.get(name, 0) > 0 for hero in party for name in story_rules.LEGEND_FIELDS):
+        return [f"No hero in {TEST_CHARACTERS} has a Legend value yet. Add one to the hero, such as "
+                "\"mercy\": 30 - a whole number from 0 to 100."], _story_view(doc), {}
+    what, example, test = PARTY_READS[check["reads"]]
+    texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []
+             if p.get("name") not in ("StoryInit", TEST_CHARACTERS)}
+    readers = [n for n, t in texts.items() if test(t)]
+    if not readers:
+        return [f"No scene {what} yet. Write into one: {example}"], _story_view(doc), {}
+    findings = _loop_findings(texts, readers[:1])
+    if findings:
+        return findings, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+# ── Write once (quest 21): includes, PassageHeader/Footer, widgets ──
+# What the server pastes before the check reads a story (story_paste.py,
+# docs/STORY-RULES.md "Widgets and includes").
+
+_INCLUDE = re.compile(r"<<include\s+(?:\"([^\"]+)\"|'([^']+)'|\[\[([^\]]+)\]\])\s*>>")
+_WIDGET_DEF = re.compile(r"<<widget\s+[\"']([A-Za-z][\w-]*)[\"']\s*>>(.*?)<</widget>>", re.S)
+_WRITTEN_ARG = re.compile(r"\s+(?:-?\d+(?:\.\d+)?|\"[^\"]*\"|'[^']*'|true|false)(?=\s|>>)")
+INCLUDE_EXAMPLE = '<<include "Party">>'
+WIDGET_EXAMPLE = '<<widget "hurt">>You lose _args[0] torches.<</widget>>'
+FRAMES = ("PassageHeader", "PassageFooter")
+
+
+def _pasted(doc: dict):
+    from backend import story_paste
+
+    return story_paste.paste_story(doc.get("passages") or [], (doc.get("storyData") or {}).get("startPassage", ""))
+
+
+def _paste_problems(pasted) -> list:
+    """What the paste step couldn't paste, word for word: such a story waits."""
+    shown = [f"{scene}{f', line {line}' if line else ''}: {message}" if scene else message
+             for scene, line, _kind, message in pasted.findings]
+    if not shown:
+        return []
+    return (["The server couldn't paste everything in - such a story waits:"] + shown[:SCENE_FINDINGS_SHOWN])
+
+
+def _pasted_findings(pasted, names) -> list:
+    """check_scene on the calling scenes as the check reads them: with everything pasted in."""
+    texts = {p.get("name", ""): p.get("text") or "" for p in pasted.passages}
+    return _loop_findings(texts, [n for n in names if n in texts])
+
+
+def _plain_scenes(doc: dict) -> dict:
+    """The story's scenes a player sees, by name: no StoryInit, test party, widget scenes or frames."""
+    return {
+        p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []
+        if p.get("name") not in ("StoryInit", TEST_CHARACTERS, *FRAMES)
+        and not any(str(t).lower() == "widget" for t in p.get("tags") or [])
+    }
+
+
+async def _include_used(address, state, check, story_id):
+    """A scene with text that nothing leads to is pulled into `count` scenes
+    with <<include>>; the story pastes cleanly and the scenes pass the check."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    count = check["count"]
+    callers: dict = {}
+    for name, text in _plain_scenes(doc).items():
+        for m in _INCLUDE.finditer(text):
+            callers.setdefault(next(g for g in m.groups() if g), set()).add(name)
+    if not callers:
+        return [f"No scene pulls another in yet. Write a scene with a few lines (say Party), then put "
+                f"{INCLUDE_EXAMPLE} into {count} other scenes."], _story_view(doc), {}
+    part, users = max(callers.items(), key=lambda c: len(c[1]))
+    scene = _scene(doc, part)
+    if scene is None:
+        return [f"{', '.join(sorted(users))} pull{'s' if len(users) == 1 else ''} in {part}, but no scene is "
+                f"called {part}."], _story_view(doc), {}
+    if not (scene.get("text") or "").strip():
+        return [f"{part} is empty - give it a few lines to show where it is pulled in."], _story_view(doc), {}
+    if len(users) < count:
+        return [f"{part} is pulled into {len(users)} scene{'' if len(users) == 1 else 's'} - put "
+                f"<<include \"{part}\">> into {count} scenes."], _story_view(doc), {}
+    pasted = _pasted(doc)
+    problems = _paste_problems(pasted)
+    if problems:
+        return problems, _story_view(doc), {}
+    if any(p.get("name") == part for p in pasted.passages):
+        return [f"A link leads to {part}, so it is a scene of its own, not a part: it would need a way on and "
+                f"an ending. Take the link to it away - {part} is only pulled in."], _story_view(doc), {}
+    findings = _pasted_findings(pasted, sorted(users))
+    if findings:
+        return findings, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _frame_used(address, state, check, story_id):
+    """PassageHeader or PassageFooter holds text and no way on, and the story pastes cleanly."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    frames = [(n, (_scene(doc, n) or {}).get("text") or "") for n in FRAMES if _scene(doc, n) is not None]
+    written = [(n, t) for n, t in frames if t.strip()]
+    if not written:
+        return ["No PassageHeader or PassageFooter with text yet. Add a scene (+ New), rename it PassageFooter "
+                "and write a line into it, such as: The wind howls over the moor."], _story_view(doc), {}
+    for name, text in written:
+        if _ways_on(name, text):
+            return [f"{name} leads on - a way on from every scene, your endings too, which must be dead ends. "
+                    f"Keep links out of {name}."], _story_view(doc), {}
+    problems = _paste_problems(_pasted(doc))
+    if problems:
+        return problems, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _widget_call(address, state, check, story_id):
+    """A scene tagged widget defines a widget that uses _args[0]; `count` scenes
+    call it with a written-out argument; the story pastes cleanly and the
+    calling scenes pass the check with the widget pasted in."""
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    count = check["count"]
+    widgets = {}
+    for p in doc.get("passages") or []:
+        if any(str(t).lower() == "widget" for t in p.get("tags") or []):
+            widgets.update({m.group(1): m.group(2) for m in _WIDGET_DEF.finditer(p.get("text") or "")})
+    if not widgets:
+        return ["No widget yet. Add a scene (+ New), give it the tag widget (+ Tag) and define one in it: "
+                f"{WIDGET_EXAMPLE}"], _story_view(doc), {}
+    with_arg = {n: body for n, body in widgets.items() if "_args[0]" in body}
+    if not with_arg:
+        return [f"{', '.join(f'<<{n}>>' for n in sorted(widgets))} use{'s' if len(widgets) == 1 else ''} no argument. Let the widget "
+                f"show or use _args[0], like {WIDGET_EXAMPLE}"], _story_view(doc), {}
+    scenes = _plain_scenes(doc)
+    calls = {n: {s for s, t in scenes.items() if re.search(rf"<<{re.escape(n)}\b", t)} for n in with_arg}
+    written = {n: {s for s in users if re.search(rf"<<{re.escape(n)}{_WRITTEN_ARG.pattern}", scenes[s])}
+               for n, users in calls.items()}
+    name = max(with_arg, key=lambda n: (len(written[n]), len(calls[n])))
+    if len(written[name]) < count:
+        bare = sorted(calls[name] - written[name])
+        hint = (f" {', '.join(bare)} call{'s' if len(bare) == 1 else ''} it without a written-out argument "
+                f"(a number, \"quoted text\", true or false)." if bare else "")
+        return [f"<<{name}>> is called with an argument in {len(written[name])} scene"
+                f"{'' if len(written[name]) == 1 else 's'} - call it in {count}, like <<{name} 2>>.{hint}"], \
+            _story_view(doc), {}
+    pasted = _pasted(doc)
+    problems = _paste_problems(pasted)
+    if problems:
+        return problems, _story_view(doc), {}
+    findings = _pasted_findings(pasted, sorted(written[name]))
+    if findings:
+        return findings, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+# ── The full check (quest 22) ──
+
+async def _full_check(address, state, story_id):
+    """The quest's story and the submit check's answer on it (the Quest check
+    without a step: text and images, not the account's rules)."""
+    from backend import auth_routes  # it imports this module
+
+    doc, problems = await _real_story(address, state, story_id)
+    if problems:
+        return doc, None, problems
+    result = auth_routes._check_twine_syntax(doc)
+    errors = list(result["errors"])
+    if not errors:
+        try:
+            errors = await asyncio.to_thread(
+                auth_routes._missing_image_problems, address, doc["storyId"],
+                auth_routes._without_test_characters(doc.get("passages") or []), twine_images.STAGE_CREATE)
+        except Exception:
+            return doc, None, [IMAGES_UNREADABLE]
+    if errors:
+        shown = errors[:SCENE_FINDINGS_SHOWN] + ([f"... and {len(errors) - SCENE_FINDINGS_SHOWN} more"]
+                                                  if len(errors) > SCENE_FINDINGS_SHOWN else [])
+        return doc, result, ["The submit check refuses:"] + shown
+    if _init_value(doc, "meta_quest") != "true":
+        return doc, result, ["Keep <<set $meta_quest to true>> in StoryInit while this is a practice story."]
+    return doc, result, []
+
+
+async def _nothing_refused(address, state, check, story_id):
+    doc, _, problems = await _full_check(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _nothing_waits(address, state, check, story_id):
+    doc, result, problems = await _full_check(address, state, story_id)
+    if problems:
+        return problems, _story_view(doc), {}
+    holding = [story_rules.finding_text(w) for w in result["findings"] if w["kind"] in story_rules.HOLDING_KINDS]
+    if holding:
+        shown = holding[:SCENE_FINDINGS_SHOWN] + ([f"... and {len(holding) - SCENE_FINDINGS_SHOWN} more"]
+                                                  if len(holding) > SCENE_FINDINGS_SHOWN else [])
+        return ["The story would wait for these - write them the way the rules read, or take them out:"] + shown, \
+            _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+# ── Key to wallet (quest 23) ──
+
+WALLET_HOW = ("Open Keep your heroes (Guide), put your key's 12 words into a wallet, log out, log in with the "
+              "wallet and press Finish again.")
+
+
+async def _key_only(address: str) -> bool:
+    """A key account no wallet has signed in for."""
+    from backend import key_accounts
+
+    return await key_accounts.has_no_wallet(address)
+
+
+async def _wallet_linked(address, state, check, story_id):
+    """A wallet has signed in for this account: at once for a wallet player."""
+    if await _key_only(address):
+        return [f"No wallet has signed in for this account yet - it came in with a free login. {WALLET_HOW}"], None, {}
+    return [], None, {}
 
 
 CHECKS = {
@@ -1630,6 +2363,27 @@ CHECKS = {
     "clickRoll": _click_roll,
     "randomJump": _random_jump,
     "dangerGrows": _danger_grows,
+    "choiceInputs": _choice_inputs,
+    "pickRead": _pick_read,
+    "duplicated": _duplicated,
+    "versionChanged": _version_changed,
+    "storyTagged": _story_tagged,
+    "templateImported": _template_imported,
+    "metaText": _meta_text,
+    "metaGenres": _meta_genres,
+    "questMarked": _quest_marked,
+    "initValid": _init_valid,
+    "endingNamed": _ending_named,
+    "endingsListed": _endings_listed,
+    "retreatStory": _retreat_story,
+    "endingsValid": _endings_valid,
+    "testParty": _test_party,
+    "includeUsed": _include_used,
+    "frameUsed": _frame_used,
+    "widgetCall": _widget_call,
+    "nothingRefused": _nothing_refused,
+    "nothingWaits": _nothing_waits,
+    "walletLinked": _wallet_linked,
 }
 
 for _a_set, _one, _place in _TUTORIALS.values():
@@ -1680,7 +2434,7 @@ async def progress(address: str) -> dict:
 async def attempt(address: str, tutorial_id: str, step_id: str, story_id: Optional[str] = None) -> dict:
     """Check a step for the player and earn it if it is their next open one.
     Raises UnknownTutorial for a tutorial or step that doesn't exist."""
-    _, tutorial, _ = _tutorial(tutorial_id)
+    the_set, tutorial, _ = _tutorial(tutorial_id)
     step = _step(tutorial, step_id)
     db = get_database()
     doc = await db.tutorial_progress.find_one({"_id": address}) or {}
@@ -1696,6 +2450,11 @@ async def attempt(address: str, tutorial_id: str, step_id: str, story_id: Option
         blocking = _blocking_tutorial(tutorial_id, tutorials)
         if blocking is not None:
             result["problems"] = [f"Finish \"{blocking['title']}\" first - the quests go in order."]
+            result["progress"] = _public(doc)
+            return result
+        if the_set.get("walletNeeded") and await _key_only(address):
+            result["problems"] = [f"\"{the_set['title']}\" needs a wallet - this account came in with a free login. "
+                                  f"{WALLET_HOW}"]
             result["progress"] = _public(doc)
             return result
         next_step = _next_open(tutorial, state)
@@ -1719,11 +2478,11 @@ async def attempt(address: str, tutorial_id: str, step_id: str, story_id: Option
         update[f"{base}.seen.{step_id}"] = story
     finished = _next_open(tutorial, {"steps": {**(state.get("steps") or {}), step_id: now}}) is None
     if finished:
+        # The star is earned now but reaches the sky only when a hero claims it
+        # (claim_open_stars), so a waiting one lights no figure and can't be lost to a grey set.
         update[f"{base}.finishedAt"] = now
-        star = await sky.record(address, star_story_id(tutorial_id), tutorial["starTitle"], STORY_GENRES, {}, now)
-        if star:
-            update[f"{base}.starAt"] = now
-        result.update(finished=True, star=bool(star))
+        update[f"{base}.starAt"] = now
+        result.update(finished=True, star=True)
     await db.tutorial_progress.update_one({"_id": address}, {"$set": update}, upsert=True)
     result["credited"] = True
     result["progress"] = _public(await db.tutorial_progress.find_one({"_id": address}))
@@ -1761,10 +2520,14 @@ class HeroCannotClaim(LookupError):
 
 @transactional
 async def claim_open_stars(address: str, character_id: str) -> dict:
-    """Give every waiting quest star (finished, its star in the sky, not yet claimed) to one
-    of the player's heroes: in the sky a success of that hero's, here `claimedBy`. All at
-    once; nothing waiting is no error (an empty `claimed`). Raises HeroCannotClaim for a hero
-    that isn't the player's, or is dead."""
+    """Give every waiting quest star (finished, not yet claimed) to one of the player's
+    heroes: placed in the sky now as a success of that hero's, here `claimedBy`. All at
+    once; nothing waiting is no error (an empty `claimed`). A key account no wallet has signed
+    in for gives at most `key_accounts.QUEST_STARS_WITHOUT_WALLET` (16) quest stars in all,
+    oldest quest first; the rest keep waiting (`left`) until a wallet signs in - none lost.
+    Raises HeroCannotClaim for a hero that isn't the player's, or is dead."""
+    from backend import key_accounts
+
     db = get_database()
     hero = await db.characters.find_one({"address": address, "id": character_id}, {"vitalStatus": 1})
     if hero is None:
@@ -1772,10 +2535,17 @@ async def claim_open_stars(address: str, character_id: str) -> dict:
     if not is_alive(hero.get("vitalStatus")):
         raise HeroCannotClaim("A hero who has died can't take the stars")
     doc = await db.tutorial_progress.find_one({"_id": address}) or {}
-    waiting = [
-        tid for tid, t in (doc.get("tutorials") or {}).items()
-        if tid in _TUTORIALS and t.get("starAt") and not t.get("claimedBy")
-    ]
+    done = doc.get("tutorials") or {}
+    order = [t["id"] for t in _ORDER]
+    waiting = sorted(
+        (tid for tid, t in done.items() if tid in _TUTORIALS and t.get("starAt") and not t.get("claimedBy")),
+        key=order.index,
+    )
+    left = 0
+    if waiting and await key_accounts.has_no_wallet(address):
+        given = sum(1 for tid, t in done.items() if tid in _TUTORIALS and t.get("claimedBy"))
+        room = max(0, key_accounts.QUEST_STARS_WITHOUT_WALLET - given)
+        waiting, left = waiting[:room], len(waiting) - min(room, len(waiting))
     now = _now()
     for tid in waiting:
         _, tutorial, _ = _TUTORIALS[tid]
@@ -1788,5 +2558,5 @@ async def claim_open_stars(address: str, character_id: str) -> dict:
                 **{f"tutorials.{tid}.claimedAt": now for tid in waiting},
             }},
         )
-    return {"claimed": waiting, "characterId": character_id,
+    return {"claimed": waiting, "left": left, "characterId": character_id,
             "progress": _public(await db.tutorial_progress.find_one({"_id": address}))}

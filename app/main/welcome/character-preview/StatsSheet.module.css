@@ -221,7 +221,7 @@ button.deed:hover,
   background: #7d7256;
 }
 
-/* The last 10 runs: bronze where the hero stood, a faded ash dot where they ran,
+/* The last 13 runs: bronze where the hero stood, a faded ash dot where they ran,
    hollow until run. */
 .runs {
   width: 100%;
@@ -258,7 +258,7 @@ button.deed:hover,
 }
 
 .runs.stalwart::before {
-  background: linear-gradient(90deg, rgba(205, 127, 50, 0.26), rgba(205, 127, 50, 0.04));
+  background: linear-gradient(90deg, rgba(166, 123, 88, 0.26), rgba(166, 123, 88, 0.04));
 }
 
 .runs.craven::before {
@@ -266,7 +266,7 @@ button.deed:hover,
 }
 
 .runs.stalwart .label {
-  color: #cd7f32;
+  color: #a67b58;
 }
 
 /* The same grey as an ash dot. */
@@ -276,7 +276,7 @@ button.deed:hover,
 
 .runDots {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(13, minmax(0, 1fr));
   justify-items: center;
   grid-column: 2 / -1;
 }
@@ -289,13 +289,16 @@ button.deed:hover,
 }
 
 .runDots .stood {
-  background: radial-gradient(circle at 38% 32%, #f6c48a, #cd7f32 55%, #6e3f14);
-  box-shadow: 0 0 4px rgba(205, 127, 50, 0.55);
+  background: radial-gradient(circle at 38% 32%, #d3b295, #a67b58 55%, #593f2a);
+  box-shadow: 0 0 3px rgba(166, 123, 88, 0.45);
 }
 
 .runDots .ran {
-  background: radial-gradient(circle at 38% 32%, #c9c3b6, #8a8478 55%, #3e3a33);
-  opacity: 0.7;
+  /* A black dot in it, as a run-away star has on the star map. */
+  background:
+    radial-gradient(circle, #000 0 28%, transparent 34%),
+    radial-gradient(circle at 38% 32%, #c9c3b6, #8a8478 55%, #3e3a33);
+  opacity: 0.85;
 }
 
 .runsTold {
@@ -402,6 +405,19 @@ button.deed:hover,
 
 .burdenWord.crushed {
   color: #e05252;
+}
+
+/* Two columns still narrow: two deed tiles in a row so their names stay whole, and the
+   load's numbers go under the gauge. */
+@media (min-width: 600px) and (max-width: 679px) {
+  .deedTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .burdenWord {
+    grid-column: 1 / -1;
+    text-align: right;
+  }
 }
 
 .srOnly {

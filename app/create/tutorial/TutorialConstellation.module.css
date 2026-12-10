@@ -5,10 +5,13 @@
 
 .figure {
   --set-silver: #7d838f;
+  /* The sky map's grey set: the key's star until all 16 are given. */
+  --set-grey: #555a66;
   --gold: #ffd36b;
   /* The current star's glints: the map's silver (white) and a sky blue. */
   --silver-rgb: 207, 216, 234;
   --glint-blue-rgb: 110, 150, 255;
+  position: relative;
   margin: 0 0 0.75rem;
 }
 
@@ -351,4 +354,77 @@
   .glints .blue {
     animation: none;
   }
+}
+
+/* A key account's quest stars in the picture's upper right corner: claimed of the 16 a key
+   may give, "✦ 3/16" (the star grey), the count gold once a hero holds one; all given, it glows strongly, so it
+   reads as something to click (a wallet adds the rest). */
+.keyStars {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.2rem 0.5rem;
+  font-family: var(--font-initial), Georgia, serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  color: var(--set-silver);
+  background: rgba(var(--c-bg-rgb), 0.35);
+  border: 1px solid rgba(var(--c-accent-rgb), 0.25);
+  border-radius: var(--r-box);
+  cursor: pointer;
+}
+
+.keyStars:hover,
+.keyStars:focus-visible {
+  border-color: var(--c-accent);
+  outline: none;
+}
+
+/* Its star: grey (the sky map's grey set) until all 16 are given, then gold. */
+.keyStarIcon {
+  width: 0.95em;
+  height: 0.95em;
+  fill: var(--set-grey);
+}
+
+.keyStarsFull .keyStarIcon {
+  fill: var(--gold);
+  filter: drop-shadow(0 0 3px rgba(var(--c-gold-rgb), 0.9));
+}
+
+.keyStarsGiven {
+  color: var(--gold);
+}
+
+.keyStarsFull {
+  color: var(--gold);
+  border-color: rgba(var(--c-gold-rgb), 0.85);
+  text-shadow: 0 0 6px rgba(var(--c-gold-rgb), 0.9);
+  animation: keyStarsGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes keyStarsGlow {
+  0%, 100% { box-shadow: 0 0 4px rgba(var(--c-gold-rgb), 0.35); }
+  50% { box-shadow: 0 0 18px 3px rgba(var(--c-gold-rgb), 0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keyStarsFull {
+    animation: none;
+    box-shadow: 0 0 14px 2px rgba(var(--c-gold-rgb), 0.65);
+  }
+}
+
+.aboutLink {
+  color: var(--c-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.aboutLink:hover,
+.aboutLink:focus-visible {
+  color: var(--c-accent-hi);
 }

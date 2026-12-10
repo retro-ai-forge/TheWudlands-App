@@ -53,7 +53,7 @@ export const EASY_PEASY: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               Without a login the editor says &quot;Stories are only saved in this browser&quot;. Click the{" "}
-              <strong>[Log in]</strong> button at the top right of this page - with a wallet, or with a login key if
+              <strong>[Log in]</strong> button at the top right of this page - with a wallet, or with a free login if
               you have none. From then on every story is saved for you while you write, and you can earn this
               quest&apos;s star.
             </p>

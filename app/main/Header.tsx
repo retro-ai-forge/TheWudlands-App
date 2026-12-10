@@ -203,7 +203,7 @@ export default function Header() {
       <span className={styles.mobilePageTitle}>{currentLabel}</span>
 
       {/* Log in / log out — pinned to the top-right corner. Logged in it shows
-          which account: the short wallet address, or "Key account". */}
+          which account: the short wallet address, or "Free login". */}
       <div className={styles.walletArea}>
         <button
           className={`${styles.walletButton} ${styles.walletButtonPlaque} ${plaqueFont} ${
@@ -225,14 +225,14 @@ export default function Header() {
             walletTucked
               ? "Show my account"
               : loggedIn
-              ? isKeyAccount ? "Key account: show my key, or log out" : "Log out"
+              ? isKeyAccount ? "Free login: show my key, or log out" : "Log out"
               : "Log in"
           }
           aria-label={
             walletTucked
               ? "Show my account"
               : loggedIn
-              ? isKeyAccount ? "Key account: show my key, or log out" : `Log out of ${shortenAddress(connectedAccount.address)}`
+              ? isKeyAccount ? "Free login: show my key, or log out" : `Log out of ${shortenAddress(connectedAccount.address)}`
               : undefined
           }
         >
@@ -244,7 +244,7 @@ export default function Header() {
                   click does, and the button keeps its width. */}
               <span className={styles.swap}>
                 <span className={`${styles.swapRest} ${isKeyAccount ? "" : styles.walletAddress}`}>
-                  {isKeyAccount ? "Key account" : shortenAddress(connectedAccount.address)}
+                  {isKeyAccount ? "Free login" : shortenAddress(connectedAccount.address)}
                 </span>
                 <span className={styles.swapHover}>{isKeyAccount ? "Your key" : "Log out"}</span>
               </span>

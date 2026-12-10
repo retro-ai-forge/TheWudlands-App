@@ -1,5 +1,8 @@
 {
-  "_comment": "Key accounts (backend/key_accounts.py): players who came in with a login key instead of a wallet. newPerNetworkPerDay: new key accounts one network address may start per day (UTC); phone networks put many phones behind one address, so keep it well above a household. An IPv6 address counts by its /64. deleteAfterDaysAway: the cleanup (scripts/cleanup_key_accounts.py) deletes a key account after this many days without a login.",
+  "_comment": "Key accounts (backend/key_accounts.py): players who came in with a login key instead of a wallet. newPerNetworkPerDay: new key accounts one network address may start per day (UTC); phone networks put many phones behind one address, so keep it well above a household. An IPv6 address counts by its /64. deleteAfterDaysAway: the cleanup (scripts/cleanup_key_accounts.py) deletes a key account after this many days without a login. keepGiftDaysWithoutWallet: a gift of the sky (backend/gifts.py) earned by a key account is lost this many days after it was earned, unless a wallet signs in for the account first (counted from the gift, not from the last visit). giftsWithoutWallet: at most this many gifts wait for such an account at once; a constellation filled while they wait earns none, not even after a wallet signs in (its marker in player_skies.filled says keyFull) (a backstop: the quest-star limit below keeps quests from filling a fourth). questStarsWithoutWallet: at most this many quest stars a key account gives its heroes (backend/tutorials.py claim_open_stars, oldest quest first); the rest wait, none lost, until a wallet signs in. 16 = Sets 1 and 2, and exactly the three figures of Uncharted's start (5 + 6 + 3, then 2 of the next 3), so quests alone never fill a figure past the gift limit - the quest page counts them as n/16.",
   "newPerNetworkPerDay": 20,
-  "deleteAfterDaysAway": 30
+  "deleteAfterDaysAway": 30,
+  "keepGiftDaysWithoutWallet": 30,
+  "giftsWithoutWallet": 3,
+  "questStarsWithoutWallet": 16
 }

@@ -16,7 +16,7 @@ interface WalletSelectModalProps {
   onClose: () => void;
   /** No wallet in this browser: the login key popup takes over. */
   onNoWallets: () => void;
-  /** "Use a key instead", for a player with a wallet installed who came in with a key. */
+  /** "Use a free login instead", for a player with a wallet installed who came in with a key. */
   onUseKey: () => void;
 }
 
@@ -88,7 +88,7 @@ export function WalletSelectModal({ onSelect, onClose, onNoWallets, onUseKey }: 
 
         {wallets !== null && wallets.length > 0 && (
           <button type="button" className={styles.keyLink} onClick={onUseKey}>
-            Use a key instead
+            Use a free login instead
           </button>
         )}
 

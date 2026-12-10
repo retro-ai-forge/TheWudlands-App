@@ -20,7 +20,7 @@ from backend.players import add_character, delete_character, get_or_create_playe
 
 ADDRESS = "5TestSkyHeroes"
 COLLECTIONS = ("characters", "player_characters", "player_vaults", "character_homes", "character_camp",
-               "character_blueprints", "soul_slots", "active_players")
+               "character_blueprints", "soul_slots", "active_players", "player_gifts")
 SIGN = "hearthfinder_sigil"
 
 
@@ -324,40 +324,52 @@ async def test_a_full_large_set_opens_the_region_and_the_next_stories_go_to_the_
     assert (nxt["region"], nxt["opening"], nxt["figure"], nxt["star"]) == (region, 1, 0, 0)
 
 
-async def test_a_middle_star_is_lived_again_a_grey_one_stays_and_the_story_takes_a_new_star(db):
+async def test_a_middle_star_is_lived_again_a_grey_one_is_deleted_and_the_story_takes_a_new_one(db):
     hero_id = await _hero("Elara")
     region = sky._REGION_OF["love"]
     await _fill("love", hero_id, "a")  # a0... now middle
     await sky.record(ADDRESS, "a0", "a 0", ["love"], {hero_id: "died"}, "2030-01-01T00:00")
     middle = (await _stories())["a0"]
-    assert (middle["opening"], middle["last"], middle["past"]) == (0, {hero_id: "died"}, [])
+    assert (middle["opening"], middle["last"]) == (0, {hero_id: "died"})
 
-    await _fill("love", hero_id, "b")  # a0... now grey
+    await _fill("love", hero_id, "b")  # a0... now grey: deleted by the star that opened the region
+    stored = await db.player_skies.find_one({"_id": ADDRESS})
+    assert all(s["opening"] == 1 for s in stored["stories"].values()) and "a0" not in stored["stories"]
+    assert stored["hadReal"] and "a0" not in await _stories()
+
     await sky.record(ADDRESS, "a0", "a 0", ["love"], {hero_id: "success"}, "2030-02-01T00:00")
     again = (await _stories())["a0"]
     assert (again["region"], again["opening"]) == (region, 2) and again["heroes"] == {hero_id: "success"}
-    assert again["past"] == [{"region": region, "opening": 0, "figure": middle["figure"], "star": middle["star"],
-                              "last": {hero_id: "died"}}]
 
 
-async def test_a_story_lived_again_keeps_its_region_whatever_genre_is_sent(db):
-    """Its new star (the old one grey) stays in its region - the test form sends its genre
-    select's value even for a known story."""
+async def test_grey_stars_and_past_ones_stored_earlier_are_deleted_when_the_sky_is_read(db):
+    hero_id = await _hero("Elara")
+    await sky.record(ADDRESS, "kept", "Kept", ["love"], {hero_id: "success"})
+    region = sky._REGION_OF["love"]
+    kept = (await db.player_skies.find_one({"_id": ADDRESS}))["stories"]["kept"]
+    grey = {**kept, "opening": -2}
+    await db.player_skies.update_one(
+        {"_id": ADDRESS}, {"$set": {"stories.grey": grey, "stories.kept.past": [grey], "levels": {region: 0}}})
+    assert list(await _stories()) == ["kept"]
+    stored = (await db.player_skies.find_one({"_id": ADDRESS}))["stories"]
+    assert list(stored) == ["kept"] and "past" not in stored["kept"]
+
+
+async def test_clearing_tests_keeps_the_openings_once_a_real_star_was_deleted(db, monkeypatch):
     hero_id = await _hero("Elara")
     region = sky._REGION_OF["love"]
     await _fill("love", hero_id, "a")
-    await _fill("love", hero_id, "b")  # a0 now grey
-    other = next(g for g, r in sky._REGION_OF.items() if r != region)
-    await sky.record(ADDRESS, "a0", "a 0", [other], {hero_id: "success"}, "2030-02-01T00:00")
-    assert (await _stories())["a0"]["region"] == region
+    await _fill("love", hero_id, "test-b")  # the real stars are grey now, and deleted
+    await sky.forget_tests(ADDRESS)
+    look = await sky.get_sky(ADDRESS)
+    assert look["stories"] == [] and look["levels"][region] == 2
 
 
 async def test_a_star_in_a_region_that_isnt_there_is_left_out(db):
     """A renamed region (stored skies keep names): its stars vanish, the sky still loads."""
     hero_id = await _hero("Elara")
     gone = {"title": "Old", "region": "No Such Region", "opening": 0, "figure": 0, "star": 0,
-            "last": {"at": "2026-12-01", "heroes": {hero_id: "success"}}, "heroes": {hero_id: {"result": "success", "at": "2026-12-01"}},
-            "past": [{"region": "No Such Region", "opening": 0, "figure": 1, "star": 0, "last": {"at": "", "heroes": {}}}]}
+            "last": {"at": "2026-12-01", "heroes": {hero_id: "success"}}, "heroes": {hero_id: {"result": "success", "at": "2026-12-01"}}}
     await get_database().player_skies.update_one({"_id": ADDRESS}, {"$set": {"stories.old": gone}}, upsert=True)
     assert "old" not in await _stories()
 

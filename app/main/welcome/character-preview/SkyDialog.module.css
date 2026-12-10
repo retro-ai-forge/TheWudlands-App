@@ -156,3 +156,20 @@
 .tests {
   width: 100%;
 }
+
+/* The claim cards (quest stars, a gift) over the top of the map, one under the other. */
+.cards {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.cards > * {
+  pointer-events: auto;
+}

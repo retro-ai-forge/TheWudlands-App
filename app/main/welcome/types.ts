@@ -125,6 +125,8 @@ export interface SlotCharacterSummary {
   lastName: string;
   /** Life state first ("alive" / "dead"), then conditions, e.g. ["alive", "soulless"]. */
   vitalStatus: string[];
+  /** When the hero was made (ISO): their year of adventure weeks runs from this day. */
+  createdAt: string;
   age_month: number;
   gender: string;
   raceGroup: string;
@@ -201,7 +203,7 @@ export interface SlotCharacterSummary {
   /** Adventure weeks used in the hero's current year, of 52 (ARCHITECTURE.md "52 adventure weeks
    *  per character year"): so far only the admins' sky test buttons count them, one per Send. */
   weeksUsed?: number;
-  /** The hero's last 10 runs, oldest first - so far only the admins' sky test buttons write them. */
+  /** The hero's last 13 runs, oldest first - so far only the admins' sky test buttons write them. */
   recentRuns?: RecentRun[];
   /** How the hero ended each story the last time, by story id (backend adventures._release_character):
    *  running away is always a failure (`ran`); `died` can come with either ending. */

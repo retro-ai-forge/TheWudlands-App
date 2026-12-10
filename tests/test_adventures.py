@@ -555,6 +555,87 @@ async def test_run_away_then_last_resort_refunds_the_run_and_counts_once(world):
     assert "storyEndings" not in await _char(db, ids[0])
 
 
+# ── The run's Legend (legend-rules.json "adventure", "runs") ───────────────
+
+async def _legend(db, character_id):
+    return (await _char(db, character_id)).get("legend", {})
+
+
+async def _run_away(sid):
+    await adventures.record_step(ADDRESS, sid, 0, "Start", "Retreat", {})
+    return await adventures.record_step(ADDRESS, sid, 1, "Retreat", "Fled", {})
+
+
+async def test_paid_runs_give_renown_and_courage_every_time(world):
+    db, ids = world
+    await _set_access(db, "paid")
+    await adventures.grant_runs(ADDRESS, AUTHOR, STORY_ID)
+    await _finish((await _start([ids[0]]))["sessionId"])
+    await _finish((await _start([ids[0]]))["sessionId"])
+    got = await _legend(db, ids[0])
+    assert got["renown"] == pytest.approx(2, abs=0.01)
+    assert got["courage"] == 2
+    assert "freeStoryLegend" not in await _char(db, ids[0])
+
+
+async def test_running_away_adds_cowardice_once_and_wears_courage_first(world):
+    db, ids = world
+    await _set_access(db, "paid")
+    await adventures.grant_runs(ADDRESS, AUTHOR, STORY_ID)
+    await _finish((await _start([ids[0]]))["sessionId"])
+    sid = (await _start([ids[0]]))["sessionId"]
+    await adventures.record_step(ADDRESS, sid, 0, "Start", "Retreat", {})
+    await adventures.record_step(ADDRESS, sid, 0, "Start", "Retreat", {})  # a retried click
+    await adventures.record_step(ADDRESS, sid, 1, "Retreat", "Fled", {})
+    got = await _legend(db, ids[0])
+    assert (got["courage"], got["cowardice"]) == (0, 0)  # one scale: back to the middle
+    await _run_away((await _start([ids[0]]))["sessionId"])
+    assert (await _legend(db, ids[0]))["cowardice"] == 1
+
+
+async def test_a_free_story_gives_each_hero_its_points_once(world):
+    db, ids = world
+    for _ in range(3):
+        await _finish((await _start(ids))["sessionId"])
+    for cid in ids:
+        doc = await _char(db, cid)
+        assert doc["legend"]["renown"] == pytest.approx(1, abs=0.01)
+        assert doc["legend"]["courage"] == 1
+        assert set(doc["freeStoryLegend"][STORY_ID]) == {"start", "end"}
+
+
+async def test_a_free_story_run_away_spends_its_ending_point(world):
+    db, ids = world
+    await _run_away((await _start([ids[0]]))["sessionId"])
+    await _finish((await _start([ids[0]]))["sessionId"])
+    got = await _legend(db, ids[0])
+    assert (got["courage"], got["cowardice"]) == (0, 1)
+
+
+async def test_no_ending_point_for_the_dead_or_a_last_resort(world):
+    db, ids = world
+    await _set_access(db, "paid")
+    await adventures.grant_runs(ADDRESS, AUTHOR, STORY_ID)
+    sid = (await _start([ids[0]]))["sessionId"]
+    await adventures.record_step(ADDRESS, sid, 0, "Start", "LastResort", {})
+    sid = (await _start(ids))["sessionId"]
+    await db.characters.update_one({"address": ADDRESS, "id": ids[1]}, {"$set": {"vitalStatus": ["dead"]}})
+    await _finish(sid)
+    assert (await _legend(db, ids[0]))["courage"] == 1  # only the finished run
+    assert (await _legend(db, ids[1]))["courage"] == 0  # died on the way
+
+
+async def test_setting_out_never_raises_renown_past_its_cap(world):
+    db, ids = world
+    await _set_access(db, "paid")
+    await adventures.grant_runs(ADDRESS, AUTHOR, STORY_ID)
+    await db.characters.update_one({"address": ADDRESS, "id": ids[0]}, {"$set": {"legend.renown": 24.5}})
+    await db.characters.update_one({"address": ADDRESS, "id": ids[1]}, {"$set": {"legend.renown": 40.0}})
+    await _finish((await _start(ids))["sessionId"])
+    assert (await _legend(db, ids[0]))["renown"] == pytest.approx(25, abs=0.01)
+    assert (await _legend(db, ids[1]))["renown"] == pytest.approx(40, abs=0.01)  # stories' Renown stays
+
+
 async def test_an_ending_with_two_ways_is_the_one_the_story_set(world):
     """One ending scene whose <<if>> branches end differently: the value the story set
     (its vars) tells which; without one it can't be told."""

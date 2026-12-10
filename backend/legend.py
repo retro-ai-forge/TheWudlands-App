@@ -11,8 +11,11 @@ the one write path, through apply_change, the one calculation). Some
 values fade with time (Renown, "out of sight, out of mind"; once it is 0,
 Obscurity grows instead): the fade is worked out on read from
 legendUpdatedAt (decayed), like attribute healing, and folded in on the
-next write. Every adventure started adds Renown to each member
-(ADVENTURE_START, adventures.start_adventure). Stories change it too:
+next write. Every adventure started adds Renown to each member, up to a
+cap (ADVENTURE_START, adventures.start_adventure), and its end adds Courage
+to a hero who stood or Cowardice to one who ran (RUN_STOOD, RUN_AWAY,
+adventures._run_legend); a free story gives each only once per hero.
+Stories change it too:
 a story's `<<set $lead.mercy += 3>>` goes straight into the character doc,
 with the rules from data/legend-rules.json applied (apply_change). Stories
 can't farm it (planned, ARCHITECTURE.md "Legend and story points"): a
@@ -119,7 +122,7 @@ def _apply_one(legend: dict, name: str, amount: float) -> None:
     legend[partner] = max(-scale, 0.0)
 
 
-def apply_change(legend, name: str, amount: float) -> dict:
+def apply_change(legend, name: str, amount: float, cap=None) -> dict:
     """The legend after one change: `<<set $lead.<name> += amount>>`
     (a negative amount is `-=`). Every change - stories, foraging, anything
     later - goes through here, so the related values always move with it.
@@ -130,13 +133,20 @@ def apply_change(legend, name: str, amount: float) -> dict:
         below 50, 2 from 50, 3 from 70, 4 from 90); back toward 0 is full;
       - a rise echoes its share (a quarter) into linked names, through the
         same pair rules, and an echo never echoes again;
-      - every value stays within 0-100.
+      - every value stays within 0-100;
+      - with a cap (the platform's own sources, e.g. setting out), a rise
+        never takes `name` past it: from the cap or above it does nothing,
+        below it stops there.
     """
     if name not in _PARTNER:
         raise ValueError(f"unknown legend name {name!r}")
     amount = float(amount)
     out = with_defaults(legend)
+    if cap is not None and amount > 0 and out[name] >= cap:
+        return out
     _apply_one(out, name, amount)
+    if cap is not None and amount > 0 and out[name] > cap:
+        out[name] = float(cap)  # its partner is 0 while it is above 0
     if amount > 0:
         echo = amount * RULES["echoes"]["share"]
         for target in _ECHOES.get(name, []):
@@ -145,10 +155,11 @@ def apply_change(legend, name: str, amount: float) -> dict:
 
 
 def apply_changes(legend, changes) -> dict:
-    """Several changes in order, e.g. [("mercy", 3), ("courage", -1)]."""
+    """Several changes in order, e.g. [("mercy", 3), ("courage", -1)]; a
+    change may carry a cap as its third part, ("renown", 1, 25)."""
     out = with_defaults(legend)
-    for name, amount in changes:
-        out = apply_change(out, name, amount)
+    for name, amount, *cap in changes:
+        out = apply_change(out, name, amount, cap[0] if cap else None)
     return out
 
 
@@ -184,8 +195,13 @@ def decayed(legend, updated_at, now=None) -> dict:
 
 
 # What setting out on an adventure does to each member (legend-rules.json
-# "adventure"): the platform's, never part of a story's Legend points.
-ADVENTURE_START = ((RULES["adventure"]["name"], float(RULES["adventure"]["perStart"])),)
+# "adventure"), up to its cap: the platform's, never part of a story's Legend points.
+ADVENTURE_START = (
+    (RULES["adventure"]["name"], float(RULES["adventure"]["perStart"]), float(RULES["adventure"]["cap"])),
+)
+# How a run ended (legend-rules.json "runs"): standing to the end, running away.
+RUN_STOOD = ((RULES["runs"]["stood"], float(RULES["runs"]["points"])),)
+RUN_AWAY = ((RULES["runs"]["ran"], float(RULES["runs"]["points"])),)
 
 
 def level(value: float) -> str:

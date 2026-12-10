@@ -149,7 +149,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (res.ok) {
         const me = await res.json().catch(() => ({}));
         const mine = await loadKeyInfo(address!, me.keyAccount ?? null);
-        setAccount({ address: address!, meta: mine ? { name: "Key account", source: "key" } : { source: "restored" } });
+        setAccount({ address: address!, meta: mine ? { name: "Free login", source: "key" } : { source: "restored" } });
         setVerified(true);
       } else {
         try {
@@ -227,7 +227,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       saveKey({ key, address: pair.address });
       setSavedKey(key);
       resetWalletState();
-      setAccount({ address: pair.address, meta: { name: "Key account", source: "key" } });
+      setAccount({ address: pair.address, meta: { name: "Free login", source: "key" } });
       setVerified(true);
       setKeyView(null);
       setNewKey(null);
@@ -345,7 +345,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           // The cookie still holds the session.
         }
         const mine = await loadKeyInfo(address, me.keyAccount ?? null);
-        setAccount({ address, meta: mine ? { name: "Key account", source: "key" } : { source: "restored" } });
+        setAccount({ address, meta: mine ? { name: "Free login", source: "key" } : { source: "restored" } });
         setVerified(true);
         return address;
       }

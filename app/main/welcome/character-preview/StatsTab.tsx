@@ -14,12 +14,11 @@ import { LegendBars } from "./LegendBars";
 import { IdList } from "./VaultTab";
 import type { BlueprintTierInfo, RawPlayerData } from "./VaultTab";
 import { getBlueprintCatalog } from "./catalogCache";
-import { tryRuns, tryWeeks } from "./tryOut";
 
 // A hero's page, drawn more than listed: under the name race, age and the gender's icon in
 // one line; on the portrait a seal per vital state, under it a ribbon (ready or busy); beside it
 // three picture buttons (Sky of Souls, Professions, the birth sign card); then the deeds
-// as tiles, the last 10 runs, the Legend folded, the year's weeks (the weeks left at its
+// as tiles, the last 13 runs, the Legend folded, the year's weeks (the weeks left at its
 // end), Body and Soul folded, the burden.
 
 // Vital status -> its color class (same colors as the guide / world pages) and its seal.
@@ -51,7 +50,7 @@ const HEAVY_AT = 1.3;
 const GAUGE_TOP = 1.5;
 
 /** The runs shown as dots, and how each ended (told on hover and to screen readers). */
-const RECENT_RUNS = 10;
+const RECENT_RUNS = 13;
 const RUN_WORD: Record<RecentRun["result"], string> = {
   success: "success",
   alive: "back without success",
@@ -62,6 +61,16 @@ const RUN_WORD: Record<RecentRun["result"], string> = {
 /** Adventure weeks in a hero's year, shown as 13 moons of 4 weeks. */
 const WEEKS = 52;
 const MOON = 4;
+
+/** Days until the hero's year ends and the weeks are full again: a year runs from the day the
+ *  hero was made (ARCHITECTURE.md "52 adventure weeks per character year"). */
+function daysToNewYear(createdAt: string): number {
+  const now = Date.now();
+  const next = new Date(createdAt);
+  next.setUTCFullYear(new Date(now).getUTCFullYear());
+  if (next.getTime() <= now) next.setUTCFullYear(next.getUTCFullYear() + 1);
+  return Math.ceil((next.getTime() - now) / 86_400_000);
+}
 
 function raceName(id: string): string {
   return RACES.find((r) => r.id === id)?.name ?? id;
@@ -119,9 +128,6 @@ export function StatsTab({
   const [testRuns, setTestRuns] = useState<RecentRun[] | undefined>(undefined);
   const [runsTold, setRunsTold] = useState(false);
   const [weeksTold, setWeeksTold] = useState(false);
-  // Weeks the Stories tab's buttons added in this browser tab, for trying the bar.
-  const [triedWeeks] = useState(() => tryWeeks(character.id));
-  const [triedRuns] = useState(() => tryRuns(character.id));
   const closeSky = useCallback(() => setSkyOpen(false), []);
   // The professions, opened by the picture button beside the star map.
   const [professionsOpen, setProfessionsOpen] = useState(false);
@@ -131,7 +137,7 @@ export function StatsTab({
     () => ({ id: character.id, birthsign: character.birthsign, alive }),
     [character.id, character.birthsign, alive],
   );
-  const [carryOverlay, setCarryOverlay] = useState<{ top: number; left: number } | null>(null);
+  const [burdenTold, setBurdenTold] = useState(false);
 
   useEffect(() => {
     getBlueprintCatalog().then(setBlueprintTierInfo).catch(() => setBlueprintTierInfo({}));
@@ -161,8 +167,10 @@ export function StatsTab({
   const ran = character.stats?.adventureRunAway ?? 0;
   const adventures = stood + ran;
   const blueprints = character.blueprints?.length ?? 0;
-  const weeksUsed = Math.min(WEEKS, Math.max(0, (testWeeks ?? character.weeksUsed ?? 0) + triedWeeks));
-  const runs = [...(testRuns ?? character.recentRuns ?? []), ...triedRuns].slice(-RECENT_RUNS);
+  const weeksUsed = Math.min(WEEKS, Math.max(0, (testWeeks ?? character.weeksUsed ?? 0)));
+  const weeksLeft = WEEKS - weeksUsed;
+  const resetDays = daysToNewYear(character.createdAt);
+  const runs = (testRuns ?? character.recentRuns ?? []).slice(-RECENT_RUNS);
   const ranRuns = runs.filter((r) => r.result === "ran").length;
   // Only running away counts against the hero: a death counts as standing (decided 2026-12-04).
   const lean = runs.length === 0 ? null : ranRuns * 2 > runs.length ? "craven" : "stalwart";
@@ -296,7 +304,7 @@ export function StatsTab({
         </div>
 
         <div className={styles.identityColumn}>
-          {/* The last 10 runs, oldest first: bronze where the hero stood (any ending, a death
+          {/* The last 13 runs, oldest first: bronze where the hero stood (any ending, a death
               too), ash where they ran away; the word and the row's tint say how the hero stands
               now: Craven when more than half of them ran. */}
           <button
@@ -315,9 +323,11 @@ export function StatsTab({
           {runsTold && (
             <p className={sheet.runsTold}>
               {runs.length
-                ? <>Last {runs.length === 1 ? "run" : `${runs.length} runs`}: stood {runs.length - ranRuns}, ran {ranRuns}. </>
+                ? lean === "craven"
+                  ? <>Ran {ranRuns} of {runs.length}. The taverns talk. </>
+                  : <>Stood {runs.length - ranRuns} of {runs.length}. Steadfast, they say. </>
                 : <>No runs yet. </>}
-              Bronze: stood to the end, ash: ran away.
+              Bronze: stood to the end, ash with a black dot: ran away.
             </p>
           )}
 
@@ -345,9 +355,7 @@ export function StatsTab({
           </button>
           {weeksTold && (
             <p className={sheet.runsTold}>
-              {weeksUsed >= WEEKS
-                ? "No weeks left to go on the road this year."
-                : `${WEEKS - weeksUsed} ${WEEKS - weeksUsed === 1 ? "week" : "weeks"} left to go on the road this year.`}
+              {weeksLeft} {weeksLeft === 1 ? "week" : "weeks"} left, resets in {resetDays} {resetDays === 1 ? "day" : "days"}.
             </p>
           )}
 
@@ -362,11 +370,8 @@ export function StatsTab({
           <button
             type="button"
             className={sheet.burden}
-            onClick={(e) => {
-              if (carryOverlay) { setCarryOverlay(null); return; }
-              const rect = e.currentTarget.getBoundingClientRect();
-              setCarryOverlay({ top: window.innerHeight - rect.top + 6, left: rect.left });
-            }}
+            onClick={() => setBurdenTold((t) => !t)}
+            aria-expanded={burdenTold}
           >
             <span className={sheet.label}>Burden</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -380,7 +385,12 @@ export function StatsTab({
               {carried}/{capacity} {burden.word}
             </span>
           </button>
-
+          {burdenTold && (
+            <p className={sheet.runsTold}>
+              {capacity} = 10 + (might {character.attr.migh} + endur {character.attr.endu})/3.
+              Heavy above {capacity}, too heavy to move above {Math.floor(capacity * HEAVY_AT)}.
+            </p>
+          )}
         </div>
       </div>
 
@@ -402,20 +412,6 @@ export function StatsTab({
           onPlayerDataUpdated={onPlayerDataUpdated}
           onClose={closeProfessions}
         />
-      )}
-      {carryOverlay && (
-        <>
-          <div className={styles.noteBackdrop} onClick={() => setCarryOverlay(null)} />
-          <div
-            className={styles.descOverlayPanel}
-            style={{ bottom: carryOverlay.top, left: carryOverlay.left }}
-          >
-            <div className={styles.descOverlayText}>
-              {capacity} = 10 + (might {character.attr.migh} + endur {character.attr.endu})/3.
-              Heavy above {capacity}, too heavy to move above {Math.floor(capacity * HEAVY_AT)}.
-            </div>
-          </div>
-        </>
       )}
     </div>
   );

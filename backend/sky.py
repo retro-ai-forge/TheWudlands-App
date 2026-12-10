@@ -12,8 +12,9 @@ taken; it keeps it for all the player's heroes and shows the last result. When e
 star of the large set is taken (any colour), the region opens: the large set shrinks
 to middle, the middle to grey, the grey leaves, a new large set comes; after five
 openings the sky is the start again. Large and middle stars can still be lived again
-(their colour follows the last run); a grey one is frozen - a story lived again then
-takes a new star in the large set, its old one stays as it was. `record` is for the end
+(their colour follows the last run). A star whose set turns grey is deleted (decided
+2026-12-11: the grey figures are drawn without anyone's stars), so a story lived again
+after that takes a new star in the large set, like a new one. `record` is for the end
 of a run; until players can start adventures only an admin's test buttons call it
 (routes /me/sky/test).
 
@@ -21,11 +22,17 @@ of a run; until players can start adventures only an admin's test buttons call i
   heroes:  {characterId: {birthsign, place, name?, goneAt?}}
   levels:  {region: openings so far}, opened: {region: when it last opened}
   stories: {storyId: {title, region, opening, figure, star, last: {at, heroes: {characterId:
-            result}}, heroes: {characterId: {result, at}}, past?: [{region, opening, figure,
-            star, last, heroes}]}}
+            result}}, heroes: {characterId: {result, at}}}}
+  hadReal: true once a deleted star was no test's (see `forget_tests`)
+  filled:  {"region:opening:figure": {at, refilledAt?, test?, keyFull?}}: the constellations that
+           were all gold on the sky of all heroes - each earned the player one gift (backend/gifts.py),
+           none with keyFull (a key account already holding its gifts, gifts.has_room), and never
+           earns another; deleted with the figure's set when it turns grey (its key never
+           comes back: `opening` only goes up)
+  freeStars: {storyId: when}: the free stories (`$meta_access` free) that had a star - a free
+           story gives a player one star ever (decided 2026-12-11)
 A story's star is `region`, the `opening` at which its set was large (its set's figures:
-`set_index(opening)`), `figure` and `star` in that set. `past`: its earlier stars, grey
-now (dropped once they leave the sky). `place` counts the sign's "lifePlaces". A living
+`set_index(opening)`), `figure` and `star` in that set. `place` counts the sign's "lifePlaces". A living
 hero's name and state are read from the character; `name` and `goneAt` are written when
 it is deleted. Heroes made before this record existed, and new ones, get their place when
 the sky is first looked at (or at the deletion, if that comes first). Stories stored by
@@ -39,7 +46,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Optional
 
-from backend import story_genres
+from backend import gifts, story_genres
 from backend.character import is_alive
 from backend.db import get_database, transactional
 
@@ -87,7 +94,7 @@ def size_of(level: int, opening: int) -> int:
 
 
 def is_active(level: int, opening: int) -> bool:
-    """Large or middle: it can be tapped and lived again. Grey and gone are frozen."""
+    """Large or middle: it can be tapped and lived again. A star of any other set is deleted."""
     return 0 <= level - opening <= 1
 
 
@@ -146,16 +153,14 @@ def open_full(stories: dict, levels: dict) -> list[str]:
     return opened
 
 
-def free_star(
-    stories: dict, levels: dict, genres: Iterable[str], region: Optional[str] = None
-) -> Optional[tuple[str, int, int, int]]:
+def free_star(stories: dict, levels: dict, genres: Iterable[str]) -> Optional[tuple[str, int, int, int]]:
     """The star a new story takes, as (region, opening, figure, star): in the large set of
-    `region` (a story lived again keeps its own) or else of its first known genre's region,
+    its first known genre's region,
     always - openings give every region endless room (a full large set opens first,
     `open_full`). None for a story without a known genre (a story lists 1-5 curated
     genres, so only bad data). In the set's open figure (the first that isn't full) it is
     a free star with a line to one already taken, or the figure's first star if none is."""
-    known = [region] if region in _SETS else [_REGION_OF[g] for g in genres if g in _REGION_OF]
+    known = [_REGION_OF[g] for g in genres if g in _REGION_OF]
     for region in known[:1]:
         opening = int(levels.get(region, 0))
         taken = _taken(stories, region, opening)
@@ -198,6 +203,76 @@ def _upgraded(stories: dict, levels: dict) -> tuple[dict, bool, list[str]]:
     return out, changed, opened
 
 
+def _prune(stories: dict, levels: dict) -> tuple[dict, bool, bool]:
+    """The stories whose star is still large or middle (grey ones go, and the `past`
+    stars stored before they did); true when anything was dropped, and true when a
+    story that was no test's was. A region that isn't there (renamed) is left alone."""
+    kept, changed, real = {}, False, False
+    for story_id, s in stories.items():
+        if s.get("region") in REGION_NAMES and not is_active(int(levels.get(s["region"], 0)), s["opening"]):
+            changed, real = True, real or not story_id.startswith(TEST_PREFIX)
+            continue
+        changed = changed or "past" in s
+        kept[story_id] = {k: v for k, v in s.items() if k != "past"}
+    return kept, changed, real
+
+
+def figure_key(region: str, opening: int, figure: int) -> str:
+    """A constellation: one figure of one region's set at one opening (ARCHITECTURE.md "Gifts")."""
+    return f"{region}:{opening}:{figure}"
+
+
+def _split_key(key: str) -> tuple[str, int, int]:
+    region, opening, figure = key.rsplit(":", 2)
+    return region, int(opening), int(figure)
+
+
+def _is_gold(story: dict, heroes: dict) -> bool:
+    """Gold on the sky of all heroes, as the map draws it (`storyState` in app/lib/sky.ts):
+    the last run a success, nobody died, and a hero of it still there (not deleted)."""
+    results = story.get("last", {}).get("heroes") or {}
+    if not any("goneAt" not in (heroes.get(i) or {}) for i in results):
+        return False
+    return "died" not in results.values() and "success" in results.values()
+
+
+def _figure_stories(stories: dict, region: str, opening: int, figure: int) -> dict:
+    return {i: s for i, s in stories.items()
+            if s.get("region") == region and s.get("opening") == opening and s.get("figure") == figure}
+
+
+def _figure_gold(stories: dict, heroes: dict, region: str, opening: int, figure: int) -> bool:
+    """Every star of the figure holds a story, and every one of them is gold."""
+    held = _figure_stories(stories, region, opening, figure)
+    stars = len(figures_at(region, opening)[figure]["stars"])
+    return len({s["star"] for s in held.values()}) == stars and all(_is_gold(s, heroes) for s in held.values())
+
+
+def _prune_filled(filled: dict, levels: dict) -> tuple[dict, bool]:
+    """The markers of constellations still large or middle; true when one was dropped. A
+    region that isn't there (renamed) is left alone, as in `_prune`."""
+    kept = {}
+    for key, marker in filled.items():
+        region, opening, _ = _split_key(key)
+        if region in REGION_NAMES and not is_active(int(levels.get(region, 0)), opening):
+            continue
+        kept[key] = marker
+    return kept, len(kept) != len(filled)
+
+
+async def _access(db, story_id: str) -> Optional[str]:
+    """How players get runs of a live story (`$meta_access`, read each time: a free story may
+    become trial or paid, never back): "free", "trial" or "paid" (none given counts as paid,
+    as `adventures._story_access`); None for a story that isn't live (tests, quests)."""
+    if story_id.startswith(TEST_PREFIX):
+        return None
+    live = await db.twine_live.find_one({"_id": story_id}, {"metadata.meta_access": 1})
+    if live is None:
+        return None
+    value = (live.get("metadata") or {}).get("meta_access")
+    return value if value in ("free", "trial", "paid") else "paid"
+
+
 def _old_region(figure: int) -> str:
     """The region of one of the 22 figures before openings (a centre's second figure,
     which the centre no longer starts with: the region of its sign, the one before it)."""
@@ -229,9 +304,15 @@ async def _settle(address: str) -> tuple[dict, list[dict], dict, dict]:
     levels = dict(doc.get("levels") or {})
     upgraded, changed, opened = _upgraded(stories, levels)
     opened += open_full(upgraded, levels)
+    upgraded, pruned, real = _prune(upgraded, levels)
+    filled, filled_pruned = _prune_filled(doc.get("filled") or {}, levels)
     update = {f"heroes.{i}": hero for i, hero in new.items()}
-    if changed:
+    if real:
+        update["hadReal"] = True
+    if changed or pruned:
         update["stories"] = upgraded
+    if filled_pruned:
+        update["filled"] = filled
     if changed or opened:
         update["levels"] = levels
     now = datetime.now(timezone.utc).isoformat()
@@ -239,15 +320,17 @@ async def _settle(address: str) -> tuple[dict, list[dict], dict, dict]:
     if update:
         await db.player_skies.update_one({"_id": address}, {"$set": update}, upsert=True)
     return {**heroes, **new}, characters, upgraded, {
-        **doc, "levels": levels, "opened": {**(doc.get("opened") or {}), **{r: now for r in opened}},
+        **doc, "levels": levels, "opened": {**(doc.get("opened") or {}), **{r: now for r in opened}}, "filled": filled,
     }
 
 
 def _unsettled(heroes: dict, characters: list[dict], stories: dict, doc: dict) -> bool:
-    """Anything to write before the sky can be shown: a new hero, an old story, a full set."""
+    """Anything to write before the sky can be shown: a new hero, an old story, a full set,
+    a star or a constellation's marker to delete."""
     levels = doc.get("levels") or {}
     return bool(_missing(heroes, characters)) or any("region" not in s for s in stories.values()) \
-        or any(is_full(stories, r, int(levels.get(r, 0))) for r in REGION_NAMES)
+        or any(is_full(stories, r, int(levels.get(r, 0))) for r in REGION_NAMES) or _prune(stories, levels)[1] \
+        or _prune_filled(doc.get("filled") or {}, levels)[1]
 
 
 def _star(s: dict) -> dict:
@@ -259,17 +342,13 @@ async def get_sky(address: str) -> dict:
     state being "alive", "dead" or "gone" (deleted); `levels`: each region's openings so
     far, `opened`: when each last opened; `stories`, every story star as {id, title,
     region, opening, figure, star, last: {characterId: result} of the last run, heroes:
-    {characterId: result} of each hero's own last one, past: its earlier stars still in
-    the sky (grey), each {region, opening, figure, star, last}}."""
+    {characterId: result} of each hero's own last one}; `filled`, the constellations that
+    earned a gift as {region, opening, figure, at, refilledAt, keyFull} (the map's popups;
+    keyFull: none, the key account held its gifts already)."""
     heroes, characters, stories, doc = await _read(get_database(), address)
     if _unsettled(heroes, characters, stories, doc):
         heroes, characters, stories, doc = await _settle(address)
     levels = {r: int((doc.get("levels") or {}).get(r, 0)) for r in REGION_NAMES}
-
-    def shown(s: dict) -> bool:
-        """A star still in the sky (large, middle or grey); none in a region that isn't
-        there (renamed: stored skies keep region names - see CLAUDE.md)."""
-        return s.get("region") in levels and size_of(levels[s["region"]], s["opening"]) <= 2
 
     there = {c["id"]: c for c in characters}
     stars = []
@@ -290,62 +369,97 @@ async def get_sky(address: str) -> dict:
             {
                 "id": story_id, "title": s["title"], **_star(s),
                 "last": s["last"]["heroes"], "heroes": {i: h["result"] for i, h in s["heroes"].items()},
-                "past": [{**_star(p), "last": p["last"]["heroes"]} for p in s.get("past") or [] if shown(p)],
             }
-            # (its past stars are older than its own: once its star has left, so have they)
-            for story_id, s in stories.items() if shown(s)
+            # None in a region that isn't there (renamed: stored skies keep region names - see CLAUDE.md).
+            for story_id, s in stories.items() if s.get("region") in levels
+        ],
+        "filled": [
+            {"region": region, "opening": opening, "figure": figure,
+             "at": marker.get("at"), "refilledAt": marker.get("refilledAt"), "keyFull": bool(marker.get("keyFull"))}
+            for key, marker in (doc.get("filled") or {}).items()
+            for region, opening, figure in [_split_key(key)] if region in levels
         ],
     }
 
 
 @transactional
 async def record(
-    address: str, story_id: str, title: str, genres: Iterable[str], results: dict[str, str], at: Optional[str] = None
+    address: str, story_id: str, title: str, genres: Iterable[str], results: dict[str, str], at: Optional[str] = None,
+    access: Optional[str] = None,
 ) -> bool:
     """A run of a story has ended, with a result (RESULTS) per hero of the player in it.
-    A story whose star is large or middle keeps it (its colour follows the last run); one
-    whose star is grey or gone takes a new star in the large set of its region, the old one
-    stays as it was. When the new star fills its set, the region opens. A new story goes
-    to its first genre's region, never another. False when it has no known genre. `at` is
-    when the run ended: an older run told again never overwrites a newer one."""
+    A story with a star keeps it (its colour follows the last run); any other takes one in
+    the large set of its first genre's region, never another. When that fills the set, the
+    region opens and the stars that turn grey are deleted. False when it has no known genre, or
+    is a free story whose one star for this player is gone (`freeStars`). `at` is
+    when the run ended: an older run told again never overwrites a newer one.
+
+    Gifts (ARCHITECTURE.md "Gifts of the sky"): when the story's figure is all gold now and
+    has no marker in `filled`, it gets one and the player a gift (gifts.add, in this same
+    transaction); gold again after it was lost only marks `refilledAt` - no new gift.
+
+    `access` stands in for the live story's (the Stories tab's try runs, whose made-up
+    stories aren't live); otherwise it is read from `twine_live`."""
     db = get_database()
     doc = await db.player_skies.find_one({"_id": address}) or {}
+    access = access or await _access(db, story_id)
+    free_stars = dict(doc.get("freeStars") or {})
     levels = dict(doc.get("levels") or {})
     stories, _, opened_before = _upgraded(doc.get("stories") or {}, levels)
     now = datetime.now(timezone.utc).isoformat()
     at = at or now
     opened_before += open_full(stories, levels)  # a set filled another way opens before anything is placed
+    stories, _, real = _prune(stories, levels)
+    heroes = doc.get("heroes") or {}
     story = stories.get(story_id)
-    past, region = [], None
-    if story is not None and not is_active(int(levels.get(story["region"], 0)), story["opening"]):
-        region = story["region"]  # lived again: a new star, in the same region
-        past = [p for p in story.get("past") or [] if size_of(int(levels.get(p["region"], 0)), p["opening"]) <= 2]
-        if size_of(int(levels.get(story["region"], 0)), story["opening"]) <= 2:  # still in the sky, grey
-            past.append({**_star(story), "last": story["last"], "heroes": story["heroes"]})
-        story = None
     opened = None
     if story is None:
-        place = free_star(stories, levels, genres, region)
+        if access == "free" and story_id in free_stars:
+            return False  # a free story's one star was this player's already
+        place = free_star(stories, levels, genres)
         if place is None:
             return False
         region, opening, figure, star = place
         story = {"title": title, "region": region, "opening": opening, "figure": figure, "star": star,
                  "last": {"at": "", "heroes": {}}, "heroes": {}}
-        if past:
-            story["past"] = past
         stories[story_id] = story
+        if access == "free":
+            free_stars[story_id] = at
         if opening == int(levels.get(region, 0)) and is_full(stories, region, opening):
             levels[region] = opening + 1
             opened = region
+    if access in ("trial", "paid"):
+        free_stars.pop(story_id, None)  # switched from free: a new star after grey, like any paid one
+    where = (story["region"], story["opening"], story["figure"])
+    was_gold = _figure_gold(stories, heroes, *where)
     if story["last"]["at"] <= at:
         story["last"] = {"at": at, "heroes": dict(results)}
     for hero_id, result in results.items():
         if story["heroes"].get(hero_id, {"at": ""})["at"] <= at:
             story["heroes"][hero_id] = {"result": result, "at": at}
-    update = {"stories": stories, "levels": levels}
+    filled = dict(doc.get("filled") or {})
+    key = figure_key(*where)
+    new_gift = False
+    if _figure_gold(stories, heroes, *where):
+        if key not in filled:
+            test = any(i.startswith(TEST_PREFIX) for i in _figure_stories(stories, *where))
+            # A key account already holding its gifts earns none for it, ever (gifts.has_room).
+            new_gift = await gifts.has_room(address)
+            filled[key] = {"at": now, **({"test": True} if test else {}), **({} if new_gift else {"keyFull": True})}
+        elif not was_gold:
+            filled[key] = {**filled[key], "refilledAt": now}
+    stories, _, now_grey = _prune(stories, levels)
+    filled, _ = _prune_filled(filled, levels)
+    update = {"stories": stories, "levels": levels, "filled": filled}
+    if free_stars != (doc.get("freeStars") or {}):
+        update["freeStars"] = free_stars
+    if real or now_grey:
+        update["hadReal"] = True
     for region in opened_before + ([opened] if opened else []):
         update[f"opened.{region}"] = now
     await db.player_skies.update_one({"_id": address}, {"$set": update}, upsert=True)
+    if new_gift and key in filled:
+        await gifts.add(address, key, *where, test=bool(filled[key].get("test")))
     return True
 
 
@@ -355,22 +469,43 @@ TEST_PREFIX = "test-"
 
 
 async def forget_tests(address: str) -> None:
-    """The test stories go. With no other story left, the regions are back at the start
-    too (only tests opened them)."""
+    """The test stories go. With no other story left, or deleted before (`hadReal`), the
+    regions are back at the start too (only tests opened them). So do the constellations test
+    stories helped to fill, with their gifts."""
     db = get_database()
+    await gifts.forget_tests(address)  # also those whose test stars turned grey and went
     doc = await db.player_skies.find_one({"_id": address}) or {}
     stories = doc.get("stories") or {}
     tests = {f"stories.{i}": "" for i in stories if i.startswith(TEST_PREFIX)}
+    tests.update({f"filled.{k}": "" for k, m in (doc.get("filled") or {}).items() if m.get("test")})
+    tests.update({f"freeStars.{i}": "" for i in doc.get("freeStars") or {} if i.startswith(TEST_PREFIX)})
     if not tests:
         return
-    if all(i.startswith(TEST_PREFIX) for i in stories):
+    if not doc.get("hadReal") and all(i.startswith(TEST_PREFIX) for i in stories):
         tests.update({"levels": "", "opened": ""})
     await db.player_skies.update_one({"_id": address}, {"$unset": tests})
 
 
-async def fill_tests(address: str, character_id: str, genre: str) -> int:
-    """Admins: test stories with random results take every free star of the large set of
-    a genre's region, so it opens. How many were added."""
+async def forget_test_runs(address: str) -> None:
+    """Every test run of a player goes (the admins' Clear tests, scripts/reset_try_runs.py):
+    the sky's test stories, their constellations and gifts (`forget_tests`), and on every hero
+    the weeks used, the test run dots and the test stories' endings - only test runs write
+    `weeksUsed` and `recentRuns` so far."""
+    await forget_tests(address)
+    characters = get_database().characters
+    async for doc in characters.find({"address": address}, {"id": 1, "weeksUsed": 1, "recentRuns": 1, "storyEndings": 1}):
+        runs = [run for run in doc.get("recentRuns") or [] if not run.get("test")]
+        tests = {f"storyEndings.{k}": "" for k in doc.get("storyEndings") or {} if k.startswith(TEST_PREFIX)}
+        if doc.get("weeksUsed") or runs != (doc.get("recentRuns") or []) or tests:
+            update: dict = {"$set": {"weeksUsed": 0, "recentRuns": runs}}
+            if tests:
+                update["$unset"] = tests
+            await characters.update_one({"address": address, "id": doc["id"]}, update)
+
+
+async def fill_tests(address: str, character_id: str, genre: str, result: Optional[str] = None) -> int:
+    """Admins: test stories take every free star of the large set of a genre's region, so it
+    opens - all with `result`, or a random one each. How many were added."""
     doc = await get_database().player_skies.find_one({"_id": address}) or {}
     region = _REGION_OF[genre]
     opening = int((doc.get("levels") or {}).get(region, 0))
@@ -382,7 +517,7 @@ async def fill_tests(address: str, character_id: str, genre: str) -> int:
         stamp = datetime.now(timezone.utc).strftime("%H%M%S%f")
         story_id = f"{TEST_PREFIX}fill-{stamp}-{added}"
         title = f"Test {region} {opening + 1}.{added + 1}"
-        if not await record(address, story_id, title, [genre], {character_id: random.choice(RESULTS)}):
+        if not await record(address, story_id, title, [genre], {character_id: result or random.choice(RESULTS)}):
             break
         added += 1
     return added

@@ -201,6 +201,8 @@ Before the story starts the editor asks the server to check the list (no login n
 
 `$meta_allowRunAway` is always `true` in `StoryInit`: every adventure starts with the Run away button offered. A scene may switch it off for itself with `<<set $meta_allowRunAway to false>>` in its own text (an ambush, a locked cell), never from a click; the next scene offers Run away again by itself. Run away is switched off only for single scenes: a scene that switches it off may not lead to another that does, nor back to itself, so even a ring with no way out lets a player leave (decided 2026-12-10).
 
+`$meta_quest` marks a practice story, the quests' (from Quest 18): `<<set $meta_quest to true>>` in `StoryInit`, `true` or `false` only, left out in a real story. Submitted, a practice story shows "Quest" across its cover in the Library, never counts as your one free story, is never approved and is deleted by itself when its 7 days of grace end. A real story with it left on can't be approved: set it to `false` and submit again.
+
 ### Variables and maths
 
 ```

@@ -48,14 +48,60 @@
     "that an <<if>>/<<switch>> asks for); 'clickRoll' = a button or link rolls on its click and leads",
     "on by the roll to two scenes or more with text; 'randomJump' = a button or link jumps at random",
     "(<<goto `either(...)`>> or `\"P\" + random(1, n)`) to 'count' scenes or more with text; 'dangerGrows'",
-    "= a roll in an <<if>> against a story value counted up and started in StoryInit or Start.",
+    "= a roll in an <<if>> against a story value counted up and started in StoryInit or Start, never set",
+    "back to a number in the scene that rolls or in every scene that counts it up.",
+    "'choiceInputs' = a scene offers each kind in 'inputs' (radiobutton: two of one group; checkbox;",
+    "listbox and cycle: two options or more), and the story check finds nothing in it; 'pickRead' = a",
+    "value a choice input stores into is shown or asked for in another scene, both accepted.",
+    "'duplicated' = the story the editor sends has a copy in the library (another story with the same",
+    "scene names); 'versionChanged' = it and its copy (the story sharing most of its scene names) differ",
+    "in a scene; 'storyTagged' = both carry story tags (storyData.tags, the library's Story > Tag), not",
+    "the same ones.",
+    "'templateImported' = the story the editor sends is the starter template (StoryInit, Start, Retreat,",
+    "LastResort; StoryInit sets $meta_title); 'metaText' = $meta_title, $meta_description and $meta_author",
+    "are the writer's own, not the template's, and pass the submit check; 'metaGenres' = $meta_genres",
+    "passes it and isn't the template's two; 'questMarked' = <<set $meta_quest to true>> in StoryInit (a",
+    "practice story, auth_routes._is_quest); 'initValid' = every $meta_ value passes the submit check, the",
+    "story still marked as practice. Set 3's quests read the submit check's own words for what they teach.",
+    "'endingNamed' = a dead end of the main story (not Retreat's, not LastResort) sets $isEnding to a",
+    "named 'ending' (\"success:found_the_well\"), the scene accepted; 'endingsListed' = $meta_endings holds",
+    "every success and failure a scene sets, the named ones too; 'retreatStory' = Retreat leads on to",
+    "'count' scenes, nothing leads to it, its endings failures; 'endingsValid' = nothing the submit check",
+    "says about endings, Retreat or LastResort.",
+    "'testParty' = the TestCharacters scene holds 'min' to 'max' heroes that pass the submit check's party",
+    "check (test_characters.read_party, with the StoryInit's $meta_maxCharNum), with 'legend' a Legend value",
+    "above 0, and a scene 'reads' them (tutorials.PARTY_READS: char0 = $char[0].name and its equipment;",
+    "party = <<for>> over $char and $lead; legend = a Legend value asked in an <<if>> and changed), accepted.",
+    "'includeUsed' = a scene with text that nothing leads to is pulled into 'count' scenes with",
+    "<<include \"Name\">>, and the story pastes without a finding (story_paste); 'frameUsed' = PassageHeader",
+    "or PassageFooter holds text and no way on, pasted cleanly; 'widgetCall' = a scene tagged widget",
+    "defines a widget that uses _args[0], called with a written-out argument in 'count' scenes, the story",
+    "pasted without a finding and each calling scene accepted by check_scene after the paste.",
+    "'nothingRefused' = the submit check (the Quest check without a step) refuses nothing, its images",
+    "included; 'nothingWaits' = it holds nothing that makes the story wait (CODE, UNSUPPORTED) either.",
+    "'walletLinked' = a wallet has signed in for the account (key_accounts.has_no_wallet false): a wallet",
+    "player passes at once, a key player once they moved their key into a wallet.",
+    "A set with walletNeeded true (Set 4 on, none yet) earns nothing for a key account no wallet has",
+    "signed in for (tutorials.attempt): Quest 23, the last of Ready for Wudlands, is the way through.",
     "The quests go in order across the sets too: Quest 9, Storyteller's first, after Quest 8.",
     "A tutorial's title is at most 15 characters: 'Quest N: title' fits one line of the panel beside the",
     "editor (tests/test_tutorials.py).",
+    "testHero: the party of one Quest 20 gives to copy into a TestCharacters scene (the page's copy button",
+    "and the check's messages); it passes the submit check's party check (tests/test_tutorials.py).",
     "defaultStoryNames: the editor's 'Untitled Story' in every language it speaks (its",
     "public/locales; tests/test_tutorials.py compares them)."
   ],
   "storyGenres": ["other"],
+  "testHero": [
+    {
+      "firstName": "Grimjaw", "lastName": "Ironfoot", "race": "dwarf", "gender": "m", "birthsign": "grit_stitch_brand",
+      "might": 18, "agility": 9, "endurance": 17, "precision": 10,
+      "will": 11, "insight": 8, "lore": 6, "presence": 7,
+      "class1": "none", "classLvl1": 0, "class2": "none", "classLvl2": 0,
+      "prof1": "blacksmith", "profLvl1": 3, "prof2": "miner", "profLvl2": 2, "prof3": "none", "profLvl3": 0,
+      "equipment": ["warhammer_1", "pickaxe_2", "torch_2", "tinderbox_1", "rope_1"]
+    }
+  ],
   "defaultStoryNames": [
     "Untitled Story",
     "Història sense títol",
@@ -259,6 +305,97 @@
             { "id": "click-roll", "title": "Roll on a Click", "check": { "kind": "clickRoll" } },
             { "id": "fate", "title": "Fate Decides", "check": { "kind": "randomJump", "count": 3 } },
             { "id": "danger", "title": "Harder Each Time", "check": { "kind": "dangerGrows" } }
+          ]
+        },
+        {
+          "id": "choice-lists",
+          "title": "Pick and Choose",
+          "starTitle": "Weighed the Options",
+          "steps": [
+            { "id": "radio", "title": "Radio Buttons", "check": { "kind": "choiceInputs", "inputs": ["radiobutton"] } },
+            { "id": "checkbox", "title": "A Checkbox", "check": { "kind": "choiceInputs", "inputs": ["checkbox"] } },
+            { "id": "lists", "title": "Drop-Down and Cycle", "check": { "kind": "choiceInputs", "inputs": ["listbox", "cycle"] } },
+            { "id": "read-pick", "title": "Read the Pick", "check": { "kind": "pickRead" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "title": "Ready for Wudlands",
+      "tutorials": [
+        {
+          "id": "new-version",
+          "title": "A New Version",
+          "starTitle": "Kept the Old Tale",
+          "steps": [
+            { "id": "duplicate", "title": "Duplicate It", "check": { "kind": "duplicated" } },
+            { "id": "change-copy", "title": "Change the Copy", "check": { "kind": "versionChanged" } },
+            { "id": "tag-versions", "title": "Tag the Versions", "check": { "kind": "storyTagged" } },
+            { "id": "filter", "title": "Filter by Tag", "check": { "kind": "told" } }
+          ]
+        },
+        {
+          "id": "real-story",
+          "title": "A Real Story",
+          "starTitle": "Set the First Stone",
+          "steps": [
+            { "id": "template", "title": "The Starter Template", "check": { "kind": "templateImported" } },
+            { "id": "title", "title": "Title and Teaser", "check": { "kind": "metaText" } },
+            { "id": "genres", "title": "Your Genres", "check": { "kind": "metaGenres" } },
+            { "id": "practice", "title": "Practice Only", "check": { "kind": "questMarked" } },
+            { "id": "cover", "title": "The Cover", "check": { "kind": "coverSet" } },
+            { "id": "values", "title": "Every Value Right", "check": { "kind": "initValid" } }
+          ]
+        },
+        {
+          "id": "endings",
+          "title": "Endings",
+          "starTitle": "Knew How It Ends",
+          "steps": [
+            { "id": "success", "title": "A Named Success", "check": { "kind": "endingNamed", "ending": "success" } },
+            { "id": "failure", "title": "A Named Failure", "check": { "kind": "endingNamed", "ending": "failure" } },
+            { "id": "list", "title": "List Them", "check": { "kind": "endingsListed" } },
+            { "id": "retreat", "title": "Running Away", "check": { "kind": "retreatStory", "count": 2 } },
+            { "id": "all-endings", "title": "The Endings Check", "check": { "kind": "endingsValid" } }
+          ]
+        },
+        {
+          "id": "test-party",
+          "title": "The Test Party",
+          "starTitle": "Gathered the Party",
+          "steps": [
+            { "id": "one-hero", "title": "One Hero", "check": { "kind": "testParty", "min": 1, "max": 1, "reads": "char0" } },
+            { "id": "party", "title": "A Party", "check": { "kind": "testParty", "min": 2, "max": 3, "reads": "party" } },
+            { "id": "legend", "title": "A Hero's Legend", "check": { "kind": "testParty", "min": 1, "max": 1, "reads": "legend", "legend": true } }
+          ]
+        },
+        {
+          "id": "write-once",
+          "title": "Write Once",
+          "starTitle": "Wrote It Once",
+          "steps": [
+            { "id": "include", "title": "A Part to Include", "check": { "kind": "includeUsed", "count": 2 } },
+            { "id": "frame", "title": "Header or Footer", "check": { "kind": "frameUsed" } },
+            { "id": "widget", "title": "Your Own Widget", "check": { "kind": "widgetCall", "count": 2 } }
+          ]
+        },
+        {
+          "id": "full-check",
+          "title": "The Full Check",
+          "starTitle": "Passed the Gate",
+          "steps": [
+            { "id": "refusals", "title": "Nothing Refused", "check": { "kind": "nothingRefused" } },
+            { "id": "waiting", "title": "Nothing Waits", "check": { "kind": "nothingWaits" } }
+          ]
+        },
+        {
+          "id": "key-to-wallet",
+          "title": "Key to Wallet",
+          "starTitle": "Took the Key Along",
+          "steps": [
+            { "id": "words", "title": "Your Key's Words", "check": { "kind": "told" } },
+            { "id": "signed", "title": "Signed In by Wallet", "check": { "kind": "walletLinked" } }
           ]
         }
       ]

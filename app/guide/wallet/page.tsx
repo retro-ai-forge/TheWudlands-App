@@ -41,7 +41,7 @@ export default function KeepYourHeroes() {
         <h1 className={h.pageTitle}>Keep your heroes</h1>
 
         <p className={`${styles.body} ${styles.walletOpening} ${initialParagraph}`}>
-          A key account is kept while you visit within 30 days. A wallet keeps your heroes for good, and paid
+          A free login is kept while you visit within 30 days. A wallet keeps your heroes for good, and paid
           stories, the market and your own stories need one.
         </p>
 
@@ -101,7 +101,7 @@ export default function KeepYourHeroes() {
         <div className={`${styles.textCard} ${styles.toneCrimson} ${styles.walletBox}`}>
           <h2 id="move-your-key" className={h.section}>Moving your key into a wallet</h2>
           <p className={styles.body}>
-            Already playing with a key? Put it into the wallet, and the same heroes come with you.
+            Already playing on a free login? Put its key into the wallet, and the same heroes come with you.
           </p>
           <ol className={styles.moveSteps}>
             <li>Install the wallet ({device === "phone" ? "Nova Wallet" : "one of the add-ons"}).</li>

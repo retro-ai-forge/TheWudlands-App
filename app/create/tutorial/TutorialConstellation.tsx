@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { bookFont } from "@/app/lib/initialFont";
 import { eclipticAt } from "@/app/lib/sky";
 import { DISC, MilkyWay, R } from "@/app/main/welcome/MilkyWayDrawing";
 import gem from "@/app/styles/gem.module.css";
@@ -9,14 +11,15 @@ import styles from "./TutorialConstellation.module.css";
 
 // The quests' constellations (TutorialWorkspace.tsx), drawn as the sky map draws
 // a middle-sized figure the sky starts with - silver-grey dots on thin lines
-// (SkyMap.tsx FigureDrawing, `set_pre`). Two figures of 15 stars, 30 in all
-// (decided 2026-12-10, not tied to the quests' sets), new every visit (they stay
-// while the page is open): the first in the upper left, the second in the lower
-// right, each grown from a star near its area's left edge toward the right, each
-// star joined to one already there, as the map's figures are. Only counts carry
+// (SkyMap.tsx FigureDrawing, `set_pre`). One figure per set - 8, 8, 11 (Sets 3 and
+// 4), 3 (Set 5), 30 stars - grown together from four seeds in the middle, in turns,
+// each new star joined to the nearest of its own figure and drawn toward the others,
+// so the figures wind around each other (the user's design, 2026-12-11; growSky); new
+// every visit (they stay while the page is open), no lines crossing. A figure all
+// gold is a set finished. Only counts carry
 // meaning: as many stars gold as the player has finished quests - the first ones
-// grown, so the gold is always one piece from the start, the first figure before
-// the second; those whose star a hero has claimed (on a hero's star map) only a
+// grown, so the gold is always one piece from the start, each figure before
+// the next; those whose star a hero has claimed (on a hero's star map) only a
 // gold outline, hollow - their light went to the hero - and those still waiting
 // full gold, pulsing slowly - and the next one is the current star, with a softly
 // breathing glow and now and then catching the light like the gate plaque's gem
@@ -29,15 +32,20 @@ import styles from "./TutorialConstellation.module.css";
 // where the band comes nearest the disc's middle - so it tilts and sweeps
 // through the picture. The browser turns it as a picture (its own layer).
 // A click on the picture opens a small popup: what the stars mean, and the gift -
-// not per star: a quest's star joins the sky of the hero who claims it, and a
-// constellation filled there brings that hero a gift, as the big map's key says
-// (Escape or Close shut it, as the big map's dialog).
+// not per star: a quest's star joins the sky once a hero claims it, and a
+// constellation filled there brings the player a gift for any hero, as the big map's key says
+// (Escape, Close or a click anywhere shut it - on the popup too, where a link still leads on).
+// For a key account no wallet has signed in for, the upper right corner counts the
+// quest stars its heroes hold of the 16 a key may give, "✦ 3/16" (decided 2026-12-11,
+// backend tutorials.claim_open_stars): its star grey, the count gold once one is given,
+// both gold and glowing strongly at 16/16. A click explains the limit, the gifts those stars fill, and where a wallet
+// comes in (Quest 23, Keep your heroes).
 // Nothing moves with reduced motion, off screen or in a hidden tab.
 
 type Point = [number, number];
 type Line = [number, number];
 type Sky = {
-  /** Every star, in the order they light: the first figure's, then the second's. */
+  /** Every star, in the order they light: figure by figure. */
   stars: Point[];
   lines: Line[];
   /** Each figure's stars, as [first, end) in `stars`: a figure all gold glows. */
@@ -48,20 +56,24 @@ type Sky = {
 /** The picture's box: 250 x 125, shown 2:1. */
 const VIEW_W = 250;
 const VIEW_H = 125;
-/** The figures (decided 2026-12-10: two, 30 stars, not tied to the quests' sets - the stars
- *  light one after another, the first figure, then the second): where each may stand, clear of
- *  the edges (a gold star and its glow need room) - the first upper left, the second lower
- *  right - and how wide each must reach. */
-const FIGURES = [
-  { left: 14, right: 170, top: 12, bottom: 62 },
-  { left: 80, right: 238, top: 64, bottom: 113 },
-];
-const MIN_SPAN = 120;
-/** Every figure has this many stars. */
-const STAR_COUNT = 15;
-/** Line lengths, and how close two stars may come (also of different figures), as on the sky map. */
-const STEP = { min: 20, max: 28 };
-const APART = 19;
+/** The figures, one per set (quests are done in order, so star n is quest n): Sets 1-3 are
+ *  tutorials.json's (8, 8, 7), the third figure holds Set 4 too (4, a wallet needed), the
+ *  small one Set 5 (3); both planned, docs/QUEST-AGENDA.md. */
+const SIZES = [8, 8, 11, 3];
+/** Where stars may stand: clear of the edges (a gold star and its glow need room) and of a
+ *  key player's counter in the upper right corner. */
+const ROOM = { left: 12, right: 238, top: 12, bottom: 113 };
+const COUNTER = { x: 212, y: 20 };
+/** The seeds' box around the middle, half its width and height. */
+const SEEDS = { x: 40, y: 18 };
+/** How close two stars may come, and how far a new star lies from the one it grows from. */
+const APART = 21;
+const NEAR = { min: 21, max: 28 };
+/** How strongly a new star seeks the other figures: per star of theirs within HUG_REACH. */
+const HUG = 3;
+const HUG_REACH = 34;
+/** Places tried for each new star. */
+const PLACES = 60;
 
 const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -71,68 +83,77 @@ function crosses(p1: Point, p2: Point, p3: Point, p4: Point) {
   return side(p1, p2, p3) * side(p1, p2, p4) < 0 && side(p3, p4, p1) * side(p3, p4, p2) < 0;
 }
 
-type Area = (typeof FIGURES)[number];
+const inRoom = ([x, y]: Point) =>
+  x >= ROOM.left && x <= ROOM.right && y >= ROOM.top && y <= ROOM.bottom && !(x > COUNTER.x && y < COUNTER.y);
 
-/** One figure in its area: grown star by star, mostly rightward from the area's left edge,
- *  with at most one small loop, kept APART from the stars of figures already there. */
-function growFigure(rand: () => number, area: Area, others: Point[]): { stars: Point[]; lines: Line[] } | null {
-  const stars: Point[] = [[area.left + rand() * 10, (area.top + area.bottom) / 2 - 10 + rand() * 20]];
-  if (others.some((s) => dist(s, stars[0]) < APART)) return null;
-  const lines: Line[] = [];
-  const degree = (i: number) => lines.filter(([a, b]) => a === i || b === i).length;
-  const free = (from: Point, to: Point, ends: number[]) =>
-    !lines.some(([a, b]) => !ends.includes(a) && !ends.includes(b) && crosses(stars[a], stars[b], from, to));
-  let looped = false;
-  while (stars.length < STAR_COUNT) {
-    let placed = false;
-    for (let tries = 0; tries < 80 && !placed; tries++) {
-      // Grow mostly from one of the three stars furthest right, so the figure crosses its area.
-      const byX = stars.map((s, i) => [s[0], i] as const).sort((a, b) => b[0] - a[0]);
-      const parent = rand() < 0.7 ? byX[Math.floor(rand() * Math.min(3, byX.length))][1] : Math.floor(rand() * stars.length);
-      if (degree(parent) >= 3) continue;
-      const angle = (rand() * 2 - 1) * Math.PI * 0.42 + (rand() < 0.12 ? Math.PI : 0);
-      const length = STEP.min + rand() * (STEP.max - STEP.min);
-      const p: Point = [stars[parent][0] + Math.cos(angle) * length, stars[parent][1] + Math.sin(angle) * length];
-      if (p[0] < area.left || p[0] > area.right || p[1] < area.top || p[1] > area.bottom) continue;
-      if (stars.some((s) => dist(s, p) < APART) || others.some((s) => dist(s, p) < APART)) continue;
-      if (!free(stars[parent], p, [parent])) continue;
-      stars.push(p);
-      const added = stars.length - 1;
-      lines.push([parent, added]);
-      placed = true;
-      // Now and then (once) the new star also joins a near one: a small loop.
-      if (!looped && stars.length > 5 && rand() < 0.08) {
-        const other = stars.findIndex(
-          (s, i) => i !== parent && i !== added && dist(s, p) <= STEP.max + 4 && degree(i) < 3 && free(s, p, [i, added]),
-        );
-        if (other >= 0) {
-          lines.push([other, added]);
-          looped = true;
-        }
-      }
-    }
-    if (!placed) return null;
-  }
-  const xs = stars.map((s) => s[0]);
-  return Math.max(...xs) - Math.min(...xs) >= MIN_SPAN ? { stars, lines } : null;
-}
-
-/** Both figures, or null when one doesn't grow (about 1 try in 5 succeeds). */
+/** The figures grown together (the user's design, 2026-12-11): four seed stars close together
+ *  in the middle, then in turns each figure not yet full gets a new star near it - mostly
+ *  near its newest, so it snakes - joined to its nearest star of the same figure (no line
+ *  crossing, at most three lines at a star, every star APART). Of PLACES tried, the one
+ *  with most stars of the other figures around wins (HUG, a little chance mixed in), so
+ *  the figures wind around each other instead of each taking its own corner. Null when a
+ *  figure finds no room (about 1 try in 5 grows them all). */
 function growSky(rand: () => number): Omit<Sky, "field"> | null {
-  const sky: Omit<Sky, "field"> = { stars: [], lines: [], figures: [] };
-  for (const area of FIGURES) {
-    const figure = growFigure(rand, area, sky.stars);
-    if (!figure) return null;
-    const first = sky.stars.length;
-    sky.stars.push(...figure.stars);
-    sky.lines.push(...figure.lines.map(([a, b]): Line => [a + first, b + first]));
-    sky.figures.push([first, sky.stars.length]);
+  const figures: { stars: Point[]; lines: [Point, Point][] }[] = SIZES.map(() => ({ stars: [], lines: [] }));
+  const all: Point[] = [];
+  const allLines: [Point, Point][] = [];
+  for (const figure of figures) {
+    let seed: Point | null = null;
+    for (let tries = 0; tries < 200 && !seed; tries++) {
+      const p: Point = [VIEW_W / 2 + (rand() * 2 - 1) * SEEDS.x, VIEW_H / 2 + (rand() * 2 - 1) * SEEDS.y];
+      if (!all.some((q) => dist(p, q) < APART + 4)) seed = p;
+    }
+    if (!seed) return null;
+    figure.stars.push(seed);
+    all.push(seed);
   }
-  return sky;
+  while (figures.some((figure, n) => figure.stars.length < SIZES[n])) {
+    for (const [n, figure] of figures.entries()) {
+      if (figure.stars.length >= SIZES[n]) continue;
+      const others = figures.filter((_, m) => m !== n).flatMap((f) => f.stars);
+      let best: { p: Point; to: Point; score: number } | null = null;
+      for (let tries = 0; tries < PLACES; tries++) {
+        const { stars } = figure;
+        const from =
+          tries < (PLACES * 2) / 3
+            ? stars[stars.length - 1 - Math.floor(rand() * Math.min(2, stars.length))]
+            : stars[Math.floor(rand() * stars.length)];
+        const angle = rand() * Math.PI * 2;
+        const length = NEAR.min + rand() * (NEAR.max - NEAR.min);
+        const p: Point = [from[0] + Math.cos(angle) * length, from[1] + Math.sin(angle) * length];
+        if (!inRoom(p) || all.some((q) => dist(p, q) < APART)) continue;
+        const to = stars.reduce((near, q) => (dist(q, p) < dist(near, p) ? q : near));
+        if (dist(to, p) > NEAR.max + 6) continue;
+        if (allLines.some(([u, v]) => u !== to && v !== to && crosses(u, v, to, p))) continue;
+        if (figure.lines.filter(([u, v]) => u === to || v === to).length >= 3) continue;
+        const score = HUG * others.filter((q) => dist(q, p) < HUG_REACH).length + rand() * 1.5;
+        if (!best || score > best.score) best = { p, to, score };
+      }
+      if (!best) return null;
+      figure.stars.push(best.p);
+      figure.lines.push([best.to, best.p]);
+      all.push(best.p);
+      allLines.push([best.to, best.p]);
+    }
+  }
+  // In lighting order: figure by figure, each in the order its stars grew (one piece).
+  const stars = figures.flatMap((f) => f.stars);
+  const index = new Map(stars.map((p, i) => [p, i]));
+  const ranges: [number, number][] = [];
+  let first = 0;
+  for (const figure of figures) {
+    ranges.push([first, first + figure.stars.length]);
+    first += figure.stars.length;
+  }
+  return {
+    stars,
+    lines: figures.flatMap((f) => f.lines.map(([u, v]): Line => [index.get(u)!, index.get(v)!])),
+    figures: ranges,
+  };
 }
 
 /** A seeded random number source (mulberry32): if growing at random keeps failing, the
- *  first seed that grows both figures gives the sky - always the same, always found. */
+ *  first seed that grows every figure gives the sky - always the same, always found. */
 function seeded(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -160,7 +181,8 @@ function skyOfThisVisit(): Sky {
     let sky: Omit<Sky, "field"> | null = null;
     for (let i = 0; i < 200 && !sky; i++) sky = growSky(Math.random);
     for (let seed = 1; !sky; seed++) sky = growSky(seeded(seed));
-    thisVisit = { ...sky, field: scatterField(Math.random, sky.stars) };
+    const { stars, lines, figures } = sky;
+    thisVisit = { stars, lines, figures, field: scatterField(Math.random, stars) };
   }
   return thisVisit;
 }
@@ -194,6 +216,7 @@ export default function TutorialConstellation({
   litCount,
   claimedCount,
   loggedIn,
+  keyStars,
   className,
 }: {
   /** Placement from the page; the figure then runs from edge to edge, without its frame. */
@@ -204,8 +227,11 @@ export default function TutorialConstellation({
   claimedCount: number;
   /** Earning stars needs a login: the popup says so to a player who isn't. */
   loggedIn: boolean;
+  /** A free login (key account): how many quest stars it may give its heroes. Null for a wallet. */
+  keyStars?: { limit: number } | null;
 }) {
   const aboutRef = useRef<HTMLDialogElement>(null);
+  const keyRef = useRef<HTMLDialogElement>(null);
   const [{ stars, lines, figures, field }] = useState(skyOfThisVisit);
   const glowId = `tutorial-glow-${useId().replace(/:/g, "")}`;
   const lit = Math.min(litCount, stars.length);
@@ -352,7 +378,45 @@ export default function TutorialConstellation({
           </span>
         )}
       </button>
-      <dialog ref={aboutRef} className={styles.about} aria-labelledby={`${glowId}-about`}>
+      {keyStars && (
+        <button
+          type="button"
+          className={`${styles.keyStars} ${bookFont} ${
+            claimed >= keyStars.limit ? styles.keyStarsFull : claimed > 0 ? styles.keyStarsGiven : ""
+          }`}
+          onClick={() => keyRef.current?.showModal()}
+          aria-haspopup="dialog"
+          aria-label={`Quest stars on a free login: ${claimed} of ${keyStars.limit} given to your heroes. Why only ${keyStars.limit}`}
+        >
+          <svg viewBox="-10 -10 20 20" className={styles.keyStarIcon} aria-hidden="true">
+            <path d={starPath(0, 0, 9)} />
+          </svg>
+          {claimed}/{keyStars.limit}
+        </button>
+      )}
+      {keyStars && (
+        <dialog ref={keyRef} className={styles.about} onClick={() => keyRef.current?.close()} aria-labelledby={`${glowId}-key`}>
+          <h2 id={`${glowId}-key`} className={`${h.sub} ${styles.aboutTitle}`}>Stars on a free login</h2>
+          <p className={styles.aboutText}>
+            {claimed >= keyStars.limit
+              ? `Your heroes hold all ${keyStars.limit} quest stars a free login gives.`
+              : `Your heroes hold ${claimed} of the ${keyStars.limit} quest stars a free login gives.`}{" "}
+            Every quest after that still earns its star: it waits here, none lost, and joins your sky once a
+            wallet has signed in.
+            {lit > claimed && claimed < keyStars.limit && (
+              <> {lit - claimed} wait{lit - claimed === 1 ? "s" : ""} for a hero now - open a hero&apos;s star map to give {lit - claimed === 1 ? "it" : "them"}.</>
+            )}
+          </p>
+          <p className={styles.aboutText}>
+            Quest 23 moves your free login into a wallet - or do it now in{" "}
+            <Link href="/guide/wallet" className={styles.aboutLink}>Keep your heroes</Link>.
+          </p>
+          <button type="button" className={styles.aboutClose} onClick={() => keyRef.current?.close()}>
+            Close
+          </button>
+        </dialog>
+      )}
+      <dialog ref={aboutRef} className={styles.about} onClick={() => aboutRef.current?.close()} aria-labelledby={`${glowId}-about`}>
         <h2 id={`${glowId}-about`} className={`${h.sub} ${styles.aboutTitle}`}>The quests&apos; stars</h2>
         <ul className={styles.key}>
           <li>
@@ -384,15 +448,29 @@ export default function TutorialConstellation({
             <span>Silver stars: the quests still waiting.</span>
           </li>
         </ul>
+        {/* "n of 16" on a free login (the stars it may give), "n of 30" with a wallet. */}
         <p className={styles.aboutText}>
-          {loggedIn
-            ? `${lit} of ${stars.length} stars lit${lit > claimed ? `, ${lit - claimed} waiting for a hero` : ""}.`
-            : "Log in to earn your stars."}{" "}
-          The figures are new every visit - the count stays yours.
+          {loggedIn ? (
+            <>
+              <strong>
+                {keyStars ? Math.min(claimed, keyStars.limit) : claimed} of {keyStars ? keyStars.limit : stars.length}
+              </strong>{" "}
+              quest stars given to your heroes{lit > claimed ? `, ${lit - claimed} waiting` : ""}
+              {keyStars ? (
+                <>
+                  {" "}(<Link href="/guide/wallet" className={styles.aboutLink}>connect a wallet</Link> to earn more).
+                </>
+              ) : (
+                "."
+              )}
+            </>
+          ) : (
+            "Log in to earn your stars."
+          )}
         </p>
         <p className={styles.aboutText}>
-          <strong>The gift:</strong> each quest&apos;s star joins the sky of the hero who claims it. Fill a whole
-          constellation there with gold, and that hero receives a gift (coming soon).
+          <strong>The gift:</strong> each quest&apos;s star joins your sky once a hero claims it. Fill a whole
+          constellation there with gold, and you receive a gift for any of your heroes (coming soon).
         </p>
         <button type="button" className={styles.aboutClose} onClick={() => aboutRef.current?.close()}>
           Close

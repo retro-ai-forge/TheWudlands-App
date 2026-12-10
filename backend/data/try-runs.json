@@ -1,0 +1,4 @@
+{
+  "_comment": "The Stories tab's try runs (backend/auth_routes.py try_my_story, POST /me/sky/try): while open, every player can end a made-up adventure with Success, Failure, Ran away or Died, which gives the story its star through the real sky.record - stars, openings, gifts, the trial timer and claiming can be tried before real adventures. Set open to false to make it admins only again; scripts/reset_try_runs.py takes every try run back for every player (decided 2026-12-11, public for a while).",
+  "open": true
+}

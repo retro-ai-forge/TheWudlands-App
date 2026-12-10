@@ -21,6 +21,7 @@ import {
 } from "@/app/lib/tutorials";
 import { QUEST_TEXTS } from "./questTexts";
 import TutorialConstellation from "./TutorialConstellation";
+import { loadGifts } from "@/app/lib/gifts";
 import { HANDBOOK_ANCHORS } from "../tools/handbookAnchors";
 
 // The tutorial page. On a computer (950 px and wider) one tutorial sits in a
@@ -239,6 +240,35 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
       live = false;
     };
   }, [verified]);
+
+  // A key account's limits, for the n/16 in the constellation's corner (quest stars given of
+  // the 16 a key may give) and its popup (the gifts held): read at every login and when a
+  // quest is finished. Null for a wallet.
+  const [keyStars, setKeyStars] = useState<{ limit: number } | null>(null);
+  const finishedCount = progress
+    ? Object.values(progress.tutorials).filter((t) => t.finishedAt).length
+    : 0;
+  useEffect(() => {
+    if (!verified) {
+      setKeyStars(null);
+      return;
+    }
+    let live = true;
+    loadGifts()
+      .then(
+        (g) =>
+          live &&
+          setKeyStars(
+            g && !g.canClaim
+              ? { limit: g.keyQuestStars }
+              : null,
+          ),
+      )
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [verified, finishedCount]);
 
   const done = useCallback(
     (tutorialId: string): Set<string> => {
@@ -501,7 +531,7 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
     const doneNote = failed
       ? null
       : stepIndex === steps.length - 1 && finished(tutorial.id)
-        ? `Quest finished - "${tutorial.starTitle}" now burns in your sky.`
+        ? `Quest finished - "${tutorial.starTitle}" is yours, for a hero to claim on their star map.`
         : doneHere.has(step.id)
           ? verified
             ? "Step done."
@@ -511,7 +541,7 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
     const stepDone = doneHere.has(step.id) && !doneHere.has(tutorial.steps[stepIndex + 1]?.id ?? "");
     content = (
       <section className={styles.level} aria-labelledby="tutorial-title">
-        <TutorialConstellation className={styles.constellation} litCount={litCount} claimedCount={claimedCount} loggedIn={verified} />
+        <TutorialConstellation className={styles.constellation} litCount={litCount} claimedCount={claimedCount} loggedIn={verified} keyStars={keyStars} />
         <h2 id="tutorial-title" className={`${h.section} ${styles.questTitle}`}>Quest {index + 1}: {tutorial.title}</h2>
         {locked && (
           <p className={styles.lockedNote}>

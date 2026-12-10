@@ -1,0 +1,60 @@
+/* The gifts' corner on the star map (GiftTimer.tsx): upper right over the discs, gold on
+   the sky's night blue; a tap opens a few lines below it. */
+
+.spot {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: min(18rem, calc(100% - 0.5rem));
+}
+
+.chip {
+  padding: 0.3rem 0.75rem;
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--gold);
+  background: rgba(var(--c-bg-rgb), 0.75);
+  border: 1px solid rgba(255, 211, 107, 0.6);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--gold);
+}
+
+/* Three days or fewer left: the sky's red. */
+.soon {
+  color: var(--fatal);
+  border-color: var(--fatal);
+}
+
+.about {
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--c-text);
+  background: var(--bg-noble);
+  border: 1px solid rgba(255, 211, 107, 0.45);
+  border-radius: var(--r-box);
+}
+
+.about p {
+  margin: 0;
+}
+
+.about p + p {
+  margin-top: 0.45rem;
+}
+
+.about a {
+  color: var(--gold);
+}

@@ -72,8 +72,6 @@ export interface StoryStar extends StarPlace {
   last: Record<string, RunResult>;
   /** Each hero's own last run. */
   heroes: Record<string, RunResult>;
-  /** Its earlier stars still in the sky (grey, frozen), each with its last run. */
-  past?: (StarPlace & { last: Record<string, RunResult> })[];
 }
 
 export interface Sky {
@@ -83,6 +81,20 @@ export interface Sky {
   levels: Record<string, number>;
   /** When each region last opened, by name. */
   opened?: Record<string, string>;
+  /** The constellations that earned a gift (backend sky `filled`): the map's popups. */
+  filled?: FilledFigure[];
+}
+
+export interface FilledFigure {
+  region: string;
+  opening: number;
+  figure: number;
+  /** When it was first all gold. */
+  at: string;
+  /** When it was last gold again after losing it (no new gift). */
+  refilledAt: string | null;
+  /** It earned no gift: a key account held its three already (backend gifts.has_room). */
+  keyFull?: boolean;
 }
 
 /** What a story's star shows: always the last run - of anyone, or of one hero. "gone":

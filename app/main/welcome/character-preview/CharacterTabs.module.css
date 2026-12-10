@@ -367,9 +367,62 @@
   background: rgba(192, 69, 58, 0.3);
 }
 
+/* Two by two on a phone, four in a row where they fit. */
 .adventureButtonPair {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .adventureButtonPair {
+    grid-template-columns: repeat(4, auto);
+  }
+}
+
+.adventureButtonPair .adventureToggleButton {
+  padding: 0.6rem 1rem;
+}
+
+/* The try run's story (StoriesTab.tsx): name, genre and free, above Start Adventure. */
+.tryStory {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 24rem;
+  margin: 0 auto 1.25rem;
+  font-size: 0.85rem;
+  color: #b9ac86;
+}
+
+.tryStory label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tryStory input:not([type="checkbox"]),
+.tryStory select {
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  color: #e8dcb5;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(185, 172, 134, 0.45);
+  border-radius: 4px;
+}
+
+.tryStory .tryFree {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.tryTold {
+  max-width: 28rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #e8dcb5;
+  text-align: center;
 }
 
 .restButton {
@@ -788,6 +841,33 @@
   letter-spacing: 0.08em;
   line-height: 1.3;
   text-transform: uppercase;
+}
+
+/* Two columns still narrow (see .statsLayout): the picture buttons don't fit beside the
+   portrait, so they stand in a row under it. */
+@media (min-width: 600px) and (max-width: 679px) {
+  .statsLayout {
+    gap: 1rem;
+  }
+
+  .faceWrap {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .faceButtons {
+    flex-direction: row;
+    align-self: stretch;
+  }
+
+  .skyThumb,
+  .professionsButton {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    text-align: center;
+  }
 }
 
 /* A <button> (clicking it opens the standalone portrait editor, see

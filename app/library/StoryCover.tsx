@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { plaqueFont } from "@/app/lib/plaqueFont";
 import cards from "./CoverMosaic.module.css";
 import { CardBack, type Cover } from "./CoverMosaic";
@@ -12,7 +13,10 @@ import styles from "./StoryCover.module.css";
 // at the press, the days of grace running down in the top middle. The title is the
 // picture's business: writers are told to paint it on (docs/STORY-RULES.md, Creator
 // Tools). A story without a picture gets a drawn cover with its title and
-// "[placeholder]". Everything else, the pen name too, is on the back.
+// "[placeholder]". Everything else, the pen name too, is on the back. A practice
+// story ($meta_quest true, the quests from 18 on) carries "Quest" across its front,
+// see-through so a painted title still reads, and says so on the back, with a link
+// to the quests: each finished one earns a star for a hero's sky.
 
 export interface StoryMetadata {
   meta_title?: string;
@@ -32,6 +36,8 @@ export interface StoryDoc {
   metadata?: StoryMetadata;
   sceneCount?: number;
   tags?: string[];
+  /** A practice story ($meta_quest true): marked "Quest", never goes live (review queue only). */
+  quest?: boolean;
 }
 
 export const storyTitle = (doc: Pick<StoryDoc, "name" | "metadata">) =>
@@ -131,6 +137,11 @@ function StoryCover({
       ) : (
         <Placeholder title={storyTitle(doc)} cloth={clothOf(doc.storyId)} />
       )}
+      {doc.quest && (
+        <span className={styles.questMark} aria-hidden="true">
+          <span className={plaqueFont}>Quest</span>
+        </span>
+      )}
       {top && <span className={`${styles.label} ${styles.top}`}>{top}</span>}
       <span className={`${styles.label} ${styles.wallet}`}>{shortAddress(doc.address)}</span>
     </span>
@@ -187,7 +198,7 @@ export function storyCover(
   return {
     id: `${doc.address}/${doc.storyId}`,
     title,
-    status: meta.meta_author ? `by ${meta.meta_author}, ${status}` : status,
+    status: `${meta.meta_author ? `by ${meta.meta_author}, ${status}` : status}${doc.quest ? ", a practice story" : ""}`,
     hint: title,
     ratio: PLACEHOLDER_RATIO,
     picture,
@@ -209,6 +220,18 @@ export function storyCover(
             : []),
           ...(doc.sceneCount != null ? [["Scenes", doc.sceneCount] as const] : []),
           ...(access ? [["Access", ACCESS[access] ?? access] as const] : []),
+          ...(doc.quest
+            ? [
+                ["Quest", "Practice story - never goes live"] as const,
+                // A link on the back never closes the card (CoverMosaic's onTap).
+                [
+                  "Stars",
+                  <Link key="stars" href="/create/tutorial" className={styles.factLink}>
+                    each finished quest earns one for your heroes&apos; sky
+                  </Link>,
+                ] as const,
+              ]
+            : []),
           ...facts,
         ]}
         genres={doc.tags ?? []}

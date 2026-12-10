@@ -49,6 +49,11 @@ from backend.db import get_database, transactional
 RULES = json.loads((Path(__file__).parent / "data" / "key-account-rules.json").read_text())
 NEW_PER_NETWORK_PER_DAY: int = RULES["newPerNetworkPerDay"]
 DELETE_AFTER_DAYS_AWAY: int = RULES["deleteAfterDaysAway"]
+# A key account's gift of the sky (backend/gifts.py) is lost so many days after it was earned.
+KEEP_GIFT_DAYS_WITHOUT_WALLET: int = RULES["keepGiftDaysWithoutWallet"]
+GIFTS_WITHOUT_WALLET: int = RULES["giftsWithoutWallet"]
+# How many quest stars a key account may give its heroes (backend/tutorials.py claim_open_stars).
+QUEST_STARS_WITHOUT_WALLET: int = RULES["questStarsWithoutWallet"]
 
 QUOTA_REFUSED = "No new keys from here today. Try again tomorrow."
 
@@ -120,7 +125,14 @@ async def _login(address: str, key: bool, network: Optional[str]) -> LoginOutcom
         result = await db.key_accounts.update_one(
             {"_id": address, "walletLoginAt": None}, {"$set": {"walletLoginAt": now}}
         )
-        return "upgraded" if result.modified_count else "wallet"
+        if not result.modified_count:
+            return "wallet"
+        # Gifts of the sky still in time are kept for good now; those past it stay gone.
+        await db.player_gifts.delete_many({"address": address, "claimedBy": None, "expiresAt": {"$lte": now}})
+        await db.player_gifts.update_many(
+            {"address": address, "expiresAt": {"$gt": now}}, {"$set": {"expiresAt": None}}
+        )
+        return "upgraded"
     if await db.key_accounts.find_one({"_id": address}) is not None:
         await db.key_accounts.update_one({"_id": address}, {"$set": {"lastVisitAt": now}})
         return "returning"
@@ -210,7 +222,7 @@ async def key_account_info(address: str) -> Optional[dict]:
 ACCOUNT_COLLECTIONS = (
     "characters", "player_characters", "player_vaults", "soul_slots", "character_homes",
     "character_camp", "character_blueprints", "story_plays", "twine_stories",
-    "sessions", "active_players", "tutorial_progress",
+    "sessions", "active_players", "tutorial_progress", "player_gifts",
 )
 
 

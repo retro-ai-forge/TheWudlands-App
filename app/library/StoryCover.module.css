@@ -69,6 +69,29 @@
   color: var(--c-accent-hi);
 }
 
+/* A practice story ($meta_quest true): "Quest" across the front, corner to
+   corner, see-through so a title painted on the picture still reads. */
+.questMark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.questMark > span {
+  transform: rotate(-56deg);
+  font-family: var(--font-plaque), "IM Fell English", Georgia, serif;
+  font-size: 3.4rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(var(--c-accent-hi-rgb), 0.38);
+  text-shadow: 0 0 0.12em rgba(var(--c-bg-rgb), 0.7);
+}
+
 /* ── The drawn cover ─────────────────────────────────────────────────────── */
 /* Its colour is set by StoryCover (a --c-cloth); the edges are worn dark. */
 .placeholder {
@@ -186,6 +209,8 @@
     padding: 2rem 7cqw;
   }
 
+  .questMark > span { font-size: 26cqw; }
+
   .placeholderTitle { font-size: 10.5cqw; }
   .placeholderLong { font-size: 8.2cqw; }
 
@@ -193,4 +218,16 @@
     margin-top: 3cqw;
     font-size: clamp(0.6rem, 4.6cqw, 1.6rem);
   }
+}
+
+/* A practice story's back: the link to the quests, as the mosaic's filler link. */
+.factLink {
+  color: var(--c-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.factLink:hover,
+.factLink:focus-visible {
+  color: var(--c-accent-hi);
 }

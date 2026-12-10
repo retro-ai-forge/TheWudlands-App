@@ -670,6 +670,22 @@
   color: var(--c-muted);
 }
 
+/* A text to paste into the editor, below its Copy button (CopyText.tsx): kept
+   short and scrollable, as the panel beside the editor is narrow. */
+.copyText {
+  max-height: 12rem;
+  overflow: auto;
+  margin: 0 0 1.25rem;
+  padding: 0.5rem 0.6rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  white-space: pre;
+  color: var(--c-accent);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+
 /* "Quest N: title" on one line in the panel beside the editor (300-360px): the
    section heading's letters closer (0.06em, not 0.18em) - about 25 characters
    fit at the narrowest; titles stay at most 15 (tutorials.json). */

@@ -57,8 +57,8 @@ export default function Create() {
         {/* As the Guide opens: the first words alone, centred, then one card - the
             artists' picture left from 900px, the 80% and the way in right of it. */}
         <p className={`${styles.body} ${styles.welcome} ${initialParagraph}`}>
-          Welcome, storyteller. You build the world; real players walk in with their own heroes. Some will love you,
-          some will curse you, all will remember.
+          Welcome, storyteller.<br className={styles.phoneBreak} /> You build the world; real players walk in with their own heroes. Some will love you,
+          some will curse you, all will&nbsp;remember.
         </p>
 
         <div className={`${styles.card} ${styles.opening}`}>

@@ -571,8 +571,93 @@ export const STORYTELLER: Record<string, TutorialText> = {
               {code("<<if random(1, 6) gt $danger>>You slip past the guard.<<else>>The guard turns.<</if>>")}
             </p>
             <p className={styles.body}>
-              The first time five rolls in six get past; the sixth time none does. Press{" "}
+              The first time five rolls in six get past; the sixth time none does. Set {code("$danger")} only once,
+              in Start: set back to 0 where it is counted, it would never grow. Press <strong>[Quest check]</strong>.
+            </p>
+          </>
+        ),
+      },
+    },
+  },
+  "choice-lists": {
+    intro: (
+      <>Not every choice is a way on. Let players pick a path, a weapon or a stance from a list - and let the story remember it.</>
+    ),
+    steps: {
+      radio: {
+        body: (
+          <>
+            <p className={styles.body}>
+              A fresh story will do. Give <strong>Start</strong> a way to <strong>Crossroads</strong>, and write
+              into Crossroads:
+            </p>
+            <p className={styles.body}>
+              {code('<label><<radiobutton "$path" "north">> North</label>')}
+              <br />
+              {code('<label><<radiobutton "$path" "south">> South</label>')}
+            </p>
+            <p className={styles.body}>
+              Radio buttons that store into the same value are one group: picking one clears the others. The quoted
+              word after the value is what it stores. Each sits inside its own {code("<label>")} with plain words as
+              its text - the words players tap, and what comes back to the Wudlands as their pick.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      checkbox: {
+        body: (
+          <>
+            <p className={styles.body}>A checkbox is a yes or no. Add one to Crossroads:</p>
+            <p className={styles.body}>{code('<label><<checkbox "$careful" false true>> Move carefully</label>')}</p>
+            <p className={styles.body}>
+              {code("$careful")} is {code("false")} until the box is ticked, then {code("true")}. Every text a
+              player can pick stands once in a scene - links, buttons, labels and options together - so no label
+              may say what a link says.
+            </p>
+            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+          </>
+        ),
+      },
+      lists: {
+        body: (
+          <>
+            <p className={styles.body}>
+              A drop-down folds its options away; a cycle shows one and changes at each tap. Add both:
+            </p>
+            <p className={styles.body}>
+              {code('<<listbox "$weapon">><<option "Sword" "sword">><<option "Bow" "bow">><</listbox>>')}
+              <br />
+              {code('<<cycle "$stance">><<option "Defensive" "defensive">><<option "Bold" "bold">><</cycle>>')}
+            </p>
+            <p className={styles.body}>
+              Each {code("<<option>>")} gives the text players see, then what it stores. The options are always
+              written out: {code("<<optionsfrom>>")} isn&apos;t accepted, as its texts would come from a value
+              nobody can check. For options that change, put radio buttons in an {code("<<if>>")}.
+            </p>
+            <p className={styles.body}>
+              Test it: the first option is picked until the player changes it. Press{" "}
               <strong>[Quest check]</strong>.
+            </p>
+          </>
+        ),
+      },
+      "read-pick": {
+        body: (
+          <>
+            <p className={styles.body}>
+              A pick only matters once the story reads it. Give Crossroads a way on, {code("[[Set out|Road]]")}, and
+              write into <strong>Road</strong>:
+            </p>
+            <p className={styles.body}>
+              {code('<<if $path is "north">>The wind bites.<<else>>The sun warms your back.<</if>>')}
+              <br />
+              {code("<<if $careful>>You watch every step.<</if>> Your $weapon is ready.")}
+            </p>
+            <p className={styles.body}>
+              The values are stored the moment the player picks, so the next scene knows them. A radio group
+              nobody picked from stays as it was - start {code("$path")} in Start if you need a default. Test it,
+              then press <strong>[Quest check]</strong>.
             </p>
           </>
         ),

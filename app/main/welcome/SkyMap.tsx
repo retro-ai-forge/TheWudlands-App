@@ -9,7 +9,9 @@ import {
 } from "@/app/lib/sky";
 import h from "@/app/styles/headings.module.css";
 import { tutorialStarLabel } from "@/app/lib/tutorials";
+import { constellationName } from "@/app/lib/gifts";
 import { useAmbientLoop } from "../useAmbientLoop";
+import { GiftTimer } from "./GiftTimer";
 import { DISC, MilkyWay, R, RIM } from "./MilkyWayDrawing";
 import styles from "./SkyMap.module.css";
 
@@ -429,13 +431,12 @@ function storySpots(sky: Sky, figures: Figure[], heroId?: string): Spot[] {
   return sky.stories.flatMap((story): Spot[] => {
     const where = starOf(figures, story);
     if (!where || !where.figure.active) return [];
-    // A finished tutorial (app/lib/tutorials.ts) is a success with no hero until one claims it.
+    // A quest's star (app/lib/tutorials.ts) reaches the sky only when a hero claims it.
     const tutorial = tutorialStarLabel(story.id);
-    const unclaimed = tutorial !== null && Object.keys(story.heroes).length === 0;
-    const state = unclaimed && !heroId ? "success" : storyState(story, sky.heroes, heroId);
+    const state = storyState(story, sky.heroes, heroId);
     const been = Object.entries(story.heroes).map(([id, result]) =>
       `${name.get(id) ?? "Someone forgotten"}: ${tutorial ? "claimed" : ENDED[result]}`);
-    if (tutorial) been.unshift(tutorial, ...(unclaimed ? ["Not claimed yet"] : []));
+    if (tutorial) been.unshift(tutorial);
     return [{
       key: `story ${story.id}`,
       disc: where.figure.disc,
@@ -510,8 +511,8 @@ function SkyKey() {
         </svg>
         <span>
           <b className={styles.goldWord}>Fill a constellation</b>: when every star of a large or middle figure is
-          gold for a hero, the figure shines gold and closes a wound in the sky. That hero will receive a gift
-          (coming soon). A figure that turns grey before it is all gold is lost.
+          gold, the figure shines gold and closes a wound in the sky. You receive a gift for it, for any of your
+          heroes (coming soon). A figure that turns grey before it is all gold is lost.
         </span>
       </p>
     </div>
@@ -587,6 +588,25 @@ function writeSeen(who: string, levels: Record<string, number>) {
   }
 }
 
+/** Which filled constellations this browser has shown, per player and view as `SEEN_KEY`:
+ *  "region:opening:figure" -> the fill's (or refill's) time. */
+const GIFTS_SEEN_KEY = "wudlands.sky.gifts.seen";
+function readGiftsSeen(who: string): Record<string, string> | null {
+  try {
+    return JSON.parse(localStorage.getItem(GIFTS_SEEN_KEY) ?? "{}")[who] ?? null;
+  } catch {
+    return null;
+  }
+}
+function writeGiftsSeen(who: string, stamps: Record<string, string>) {
+  try {
+    const all = JSON.parse(localStorage.getItem(GIFTS_SEEN_KEY) ?? "{}");
+    localStorage.setItem(GIFTS_SEEN_KEY, JSON.stringify({ ...all, [who]: stamps }));
+  } catch {
+    // no storage: the popup shows again next time
+  }
+}
+
 interface Opening {
   /** The regions opening, by name, with the level they had before. */
   from: Record<string, number>;
@@ -648,7 +668,9 @@ export function SkyMap({ hero, version, full, large, children }: {
     let left = false;
     fetch("/api/auth/me/sky", { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => !left && data && setSky({ heroes: data.heroes ?? [], stories: data.stories ?? [], levels: data.levels ?? {}, opened: data.opened ?? {} }))
+      .then((data) => !left && data && setSky({
+        heroes: data.heroes ?? [], stories: data.stories ?? [], levels: data.levels ?? {}, opened: data.opened ?? {}, filled: data.filled ?? [],
+      }))
       .catch(() => {}); // the sky without its stars
     return () => {
       left = true;
@@ -701,6 +723,45 @@ export function SkyMap({ hero, version, full, large, children }: {
       setOpening(null); // a new sky on the way: its own run decides what plays (or nothing)
     };
   }, [sky, ownSky]);
+
+  // A constellation filled since this browser last showed it (backend sky `filled`): its own
+  // popup once an opening has played - the first fill brings a gift, a fill again doesn't.
+  // Remembered per player and view like the openings, so it shows at most twice.
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!sky?.filled || opening) return;
+    const who = `${sky.heroes[0]?.id ?? "none"}${ownSky ? " hero" : ""}`;
+    const seen = readGiftsSeen(who);
+    const stamps = Object.fromEntries(sky.filled.map((f) => [`${f.region}:${f.opening}:${f.figure}`, f.refilledAt ?? f.at]));
+    if (!seen) {
+      writeGiftsSeen(who, stamps);
+      return;
+    }
+    const fresh = sky.filled.filter((f) => seen[`${f.region}:${f.opening}:${f.figure}`] !== (f.refilledAt ?? f.at));
+    if (!fresh.length) {
+      writeGiftsSeen(who, stamps);
+      return;
+    }
+    const first = fresh.find((f) => seen[`${f.region}:${f.opening}:${f.figure}`] === undefined);
+    const shown = first ?? fresh[0];
+    const { text } = constellationName(shown.region, shown.opening, shown.figure);
+    setNotice(
+      (first
+        ? first.keyFull
+          ? `The wound of ${text} is closed. Your free login holds its three gifts already: a wallet earns the next ones.`
+          : `The wound of ${text} is closed. A gift awaits you.`
+        : `${text[0].toUpperCase()}${text.slice(1)} shines again. Its gift was given once.`)
+      + (fresh.length > 1 ? ` (${fresh.length - 1} more)` : ""),
+    );
+    const timer = window.setTimeout(() => {
+      setNotice(null);
+      writeGiftsSeen(who, stamps);
+    }, BANNER_MS * 2);
+    return () => {
+      window.clearTimeout(timer);
+      setNotice(null);
+    };
+  }, [sky, ownSky, opening]);
 
   // The spots that wake in turn: heroes, stories and named figures by turns.
   const turns = useRef<{ heroes: string[]; stories: string[]; figures: string[] }>({ heroes: [], stories: [], figures: [] });
@@ -977,18 +1038,19 @@ export function SkyMap({ hero, version, full, large, children }: {
             </svg>
           </div>
         ))}
-        <div className={`${styles.banner} ${opening?.phase === "banner" ? styles.bannerOn : ""}`} aria-live="polite">
-          {opening ? OPEN_TEXT : ""}
+        <div className={`${styles.banner} ${opening?.phase === "banner" || (!opening && notice) ? styles.bannerOn : ""}`} aria-live="polite">
+          {opening ? OPEN_TEXT : notice ?? ""}
         </div>
+        {/* The gifts waiting (a key account: how long it keeps them) - over the whole screen and
+            on the sky of all heroes, not on the small map below a hero's stats. */}
+        {(full || !hero) && <GiftTimer version={version} onHeroMap={!!hero} />}
         {children}
       </div>
       {sky && sky.heroes.length > 0 && (
         <ul className={h.visuallyHidden}>
           {REGIONS.map((g) => <li key={g.group}>{g.group}: sky {(levels[g.group] ?? 0) + 1}</li>)}
           {sky.heroes.map((s) => <li key={s.id}>{s.name}: {s.state}</li>)}
-          {stories.map((s) => <li key={s.id}>{s.title}: {tutorialStarLabel(s.id) && Object.keys(s.heroes).length === 0
-            ? `${tutorialStarLabel(s.id)}, not claimed yet`
-            : ENDED[storyState(s, sky.heroes) as keyof typeof ENDED] ?? "its heroes are gone"}</li>)}
+          {stories.map((s) => <li key={s.id}>{s.title}: {ENDED[storyState(s, sky.heroes) as keyof typeof ENDED] ?? "its heroes are gone"}</li>)}
         </ul>
       )}
       <p className={styles.note}>

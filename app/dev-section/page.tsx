@@ -44,7 +44,7 @@ const PHASES: { name: string; when: string; current?: boolean; warning?: string;
       ["done", "Integrated story editor"],
       ["done", "Tutorial for creators"],
       ["done", "Submit stories & review"],
-      ["done", "Login keys - play without a wallet"],
+      ["done", "Free login - play without a wallet"],
       ["done", "Equip items"],
       ["done", "Carrying capacity"],
       ["done", "Companions - pets, mounts"],

@@ -8,10 +8,11 @@ import styles from "./SkyTest.module.css";
 // "live" a story, to try the map before adventures open. The same id updates the same
 // star. Only the player's own map and the hero's record change - the hero doesn't die of it,
 // nothing is won or lost (routes /me/sky/test); each Send uses one of the hero's 52 weeks,
-// joins their last 10 runs and keeps how they ended the story (storyEndings); Clear tests
-// takes all of it back (and, with only tests in the sky, its openings). Fill the region: test stories
-// with random outcomes take every free star of the large figures of the genre's region, so
-// it opens (no weeks, no runs).
+// joins their last 13 runs and keeps how they ended the story (storyEndings); Clear tests
+// takes all of it back (and, with only tests in the sky, its openings, and the gifts test
+// stories earned). Fill the region: test stories with the chosen outcome take every free star
+// of the large figures of the genre's region, so it opens (no weeks, no runs) - with Success
+// every figure turns gold and earns a test gift.
 
 const RESULTS = [["success", "Success"], ["alive", "Came back without success"], ["ran", "Ran away"], ["died", "Died there"]] as const;
 const isTest = (story: StoryStar) => story.id.startsWith("test-");
@@ -60,7 +61,7 @@ export function SkyTest({ characterId, onChange }: {
         method,
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: method === "POST" ? JSON.stringify(fill ? { characterId, genre } : { characterId, storyId, genre, result }) : undefined,
+        body: method === "POST" ? JSON.stringify(fill ? { characterId, genre, result } : { characterId, storyId, genre, result }) : undefined,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That didn't work");

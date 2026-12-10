@@ -29,9 +29,16 @@
     ]
   },
   "adventure": {
-    "_comment": "Setting out is seen: every adventure started adds perStart to `name` for each member (adventures.start_adventure, through the Legend rules, so it wears Obscurity down first). The platform's: never counted toward a story's Legend points. At 26 adventures a year it is half the fade's 52.",
+    "_comment": "Setting out is seen: every adventure started adds perStart to `name` for each member (adventures.start_adventure, through the Legend rules, so it wears Obscurity down first), never raising it past cap - more Renown comes from stories. A free story gives it once per hero (characters.freeStoryLegend.<storyId>.start). The platform's: never counted toward a story's Legend points. At 26 adventures a year it is half the fade's 52.",
     "name": "renown",
-    "perStart": 1
+    "perStart": 1,
+    "cap": 25
+  },
+  "runs": {
+    "_comment": "How a run ended (decided 2026-12-11): a living hero who stood to the end (any finished ending but running away) gains `points` of `stood`, one who ran away (at the Run away click) `points` of `ran` - one pair, so running wears Courage down first. Real adventures only (adventures._run_legend), not try runs; nothing for a hero who died or a LastResort. A free story gives it once per hero, at its first ending (characters.freeStoryLegend.<storyId>.end); trial and paid stories on every run. No cap: the platform's, never counted toward a story's Legend points.",
+    "stood": "courage",
+    "ran": "cowardice",
+    "points": 1
   },
   "foraging": {
     "_comment": "Foraging only touches this name: perTrip on every collected trip, emptySite on the trip that empties a site; it never raises it past cap.",

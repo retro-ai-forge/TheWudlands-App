@@ -101,7 +101,7 @@ async function drawKeyCard(key: string, daysAway: number): Promise<string> {
   ctx.fillText("Write it down. It is your way back in.", 500, 385);
   ctx.fillStyle = color("--c-text-2");
   ctx.font = "20px 'Courier New', Courier, monospace";
-  ctx.fillText(`Key account: kept while you visit within ${daysAway} days.`, 500, 425);
+  ctx.fillText(`Free login: kept while you visit within ${daysAway} days.`, 500, 425);
   if (qr) {
     // A white frame: the code stays dark on light, whatever the picture's background.
     const size = 170;
@@ -259,7 +259,7 @@ export default function KeyPopup({
             ) : (
               <p className={styles.line}>This device no longer keeps your key. Use the one you wrote down.</p>
             )}
-            <p className={styles.line}>Key account: kept while you visit within {daysAway} days.</p>
+            <p className={styles.line}>Free login: kept while you visit within {daysAway} days.</p>
             <div className={styles.row}>
               <button type="button" className={styles.secondary} onClick={() => setView("words")}>Move to a wallet</button>
               <button ref={mainButton} type="button" className={styles.secondary} onClick={onClose}>Close</button>
@@ -342,7 +342,7 @@ export default function KeyPopup({
               {printedKey.split("-").slice(4).join("-")}
             </p>
             <p>Write it down. It is your way back in.</p>
-            <p>Key account: kept while you visit within {daysAway} days.</p>
+            <p>Free login: kept while you visit within {daysAway} days.</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- plain and eager: it must be
                 loaded before the print dialog, and print the code exactly as drawn */}
             <img className={styles.printQr} src={QR_SRC} alt="" width={120} height={120} />

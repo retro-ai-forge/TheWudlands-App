@@ -385,6 +385,32 @@ async def _claim_character(db, address: str, character_id: str, stub: dict) -> O
     return doc
 
 
+async def _run_legend(db, session: dict, address: str, character_id: str, moment: str, changes) -> None:
+    """The platform's Legend for a run (legend-rules.json "adventure" and
+    "runs"): `moment` "start" (Renown) or "end" (Courage or Cowardice). The
+    caller calls it once per member and moment. A free story gives each
+    moment once per hero ever: the mark freeStoryLegend.<storyId>.<moment>
+    is set first, conditionally, and only the write that set it adds the
+    points - so replaying a free story never farms it. Best effort: the run
+    goes on either way. A session started before access was stored counts
+    as free."""
+    story_id = session.get("storyId") or ""
+    if session.get("access", "free") == "free":
+        if not story_id or "." in story_id or story_id.startswith("$"):
+            return
+        path = f"freeStoryLegend.{story_id}.{moment}"
+        marked = await db.characters.update_one(
+            {"address": address, "id": character_id, path: {"$exists": False}},
+            {"$set": {path: _now()}},
+        )
+        if not marked.modified_count:
+            return
+    try:
+        await legend.change_legend(address, character_id, changes)
+    except Exception:
+        logger.exception("adventure %s: Legend (%s) for %s not added", session.get("_id"), moment, character_id)
+
+
 async def _count_run_away(db, session: dict) -> None:
     """Count running away for every member, once: the moment the party clicks
     Run away (the step from the main story onto Retreat marks the session
@@ -392,7 +418,8 @@ async def _count_run_away(db, session: dict) -> None:
     adventure link not being marked yet, so calling this again - a retried
     click, the run's end, recovery after a crash between the two writes -
     never counts twice; a loop back to Retreat inside the Retreat story never
-    gets here."""
+    gets here. The write that counts it also adds the member's Cowardice
+    (legend.RUN_AWAY, _run_legend), unless the member is dead."""
     for member in session.get("members", []):
         doc = await find_one_and_update_checked(
             db.characters,
@@ -407,6 +434,8 @@ async def _count_run_away(db, session: dict) -> None:
         )
         if doc is not None:
             await _sync_pc(db, member["address"], member["characterId"], doc)
+            if is_alive(doc.get("vitalStatus", "alive")):
+                await _run_legend(db, session, member["address"], member["characterId"], "end", legend.RUN_AWAY)
 
 
 async def _ending_of(db, session: dict) -> Optional[str]:
@@ -433,6 +462,7 @@ async def _release_character(
     db, address: str, character_id: str, session_id: str,
     outcome: Optional[str] = None, story_id: Optional[str] = None,
     ran_away: bool = False, ending: Optional[str] = None, ended_at: Optional[str] = None,
+    session: Optional[dict] = None,
 ) -> None:
     """Take a character out of a session and apply the run's outcome to it.
 
@@ -448,6 +478,8 @@ async def _release_character(
     failures too, adds the story to completedStories, and keeps how the
     character ended it (the last time) in storyEndings.<storyId>:
     {ending: success|failure, ran, died, at} - `died`: dead when released.
+    A living member who stood to the end gains Courage (legend.RUN_STOOD,
+    _run_legend; given the `session`), only on the release that happened.
 
     Food (backend.food), only for a real ending (finished - not a failed
     start, a recovered orphan or a platform fault): every preserved
@@ -512,6 +544,9 @@ async def _release_character(
                 {"_id": session_id}, {"$set": {f"provisions.{character_id}": provisions}}
             )
         await condition.resume_healing(address, character_id, db)  # back and free: clock restarts
+        if (session is not None and outcome == "finished" and not ran_away
+                and is_alive(doc.get("vitalStatus", "alive"))):
+            await _run_legend(db, session, address, character_id, "end", legend.RUN_STOOD)
     if not doc.get("availability", {}).get("inAdventure"):
         await db.character_camp.delete_one({"address": address, "characterId": character_id})
 
@@ -626,7 +661,7 @@ async def _finalize(db, session: dict) -> dict:
             await _release_character(
                 db, member["address"], member["characterId"], session_id,
                 session.get("outcome"), session.get("storyId"), bool(session.get("ranAway")),
-                ending, session.get("endedAt"),
+                ending, session.get("endedAt"), session,
             )
 
         await db.adventure_sessions.update_one(
@@ -740,6 +775,7 @@ async def start_adventure(
         "storyId": story_id,
         "storyVersion": snapshot["_id"],
         "title": snapshot["title"],
+        "access": snapshot["access"],  # free stories give the run's Legend once per hero (_run_legend)
         "members": [
             {"address": address, "characterId": cid, "lead": cid == lead_id}
             for cid in character_ids
@@ -785,13 +821,11 @@ async def start_adventure(
         await _rollback_start(db, session)
         raise AdventureError("The adventure could not be started - try again", 409)
 
-    # Setting out is seen: Renown for every member (legend.ADVENTURE_START), only once the
-    # start stands. Best effort - the adventure has started either way.
+    # Setting out is seen: Renown for every member up to its cap (legend.ADVENTURE_START),
+    # only once the start stands; a free story once per hero. Best effort - the adventure
+    # has started either way.
     for character_id in character_ids:
-        try:
-            await legend.change_legend(address, character_id, legend.ADVENTURE_START)
-        except Exception:
-            logger.exception("adventure %s: Renown for %s not added", session["_id"], character_id)
+        await _run_legend(db, active, address, character_id, "start", legend.ADVENTURE_START)
     return _session_view(active)
 
 

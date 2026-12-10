@@ -135,6 +135,20 @@ def test_an_adventure_start_wears_obscurity_down_first():
     assert out["obscurity"] == 4 and out["renown"] == 0
 
 
+def test_a_cap_stops_a_rise_and_leaves_higher_values_alone():
+    assert legend.apply_change({"renown": 24.5}, "renown", 1, cap=25)["renown"] == 25
+    assert legend.apply_change({"renown": 40}, "renown", 1, cap=25)["renown"] == 40
+    assert legend.apply_change({"renown": 40}, "renown", -1, cap=25)["renown"] == 39  # a fall isn't capped
+    assert legend.apply_change({"obscurity": 3}, "renown", 1, cap=25)["obscurity"] == 2
+    assert legend.apply_changes({"renown": 25}, legend.ADVENTURE_START)["renown"] == 25
+
+
+def test_a_run_moves_courage_and_cowardice_on_one_scale():
+    stood = legend.apply_changes({}, legend.RUN_STOOD)
+    assert stood["courage"] == 1 and stood["fame"] == 0.25  # Courage echoes into Fame
+    assert legend.apply_changes(stood, legend.RUN_AWAY)["courage"] == 0
+
+
 def test_unknown_name_is_refused():
     with pytest.raises(ValueError):
         legend.apply_change({}, "meta_mercy", 1)
