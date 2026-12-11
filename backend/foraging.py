@@ -418,14 +418,6 @@ def site_plans(doc: dict, family_id: str, count: int, remaining: int, gear: dict
     return low, high
 
 
-def planned_yield_range(doc: dict, family_id: str, count: int, remaining: int,
-                        gear: dict, half_life: Optional[float] = None) -> tuple[int, int]:
-    """(lowest, highest) units the next trip can find with the gear and the
-    light carried - what the light can't cover counted as dug without it."""
-    low, high = site_plans(doc, family_id, count, remaining, gear, half_life)
-    return low["amount"], high["amount"]
-
-
 def light_cover(hours: int, low: dict, high: dict) -> dict:
     """How far the light carried reaches on the next trip: the hours the
     lowest and highest site find would need (light is per site unit), and "full" (covers even
@@ -1202,11 +1194,10 @@ def _build_state(doc: dict, pool: Optional[dict]) -> dict:
 
 
 async def get_foraging_state(address: str, character_id: str) -> dict:
-    """Everything the Foraging UI needs for one character. Lazily creates the
-    slot's pool for characters made before foraging existed (still once per
-    slot - a slot that already has a pool keeps it)."""
+    """Everything the Foraging UI needs for one character (the slot's pool is made
+    with the character, `ensure_slot_pool`)."""
     doc = await _load_character(address, character_id)
-    pool = await ensure_slot_pool(address, doc.get("slotNumber", 0), character_profession_ids(doc))
+    pool = await get_slot_pool(address, doc.get("slotNumber", 0))
     return _build_state(doc, pool)
 
 
@@ -1235,7 +1226,7 @@ async def start_forage(address: str, character_id: str, mission_id: str) -> dict
     if (doc.get("foraging") or {}).get("activeForage"):
         raise ForagingError(f"{name} is already foraging - collect the finds first", 409)
 
-    pool = await ensure_slot_pool(address, doc.get("slotNumber", 0), profession_ids)
+    pool = await get_slot_pool(address, doc.get("slotNumber", 0))
     entry = ((pool or {}).get("families") or {}).get(mission.family_id)
     if entry is None:
         raise ForagingError(f"There is no {mission.family_id} left to find for {name}", 409)
@@ -1456,11 +1447,8 @@ async def _wear_gear(db, address: str, character_id: str, gear: dict, weapon_wea
 
 
 async def _remove_piece(db, address: str, character_id: str, piece: dict) -> bool:
-    """Take one carried piece (a _pick result) off the character for good -
-    the item itself, or one unit of a stack. True if it was there to take."""
-    if piece["instanceId"] is None:
-        used, _ = await _consume_ammo(db, address, character_id, piece["familyId"], [piece["tier"]])
-        return bool(used)
+    """Take one carried item (a _pick result for a tent or bedroll) off the
+    character for good. True if it was there to take."""
     res = await db.characters.update_one(
         {"address": address, "id": character_id},
         {"$pull": {"gear.items": {"instanceId": piece["instanceId"]}}},
@@ -1470,10 +1458,9 @@ async def _remove_piece(db, address: str, character_id: str, piece: dict) -> boo
 
 async def _wear_shelter(db, address: str, character_id: str, piece: dict) -> Optional[dict]:
     """A night's wear on a carried tent/bedroll item (a _pick result): one
-    condition level off, gone below broken. An instance without a level yet
-    counts as new. Returns its `gear` entry for the trip result (same shape
-    as _wear_gear's), or None if it was no longer there."""
-    quality = (piece.get("quality") if piece.get("quality") is not None else item_condition.NEW) - 1
+    condition level off, gone below broken. Returns its `gear` entry for the
+    trip result (same shape as _wear_gear's), or None if it was no longer there."""
+    quality = piece["quality"] - 1
     destroyed = quality <= 0
     if destroyed:
         if not await _remove_piece(db, address, character_id, piece):
@@ -1579,11 +1566,6 @@ async def _roll_trip(db, address: str, character_id: str, doc: dict, active: dic
             continue
         piece = _pick(doc, shelter)
         if piece is None:
-            continue
-        if piece["instanceId"] is None:
-            # A stacked one from before tent/bedroll were items: the unit goes.
-            if await _remove_piece(db, address, character_id, piece):
-                broken = [*broken, piece["name"]]
             continue
         shelter_wear = await _wear_shelter(db, address, character_id, piece)
         if shelter_wear:

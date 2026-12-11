@@ -194,21 +194,6 @@
   color: var(--c-accent-hi);
 }
 
-.codeBlock {
-  display: block;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 0.78rem;
-  line-height: 1.7;
-  color: var(--c-text);
-  background: var(--c-panel);
-  border: 1px solid var(--c-muted);
-  border-left: 3px solid var(--c-accent);
-  padding: 1.25rem 1.5rem;
-  overflow-x: auto;
-  white-space: pre;
-  margin-bottom: 1.5rem;
-}
-
 /* Pictures fill the text column at every size (strategy paper: the 90% frame goes). */
 .imageFrame {
   width: 100%;
@@ -225,21 +210,6 @@
 /* Shows an image in its own colors, without the sepia tint above. */
 .imageNoFilter {
   filter: none;
-}
-
-.imageFrameClean {
-  width: 100%;
-  margin: 2rem 0 0.5rem 0;
-  padding: 0;
-}
-
-.sectionImageClean {
-  width: 100%;
-  height: auto;
-  display: block;
-  border: 1px solid var(--c-muted);
-  margin-bottom: 0.75rem;
-  filter: sepia(0.2) brightness(0.9);
 }
 
 /* ── CSS Preview Gallery ───────────────────────────── */
@@ -591,11 +561,6 @@
     white-space: normal;
   }
 
-  .codeBlock {
-    font-size: 0.7rem;
-    padding: 1rem;
-  }
-
   .fieldTable td:first-child,
   .fieldTable td:nth-child(2) {
     white-space: normal;
@@ -670,16 +635,6 @@
 
 .editorCta:hover::before {
   border-color: rgba(var(--c-accent-rgb), 0.5);
-}
-
-.editorCtaArrow {
-  display: inline-block;
-  margin-left: 0.6rem;
-  transition: transform 0.3s ease;
-}
-
-.editorCta:hover .editorCtaArrow {
-  transform: translateX(4px);
 }
 
 @media (max-width: 500px) {
@@ -775,13 +730,6 @@
   .rotatorLine {
     transition: none;
   }
-}
-
-.note {
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--c-text-2);
-  margin-bottom: 2rem;
 }
 
 /* "PC only" on the tutorial and editor buttons: dark letters on solid gold, no outline
@@ -1032,7 +980,6 @@
 .sideFeared {
   background: var(--bg-crimson);
 }
-
 
 /* The opening card, as the Guide's first card: the artists' picture on top on a
    phone; from 900px on the left with the 80% and the way in beside it. */

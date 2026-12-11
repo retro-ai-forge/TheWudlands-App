@@ -5,8 +5,8 @@
 
    Levels: .hero (big welcome headline) > .pageTitle (one per page, <h1>) >
    .section (<h2>) > .sub (<h3>). Modifiers: .heroSmall, .opening (a section
-   that opens its page: larger on a wide screen), .ruled (underline for long
-   text pages), .center, .muted (gold instead of orange).
+   that opens its page: larger on a wide screen), .center, .muted (gold
+   instead of orange).
    The font comes from body (globals.css). */
 
 .hero,
@@ -65,12 +65,6 @@
 .section:first-child,
 .sub:first-child {
   margin-top: 0;
-}
-
-.ruled {
-  border-bottom: 1px solid var(--c-line);
-  padding-bottom: 0.5rem;
-  margin-top: 3rem;
 }
 
 .center {

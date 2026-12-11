@@ -70,12 +70,6 @@
   display: block;
 }
 
-/* Pictures fill the text column at every size (strategy paper: the 90% frame goes). */
-.imageFrame {
-  width: 100%;
-  margin: 2rem 0;
-}
-
 /* A light warm tint, as on the Create page: the cards' cool noble tone made
    the night-blue pictures look very blue; this leans them back to amber. */
 .sectionImage {
@@ -167,11 +161,6 @@
   .wide {
     max-width: 1080px;
   }
-}
-
-.lead {
-  max-width: 680px;
-  margin: 0 auto 2rem;
 }
 
 .topic {
@@ -682,7 +671,6 @@ button.cta:disabled {
 /* The phosphor glow of the amber look on labels and outline buttons. */
 .cta,
 .tab,
-.foldSummary,
 .walletCardName {
   text-shadow: var(--glow);
 }

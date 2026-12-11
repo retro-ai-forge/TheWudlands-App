@@ -22,7 +22,6 @@ from backend.balances import (
     OG_WUD_BURN_COLLECTION_ID,
     WUD_SYMBOL,
     TokenBalance,
-    fetch_dot_and_wud,
     fetch_holdings,
     fetch_nft_holdings,
     log_login_balances,
@@ -102,7 +101,7 @@ def test_missing_token_reads_as_zero(monkeypatch):
     monkeypatch.setenv("SUBSCAN_API_KEY", "test-key")
     monkeypatch.setattr(balances, "_fetch_account_tokens", lambda *a, **kw: [])
 
-    result = _run(fetch_dot_and_wud("1abc"))
+    result = _run(balances.fetch_holdings("1abc")).balances
 
     for chain in ("assethub", "hydration"):
         assert result[chain][DOT_SYMBOL].total == 0
@@ -134,7 +133,7 @@ def test_hydration_wud_comes_from_rpc_rows(monkeypatch):
         ],
     )
 
-    result = _run(fetch_dot_and_wud("1abc"))
+    result = _run(balances.fetch_holdings("1abc")).balances
 
     assert result["hydration"][WUD_SYMBOL].total == pytest.approx(1.0)
     # AssetHub contributed nothing, so the cross-chain total is Hydration's.
@@ -144,7 +143,7 @@ def test_hydration_wud_comes_from_rpc_rows(monkeypatch):
 def test_no_api_key_returns_none(monkeypatch):
     monkeypatch.delenv("SUBSCAN_API_KEY", raising=False)
 
-    assert _run(fetch_dot_and_wud("1abc")) is None
+    assert _run(balances.fetch_holdings("1abc")) is None
 
 
 def test_login_logging_survives_a_subscan_outage(monkeypatch, capsys):
@@ -425,7 +424,7 @@ def test_paging_stops_on_an_empty_page(monkeypatch):
 
 
 def test_live_lookup_returns_both_chains(subscan_api_key, subscan_test_address):
-    result = _run(fetch_dot_and_wud(subscan_test_address))
+    result = _run(balances.fetch_holdings(subscan_test_address)).balances
 
     assert set(result) == {"assethub", "hydration"}
     for chain, holdings in result.items():

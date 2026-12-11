@@ -141,7 +141,7 @@ def test_the_creation_card_names_the_stations_of_the_parts():
     """Soul Creation's preview card: the item's own station and the ones its
     parts need along the way (an anvil is assembled by hand, its metal bar
     needs a furnace)."""
-    from backend.auth_routes import _blueprint_part_stations, _blueprint_station
+    from backend.routes.catalog import _blueprint_part_stations, _blueprint_station
 
     assert _blueprint_station("blueprint_anvil") == []
     assert _blueprint_part_stations("blueprint_anvil") == [["furnace"]]

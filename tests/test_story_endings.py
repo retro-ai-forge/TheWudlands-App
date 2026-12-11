@@ -5,7 +5,7 @@ every success and failure. Pure functions, no database."""
 import pytest
 
 from backend import story_rules
-from backend.auth_routes import _check_twine_syntax
+from backend.submission import _check_twine_syntax
 from backend.twine_graph import build_story_graph
 
 RETREAT = '"failure"'

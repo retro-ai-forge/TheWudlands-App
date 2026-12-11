@@ -16,9 +16,10 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import type { PortraitArea } from "@/app/lib/portraitCrop";
 import styles from "./PortraitEditor.module.css";
 
-export type PortraitArea = { x: number; y: number; width: number; height: number; aspectRatio?: number };
+export type { PortraitArea } from "@/app/lib/portraitCrop";
 
 export interface PortraitEditorValue {
   portraitUrl: string;

@@ -1,10 +1,8 @@
 """
 Every armor piece has its own blueprint (blueprint_metal_head_armor, ...),
-no blueprint covers a whole set any more, and the migration turns an old set
-blueprint into the chest piece's of the same tier.
+and no blueprint covers a whole set any more.
 """
 
-import importlib.util
 import json
 from pathlib import Path
 
@@ -30,7 +28,7 @@ def test_each_armor_piece_needs_its_own_blueprint():
 
 
 def test_piece_blueprints_exist_for_every_tier_named_after_the_piece():
-    by_id = craft_catalog.BLUEPRINT_ITEMS_BY_ID
+    by_id = {item.id: item for item in craft_catalog.BLUEPRINT_ITEMS}
     for recipe in _armor_recipes():
         family = recipe["familyId"]
         for tier in range(1, 7):
@@ -46,21 +44,3 @@ def test_creation_offers_each_piece_separately():
     pools = craft_catalog.resolve_blueprint_trapping_options(["armorer"]).pools
     items = {i.id for p in pools for i in p.items}
     assert {"blueprint_metal_head_armor_1", "blueprint_metal_chest_armor_1", "blueprint_metal_leg_armor_1"} <= items
-
-
-def _migration():
-    path = ROOT / "scripts" / "migrate_split_armor_blueprints.py"
-    spec = importlib.util.spec_from_file_location("migrate_split_armor_blueprints", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def test_migration_keeps_the_chest_piece_of_an_old_set_blueprint():
-    split = _migration().split_armor_blueprints
-    assert split(["blueprint_iron_2", "blueprint_kiln_1", "blueprint_meteoric_iron_6"]) == [
-        "blueprint_metal_chest_armor_2", "blueprint_kiln_1", "blueprint_meteoric_chest_armor_6"]
-    # Shields and already split ids are left alone; running twice changes nothing.
-    already = ["blueprint_metal_shield_1", "blueprint_metal_head_armor_1", "blueprint_metal_chest_armor_1"]
-    assert split(already) == already
-    assert split(["blueprint_cloth_1", "blueprint_cloth_chest_armor_1"]) == ["blueprint_cloth_chest_armor_1"]

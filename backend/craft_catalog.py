@@ -159,7 +159,6 @@ def _load_ingredient_families() -> frozenset[str]:
 
 BLUEPRINT_ITEMS: tuple[BlueprintItem, ...] = _load_blueprints()
 _INGREDIENT_FAMILIES: frozenset[str] = _load_ingredient_families()
-BLUEPRINT_ITEMS_BY_ID: dict[str, BlueprintItem] = {item.id: item for item in BLUEPRINT_ITEMS}
 _FAMILY_CATALOG_TYPES: dict[str, str] = _load_family_catalog_types()
 
 # Starting-blueprint selection rules for the soul-creation "Trappings" step,

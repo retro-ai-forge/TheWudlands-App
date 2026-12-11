@@ -1,5 +1,5 @@
 """The editor's test party check (POST /api/auth/twine-test-party,
-check_test_party in backend/auth_routes.py).
+check_test_party in backend/routes/stories.py).
 
 Test, Run here and Play in the editor send a story's TestCharacters scene
 (and its StoryInit, for $meta_maxCharNum) before the story starts: the
@@ -10,7 +10,8 @@ lists them and doesn't start; else the answer is $char as a story reads it.
 import json
 
 from backend import legend
-from backend.auth_routes import PartyCheckRequest, check_test_party, get_current_address, player_router
+from backend.routes.stories import PartyCheckRequest, check_test_party, router
+from backend.routes.deps import get_current_address
 from backend.test_characters import equipment_for_story
 from tests.test_twine_syntax import _TEST_PARTY, VALID_INIT
 
@@ -93,7 +94,7 @@ async def test_a_flood_of_problems_is_cut_short():
 
 
 def test_the_check_needs_no_login():
-    (route,) = [r for r in player_router.routes if getattr(r, "path", "") == "/api/auth/twine-test-party"]
+    (route,) = [r for r in router.routes if getattr(r, "path", "") == "/api/auth/twine-test-party"]
 
     calls = [dependency.call for dependency in route.dependant.dependencies]
     assert get_current_address not in calls

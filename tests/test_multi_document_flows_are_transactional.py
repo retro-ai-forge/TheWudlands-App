@@ -1,9 +1,10 @@
 """
 Every public function that writes to two or more collections must run in
-one transaction (@_in_transaction in backend.players, @transactional from
-backend.db) - otherwise a lost race or a crash halfway leaves things half
-moved: items gone from one place and never arriving in the other, or
-duplicated (see backend.db.run_in_transaction).
+one transaction (@_in_transaction from backend.players, also used by
+crafting, equipment and storage; @transactional from backend.db) -
+otherwise a lost race or a crash halfway leaves things half moved: items
+gone from one place and never arriving in the other, or duplicated (see
+backend.db.run_in_transaction).
 
 This reads the source (no database needed) and follows writes through
 helper functions. A call to another transactional function counts as one
@@ -21,7 +22,8 @@ import re
 from pathlib import Path
 
 BACKEND = Path(__file__).parent.parent / "backend"
-CHECKED_MODULES = ("players.py", "foraging.py", "condition.py", "legend.py", "soul_slots.py", "market.py", "key_accounts.py", "tutorials.py")
+CHECKED_MODULES = ("players.py", "crafting.py", "equipment.py", "storage.py", "story_history.py", "foraging.py",
+                   "condition.py", "legend.py", "soul_slots.py", "market.py", "key_accounts.py", "tutorials.py")
 DECORATORS = {"_in_transaction", "transactional"}
 WRITE_METHODS = {"update_one", "update_many", "insert_one", "insert_many", "delete_one", "delete_many",
                  "replace_one", "bulk_write", "find_one_and_update_checked"}

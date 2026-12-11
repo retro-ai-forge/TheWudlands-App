@@ -3,11 +3,6 @@
    so this component has no cross-directory dependency and stays usable
    from any page. Palette matches the wizard's own for visual consistency. */
 
-.wizard img {
-  -webkit-user-drag: none;
-  user-select: none;
-}
-
 /* Fixed-size frame (2:3, matching the placeholder silhouette's own 500x750)
    so the box never changes shape once a user-supplied image (any aspect
    ratio) replaces the placeholder — object-fit:cover on the img fills it

@@ -1,11 +1,12 @@
 """Reviewers open a submission in the story editor to test-play it
-(backend.auth_routes get_twine_review_story, get_my_roles). Runs against the
+(backend.routes.reviews get_twine_review_story, backend.routes.auth get_my_roles). Runs against the
 real database (MONGODB_URI), like test_free_story_limit.py."""
 
 import pytest
 from fastapi import HTTPException
 
-from backend.auth_routes import get_my_roles, get_twine_review_story
+from backend.routes.auth import get_my_roles
+from backend.routes.reviews import get_twine_review_story
 from backend.db import get_database
 
 AUTHOR = "5TestReviewStoryAuthor"

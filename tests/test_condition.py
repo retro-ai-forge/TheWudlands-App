@@ -83,10 +83,9 @@ def test_drained_body_is_dead_and_drained_soul_soulless():
     assert condition.vital_status_for(MAX, {**body_gone, **soul_gone}) == ["dead", "soulless"]
 
 
-def test_vital_status_list_reads_old_and_new_forms():
+def test_vital_status_list_puts_the_life_state_first():
     assert vital_status_list(None) == ["alive"]
-    assert vital_status_list("dead") == ["dead"]
-    assert vital_status_list("soulless") == ["alive", "soulless"]
+    assert vital_status_list(["soulless"]) == ["alive", "soulless"]
     assert vital_status_list(["dead", "soulless"]) == ["dead", "soulless"]
     assert vital_status_list(["soulless", "dead"]) == ["dead", "soulless"]
     # Only the life state counts for physical actions; soulless for soul ones.

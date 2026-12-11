@@ -6,7 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend import adventures
-from backend.auth_routes import StartAdventureRequest, start_my_adventure
+from backend.routes.adventures import StartAdventureRequest, start_my_adventure
 from backend.db import get_database
 
 PLAYER = "5TestAdventureGatePlayer"

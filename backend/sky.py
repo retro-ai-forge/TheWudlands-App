@@ -34,9 +34,8 @@ of a run; until players can start adventures only an admin's test buttons call i
 A story's star is `region`, the `opening` at which its set was large (its set's figures:
 `set_index(opening)`), `figure` and `star` in that set. `place` counts the sign's "lifePlaces". A living
 hero's name and state are read from the character; `name` and `goneAt` are written when
-it is deleted. Heroes made before this record existed, and new ones, get their place when
-the sky is first looked at (or at the deletion, if that comes first). Stories stored by
-the old sky's `figure` and `star` (before openings) are moved on when read (`_upgraded`).
+it is deleted. A new hero gets their place when the sky is first looked at (or at the
+deletion, if that comes first).
 """
 
 import json
@@ -46,7 +45,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Optional
 
-from backend import gifts, story_genres
+from backend import gifts, story_genres, story_history
 from backend.character import is_alive
 from backend.db import get_database, transactional
 
@@ -66,16 +65,6 @@ RESULTS = ("success", "alive", "ran", "died")
 # Genre -> its region.
 _REGION_OF: dict[str, str] = {g["id"]: c["title"] for c in story_genres.CATEGORIES for g in c["genres"]}
 
-# The sky before openings had 22 figures, stored by their number: where each one is now
-# (region, figure in its start set), None for the two the centres no longer start with.
-_BEFORE_OPENINGS: list[Optional[tuple[str, int]]] = [
-    ("Uncharted", 0), None, ("Roads & Ruins", 0), ("Roads & Ruins", 1), ("Roads & Ruins", 2),
-    ("Sea, Fire & Ice", 0), ("Sea, Fire & Ice", 1), ("Sea, Fire & Ice", 2),
-    ("Guile, Wits & Reward", 0), ("Guile, Wits & Reward", 1), ("Guile, Wits & Reward", 2),
-    ("Crown & Song", 0), None, ("Combat & Peril", 0), ("Combat & Peril", 1), ("Combat & Peril", 2),
-    ("Magic & the Uncanny", 0), ("Magic & the Uncanny", 1), ("Magic & the Uncanny", 2),
-    ("Heart & Blood", 0), ("Heart & Blood", 1), ("Heart & Blood", 2),
-]
 
 # So many deleted heroes are remembered, the longest gone are forgotten first.
 GONE_KEPT = 60
@@ -86,11 +75,6 @@ _CHARACTER_FIELDS = {"_id": 0, "id": 1, "firstName": 1, "lastName": 1, "birthsig
 def set_index(opening: int) -> int:
     """Which of a region's five sets is large at this opening (the cycle starts again after five)."""
     return (-opening) % CYCLE
-
-
-def size_of(level: int, opening: int) -> int:
-    """How a star taken at `opening` shows at the region's `level`: 0 large, 1 middle, 2 grey, 3+ gone."""
-    return level - opening
 
 
 def is_active(level: int, opening: int) -> bool:
@@ -175,45 +159,16 @@ def free_star(stories: dict, levels: dict, genres: Iterable[str]) -> Optional[tu
     return None
 
 
-def _upgraded(stories: dict, levels: dict) -> tuple[dict, bool, list[str]]:
-    """Stories stored before openings (`figure` of the old 22, no `region`) moved to the
-    start sets: the same figure and star where the figure is still there, a new star in
-    their region otherwise. And true when anything changed, and the regions that opened
-    to make room (`levels` raised)."""
-    out, changed, opened = {}, False, []
-    for story_id, s in stories.items():
-        if "region" in s:
-            out[story_id] = s
-            continue
-        changed = True
-        where = _BEFORE_OPENINGS[s["figure"]] if 0 <= s.get("figure", -1) < len(_BEFORE_OPENINGS) else None
-        if where and s.get("star", 99) < len(figures_at(where[0], 0)[where[1]]["stars"]) \
-                and s["star"] not in _taken(out, where[0], 0).get(where[1], set()):
-            out[story_id] = {**s, "region": where[0], "opening": 0, "figure": where[1]}
-    for story_id, s in stories.items():  # the rest: a new star in the region they were in
-        if story_id in out:
-            continue
-        figure = s.get("figure", -1)
-        region = _old_region(figure) if 0 <= figure < len(_BEFORE_OPENINGS) else REGION_NAMES[0]
-        opened += open_full(out, levels)  # its region full already: it opens, so there is room
-        place = free_star(out, levels, [g for g, r in _REGION_OF.items() if r == region][:1])
-        if place is None:
-            continue
-        out[story_id] = {**s, "region": place[0], "opening": place[1], "figure": place[2], "star": place[3]}
-    return out, changed, opened
-
-
 def _prune(stories: dict, levels: dict) -> tuple[dict, bool, bool]:
-    """The stories whose star is still large or middle (grey ones go, and the `past`
-    stars stored before they did); true when anything was dropped, and true when a
-    story that was no test's was. A region that isn't there (renamed) is left alone."""
+    """The stories whose star is still large or middle (grey ones go); true when anything
+    was dropped, and true when a story that was no test's was. A region that isn't there
+    (renamed) is left alone."""
     kept, changed, real = {}, False, False
     for story_id, s in stories.items():
         if s.get("region") in REGION_NAMES and not is_active(int(levels.get(s["region"], 0)), s["opening"]):
             changed, real = True, real or not story_id.startswith(TEST_PREFIX)
             continue
-        changed = changed or "past" in s
-        kept[story_id] = {k: v for k, v in s.items() if k != "past"}
+        kept[story_id] = s
     return kept, changed, real
 
 
@@ -273,12 +228,6 @@ async def _access(db, story_id: str) -> Optional[str]:
     return value if value in ("free", "trial", "paid") else "paid"
 
 
-def _old_region(figure: int) -> str:
-    """The region of one of the 22 figures before openings (a centre's second figure,
-    which the centre no longer starts with: the region of its sign, the one before it)."""
-    return [r for r in _BEFORE_OPENINGS[: figure + 1] if r][-1][0]
-
-
 async def _read(db, address: str) -> tuple[dict, list[dict], dict, dict]:
     sky = await db.player_skies.find_one({"_id": address}) or {}
     characters = [c async for c in db.characters.find({"address": address}, _CHARACTER_FIELDS)]
@@ -297,38 +246,37 @@ def _place(heroes: dict, characters: list[dict]) -> dict:
 
 @transactional
 async def _settle(address: str) -> tuple[dict, list[dict], dict, dict]:
-    """New heroes their places, old stories their new stars, full sets opened - written once."""
+    """New heroes their places, full sets opened, grey stars deleted - written once."""
     db = get_database()
     heroes, characters, stories, doc = await _read(db, address)
     new = _place(heroes, characters)
     levels = dict(doc.get("levels") or {})
-    upgraded, changed, opened = _upgraded(stories, levels)
-    opened += open_full(upgraded, levels)
-    upgraded, pruned, real = _prune(upgraded, levels)
+    opened = open_full(stories, levels)
+    stories, pruned, real = _prune(stories, levels)
     filled, filled_pruned = _prune_filled(doc.get("filled") or {}, levels)
     update = {f"heroes.{i}": hero for i, hero in new.items()}
     if real:
         update["hadReal"] = True
-    if changed or pruned:
-        update["stories"] = upgraded
+    if pruned:
+        update["stories"] = stories
     if filled_pruned:
         update["filled"] = filled
-    if changed or opened:
+    if opened:
         update["levels"] = levels
     now = datetime.now(timezone.utc).isoformat()
     update.update({f"opened.{region}": now for region in opened})
     if update:
         await db.player_skies.update_one({"_id": address}, {"$set": update}, upsert=True)
-    return {**heroes, **new}, characters, upgraded, {
+    return {**heroes, **new}, characters, stories, {
         **doc, "levels": levels, "opened": {**(doc.get("opened") or {}), **{r: now for r in opened}}, "filled": filled,
     }
 
 
 def _unsettled(heroes: dict, characters: list[dict], stories: dict, doc: dict) -> bool:
-    """Anything to write before the sky can be shown: a new hero, an old story, a full set,
-    a star or a constellation's marker to delete."""
+    """Anything to write before the sky can be shown: a new hero, a full set, a star or a
+    constellation's marker to delete."""
     levels = doc.get("levels") or {}
-    return bool(_missing(heroes, characters)) or any("region" not in s for s in stories.values()) \
+    return bool(_missing(heroes, characters)) \
         or any(is_full(stories, r, int(levels.get(r, 0))) for r in REGION_NAMES) or _prune(stories, levels)[1] \
         or _prune_filled(doc.get("filled") or {}, levels)[1]
 
@@ -405,10 +353,10 @@ async def record(
     access = access or await _access(db, story_id)
     free_stars = dict(doc.get("freeStars") or {})
     levels = dict(doc.get("levels") or {})
-    stories, _, opened_before = _upgraded(doc.get("stories") or {}, levels)
+    stories = dict(doc.get("stories") or {})
     now = datetime.now(timezone.utc).isoformat()
     at = at or now
-    opened_before += open_full(stories, levels)  # a set filled another way opens before anything is placed
+    opened_before = open_full(stories, levels)  # a set filled another way opens before anything is placed
     stories, _, real = _prune(stories, levels)
     heroes = doc.get("heroes") or {}
     story = stories.get(story_id)
@@ -488,19 +436,18 @@ async def forget_tests(address: str) -> None:
 
 async def forget_test_runs(address: str) -> None:
     """Every test run of a player goes (the admins' Clear tests, scripts/reset_try_runs.py):
-    the sky's test stories, their constellations and gifts (`forget_tests`), and on every hero
-    the weeks used, the test run dots and the test stories' endings - only test runs write
-    `weeksUsed` and `recentRuns` so far."""
+    the sky's test stories, their constellations and gifts (`forget_tests`), the test stories'
+    endings (story_history) and on every hero the weeks used and the test run dots - only test
+    runs write `weeksUsed` and `recentRuns` so far."""
     await forget_tests(address)
-    characters = get_database().characters
-    async for doc in characters.find({"address": address}, {"id": 1, "weeksUsed": 1, "recentRuns": 1, "storyEndings": 1}):
+    db = get_database()
+    await story_history.forget_tests(db, address)
+    async for doc in db.characters.find({"address": address}, {"id": 1, "weeksUsed": 1, "recentRuns": 1}):
         runs = [run for run in doc.get("recentRuns") or [] if not run.get("test")]
-        tests = {f"storyEndings.{k}": "" for k in doc.get("storyEndings") or {} if k.startswith(TEST_PREFIX)}
-        if doc.get("weeksUsed") or runs != (doc.get("recentRuns") or []) or tests:
-            update: dict = {"$set": {"weeksUsed": 0, "recentRuns": runs}}
-            if tests:
-                update["$unset"] = tests
-            await characters.update_one({"address": address, "id": doc["id"]}, update)
+        if doc.get("weeksUsed") or runs != (doc.get("recentRuns") or []):
+            await db.characters.update_one(
+                {"address": address, "id": doc["id"]}, {"$set": {"weeksUsed": 0, "recentRuns": runs}}
+            )
 
 
 async def fill_tests(address: str, character_id: str, genre: str, result: Optional[str] = None) -> int:

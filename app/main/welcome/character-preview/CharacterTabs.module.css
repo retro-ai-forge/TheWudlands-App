@@ -287,30 +287,6 @@
   overflow-y: hidden;
 }
 
-/* Adventure status circle - sits in .nameRow's normal flow on the left,
-   next to the character name heading. Green = at home, red = on the road. */
-.inAdventureToggle {
-  position: relative;
-  z-index: 3;
-  flex-shrink: 0;
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 50%;
-  border: 2px solid rgba(10, 8, 4, 0.6);
-  cursor: pointer;
-  padding: 0;
-}
-
-.inAdventureToggleOff {
-  background: #4caf50;
-  box-shadow: 0 0 6px rgba(76, 175, 80, 0.7);
-}
-
-.inAdventureToggleOn {
-  background: #c0453a;
-  box-shadow: 0 0 6px rgba(192, 69, 58, 0.7);
-}
-
 .inAdventureToggleFlash {
   font-size: 0.75rem;
   color: #c0453a;
@@ -593,7 +569,7 @@
 }
 
 /* The time/XP preview shown under "Craft" once a craftable recipe is
-   selected - see VaultTab.tsx's craftXpPreview. */
+   selected - see CraftingView.tsx's formatXpPreview. */
 .craftButtonDetail {
   display: block;
   margin-top: 0.15rem;
@@ -668,7 +644,7 @@
 
 /* "{name} is on the road." while the character is out on an adventure -
    same placement/sizing as .craftError (shown instead of it, never both
-   at once - see VaultTab.tsx). The button itself just falls back to
+   at once - see CraftingView.tsx). The button itself just falls back to
    its own plain :disabled look then, no extra glow. */
 .craftUnavailable {
   font-size: 0.75rem;
@@ -707,7 +683,7 @@
 
 /* Embeds the standalone crafting recipe reference (public/craft/recipe-viewer.html)
    inline, same treatment as SoulCreation's .recipeViewerFrame - height is
-   set inline (see VaultTab.tsx's recipeViewerHeight state), a
+   set inline (see CraftingView.tsx), a
    ResizeObserver on the iframe's own (same-origin) body mirrors its real
    content height so there's never dead grey space or an inner scrollbar. */
 .recipeViewerFrame {
@@ -1012,33 +988,6 @@
   align-items: flex-start;
   min-width: 0;
   max-width: 100%;
-}
-
-.attrLabel {
-  color: #d4c9a8;
-  font-size: 0.85rem;
-}
-
-/* The carry and birth sign notes float above the page, anchored to the clicked row. */
-.noteBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-}
-
-.descOverlayPanel {
-  position: fixed;
-  z-index: 101;
-  padding: 0.5rem 0.7rem;
-  background: rgba(12, 10, 4, 0.96);
-  border: 1px solid rgba(168, 153, 104, 0.3);
-  max-width: 18rem;
-}
-
-.descOverlayText {
-  font-size: 0.82rem;
-  color: #c8bea0;
-  line-height: 1.5;
 }
 
 /* ---- Body tab ---- */
@@ -1694,23 +1643,6 @@
   height: 32px;
 }
 
-/* Absolutely-positioned sub-slot used only by Companion (Charm).
-   Mount sub-slots use .mountColumnSlot in a flex column instead. */
-.mountSubSlot {
-  composes: equipSlot;
-  position: absolute;
-  width: 5rem;
-  aspect-ratio: 1 / 1;
-  background: rgba(10, 8, 4, 0.3);
-  backdrop-filter: blur(1px);
-  z-index: 1;
-}
-
-.mountSubSlot[role="button"] {
-  background: rgba(10, 8, 4, 0.7);
-  cursor: pointer;
-}
-
 /* Same look as .equipSlotLabel, inlined rather than composed - that class
    is defined later in this file, and composes requires the referenced
    class to already be declared above the composing rule. */
@@ -1831,51 +1763,6 @@
 }
 
 /* ---- Soul tab ---- */
-
-/* The Soul panel spans close to the full remaining viewport height (100vh
-   minus a rough estimate of the header/name/tab-row chrome above it) so
-   .soulSlotGrid's margin-top:auto below has real room to push the slots
-   all the way down near the bottom of the screen, with .soulImageBox and
-   its background art occupying the space above them. May need retuning
-   against the actual chrome height once seen live. */
-.soulPanel {
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100vh - 6rem);
-}
-
-/* A real <img>, not a cropped CSS background - "the whole image visible"
-   means preserving its natural aspect ratio (height:auto) rather than
-   cover-cropping it to fill a fixed box. */
-.soulImageBox {
-  display: flex;
-  justify-content: center;
-}
-
-/* Positioning root for the chakra slots overlaid on .soulImage - a
-   separate element from .soulImage itself (mirroring BodyTab's
-   .frameStage/.frameBox split) so percentage positions below resolve
-   against the image's own rendered box, not .soulImageBox's wider
-   flex-centered one. */
-.soulImageFrame {
-  position: relative;
-  width: 100%;
-  max-width: 26rem;
-}
-
-.soulImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 0;
-  /* Explicit lowest layer - .soulChakraSlot below establishes its own
-     stacking context via position:absolute and comes after this in the
-     DOM, which alone would already put it on top, but z-index here makes
-     the "image at the bottom, slots above it" layering explicit rather
-     than relying on paint order. */
-  position: relative;
-  z-index: 0;
-}
 
 /* One of the 10 dark squares baked into chakra-page-active.jpg (600x900) -
    found by pixel-analyzing the image for near-black square regions, each
@@ -2072,7 +1959,7 @@
    in progress, but stays on screen a while after the ingredients/tools it
    was summing up are already gone, slowly fading out rather than just
    vanishing the instant the craft completes. Duration must match
-   CRAFT_RESULT_FADE_MS in VaultTab.tsx, which clears it from state once
+   CRAFT_RESULT_FADE_MS in CraftingView.tsx, which clears it from state once
    the fade finishes. */
 .craftResultFading {
   animation: craftResultFadeOut 8s ease-in forwards;
@@ -2085,7 +1972,7 @@
 }
 
 /* Mirrors app/characters/page.tsx's accordion exactly (same palette/behavior
-   - mutual exclusivity within a group, handled in VaultTab's own state
+   - mutual exclusivity within a group, handled in CraftingView's own state
    rather than native <details>, so opening one section closes its sibling). */
 .accordionItem {
   border: 1px solid #3a3020;
@@ -2750,7 +2637,7 @@
   pointer-events: none;
 }
 
-/* Shared "no real art yet" placeholder (see VaultTab.tsx's ItemIcon
+/* Shared "no real art yet" placeholder (see inventory/ItemIcon.tsx's ItemIcon
    component) - a dark tile with a spinning ring instead of
    FALLBACK_ITEM_ICON's own generic picture, across every real-item icon
    context (grid tile, equip slot, popup) - always composes with that
@@ -2850,7 +2737,7 @@
 }
 
 /* Condition indicator in the tile's bottom-left corner (item instances
-   only - see VaultTab's conditionOf) - green new, yellow used, red damaged
+   only - see inventory/condition.ts's conditionOf) - green new, yellow used, red damaged
    and broken per conditionColor (set inline as background-color), a
    fixed-size triangle; a broken item also gets the red edge glow. Left, not
    right, to stay clear of .itemGridCountBadge's own bottom-right corner. */
@@ -2919,7 +2806,7 @@
   position: fixed;
   inset: 0;
   z-index: 20;
-  /* Explicit, not just the default - HoldActionPopup (see VaultTab.tsx)
+  /* Explicit, not just the default - HoldActionPopup (see inventory/HoldActionPopup.tsx)
      renders this overlay as a child of .campfireStage (HomeView.tsx's
      fixed-position campfire/dropped-items area), which sets
      pointer-events:none on itself so its own empty space doesn't block
@@ -3007,7 +2894,7 @@
    shows (PackedItemsRow returns before measuring when nothing is packed),
    and the steady size PackedItemsRow's useLayoutEffect keeps once items
    are added, only shrinking it when the rows need the room. Keep in sync
-   with CONTAINER_ICON_PX in VaultTab.tsx. */
+   with CONTAINER_ICON_PX in inventory/tileLayout.ts. */
 .backpackPopupCard > .itemPopupImg {
   width: 140px;
   height: 140px;
@@ -3039,15 +2926,6 @@
 
   .chopBlockCard {
     max-height: calc(100vh - 4.25rem);
-  }
-
-  .backpackSalvageOverlay {
-    padding-top: 1rem;
-    padding-bottom: 3rem;
-  }
-
-  .backpackSalvageCard {
-    max-height: calc(100vh - 4rem);
   }
 
   .backpackPopupOverlay {
@@ -3444,7 +3322,7 @@
 }
 
 /* Grows from empty over the hold, its own solid color recomputed every
-   frame by VaultTab.tsx's destroyFillColor (gold -> red -> blood red)
+   frame by inventory/HoldActionPopup.tsx's destroyFillColor (gold -> red -> blood red)
    rather than a fixed gradient image sliding into view. No CSS transition
    on width/background - both are already driven frame-by-frame by
    SalvageDestroyPopup's own rAF loop, and a transition here would lag one
@@ -3454,44 +3332,15 @@
   height: 100%;
 }
 
-.destroyIcon {
-  display: inline-block;
-  font-size: 3.6rem;
-  line-height: 1;
-  margin-top: 0.5rem;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: none;
-}
-
-.destroyIcon img {
-  width: 38%;
-  height: auto;
-  margin-top: -1.5rem;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-
-.destroyIcon .destroyFireImg {
-  width: 60%;
-  margin-top: -1.5rem;
-  position: relative;
-  z-index: 1;
-  background: radial-gradient(circle, rgba(255, 170, 50, 0.8) 0%, rgba(255, 110, 20, 0.48) 35%, rgba(255, 80, 20, 0) 65%);
-  animation: campfireGlowPulse 2.6s ease-in-out infinite;
-}
-
 /* Same role as .destroyIcon above, for HoldActionPopup's own hold bar
-   (see VaultTab.tsx) - an actual image (campfire_lit.png/
+   (see inventory/HoldActionPopup.tsx) - an actual image (campfire_lit.png/
    dropped.png) instead of an emoji, so sized much bigger to actually
    read as art rather than a small glyph, though not the full 90% width
    .destroyProgressTrack right above it uses (no extra max-width cap of
    its own - .itemPopupCard's own max-width already ceilings the whole
    card, so this can't get silly on a wide screen either). Unlike
    .destroySection in the original destroy/salvage bar, THIS is the
-   actual hold target here (see VaultTab.tsx's own onPointerDown/Up
+   actual hold target here (see HoldActionPopup's own onPointerDown/Up
    on this element) - same cursor/touch handling .destroySection itself
    carries, moved onto this element instead since it's what's actually
    interactive now. */
@@ -3533,7 +3382,7 @@
   animation: campfireGlowPulse 2.6s ease-in-out infinite;
 }
 
-/* HoldActionPopup's own disabled prop (see VaultTab.tsx) - nothing
+/* HoldActionPopup's own disabled prop (see inventory/HoldActionPopup.tsx) - nothing
    selected to act on yet, so the hold gesture is a no-op. Dimmed rather
    than hidden, same as any other disabled button elsewhere. */
 .holdActionIconDisabled {

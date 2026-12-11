@@ -19,13 +19,6 @@ _CATALOG_PATH = Path(__file__).resolve().parent / "data" / "base-resources.json"
 _PROFESSION_RAW_FAMILIES_PATH = Path(__file__).resolve().parent / "data" / "profession-raw-families.json"
 _SELECTION_RULES_PATH = Path(__file__).resolve().parent / "data" / "resource-selection-rules.json"
 
-# How many units of a raw resource share one backpack/carry slot (see
-# backend/data/item-size-classes.json's rawStackSize) - also used by the
-# frontend to split a resource's total into stacks when rendering
-# storage/backpack UI. Storage itself just keeps a running total; there is
-# no per-stack backend concept.
-STACK_SIZE = 40
-
 
 @dataclass(frozen=True)
 class ResourceItem:

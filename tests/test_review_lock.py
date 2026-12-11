@@ -1,11 +1,11 @@
 """The 7-day review window: once it runs out, a submission is locked against
-resubmission until reviewed (see _review_window_closed in auth_routes). A story
+resubmission until reviewed (see _review_window_closed in backend.submission). A story
 that passed review is live and locked for its author for good (_submit_refusal;
 the database side is in test_live_story_lock.py)."""
 
 from datetime import datetime, timedelta, timezone
 
-from backend.auth_routes import _LIVE_STORY_LOCKED, _review_window_closed, _submit_refusal
+from backend.submission import _LIVE_STORY_LOCKED, _review_window_closed, _submit_refusal
 
 NOW = datetime(2026, 11, 6, 12, 0, tzinfo=timezone.utc)
 
@@ -27,11 +27,6 @@ def test_locked_once_the_window_runs_out():
 
 def test_first_submission_is_never_locked():
     assert _review_window_closed(None, NOW) is False
-
-
-def test_falls_back_to_submitted_at_for_older_entries():
-    old = {"status": "submitted", "submittedAt": (NOW - timedelta(days=8)).isoformat()}
-    assert _review_window_closed(old, NOW) is True
 
 
 def test_entry_without_a_timestamp_is_not_locked():

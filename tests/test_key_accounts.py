@@ -16,7 +16,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from backend import key_accounts
-from backend.auth_routes import (
+from backend.routes.auth import (
     ChallengeRequest,
     SignedAuthMessageRequest,
     get_auth_challenge,
@@ -265,12 +265,8 @@ async def test_the_login_route_refuses_a_new_key_on_a_full_day(cleanup):
 
 @pytest.mark.asyncio
 async def test_a_key_account_without_a_wallet_cannot_trade_or_submit(cleanup):
-    from backend.auth_routes import (
-        MarketOfferRequest,
-        accept_market_offer,
-        create_market_offer,
-        submit_twine_story_for_review,
-    )
+    from backend.routes.market import MarketOfferRequest, accept_market_offer, create_market_offer
+    from backend.routes.reviews import submit_twine_story_for_review
 
     addresses, _ = cleanup
     address = _address()
@@ -291,7 +287,7 @@ async def test_a_key_account_without_a_wallet_cannot_trade_or_submit(cleanup):
 
 @pytest.mark.asyncio
 async def test_once_a_wallet_signed_in_the_gate_opens(cleanup):
-    from backend.auth_routes import submit_twine_story_for_review
+    from backend.routes.reviews import submit_twine_story_for_review
 
     addresses, _ = cleanup
     address = _address()

@@ -10,18 +10,12 @@ import asyncio
 
 import pytest
 
-from backend import players
+from backend import crafting, players, storage
 from backend.character import Character
 from backend.db import TransactionConflict
-from backend.players import (
-    CraftRefused,
-    _new_instance,
-    add_character,
-    check_out_item_instance,
-    get_or_create_player,
-    move_storage_item_to_container,
-    start_craft,
-)
+from backend.crafting import CraftRefused, start_craft
+from backend.players import _new_instance, add_character, get_player
+from backend.storage import check_out_item_instance, move_storage_item_to_container
 
 ADDRESS = "5TestTransactionFlows"
 COLLECTIONS = (
@@ -41,7 +35,7 @@ async def _purge(db) -> None:
 async def character_id(warm_pool):
     db = warm_pool
     await _purge(db)
-    await get_or_create_player(ADDRESS)
+    await get_player(ADDRESS)
     player = await add_character(ADDRESS, Character(first_name="Race", last_name="Test"))
     try:
         yield player.characters[-1]["id"]
@@ -99,7 +93,7 @@ async def test_a_failure_halfway_leaves_the_item_where_it_was(warm_pool, charact
     async def broken(*_args, **_kwargs):
         raise RuntimeError("connection dropped")
 
-    monkeypatch.setattr(players, "find_one_and_update_checked", broken)
+    monkeypatch.setattr(storage, "find_one_and_update_checked", broken)
     with pytest.raises(RuntimeError):
         await move_storage_item_to_container(ADDRESS, character_id, shovel["instanceId"], "home", "backpack")
     monkeypatch.undo()
@@ -171,7 +165,7 @@ async def test_parallel_loads_never_duplicate_a_stack(warm_pool, character_id):
         {"$set": {"items": [], "itemBalances": {"wood_1": 10}}}, upsert=True,
     )
     results = await asyncio.gather(
-        *(players.load_balance_from_storage(ADDRESS, character_id, "wood_1", 4, "home", "backpack") for _ in range(6)),
+        *(storage.load_balance_from_storage(ADDRESS, character_id, "wood_1", 4, "home", "backpack") for _ in range(6)),
         return_exceptions=True,
     )
     loaded = sum(1 for r in results if r is not None and not isinstance(r, BaseException))
@@ -198,7 +192,7 @@ async def test_parallel_collects_hand_out_the_craft_once(warm_pool, character_id
         {"address": ADDRESS, "id": character_id}, {"$set": {"crafting.activeCraft.readyAt": "2000-01-01T00:00:00+00:00"}}
     )
     results = await asyncio.gather(
-        *(players.finish_craft(ADDRESS, character_id) for _ in range(4)), return_exceptions=True
+        *(crafting.finish_craft(ADDRESS, character_id) for _ in range(4)), return_exceptions=True
     )
     assert [_outcome(r) for r in results].count("moved") == 1
     home_items = sorted(i["itemId"] for i in (await _home(db, character_id))["items"])
@@ -220,7 +214,7 @@ async def test_a_collect_failing_halfway_keeps_the_trip_and_its_finds(warm_pool,
     try:
         character = Character(first_name="Mira", slot_number=1, profession=ProfStats(
             profession_1="blacksmith", level_1=1, profession_2="none", profession_3="none"))
-        await get_or_create_player(ADDRESS)
+        await get_player(ADDRESS)
         await add_character(ADDRESS, character)
         cid = character.id
         await foraging.ensure_slot_pool(ADDRESS, 1, ["blacksmith", "none", "none"])

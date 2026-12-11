@@ -1,4 +1,4 @@
-"""The tutorial's "Tutorial check" (check_twine_story in backend/auth_routes.py):
+"""The tutorial's "Tutorial check" (check_twine_story in backend/routes/tutorials.py):
 the submit check on the saved working copy, storing nothing.
 
 - A story that would pass a submit passes; one with an error is refused with
@@ -17,7 +17,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend import key_accounts, twine_images
-from backend.auth_routes import check_twine_story
+from backend.routes.tutorials import check_twine_story
 from backend.db import get_database
 from tests.test_twine_syntax import VALID_INIT, _p, _story
 

@@ -1,5 +1,5 @@
 """A reviewer saving edits to a submission (save_twine_review in
-backend/auth_routes.py, the editor's "Save review").
+backend/routes/reviews.py, the editor's "Save review").
 
 - Only a reviewer, and only while the story waits for review (after its 7
   days, like approving), so the author can't overwrite the edit.
@@ -19,7 +19,8 @@ import pytest
 from fastapi import HTTPException
 
 from backend import twine_images
-from backend.auth_routes import TwineStoryPayload, approve_twine_review, save_twine_review
+from backend.routes.stories import TwineStoryPayload
+from backend.routes.reviews import approve_twine_review, save_twine_review
 from backend.db import get_database
 from tests.test_twine_syntax import _TEST_PARTY, VALID_INIT, _p, _story
 
@@ -34,7 +35,7 @@ def _ago(days: float) -> str:
 
 
 async def _purge(db):
-    for name in ("twine_review", "twine_live"):
+    for name in ("twine_review", "twine_live", "twine_shelf"):
         await db[name].delete_many({"address": AUTHOR})
     await db.roles.delete_many({"address": {"$in": [REVIEWER, PLAYER]}})
 
@@ -256,7 +257,7 @@ async def test_system_names_in_the_story_javascript_are_refused(db, storage):
 
 
 async def test_reviewers_read_the_warnings_and_the_queue_only_counts_them(db, storage):
-    from backend.auth_routes import get_twine_review_story, list_twine_reviews
+    from backend.routes.reviews import get_twine_review_story, list_twine_reviews
 
     await _submission(db)
     await save_twine_review(AUTHOR, STORY, _edited_with_script(), address=REVIEWER)

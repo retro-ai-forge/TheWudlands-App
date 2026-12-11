@@ -16,7 +16,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend import character_names
-from backend.auth_routes import CreateCharacterRequest, create_character
+from backend.routes.characters import CreateCharacterRequest, create_character
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = character_names.RULES["examples"]

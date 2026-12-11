@@ -9,13 +9,13 @@ import json
 
 import pytest
 
-from backend.auth_routes import (
+from backend.submission import (
     _check_twine_syntax,
     _twine_tags,
     _count_playable_scenes,
-    _link_target,
     _without_test_characters,
 )
+from backend.twine_graph import _link_target
 
 
 def _story(passages, start="1", fmt="SugarCube", with_retreat=True, tags=("adventure",), version="2.37.3"):
@@ -462,7 +462,7 @@ def test_story_init_cover_must_be_uploaded_not_a_url():
 
 
 def test_story_cover_is_the_story_init_image():
-    from backend.auth_routes import _story_cover
+    from backend.submission import _story_cover
     passages = [
         {"name": "Start", "text": "[img[scene.webp]]"},
         {"name": "StoryInit", "text": "<<set $x to 1>>\n[img[cover.webp]]"},
@@ -758,7 +758,7 @@ def test_area_hotspot_without_image_rejected():
 
 
 def test_collect_image_refs_forms_and_external():
-    from backend.auth_routes import _collect_image_refs
+    from backend.submission import _collect_image_refs
 
     refs = _collect_image_refs(
         [
@@ -1255,7 +1255,7 @@ def test_every_upload_gets_a_name_the_check_accepts(uploaded, ext):
     # Mirrors upload_twine_story_image: the sanitized stem plus the content type's extension.
     import os
     from backend import twine_images
-    from backend.auth_routes import _IMAGE_FILENAME_RE
+    from backend.submission import _IMAGE_FILENAME_RE
     stem, _ = os.path.splitext(twine_images.sanitize_filename(uploaded))
     assert _IMAGE_FILENAME_RE.fullmatch(stem + ext), stem + ext
 

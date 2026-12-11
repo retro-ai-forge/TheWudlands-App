@@ -4,8 +4,9 @@ for a while, backend/data/try-runs.json) and the admins' sky test buttons.
 
 Per player (sky.forget_test_runs): the sky's test stories (ids "test-..."), the constellations
 they helped to fill and those gifts, the free-story entries of test stories, and - with only
-test stories in the sky - its openings; on every hero the weeks used, the test run dots and the
-test stories' endings. Quest stars and anything else stay. Then any test gift left anywhere.
+test stories in the sky - its openings; the test stories' endings (story_history); on every hero
+the weeks used and the test run dots. Quest stars and anything else stay. Then any test gift
+left anywhere.
 
 Set "open" to false in backend/data/try-runs.json first (and deploy), or players keep adding
 runs while this runs. Safe to run again.
@@ -42,6 +43,7 @@ async def main(apply: bool) -> None:
     addresses |= {d["address"] async for d in db.characters.find(
         {"$or": [{"weeksUsed": {"$gt": 0}}, {"recentRuns.test": True}]}, {"address": 1})}
     addresses |= {d["address"] async for d in db.player_gifts.find({"test": True}, {"address": 1})}
+    addresses |= {d["address"] async for d in db.story_history.find({"test": True}, {"address": 1})}
     for address in sorted(addresses):
         print(address)
         if apply:

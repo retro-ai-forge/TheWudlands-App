@@ -20,7 +20,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend import twine_images
-from backend.auth_routes import copy_twine_story_images, delete_twine_story
+from backend.routes.stories import copy_twine_story_images, delete_twine_story
 from backend.db import get_database
 
 AUTHOR = "5TestStoryImagesAuthor"

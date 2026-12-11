@@ -1,3 +1,6 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -13,17 +16,32 @@ from pathlib import Path
 env_path = Path(__file__).parent.parent / ".env"
 load_dotenv(env_path)
 
-# Import auth routes
-from backend.auth_routes import (
-    router as auth_router,
-    player_router,
-    statistics_router,
-)
+from backend.routes import ROUTERS
 from fastapi.responses import JSONResponse
 
 from backend.db import TransactionConflict, close_mongo_client, get_database
 
-app = FastAPI(title="TheWudlands API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Warm the database connection before the first request (uvicorn answers
+    /api/health only once this has run), close it on shutdown."""
+    started = time.perf_counter()
+    db = get_database()
+    await asyncio.gather(
+        db.characters.find_one(),
+        db.character_homes.find_one(),
+        db.character_blueprints.find_one(),
+        db.player_vaults.find_one(),
+        db.active_players.find_one(),
+        db.soul_slots.find_one(),
+    )
+    print(f"[startup] warmup all collections: {time.perf_counter() - started:.3f}s")
+    yield
+    await close_mongo_client()
+
+
+app = FastAPI(title="TheWudlands API", lifespan=lifespan)
 
 
 @app.exception_handler(TransactionConflict)
@@ -41,39 +59,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include authentication router
-app.include_router(auth_router)
-app.include_router(player_router)
-app.include_router(statistics_router)
-
-
-@app.on_event("startup")
-async def on_startup():
-    import asyncio
-    import time as _time
-    t0 = _time.perf_counter()
-    db = get_database()
-    await asyncio.gather(
-        db.characters.find_one(),
-        db.character_homes.find_one(),
-        db.character_blueprints.find_one(),
-        db.player_vaults.find_one(),
-        db.active_players.find_one(),
-        db.soul_slots.find_one(),
-    )
-    print(f"[startup] warmup all collections: {_time.perf_counter() - t0:.3f}s")
-
-
-@app.on_event("shutdown")
-async def on_shutdown():
-    await close_mongo_client()
+for api_router in ROUTERS:
+    app.include_router(api_router)
 
 
 @app.get("/api/health")
 async def health():
     """Cloud Run's startup probe (rav.yaml gcp_deploy) asks this through Next
     on :3000, so an instance only gets traffic once Next AND this backend are
-    up - uvicorn answers only after on_startup (database warmed up). Probing
+    up - uvicorn answers only after the lifespan's warm-up (database ready). Probing
     :3000 alone let traffic in while the backend was still starting (every
     /api call ECONNREFUSED -> 500) and let Cloud Run throttle the CPU the
     backend needed to finish starting. Never touches the database: a slow

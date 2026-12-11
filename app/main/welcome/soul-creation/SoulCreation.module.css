@@ -91,9 +91,7 @@
 
 /* Page 5 (Trappings) — the chosen professions' names once up top, then the
    resource picker: one group per unlocked tier (each item listed once,
-   never repeated even if multiple professions grant it). The +/- buttons
-   reuse .attrStepBtn (Page 2's triangle glyphs) for a consistent look and
-   its shared press-and-hold behavior. */
+   never repeated even if multiple professions grant it). */
 .trappingsProfessionList {
   font-size: clamp(1rem, 2.8vh, 1.2rem);
   letter-spacing: 0.08em;
@@ -133,33 +131,6 @@
   padding: 0.3rem 0.25rem;
 }
 
-.trappingsItemInfo {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0;
-  flex: 1;
-}
-
-.trappingsItemName {
-  font-size: clamp(0.95rem, 2.2vw, 1rem);
-  color: #d4c9a8;
-}
-
-.trappingsItemFamily {
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  text-transform: uppercase;
-  color: #7d7256;
-}
-
-.trappingsStepper {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
 /* The starting blueprint's row: dropdown on top, the preview card of what
    it makes below (ItemInfoCard, the standard item popup size). */
 .trappingsBlueprintRow {
@@ -173,13 +144,6 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #c9a45c;
-}
-
-.trappingsAmount {
-  min-width: 2rem;
-  text-align: center;
-  color: #c07a3a;
-  font-size: 1.3rem;
 }
 
 /* Starter kit — a single pre-built resource allocation shown after
@@ -211,14 +175,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-}
-
-.starterKitTierLabel {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #a89968;
-  margin-bottom: 0.1rem;
 }
 
 .starterKitTileRow {
@@ -400,7 +356,7 @@
 /* The embedded recipe viewer's own <h1> is suppressed (see "?embedded=1" in
    SoulCreation.tsx) since it would just repeat this label - this is the
    only heading the section actually gets. Doubles as the fold toggle,
-   mirroring VaultTab.tsx's identical recipe-viewer heading/fold. */
+   the same heading/fold the crafting page's recipe viewer has. */
 .recipeViewerHeading {
   display: flex;
   align-items: center;
@@ -657,7 +613,7 @@
   border-color: #c07a3a;
 }
 
-/* Only the triangle steppers (.attrStepBtn) are interactive on this page —
+/* Only the sliders (.attrSlider) are interactive on this page —
    everything else (labels, headings, values) is plain display text. Mobile
    long-press anywhere on that text triggers the browser's own text-selection
    / "Copy" callout, which the user never wants here, so selection and the
@@ -883,40 +839,6 @@
   color: var(--attr-color);
   font-size: 1.3rem;
   font-weight: bold;
-}
-
-.attrStepBtn {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: clamp(1.5rem, 4vh, 2.8rem);
-  min-height: clamp(1.5rem, 4vh, 2.8rem);
-  padding: 0;
-  background: transparent;
-  border: none;
-  font-size: clamp(1.1rem, 3.2vh, 1.9rem);
-  line-height: 1;
-  color: #e6b85c;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6), 0 0 10px rgba(230, 184, 92, 0.4);
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  touch-action: manipulation;
-}
-
-.attrStepBtn:hover:not(:disabled) {
-  color: #f4d999;
-}
-
-.attrStepBtn:active:not(:disabled) {
-  transform: scale(0.9);
-}
-
-.attrStepBtn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
 }
 
 /* Page 4 (Birthsign) — unframed grid of flip-card tiles (each sign's name
@@ -1291,12 +1213,6 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
 }
 
-/* Character preview's exit button — bottom-right corner. */
-.close {
-  bottom: 1.25rem;
-  right: max(1.25rem, calc((100vw - 900px) / 2 + 1.25rem));
-}
-
 .continue {
   bottom: 1.25rem;
   /* Replicates .stage's own max-width:900px + margin:0 auto centering, now
@@ -1310,23 +1226,6 @@
 /* Character preview's delete button — bottom-left corner (mirroring Close's
    bottom-right), coloured red so a destructive action never reads as the
    same kind of button as "proceed". */
-/* Icon-only (see char-preview-delete.png) - square padding instead of
-   .navButton's default pill shape, sized to match the icon it holds. */
-.delete {
-  bottom: 1.25rem;
-  left: max(1.25rem, calc((100vw - 900px) / 2 + 1.25rem));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem;
-  background: linear-gradient(180deg, #b5453a, #6b241c);
-  border-color: #4a1a14;
-  box-shadow: 0 3px 0 #34120d;
-}
-
-.delete:hover:not(:disabled) {
-  box-shadow: 0 4px 0 #4a1a14;
-}
 
 /* Looks disabled, but stays clickable — clicking it "anyway" is what
    triggers the missing-field / illustration highlight below. */

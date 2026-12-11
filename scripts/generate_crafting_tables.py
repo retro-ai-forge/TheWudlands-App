@@ -9,7 +9,7 @@ Regenerates the crafting tables in docs/PLAYERS.md from the game data:
   - "no-blueprint-xp":  recipes without a blueprint - raw-material XP only
 
 Raw materials are counted down the whole chain the way the XP code does
-(backend.players._resolve_recipe_full_chain_raw_total): a slot with options
+(backend.crafting._resolve_recipe_full_chain_raw_total): a slot with options
 counts its first consumed option. Each table sits between
 <!-- BEGIN generated: NAME --> and <!-- END generated: NAME --> markers in
 docs/PLAYERS.md and is replaced in place.
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from backend import craft_catalog  # noqa: E402
-from backend.players import _RECIPES_BY_FAMILY  # noqa: E402
+from backend.crafting import _RECIPES_BY_FAMILY  # noqa: E402
 from backend.professions_catalog import PROFESSION_CATEGORIES  # noqa: E402
 from backend.resources_catalog import PROFESSION_RAW_FAMILIES  # noqa: E402
 

@@ -12,6 +12,10 @@ adventure_sessions  One doc per RUNNING adventure. Holds the party (`members`),
                     counter `seq`. Removed once the adventure is over.
 adventure_log       One write-once doc per finished adventure (same `_id` as
                     the session it came from): who played, how it ended.
+story_history       What each hero did with each story (backend.story_history):
+                    done, how it ended the last time, a free story's marks.
+twine_shelf         The Library's shelf entry of each live story: `plays`
+                    counts its runs, once each, as they end.
 story_snapshots     Immutable copy of a story version (passages + the step
                     graph), shared by every session that plays that version.
                     A story edited or resubmitted mid-run can't strand a party
@@ -70,7 +74,7 @@ from typing import List, Optional
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from backend import condition, food, foraging, legend
+from backend import condition, food, foraging, legend, story_history
 from backend.character import is_alive, vital_status_list
 from backend.db import find_one_and_update_checked, get_database
 from backend.story_rules import ending_kind
@@ -389,21 +393,16 @@ async def _run_legend(db, session: dict, address: str, character_id: str, moment
     """The platform's Legend for a run (legend-rules.json "adventure" and
     "runs"): `moment` "start" (Renown) or "end" (Courage or Cowardice). The
     caller calls it once per member and moment. A free story gives each
-    moment once per hero ever: the mark freeStoryLegend.<storyId>.<moment>
+    moment once per hero ever: the mark (story_history freeLegend.<moment>)
     is set first, conditionally, and only the write that set it adds the
     points - so replaying a free story never farms it. Best effort: the run
     goes on either way. A session started before access was stored counts
     as free."""
     story_id = session.get("storyId") or ""
     if session.get("access", "free") == "free":
-        if not story_id or "." in story_id or story_id.startswith("$"):
-            return
-        path = f"freeStoryLegend.{story_id}.{moment}"
-        marked = await db.characters.update_one(
-            {"address": address, "id": character_id, path: {"$exists": False}},
-            {"$set": {path: _now()}},
-        )
-        if not marked.modified_count:
+        if not story_id or not await story_history.mark_free_legend(
+            db, address, character_id, story_id, moment, _now()
+        ):
             return
     try:
         await legend.change_legend(address, character_id, changes)
@@ -434,7 +433,7 @@ async def _count_run_away(db, session: dict) -> None:
         )
         if doc is not None:
             await _sync_pc(db, member["address"], member["characterId"], doc)
-            if is_alive(doc.get("vitalStatus", "alive")):
+            if is_alive(doc.get("vitalStatus")):
                 await _run_legend(db, session, member["address"], member["characterId"], "end", legend.RUN_AWAY)
 
 
@@ -475,9 +474,11 @@ async def _release_character(
     run away the moment they clicked it (_count_run_away) and never counts as
     finished too - the stats tab's Stalwart/Craven bar adds the two up; any
     other ending counts as finished. Every ending, the Retreat story's
-    failures too, adds the story to completedStories, and keeps how the
-    character ended it (the last time) in storyEndings.<storyId>:
+    failures too, marks the story done for the hero and keeps how the hero
+    ended it (the last time): story_history's `finishedAt` and `ending`
     {ending: success|failure, ran, died, at} - `died`: dead when released.
+    Written just before the release, while the character still points at
+    the session, so a crash between the two is made up by the recovery.
     A living member who stood to the end gains Courage (legend.RUN_STOOD,
     _run_legend; given the `session`), only on the release that happened.
 
@@ -496,6 +497,12 @@ async def _release_character(
             {"address": address, "id": character_id, "availability.adventure.sessionId": session_id}
         )
         food_unset, ration_path, provisions = food.adventure_end(before or {})
+        if before is not None and story_id:
+            await story_history.record_ending(
+                db, address, character_id, story_id, ended_at,
+                {"ending": ending, "ran": ran_away, "died": not is_alive(before.get("vitalStatus")), "at": ended_at}
+                if ending else None,
+            )
     update: dict = {"$set": {
         "availability.inAdventure": False,
         "availability.adventure": None,
@@ -504,16 +511,6 @@ async def _release_character(
     }}
     if outcome == "finished" and not ran_away:
         update["$inc"] = {"stats.adventureFinished": 1}
-    if outcome == "finished" and story_id:
-        update["$addToSet"] = {"completedStories": story_id}
-        # (a story id is a key there: never one with a dot or a leading $)
-        if ending and "." not in story_id and not story_id.startswith("$"):
-            update["$set"][f"storyEndings.{story_id}"] = {
-                "ending": ending,
-                "ran": ran_away,
-                "died": not is_alive((before or {}).get("vitalStatus", "alive")),
-                "at": ended_at,
-            }
     if food_unset:
         update["$unset"] = food_unset
 
@@ -545,7 +542,7 @@ async def _release_character(
             )
         await condition.resume_healing(address, character_id, db)  # back and free: clock restarts
         if (session is not None and outcome == "finished" and not ran_away
-                and is_alive(doc.get("vitalStatus", "alive"))):
+                and is_alive(doc.get("vitalStatus"))):
             await _run_legend(db, session, address, character_id, "end", legend.RUN_STOOD)
     if not doc.get("availability", {}).get("inAdventure"):
         await db.character_camp.delete_one({"address": address, "characterId": character_id})
@@ -647,6 +644,14 @@ async def _finalize(db, session: dict) -> dict:
             "endedAt": session.get("endedAt"),
         }
         await db.adventure_log.update_one({"_id": session_id}, {"$set": log}, upsert=True)
+        # The shelf's run count, once per run: only the write that marks the
+        # session counts it, so a resumed finish doesn't count it again.
+        counted = await db.adventure_sessions.update_one(
+            {"_id": session_id, "status": "ending", "playCounted": {"$exists": False}},
+            {"$set": {"playCounted": True}},
+        )
+        if counted.modified_count:
+            await db.twine_shelf.update_one({"_id": session.get("storyId")}, {"$inc": {"plays": 1}})
 
         # LastResort (a platform fault) doesn't use up the run; any real ending does.
         if session.get("outcome") == "aborted":

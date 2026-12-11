@@ -61,7 +61,7 @@
     "LastResort; StoryInit sets $meta_title); 'metaText' = $meta_title, $meta_description and $meta_author",
     "are the writer's own, not the template's, and pass the submit check; 'metaGenres' = $meta_genres",
     "passes it and isn't the template's two; 'questMarked' = <<set $meta_quest to true>> in StoryInit (a",
-    "practice story, auth_routes._is_quest); 'initValid' = every $meta_ value passes the submit check, the",
+    "practice story, submission._is_quest); 'initValid' = every $meta_ value passes the submit check, the",
     "story still marked as practice. Set 3's quests read the submit check's own words for what they teach.",
     "'endingNamed' = a dead end of the main story (not Retreat's, not LastResort) sets $isEnding to a",
     "named 'ending' (\"success:found_the_well\"), the scene accepted; 'endingsListed' = $meta_endings holds",

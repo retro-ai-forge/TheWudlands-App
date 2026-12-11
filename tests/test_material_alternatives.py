@@ -2,19 +2,12 @@
 leather tans from hide or skin (1 to 1, at the tanning rack), and rope is
 braided from leather (so from hide or skin) or spun from fiber."""
 
-from backend import players
-
-
-def _resolve(family, stock, tier=1, count=1):
-    resolved = players._resolve_recipe_ingredients(
-        players._RECIPES_BY_FAMILY[family], tier, {}, {}, character={}, count=count,
-        character_item_balances={}, player_item_balances=stock,
-    )
-    return None if resolved is None else resolved[3]
+from backend import crafting
+from tests.test_craft_tiers import recipe_takes as _resolve
 
 
 def test_leather_tans_from_hide_or_skin_at_the_tanning_rack():
-    recipe = players._RECIPES_BY_FAMILY["leather"]
+    recipe = crafting._RECIPES_BY_FAMILY["leather"]
     assert recipe["tool"] == "tanning_rack"
     assert _resolve("leather", {"hide_1": 6, "skin_1": 6}) == {"hide_1": 6}          # hide first
     assert _resolve("leather", {"skin_1": 6}) == {"skin_1": 6}
@@ -28,7 +21,7 @@ def test_rope_from_leather_or_fiber():
 
 
 def test_glass_pane_from_sand_or_crystal_at_the_kiln():
-    recipe = players._RECIPES_BY_FAMILY["glass_pane"]
+    recipe = crafting._RECIPES_BY_FAMILY["glass_pane"]
     assert recipe["tool"] == "kiln"
     assert _resolve("glass_pane", {"crystal_1": 6, "sand_1": 6}) == {"sand_1": 6}      # sand first
     assert _resolve("glass_pane", {"crystal_1": 6}) == {"crystal_1": 6}
@@ -40,7 +33,7 @@ def test_coal_from_wood_only():
 
 
 def test_arrow_shaft_from_bone_reed_or_wood_fletching_from_feather_or_hide():
-    recipe = players._RECIPES_BY_FAMILY["arrow"]
+    recipe = crafting._RECIPES_BY_FAMILY["arrow"]
     assert recipe["tool"] is None and recipe["blueprintFamilyId"] is None
     stock = {"bone_1": 1, "reed_1": 1, "wood_1": 1, "feather_1": 1, "hide_1": 1}
     assert _resolve("arrow", stock) == {"bone_1": 1, "feather_1": 1}                 # surplus raws first
@@ -50,7 +43,7 @@ def test_arrow_shaft_from_bone_reed_or_wood_fletching_from_feather_or_hide():
 
 
 def test_bolt_shaft_from_bone_or_wood_head_from_stone_monster_part_crystal_or_ore():
-    recipe = players._RECIPES_BY_FAMILY["bolt"]
+    recipe = crafting._RECIPES_BY_FAMILY["bolt"]
     assert recipe["tool"] is None and recipe["blueprintFamilyId"] is None
     stock = {"bone_1": 1, "wood_1": 1, "stone_1": 1, "monster_part_1": 1, "crystal_1": 1, "ore_1": 1}
     assert _resolve("bolt", stock) == {"bone_1": 1, "stone_1": 1}                    # surplus raws first

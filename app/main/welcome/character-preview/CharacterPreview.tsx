@@ -10,7 +10,9 @@ import { BIRTHSIGNS } from "@/app/lib/characterOptions";
 import { StatsTab } from "./StatsTab";
 import { BodyTab } from "./BodyTab";
 import { StoriesTab, REST_LOCATIONS } from "./StoriesTab";
-import { VaultTab, type ItemInstance, type RawPlayerData } from "./VaultTab";
+import { VaultTab } from "./VaultTab";
+import type { ItemInstance } from "../types";
+import type { RawPlayerData } from "./inventory/types";
 import { HomeView } from "./HomeView";
 import { CraftingView, useCraftAutoFinish } from "./CraftingView";
 import { MarketView, type MarketSelection } from "./MarketView";
@@ -99,9 +101,8 @@ export function CharacterPreview({
   /** Which page to open on - e.g. restoring from a link that sent the player
    * away to a full page (like the recipe viewer) and back. */
   initialTab?: TabKey;
-  /** Passed straight through to VaultTab - opens its character crafting
-   * section right away, for a soul slot click that came in with an active
-   * timer showing. */
+  /** Opens the crafting page right away, for a soul slot click that came
+   * in with an active timer showing. */
   openCraftingSectionByDefault?: boolean;
 }) {
   const { setHidden: setHeaderHidden } = useHeaderVisibility();
@@ -468,7 +469,7 @@ export function CharacterPreview({
             />
           )}
           {activeTab === "body" && (
-            <BodyTab character={augmentedCharacter} onPlayerDataUpdated={handlePlayerDataUpdated} onOpenHome={inAdventure ? undefined : () => setShowHome(true)} resting={resting} />
+            <BodyTab character={augmentedCharacter} onPlayerDataUpdated={handlePlayerDataUpdated} resting={resting} />
           )}
           {activeTab === "vault" && (
             <TabErrorBoundary>
@@ -479,7 +480,6 @@ export function CharacterPreview({
                 playerItemBalances={augmentedCharacter.vault.itemBalances}
                 playerItems={augmentedCharacter.vault.items}
                 onPlayerDataUpdated={handlePlayerDataUpdated}
-                section="vault"
               />
             </TabErrorBoundary>
           )}

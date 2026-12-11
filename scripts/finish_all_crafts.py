@@ -26,7 +26,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).parent.parent / ".env")
 
 from backend.db import get_database  # noqa: E402
-from backend.players import finish_craft  # noqa: E402
+from backend.crafting import finish_craft  # noqa: E402
 
 
 async def main(apply: bool) -> None:

@@ -92,7 +92,7 @@ A purchase adds 3 runs.
 
 ## Story Validation
 
-A story is checked when it is submitted, when a reviewer uses Save review, and once more on Approve, so a submission older than a rule can't go live. The check is `_check_twine_syntax` in `backend/auth_routes.py` with `backend/story_rules.py`; the rules for authors are in [STORY-RULES.md](STORY-RULES.md). It reads the story without running it. Only `BLOCK` findings refuse the submit. Other findings are stored as warnings, and `CODE` or `UNSUPPORTED` ones hold the story so it can't be approved yet.
+A story is checked when it is submitted, when a reviewer uses Save review, and once more on Approve, so a submission older than a rule can't go live. The check is `_check_twine_syntax` in `backend/submission.py` with `backend/story_rules.py`; the rules for authors are in [STORY-RULES.md](STORY-RULES.md). It reads the story without running it. Only `BLOCK` findings refuse the submit. Other findings are stored as warnings, and `CODE` or `UNSUPPORTED` ones hold the story so it can't be approved yet.
 
 **Required scenes.** Scene names are case-sensitive, so they must be written exactly like this:
 
@@ -137,7 +137,7 @@ A story is checked when it is submitted, when a reviewer uses Save review, and o
 
 ## Story Lifecycle: Editor, Submit, Review, Live
 
-A story moves through four places: the author's editor, a frozen submission, the reviewers, and the live stories that adventures play. Its text lives in Firestore and its images in the cloud storage bucket. Each stage has its own collection and its own image folder. The routes are in `backend/auth_routes.py` and the bucket code in `backend/twine_images.py`.
+A story moves through four places: the author's editor, a frozen submission, the reviewers, and the live stories that adventures play. Its text lives in Firestore and its images in the cloud storage bucket. Each stage has its own collection and its own image folder. The routes are in `backend/routes/reviews.py` and `backend/routes/stories.py`, and the bucket code in `backend/twine_images.py`.
 
 | Stage | Text in | Images in | Removed when |
 |---|---|---|---|

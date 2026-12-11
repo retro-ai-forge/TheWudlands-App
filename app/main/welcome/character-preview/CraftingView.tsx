@@ -2,25 +2,70 @@ import styles from "./CharacterTabs.module.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatRemainingCompactLong, useCraftCountdown } from "../craftTimer";
 import type { SlotCharacterSummary } from "../types";
-import {
-  IdList,
-  ResourceList,
-  ItemDetailPopup,
-  ownedIds,
-  resolveOutputName,
-  formatResourceLabel,
-  formatXpPreview,
-  CRAFT_RESULT_FADE_MS,
-  healedText,
-} from "./VaultTab";
-import type { BlueprintTierInfo, ResourceTierInfo, RawPlayerData } from "./VaultTab";
+import { IdList, ResourceList } from "./inventory/ItemLists";
+import { ItemDetailPopup } from "./inventory/ItemDetailPopup";
+import { formatResourceLabel, healedText } from "./inventory/labels";
+import type { BlueprintTierInfo, ResourceTierInfo, RawPlayerData } from "./inventory/types";
 import { getResourceCatalog, getToolCatalog, getItemCatalog } from "./catalogCache";
 
 const CRAFT_COUNTS = [1, 2, 3, 4, 5, 10, 20, 25, 50] as const;
 
+// "+5 Ore XP, +3 Wood XP, +16 Final XP" - the Craft button's own detail
+// line, built from getCurrentSelectionXp's preview. Raw families are
+// formatted the same mechanical way professions' resource-family caption
+// already does (there's no per-family display-name catalog for these,
+// just category ids like "ore"/"monster_part").
+function formatXpPreview(preview: { rawXp: Record<string, number>; finalXp: number } | null): string {
+  if (!preview) return "";
+  const parts = Object.entries(preview.rawXp).map(([family, xp]) => `+${xp} ${formatResourceLabel(family)} XP`);
+  if (preview.finalXp > 0) parts.push(`+${preview.finalXp} Final XP`);
+  return parts.join(", ");
+}
+
+// How long the "Finished: ..." result line stays visible (fading out) after
+// a craft completes, before it's cleared entirely - matches the CSS fade
+// animation's own duration (see .craftResultFading in CharacterTabs.module.css).
+const CRAFT_RESULT_FADE_MS = 8000;
+
+// Resolves an active craft's {familyId, tier} to a display name - the same
+// question backend.crafting._resolve_recipe_output answers server-side, but
+// there's no single "recipe output" endpoint to ask, so this scans the two
+// tier-info maps that between them cover every possible recipe output
+// (resourceTierInfo: raw/processed materials; itemCatalogTierInfo: all 118
+// item-inventory-properties.json families, instance-tracked or not) for the
+// entry at that exact family+tier. Falls back to a mechanical label from
+// the family id if somehow neither catalog has it yet (e.g. mid-fetch).
+function resolveOutputName(
+  familyId: string,
+  tier: number,
+  resourceTierInfo: ResourceTierInfo,
+  itemCatalogTierInfo: BlueprintTierInfo
+): string {
+  for (const info of Object.values(resourceTierInfo)) {
+    if (info.family === familyId && info.tier === tier) return info.name ?? formatResourceLabel(familyId);
+  }
+  for (const info of Object.values(itemCatalogTierInfo)) {
+    if (info.familyId === familyId && info.tier === tier) return info.name ?? formatResourceLabel(familyId);
+  }
+  return formatResourceLabel(familyId);
+}
+
+// Ids owned (quantity > 0) across one or more stackable pools, deduplicated -
+// used to build the recipe viewer's "?tools=" / "?blueprints=" ownership
+// lists, which only care whether something is owned at all, not how many.
+function ownedIds(...pools: Record<string, number>[]): string[] {
+  const ids = new Set<string>();
+  for (const pool of pools) {
+    for (const [id, qty] of Object.entries(pool)) {
+      if (qty > 0) ids.add(id);
+    }
+  }
+  return [...ids];
+}
+
 // Crafting works from the character's active storage (home, or camp while
 // resting on an adventure) plus whatever it carries - never the vault
-// (backend.players._craft_storage_type / CRAFT_HELD_LOCATIONS).
+// (backend.crafting._craft_storage_type / CRAFT_HELD_LOCATIONS).
 const CARRIED_BUCKETS = ["backpack", "saddlepack", "cart"] as const;
 const CARRIED_ITEM_LOCATIONS = ["body", "backpack", "saddlepack", "cart"];
 

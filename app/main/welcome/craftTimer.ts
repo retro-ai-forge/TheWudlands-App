@@ -7,8 +7,8 @@ import { useEffect, useState } from "react";
 /** Ticks once a second against `readyAt` (ISO 8601, or null/undefined for
  * no active craft) - returns remaining whole seconds (clamped to >= 0), or
  * null when there's nothing to count down. Purely a display countdown -
- * unlike VaultTab's own use of readyAt, this never calls finish_craft
- * itself; that stays the Vault tab's responsibility. */
+ * unlike CraftingView's useCraftAutoFinish, this never calls finish_craft
+ * itself; that stays CraftingView's responsibility. */
 export function useCraftCountdown(readyAt: string | null | undefined): number | null {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
 
@@ -31,7 +31,7 @@ export function useCraftCountdown(readyAt: string | null | undefined): number | 
  * zero-padded, no day component and no unit letters - hours just keep
  * counting up past 24 rather than rolling into a separate day field (a
  * craft can run from seconds to many hours depending on the recipe's own
- * raw-material chain and tier, see backend.players._craft_duration_seconds,
+ * raw-material chain and tier, see backend.crafting._craft_chain_duration_seconds,
  * so a fixed two-field hour cap isn't enough). The hours field is dropped
  * entirely once it's 0 - most crafts finish inside an hour, and a leading
  * "00:" on every one of those reads as clutter rather than information.

@@ -617,7 +617,8 @@ def test_a_party_is_normalised():
     member = party[0]
     assert member["name"] == f"{member['firstName']} Ironfoot"
     assert member["mercy"] == 5 and member["cruelty"] == 0 and member["fame"] == 0
-    assert set(member) == set(story_rules.CHARACTER_FIELDS)
+    assert set(member) == set(story_rules.NAME_FIELDS + story_rules.LIST_FIELDS + story_rules.NUMBER_FIELDS
+                              + (story_rules.EQUIPMENT_FIELD,) + story_rules.LEGEND_FIELDS)
 
 
 @pytest.mark.parametrize(

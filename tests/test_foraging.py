@@ -32,6 +32,12 @@ _FORAGED = {
 # ── Pure rules ──────────────────────────────────────────────────────────
 
 
+def _yield_range(doc, family_id, count, remaining, gear):
+    """(lowest, highest) units the next trip can find (the site card's range)."""
+    low, high = foraging.site_plans(doc, family_id, count, remaining, gear)
+    return low["amount"], high["amount"]
+
+
 @pytest.mark.parametrize("profs, total", [
     (["blacksmith"], 180),
     (["blacksmith", "armorer"], 216),          # same 3 families, boosted total
@@ -208,10 +214,10 @@ async def test_foraging_blocks_adventure_and_double_start(db):
         await set_in_adventure(ADDRESS, cid, True)
 
 
-@pytest.mark.parametrize("stored", ["soulless", ["alive", "soulless"]])
+@pytest.mark.parametrize("stored", [["alive", "soulless"]])
 async def test_soulless_character_can_still_forage(db, stored):
     """Soulless is a condition, not death: only the life state (first entry)
-    counts for physical actions. The old one-word form reads the same."""
+    counts for physical actions."""
     cid = await _make(1, "blacksmith")
     await db.characters.update_one({"address": ADDRESS, "id": cid}, {"$set": {"vitalStatus": stored}})
     mission = (await foraging.get_foraging_state(ADDRESS, cid))["sites"][0]["mission"]["id"]
@@ -219,7 +225,7 @@ async def test_soulless_character_can_still_forage(db, stored):
     assert state["activeForage"] is not None
 
 
-@pytest.mark.parametrize("stored", ["dead", ["dead"], ["dead", "soulless"]])
+@pytest.mark.parametrize("stored", [["dead"], ["dead", "soulless"]])
 async def test_dead_character_cannot_forage(db, stored):
     cid = await _make(1, "blacksmith")
     await db.characters.update_one({"address": ADDRESS, "id": cid}, {"$set": {"vitalStatus": stored}})
@@ -647,7 +653,7 @@ def test_the_gear_bonus_comes_on_top_and_never_leaves_the_site():
 def test_the_site_card_range_counts_the_light_running_short():
     doc = {"gear": {"items": [], "itemBalances": {"backpack": {"tinderbox_1": 1, "torch_1": 2}}}}  # 4h
     gear = foraging.gathering_gear(doc, "ore")
-    low, high = foraging.planned_yield_range(doc, "ore", 0, 100, gear)
+    low, high = _yield_range(doc, "ore", 0, 100, gear)
     # Lowest: the site gives 6 - 4 lit (+25%: 5), 2 in the dark (1).
     assert low == 5 + 1
     # Highest: the site gives 10 - 4 lit (5), 6 in the dark (3).
@@ -913,27 +919,6 @@ async def test_a_night_may_finish_off_a_broken_bedroll(db, monkeypatch):
     assert "Camp Bedroll" in result["broken"]
 
 
-async def test_a_night_wears_a_bedroll_without_a_level_as_new(db, monkeypatch):
-    cid = await _make(1, "blacksmith")
-    await db.characters.update_one({"address": ADDRESS, "id": cid}, {"$push": {
-        "gear.items": _shelter_item("bedroll_1", None)}})
-    monkeypatch.setitem(item_condition.NIGHTS, "shelterWear", 1.0)
-    await foraging.start_forage(ADDRESS, cid, "craftweapon_01")
-    doc = await db.characters.find_one({"address": ADDRESS, "id": cid})
-    assert next(i for i in doc["gear"]["items"] if i["instanceId"] == "shelter-1")["quality"] == 3
-
-
-async def test_a_night_may_use_up_a_leftover_stacked_bedroll(db, monkeypatch):
-    cid = await _make(1, "blacksmith")
-    await db.characters.update_one({"address": ADDRESS, "id": cid}, {"$set": {
-        "gear.itemBalances.backpack": {"bedroll_1": 1}}})
-    monkeypatch.setitem(item_condition.NIGHTS, "shelterWear", 1.0)
-    await foraging.start_forage(ADDRESS, cid, "craftweapon_01")
-    doc = await db.characters.find_one({"address": ADDRESS, "id": cid})
-    assert "bedroll_1" not in (doc["gear"]["itemBalances"].get("backpack") or {})
-    assert doc["foraging"]["activeForage"]["result"]["night"]["shelter"] == ["bedroll"]   # it still sheltered that night
-
-
 # ── Darkness (ore without a light) ─────────────────────────────────────
 
 
@@ -1194,7 +1179,7 @@ def test_the_site_card_range_rounds_the_bonus_down_low_and_up_high():
                     "itemBalances": {"backpack": {"tinderbox_1": 1, "torch_1": 5}}}}
     gear = foraging.gathering_gear(doc, "ore")
     assert gear["percent"] == 50
-    assert foraging.planned_yield_range(doc, "ore", 30, 100, gear) == (1, 2)
+    assert _yield_range(doc, "ore", 30, 100, gear) == (1, 2)
 
 
 def test_light_is_per_site_unit_and_the_bonus_needs_none():

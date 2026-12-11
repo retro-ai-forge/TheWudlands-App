@@ -141,7 +141,6 @@
 /* The sections' dark scrims and the final call's solid black hid a backdrop
    that no longer shows through: here they let the gradient show. */
 .sidesPage .section,
-.sidesPage .trust,
 .sidesPage .finalCta {
   background: transparent;
 }
@@ -156,7 +155,6 @@
     max-width: 100%;
   }
 }
-
 
 .status {
   margin-bottom: 0.4rem;
@@ -413,18 +411,6 @@
 .slotGlowBusy:hover {
   box-shadow: 0 0 12px 3px rgba(200, 120, 50, 0.55), inset 0 0 8px 2px rgba(200, 120, 50, 0.15);
   border-color: rgba(200, 120, 50, 0.7);
-}
-
-.characterSlotIcon {
-  width: 4.5rem;
-  height: auto;
-}
-
-.characterSlotSubtitle {
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6b5f45;
 }
 
 /* ── Soul slot artwork ──────────────────────────────────── */
@@ -1022,36 +1008,6 @@
   max-width: 30rem;
 }
 
-/* 4 — Trust / status strip */
-.trust {
-  padding: 2.5rem 1.5rem;
-  text-align: center;
-  background: rgba(var(--c-bg-rgb), 0.95);
-  border-top: 1px solid var(--c-line-soft);
-}
-
-.trustLine {
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  color: var(--c-text-2);
-  margin-bottom: 0.75rem;
-}
-
-.trustLink {
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-accent);
-  text-decoration: none;
-  border-bottom: 1px solid var(--c-muted);
-  padding-bottom: 2px;
-  transition: color 0.15s;
-}
-
-.trustLink:hover {
-  color: var(--c-accent-hi);
-}
-
 /* 5 — Final CTA — solid background so the banner never shows through; the
    solid footer below it carries the dark down to the lower edge. */
 .finalCta {
@@ -1156,9 +1112,6 @@
   line-height: 1.8;
   color: var(--c-text);
 }
-
-
-
 
 /* "<name> hasn't come back - lost in the dark." above the soul slots, after
    a character went missing on a foraging trip (WelcomeView). Same rust tone

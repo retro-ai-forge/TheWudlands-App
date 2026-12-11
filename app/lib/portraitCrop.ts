@@ -18,9 +18,7 @@ export interface PortraitArea {
   // BodyTab.tsx) should use this directly rather than assuming a fixed
   // shape - the editor's own frame can render at a slightly different ratio
   // than its nominal CSS one depending on the viewport it was framed on.
-  // Optional only because records saved before this field existed won't
-  // have it.
-  aspectRatio?: number;
+  aspectRatio: number;
 }
 
 // Setting the img's own width/height to 100/width% and 100/height% renders

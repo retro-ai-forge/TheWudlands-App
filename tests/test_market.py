@@ -16,7 +16,7 @@ from backend import item_condition, market
 from backend.character import Character
 from backend.db import TransactionConflict
 from backend.market import MarketRefused
-from backend.players import _new_instance, add_character, delete_character, get_or_create_player
+from backend.players import _new_instance, add_character, delete_character, get_player
 
 SELLER = "5TestMarketSeller"
 BUYERS = ("5TestMarketBuyerA", "5TestMarketBuyerB", "5TestMarketBuyerC")
@@ -35,7 +35,7 @@ async def _purge(db) -> None:
 
 
 async def _new_character(address: str, slot: int, name: str = "Trader") -> str:
-    await get_or_create_player(address)
+    await get_player(address)
     player = await add_character(address, Character(first_name=name, last_name="Test", slot_number=slot))
     return next(c["id"] for c in player.characters if c.get("slotNumber") == slot)
 

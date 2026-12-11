@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import storyGenres from "../../../../backend/data/story-genres.json";
 import styles from "./CharacterTabs.module.css";
-import type { RawPlayerData } from "./VaultTab";
+import type { RawPlayerData } from "./inventory/types";
 import type { SlotCharacterSummary } from "../types";
 import { ForagingSection } from "./ForagingSection";
 
-// Try runs (backend auth_routes try_my_story, open to every player for a while): name a
+// Try runs (backend routes/sky.py try_my_story, open to every player for a while): name a
 // made-up story, pick its genre (its region in the sky) and whether it is free, Start
 // Adventure, then end it - Success, Failure (came back), Ran away or Died (a red star; the
 // hero doesn't really die). The end gives the story its star through the real sky record:

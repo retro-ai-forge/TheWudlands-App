@@ -8,7 +8,7 @@ import styles from "./SkyTest.module.css";
 // "live" a story, to try the map before adventures open. The same id updates the same
 // star. Only the player's own map and the hero's record change - the hero doesn't die of it,
 // nothing is won or lost (routes /me/sky/test); each Send uses one of the hero's 52 weeks,
-// joins their last 13 runs and keeps how they ended the story (storyEndings); Clear tests
+// joins their last 13 runs and keeps how they ended the story (story_history); Clear tests
 // takes all of it back (and, with only tests in the sky, its openings, and the gifts test
 // stories earned). Fill the region: test stories with the chosen outcome take every free star
 // of the large figures of the genre's region, so it opens (no weeks, no runs) - with Success

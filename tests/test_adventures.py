@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from backend import adventures
+from backend.routes.reviews import _shelf_entry
 from backend.character import Character
 from backend.db import get_database
 from backend.players import add_character, delete_character, set_in_adventure
@@ -109,6 +110,7 @@ _PLAYER_COLLECTIONS = (
     "adventure_sessions",
     "adventure_log",
     "story_plays",
+    "story_history",
 )
 
 
@@ -118,6 +120,7 @@ async def _purge(db) -> None:
     await db.player_skies.delete_one({"_id": ADDRESS})
     await db.twine_review.delete_many({"address": AUTHOR})
     await db.twine_live.delete_many({"address": AUTHOR})
+    await db.twine_shelf.delete_many({"address": AUTHOR})
     await db.story_snapshots.delete_many({"storyAuthor": AUTHOR})
 
 
@@ -126,7 +129,7 @@ async def world(mongodb_uri):
     """A live (approved) test story and two fresh characters; cleaned up after."""
     db = get_database()
     await _purge(db)
-    await db.twine_live.insert_one({
+    live = {
         "_id": STORY_ID,
         "address": AUTHOR,
         "storyId": STORY_ID,
@@ -134,7 +137,9 @@ async def world(mongodb_uri):
         "storyData": STORY_DATA,
         "passages": PASSAGES,
         "metadata": {"meta_title": "Test Crypt", "meta_maxCharNum": 2, "meta_access": "free"},
-    })
+    }
+    await db.twine_live.insert_one(live)
+    await db.twine_shelf.insert_one(_shelf_entry(live))
     await add_character(ADDRESS, Character(first_name="Ada", last_name="One", slot_number=1))
     player = await add_character(ADDRESS, Character(first_name="Bo", last_name="Two", slot_number=2))
     ids = [c["id"] for c in sorted(player.characters, key=lambda c: c["firstName"])]
@@ -146,6 +151,16 @@ async def world(mongodb_uri):
 
 async def _char(db, character_id):
     return await db.characters.find_one({"address": ADDRESS, "id": character_id})
+
+
+async def _history(db, character_id):
+    """What the hero did with the test story (backend.story_history), or None."""
+    return await db.story_history.find_one({"address": ADDRESS, "characterId": character_id, "storyId": STORY_ID})
+
+
+async def _plays(db):
+    """The test story's runs on the Library's shelf."""
+    return (await db.twine_shelf.find_one({"_id": STORY_ID}))["plays"]
 
 
 async def _pc_entry(db, character_id):
@@ -333,18 +348,30 @@ async def test_reaching_an_ending_logs_releases_and_counts(world):
         assert doc["availability"]["inAdventure"] is False
         assert doc["availability"]["adventure"] is None
         assert doc["stats"]["adventureFinished"] == 1
-        assert doc["completedStories"] == [STORY_ID]
-        assert doc["storyEndings"] == {STORY_ID: {"ending": "success", "ran": False, "died": False, "at": log["endedAt"]}}
+        history = await _history(db, cid)
+        assert history["finishedAt"] == log["endedAt"]
+        assert history["ending"] == {"ending": "success", "ran": False, "died": False, "at": log["endedAt"]}
         entry = await _pc_entry(db, cid)
         assert entry["availability"]["adventure"] is None
         assert "free" in entry["status"] and "adventuring" not in entry["status"]
+
+    assert await _plays(db) == 1  # one run, however many in its party
 
     # Retrying the ending step after it finished is harmless.
     replay = await adventures.record_step(ADDRESS, sid, 1, "Hall", "Victory", {})
     assert replay["status"] == "done"
     assert (await _char(db, ids[0]))["stats"]["adventureFinished"] == 1
+    assert await _plays(db) == 1
     assert (await adventures.get_adventure(ADDRESS, sid))["outcome"] == "finished"
     assert await adventures.list_adventures(ADDRESS) == []
+
+
+async def test_a_deleted_hero_takes_its_story_history_along(world):
+    db, ids = world
+    await _finish((await _start([ids[0]]))["sessionId"])
+    assert await _history(db, ids[0]) is not None
+    await delete_character(ADDRESS, ids[0])
+    assert await _history(db, ids[0]) is None
 
 
 async def test_retreat_counts_as_run_away(world):
@@ -371,9 +398,10 @@ async def test_retreat_counts_as_run_away(world):
     for cid in ids:
         doc = await _char(db, cid)
         assert doc["stats"]["adventureFinished"] == 0
-        assert doc["completedStories"] == [STORY_ID]
+        history = await _history(db, cid)
+        assert history["finishedAt"]
         # Running away is a failure, and kept as such.
-        assert doc["storyEndings"][STORY_ID]["ending"] == "failure" and doc["storyEndings"][STORY_ID]["ran"] is True
+        assert history["ending"]["ending"] == "failure" and history["ending"]["ran"] is True
 
 
 async def test_a_cut_off_run_away_count_is_made_up_at_the_end(world):
@@ -401,7 +429,9 @@ async def test_run_away_counts_even_if_the_engine_fails_after(world):
     doc = await _char(db, ids[0])
     assert doc["stats"]["adventureRunAway"] == 1
     assert doc["stats"]["adventureFinished"] == 0
-    assert doc.get("completedStories", []) == []
+    # Not done: only the free story's Legend mark for running away is kept.
+    assert "finishedAt" not in await _history(db, ids[0])
+    assert await _plays(db) == 1  # a run of the story all the same
 
 
 async def test_last_resort_aborts_without_counting(world):
@@ -427,6 +457,7 @@ async def test_recovery_finishes_a_crashed_ending_once(world):
 
     assert await db.adventure_sessions.find_one({"_id": sid}) is None
     assert await db.adventure_log.find_one({"_id": sid}) is not None
+    assert await _plays(db) == 1
     for cid in ids:
         doc = await _char(db, cid)
         assert doc["availability"]["adventure"] is None
@@ -552,7 +583,7 @@ async def test_run_away_then_last_resort_refunds_the_run_and_counts_once(world):
     assert stats["adventureRunAway"] == 1
     assert stats["adventureFinished"] == 0
     # A platform fault is no ending of the story: nothing kept.
-    assert "storyEndings" not in await _char(db, ids[0])
+    assert await _history(db, ids[0]) is None
 
 
 # ── The run's Legend (legend-rules.json "adventure", "runs") ───────────────
@@ -575,7 +606,7 @@ async def test_paid_runs_give_renown_and_courage_every_time(world):
     got = await _legend(db, ids[0])
     assert got["renown"] == pytest.approx(2, abs=0.01)
     assert got["courage"] == 2
-    assert "freeStoryLegend" not in await _char(db, ids[0])
+    assert "freeLegend" not in await _history(db, ids[0])
 
 
 async def test_running_away_adds_cowardice_once_and_wears_courage_first(world):
@@ -601,7 +632,7 @@ async def test_a_free_story_gives_each_hero_its_points_once(world):
         doc = await _char(db, cid)
         assert doc["legend"]["renown"] == pytest.approx(1, abs=0.01)
         assert doc["legend"]["courage"] == 1
-        assert set(doc["freeStoryLegend"][STORY_ID]) == {"start", "end"}
+        assert set((await _history(db, cid))["freeLegend"]) == {"start", "end"}
 
 
 async def test_a_free_story_run_away_spends_its_ending_point(world):

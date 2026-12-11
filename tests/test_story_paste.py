@@ -9,7 +9,8 @@ import re
 import pytest
 
 from backend import story_paste, story_rules
-from backend.auth_routes import _check_twine_syntax, _live_story_doc, _snapshot_fields
+from backend.submission import _check_twine_syntax, _snapshot_fields
+from backend.routes.reviews import _live_story_doc
 from tests.test_story_rules import _doc_blocks
 from tests.test_twine_syntax import VALID_INIT, _p, _story
 

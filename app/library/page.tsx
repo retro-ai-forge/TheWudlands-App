@@ -13,16 +13,15 @@ import { Countdown, shortAddress, StateWord, storyCover, storyTitle, type StoryD
 import Embers from "@/app/main/embers/Embers";
 
 // A story stays open for 7 days from its last submission. Resubmitting a story
-// refreshes submittedAt on the backend, which restarts this countdown. Once it
+// refreshes lastUpdate on the backend, which restarts this countdown. Once it
 // runs out the story is "pending": the backend refuses further resubmissions
-// until it has been reviewed (see _REVIEW_WINDOW in backend/auth_routes.py,
+// until it has been reviewed (see _REVIEW_WINDOW in backend/submission.py,
 // which must match this value).
 const REVIEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const PENDING_COLOR = "#4aa85c";
 
 interface ReviewEntry extends StoryDoc {
   lastUpdate?: string;
-  submittedAt?: string;
   status?: string;
   /** The picture its StoryInit names, in the review stage of the image store. */
   imageUrl?: string;
@@ -466,8 +465,7 @@ function WarningsPanel({ entry }: { entry: ReviewEntry }) {
 
 // When a story's days of grace are over (ms), counted from its last submission.
 function graceEnd(entry: ReviewEntry): number | null {
-  const anchor = entry.lastUpdate || entry.submittedAt;
-  return anchor ? new Date(anchor).getTime() + REVIEW_WINDOW_MS : null;
+  return entry.lastUpdate ? new Date(entry.lastUpdate).getTime() + REVIEW_WINDOW_MS : null;
 }
 
 // The end of a press card's back: what the story check said, a reviewer's way

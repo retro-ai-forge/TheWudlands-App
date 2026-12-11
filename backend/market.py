@@ -7,7 +7,7 @@ condition). Posting holds the goods out of the home in the offer doc
 (`market_offers`); another player accepts by paying the ask from their own
 character's home. The ask can be paid with the asked tier or any higher
 one of the same family - exact tier first, like crafting ingredients
-(players._ingredient_tier_ids) - and the seller gets what was actually paid.
+(crafting._ingredient_tier_ids) - and the seller gets what was actually paid.
 
 Goods (paid ask, cancelled or expired offer) go to the seller's character's
 home; if that character is gone, to the home of the character now in the
@@ -36,7 +36,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from backend import item_condition, items_catalog, players
+from backend import crafting, item_condition, items_catalog, players, storage
 from backend.db import get_database, transactional
 
 RULES = json.loads((Path(__file__).parent / "data" / "market-rules.json").read_text())
@@ -169,7 +169,7 @@ async def create_offer(
         raise MarketRefused(f"At most {MAX_OPEN_OFFERS} offers - delete closed ones to make room")
 
     home = await players._storage_coll(db, "home").find_one(players._storage_filter(address, character_id))
-    chosen_iids, chosen_balances = players._storage_selection(home, wanted_instances, wanted_balances)
+    chosen_iids, chosen_balances = storage._storage_selection(home, wanted_instances, wanted_balances)
     if len(chosen_iids) != len(wanted_instances) or chosen_balances != wanted_balances:
         raise MarketRefused("Some of these goods are no longer at home")
     for item_id in chosen_balances:
@@ -242,7 +242,7 @@ async def delete_closed_offer(address: str, offer_id: str) -> bool:
 def _take_payment(line: dict, home: dict) -> tuple:
     """What the buyer's home pays for one ask line: (instances, {id: qty}).
     Asked tier first, then higher ones; raises MarketRefused when short."""
-    ids = players._ingredient_tier_ids(line["familyId"], line["tier"])
+    ids = crafting._ingredient_tier_ids(line["familyId"], line["tier"])
     if line.get("minCondition") is not None:
         allowed = set(ids)
         candidates = [
@@ -253,10 +253,10 @@ def _take_payment(line: dict, home: dict) -> tuple:
         if len(candidates) < line["qty"]:
             raise MarketRefused("Not enough of what's asked at home")
         return candidates[: line["qty"]], {}
-    parts = players._take_across_tiers(ids, line["qty"], home.get("itemBalances", {}), {})
+    parts = crafting._take_across_tiers(ids, line["qty"], home.get("itemBalances", {}))
     if parts is None:
         raise MarketRefused("Not enough of what's asked at home")
-    return [], {concrete: from_home for concrete, from_home, _ in parts if from_home}
+    return [], dict(parts)
 
 
 @transactional

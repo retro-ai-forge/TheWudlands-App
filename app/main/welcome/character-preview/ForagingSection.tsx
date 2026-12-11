@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import styles from "./ForagingSection.module.css";
 import { formatRemainingCompactLong, useCraftCountdown } from "../craftTimer";
 import { getResourceCatalog } from "./catalogCache";
-import { ItemTile, ResourcePopup, ResourceTiles, conditionOf, type QualityState, type ResourceTierInfo } from "./VaultTab";
+import { ItemTile, ResourceTiles } from "./inventory/ItemTiles";
+import { ResourcePopup } from "./inventory/ResourcePopup";
+import { conditionOf, type QualityState } from "./inventory/condition";
+import type { ResourceTierInfo } from "./inventory/types";
 import type { ForageGear, ForagingState, SlotCharacterSummary } from "../types";
 
 // Foraging lives on the Stories tab: like an adventure, a trip takes the

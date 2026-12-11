@@ -1,5 +1,5 @@
 """Submitting a story keeps its test party as a field of its own
-(submit_twine_story_for_review in backend/auth_routes.py).
+(submit_twine_story_for_review in backend/routes/reviews.py).
 
 - The TestCharacters scene is checked like real characters
   (backend/test_characters.py), never stored as a scene, and stored with the
@@ -17,7 +17,7 @@ import json
 import pytest
 
 from backend import twine_images
-from backend.auth_routes import get_twine_review_story, submit_twine_story_for_review
+from backend.routes.reviews import get_twine_review_story, submit_twine_story_for_review
 from backend.db import get_database
 from tests.test_twine_syntax import _TEST_PARTY, VALID_INIT, _p, _story
 

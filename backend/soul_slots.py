@@ -269,23 +269,6 @@ async def mark_starter_kit_claimed(address: str, slot_number: int) -> None:
     )
 
 
-async def store_slots(address: str, changes: dict[str, Any]) -> None:
-    """Upsert `changes` onto the address's slot record, stamping the time."""
-    db = get_database()
-    await db.soul_slots.update_one(
-        {"address": address},
-        {
-            "$set": {
-                **changes,
-                "layout_version": SLOT_LAYOUT_VERSION,
-                "updated_at": datetime.now(timezone.utc),
-            },
-            "$setOnInsert": {"address": address},
-        },
-        upsert=True,
-    )
-
-
 async def apply_slot_membership(
     address: str,
     candidate_numbers: tuple[int, ...],

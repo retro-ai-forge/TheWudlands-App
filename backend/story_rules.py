@@ -19,7 +19,7 @@ NOTE leaves it to the reviewer. When in doubt a finding is CODE, so nothing
 the check can't read goes live: the control layer couldn't follow where it
 leads, and reviewers couldn't read what it shows players.
 
-Used by auth_routes._check_twine_syntax, which runs on submit, on a
+Used by submission._check_twine_syntax, which runs on submit, on a
 reviewer's Save review and again on Approve. The structure rules (links lead to
 real scenes, endings, Retreat, LastResort, StoryInit's metadata and cover) and
 the image rules stay there; this module covers what a scene may contain, the
@@ -55,7 +55,6 @@ NUMBER_FIELDS = (
 )
 EQUIPMENT_FIELD = "equipment"
 LEGEND_FIELDS = _legend.LEGEND_KEYS
-CHARACTER_FIELDS = NAME_FIELDS + LIST_FIELDS + NUMBER_FIELDS + (EQUIPMENT_FIELD,) + LEGEND_FIELDS
 PARTY_MAX = 4
 
 ITEM_IDS = frozenset(entry.id for entry in ITEM_CATALOG_ENTRIES)
@@ -109,10 +108,10 @@ REFUSED_PASSAGES = frozenset({
 # Story Stylesheet and these tags are refused outright, whatever the case.
 REFUSED_TAGS = frozenset({"widget", "init", "script", "stylesheet"})
 # Media passages (the scene's text is the file). Twine.image has its own
-# message in auth_routes._image_rule_errors.
+# message in submission._image_rule_errors.
 REFUSED_MEDIA_TAGS = frozenset({"twine.audio", "twine.video", "twine.vtt"})
 # Passages with these tags aren't scenes (Twine.image is reported by
-# auth_routes._image_rule_errors): no structure rules for them.
+# submission._image_rule_errors): no structure rules for them.
 NON_SCENE_TAGS = REFUSED_TAGS | REFUSED_MEDIA_TAGS | {"twine.image"}
 
 # ── What a scene may hold ────────────────────────────────────────────────────
@@ -121,7 +120,7 @@ ALLOWED_HTML_TAGS = frozenset({
     "p", "br", "div", "span", "b", "strong", "i", "em", "u", "s", "small",
     "h1", "h2", "h3", "ul", "ol", "li", "blockquote", "hr", "label",
 })
-# Reported by auth_routes._image_rule_errors ("could load a picture from
+# Reported by submission._image_rule_errors ("could load a picture from
 # outside the story"), so not again here.
 _MEDIA_TAGS = frozenset({
     "img", "image", "picture", "source", "svg", "video", "audio", "iframe", "object", "embed", "link",
@@ -881,7 +880,7 @@ class _Expression:
                 # Run away is switched off for one scene at a time (the user,
                 # 2026-12-10): the engine sets it back to true as each scene
                 # starts, and the submit check refuses two such scenes in a row
-                # (auth_routes), so a player is never held past one scene.
+                # (backend.submission), so a player is never held past one scene.
                 if self.scene.in_setter or self.scene.in_action():
                     raise _Refused(
                         "Run away is switched off only for the scene that's shown - set $meta_allowRunAway in "
@@ -1297,7 +1296,7 @@ def _parse_link(s: str, i: int) -> tuple:
 
 def _parse_image(s: str, i: int) -> tuple:
     """An [img[...]] starting at s[i]: (setter or None, index after it). The
-    source and the link target are checked by auth_routes."""
+    source and the link target are checked by backend.submission."""
     pos = _IMAGE_OPEN.match(s, i).end()
     end = _component_end(s, pos, "image")
     setter = None
@@ -2278,7 +2277,7 @@ PLATFORM_HTML = (
 PLATFORM_CLASS_RE = re.compile(r"passage|wud-[\w-]*|error-view", re.I)
 PLATFORM_ID_RE = re.compile(r"passages|story|ui-[\w-]*", re.I)
 
-# url(...) and @import are reported by auth_routes._image_rule_errors.
+# url(...) and @import are reported by submission._image_rule_errors.
 _CSS_REFUSED = (
     (re.compile(r"@font-face", re.I), "@font-face loads fonts from outside the story"),
     (re.compile(r"@namespace|@document", re.I), "this @ rule isn't accepted"),

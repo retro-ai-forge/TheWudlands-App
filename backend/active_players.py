@@ -4,7 +4,7 @@ backend.db) so every Cloud Run instance sees the same state.
 
 A player counts as online while their `last_active_at` is less than
 ONLINE_WINDOW old. `mark_active` writes it: the signature login calls it, and
-so does `auth_routes.get_current_address`, so every authenticated request
+so does `routes.deps.get_current_address`, so every authenticated request
 counts - including a session restored from the cookie, which never signs
 again. While the tab is visible the online badge (app/main/VersionBadge.tsx)
 asks for the count every few minutes, and that request counts too, so a
@@ -100,14 +100,6 @@ async def remove_active_player(address: str) -> None:
     _last_write.pop(address, None)
     db = get_database()
     await db.active_players.delete_one({"address": address})
-
-
-async def is_online(address: str) -> bool:
-    db = get_database()
-    doc = await db.active_players.find_one(
-        {"address": address, "last_active_at": {"$gte": _cutoff()}}
-    )
-    return doc is not None
 
 
 async def count_online() -> int:

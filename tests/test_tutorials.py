@@ -52,7 +52,7 @@ from pathlib import Path
 import pytest
 
 from backend import tutorials
-from backend.auth_routes import TutorialStepRequest, check_twine_story
+from backend.routes.tutorials import TutorialStepRequest, check_twine_story
 from backend.db import get_database
 
 PLAYER = "5TestTutorialsPlayer"

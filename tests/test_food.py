@@ -12,10 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from backend import condition, craft_catalog, food, items_catalog, players
+from backend import condition, craft_catalog, food, items_catalog
 from backend.character import AttributeStats, Character, ProfStats
 from backend.db import get_database
-from backend.players import CraftRefused, add_character, finish_craft, start_craft
+from backend.crafting import CraftRefused, finish_craft, start_craft
+from backend.players import add_character
 
 ROOT = Path(__file__).resolve().parent.parent
 _RECIPES = {r["familyId"]: r for r in json.loads((ROOT / "backend" / "data" / "craft-recipes.json").read_text())}

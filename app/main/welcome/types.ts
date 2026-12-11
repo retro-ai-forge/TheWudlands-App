@@ -13,7 +13,7 @@ import type { PortraitArea } from "@/app/lib/portraitCrop";
 export interface CharacterAvailability {
   name: string;
   timeRdy: string;
-  /** Player-toggled - whether this character is currently out on an adventure, away from the shared vault. See InAdventureToggle.tsx. */
+  /** Whether this character is out on an adventure, away from home and the shared vault (the Stories tab's dev toggle sets it for now). */
   inAdventure: boolean;
   /** Whether this character is currently resting at a rest stop during an adventure. */
   resting?: boolean;
@@ -191,8 +191,6 @@ export interface SlotCharacterSummary {
     mountGearWeight: number;
   };
   equippedLight: { family: string; tier: number; litAt: string; hand: string } | null;
-  /** storyIds of every adventure this character finished (not ran away from). */
-  completedStories?: string[];
   /** Current attribute values: attr (the maximum) minus temporary losses. */
   attrNow?: CharacterAttributes;
   /** Temporary points lost per attribute, e.g. { endu: 2 } - one heals per 20h free. */
@@ -205,9 +203,6 @@ export interface SlotCharacterSummary {
   weeksUsed?: number;
   /** The hero's last 13 runs, oldest first - so far only the admins' sky test buttons write them. */
   recentRuns?: RecentRun[];
-  /** How the hero ended each story the last time, by story id (backend adventures._release_character):
-   *  running away is always a failure (`ran`); `died` can come with either ending. */
-  storyEndings?: Record<string, { ending: "success" | "failure"; ran: boolean; died: boolean; at: string }>;
   /** Your Legend reputation values, {name: 0-100} (backend/legend.py), e.g. { mercy: 12, cruelty: 0 }. */
   legend?: Record<string, number>;
   pcStatus?: string[];

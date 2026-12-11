@@ -1,27 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import styles from "./CharacterTabs.module.css";
-import {
-  BACKPACK_ACTION_ICON,
-  CART_ACTION_ICON,
-  ChopBlockPopup,
-  HoldActionPopup,
-  ItemGrid,
-  SADDLEPACK_ACTION_ICON,
-  VAULT_ACTION_ICON,
-  MARKET_ACTION_ICON,
-  computeBackpackContents,
-  computeSaddlepackContents,
-  computeCartContents,
-  allFilterEmptyLabel,
-  getKindIcon,
-  getTierIndicator,
-  postJson,
-  selectionWeight,
-  stripStackSuffix,
-  type BlueprintTierInfo,
-  type RawPlayerData,
-  type ResourceTierInfo,
-} from "./VaultTab";
+import { BACKPACK_ACTION_ICON, CART_ACTION_ICON, SADDLEPACK_ACTION_ICON, VAULT_ACTION_ICON, MARKET_ACTION_ICON } from "./inventory/ItemIcon";
+import { ChopBlockPopup } from "./inventory/ChopBlockPopup";
+import { HoldActionPopup } from "./inventory/HoldActionPopup";
+import { ItemGrid } from "./inventory/ItemGrid";
+import { computeBackpackContents, computeSaddlepackContents, computeCartContents, selectionWeight, stripStackSuffix } from "./inventory/containers";
+import { allFilterEmptyLabel, getKindIcon, getTierIndicator } from "./inventory/labels";
+import { postJson } from "./inventory/moves";
+import type { BlueprintTierInfo, RawPlayerData, ResourceTierInfo } from "./inventory/types";
 import { getItemCatalog, getResourceCatalog, getToolCatalog } from "./catalogCache";
 import type { SlotCharacterSummary } from "../types";
 import { useAmbientLoop } from "../../useAmbientLoop";
@@ -531,7 +517,7 @@ export function HomeView({
             </button>
           </div>
           <span className={styles.selectionBarWeight}>
-            W: {selectionWeight(selectedIds, mergedCatalogTierInfo, homeCombined, homeInstanceLookupIds, homeResourceBalances, resourceTierInfo)}
+            W: {selectionWeight(selectedIds, mergedCatalogTierInfo, homeCombined, homeInstanceLookupIds)}
           </span>
           <button
             type="button"
@@ -692,7 +678,6 @@ export function HomeView({
               cartSlotsUsed={character.gear.cartSlotsUsed}
               cartCapacity={character.gear.cartCapacity}
               mountCarryWeightUsed={character.gear.mountCarryWeightUsed}
-              mountCarryWeightCapacity={character.gear.mountCarryWeightCapacity}
               resourceBalances={showResources ? filteredResourceBalances : EMPTY_HOME}
               resourceTierInfo={resourceTierInfo}
               resourceUrlPrefix={(id) => `/api/auth/me/characters/${character.id}/item-balances/${id}`}
@@ -852,6 +837,4 @@ export function HomeView({
   );
 }
 
-// ChopBlockRow, flattenChopBlockMaterials, and ChopBlockPopup are now
-// imported from VaultTab.tsx (shared with the vault's own salvage).
 

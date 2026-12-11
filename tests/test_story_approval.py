@@ -1,5 +1,5 @@
 """Reviewing a submitted story (approve_twine_review and reject_twine_review
-in backend/auth_routes.py).
+in backend/routes/reviews.py).
 
 - Only a reviewer can review, and only after the story's 7 days for updates:
   until then the author may still change it. After that it waits for review,
@@ -22,15 +22,15 @@ import pytest
 from fastapi import HTTPException
 
 from backend import adventures, twine_images
-from backend.auth_routes import (
+from backend.routes.reviews import (
     _LIVE_ID_TAKEN,
-    _LIVE_STORY_LOCKED,
     RejectReviewRequest,
     approve_twine_review,
     reject_twine_review,
     list_twine_reviews,
     submit_twine_story_for_review,
 )
+from backend.submission import _LIVE_STORY_LOCKED
 from backend.db import get_database
 from tests.test_twine_syntax import VALID_INIT, _p, _story
 
@@ -57,7 +57,7 @@ def _ago(days: float) -> str:
 
 
 async def _purge(db):
-    for name in ("twine_review", "twine_live", "twine_stories", "twine_rejected"):
+    for name in ("twine_review", "twine_live", "twine_shelf", "twine_stories", "twine_rejected"):
         await db[name].delete_many({"address": {"$in": [AUTHOR, OTHER_AUTHOR]}})
     await db.roles.delete_many({"address": {"$in": [REVIEWER, PLAYER]}})
 
@@ -140,6 +140,10 @@ async def test_reviewer_approves_after_the_week(db, storage):
 
     # twine_review holds only stories waiting for review.
     assert await db.twine_review.find_one({"address": AUTHOR, "storyId": STORY}) is None
+    # On the Library's shelf, with no runs yet and without its text.
+    shelf = await db.twine_shelf.find_one({"_id": STORY})
+    assert (shelf["name"], shelf["plays"], shelf["approvedAt"]) == (live["name"], 0, live["approvedAt"])
+    assert "passages" not in shelf and "privateMeta" not in shelf
 
     assert storage == [
         ("copy", AUTHOR, STORY, twine_images.STAGE_REVIEW, twine_images.STAGE_SERVED),

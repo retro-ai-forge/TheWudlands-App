@@ -45,8 +45,6 @@ LEGEND_PAIRS = (
 
 LEGEND_KEYS = tuple(name for pair in LEGEND_PAIRS for name in pair)
 
-# Story variable prefix: $meta_<key> in a story maps to legend.<key>.
-STORY_PREFIX = "meta_"
 
 RULES = json.loads((Path(__file__).parent / "data" / "legend-rules.json").read_text())
 MAX = RULES["max"]

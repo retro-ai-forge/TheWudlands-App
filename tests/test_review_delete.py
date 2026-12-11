@@ -1,4 +1,4 @@
-"""Deleting a waiting submission (delete_twine_review in backend/auth_routes.py,
+"""Deleting a waiting submission (delete_twine_review in backend/routes/reviews.py,
 the Delete button on the review page):
 - its author, only during the 7 days of grace;
 - an admin, at any time;
@@ -14,8 +14,10 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi import HTTPException
 
-from backend import auth_routes, twine_images
-from backend.auth_routes import delete_twine_review, get_my_roles
+from backend import twine_images
+from backend.routes import reviews as reviews_routes
+from backend.routes.reviews import delete_twine_review
+from backend.routes.auth import get_my_roles
 from backend.db import get_database
 
 AUTHOR = "5TestReviewDeleteAuthor"
@@ -143,7 +145,7 @@ async def test_a_resubmit_in_between_survives(db, monkeypatch):
     class Database:
         twine_review = ResubmitAfterRead()
 
-    monkeypatch.setattr(auth_routes, "get_database", lambda: Database())
+    monkeypatch.setattr(reviews_routes, "get_database", lambda: Database())
     with pytest.raises(HTTPException) as changed:
         await delete_twine_review(AUTHOR, STORY, address=AUTHOR)
     assert changed.value.status_code == 409

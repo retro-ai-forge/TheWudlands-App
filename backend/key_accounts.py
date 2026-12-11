@@ -214,15 +214,15 @@ async def key_account_info(address: str) -> Optional[dict]:
 # hours moves lastVisitAt), never once a wallet signed for it, and never when
 # something else still depends on it (cleanup_blockers) or it holds DOT, WUD or
 # an NFT (balances.holds_any_asset; "can't tell" counts as holding).
-# adventure_log (history, the shelf's run counts) and twine_rejected (the
-# public "returned" list) stay. The editor's images of its stories become
+# adventure_log (history of the runs) and twine_rejected (the public
+# "returned" list) stay. The editor's images of its stories become
 # orphans that scripts/cleanup_story_images.py removes after its own 30 days.
 
 # Everything an account owns, found by its address field.
 ACCOUNT_COLLECTIONS = (
     "characters", "player_characters", "player_vaults", "soul_slots", "character_homes",
     "character_camp", "character_blueprints", "story_plays", "twine_stories",
-    "sessions", "active_players", "tutorial_progress", "player_gifts",
+    "sessions", "active_players", "tutorial_progress", "player_gifts", "story_history",
 )
 
 

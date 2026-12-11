@@ -18,7 +18,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend import character_creation as creation
-from backend.auth_routes import CreateCharacterRequest, create_character
+from backend.routes.characters import CreateCharacterRequest, create_character
 from backend.professions_catalog import PROFESSION_CATEGORIES
 from backend.soul_slots import ALL_SLOT_NUMBERS, FREE_SLOT_NUMBERS, SLOT_LAYOUT_VERSION, unlocked_slot_numbers
 

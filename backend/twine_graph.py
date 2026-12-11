@@ -1,10 +1,7 @@
 """
-SugarCube story parsing shared by the submit validator (backend.auth_routes)
-and the adventure runtime (backend.adventures).
-
-Kept in its own module so both can import it without a circular import:
-auth_routes imports adventures for its routes, and adventures needs the same
-link parser to validate each step a player takes.
+SugarCube story parsing shared by the submit check (backend.submission)
+and the adventure runtime (backend.adventures), which needs the same link
+parser to validate each step a player takes.
 """
 
 from __future__ import annotations

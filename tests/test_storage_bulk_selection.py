@@ -1,6 +1,6 @@
 """
 Burn all / pack all / salvage all at home act only on what the storage grid showed
-(backend.players.destroy_all_storage / move_all_storage_to_bags with a
+(backend.storage.destroy_all_storage / move_all_storage_to_bags with a
 selection) - tools and raw materials hidden behind a filter stay put.
 Without a selection both still act on everything.
 """
@@ -9,10 +9,9 @@ import pytest
 
 from backend.character import Character
 from backend.db import get_database
-from backend.players import (
-    add_character,
+from backend.players import add_character, get_player
+from backend.storage import (
     destroy_all_storage,
-    get_or_create_player,
     move_all_storage_to_bags,
     preview_home_salvage,
     salvage_home,
@@ -42,7 +41,7 @@ def _instance(iid: str) -> dict:
 
 async def _character_with_home(db, balances: dict, items: list) -> Character:
     await _purge_player(db)
-    await get_or_create_player(TEST_ADDRESS)
+    await get_player(TEST_ADDRESS)
     character = Character(first_name="Test", last_name="Hero")
     await add_character(TEST_ADDRESS, character)
     await db.character_homes.update_one(
@@ -174,7 +173,7 @@ async def test_pack_all_with_empty_selection_packs_nothing(mongodb_uri):
         await _purge_player(db)
 
 
-# --- Salvage all (backend.players.preview_home_salvage / salvage_home) ---
+# --- Salvage all (backend.storage.preview_home_salvage / salvage_home) ---
 
 
 @pytest.mark.asyncio

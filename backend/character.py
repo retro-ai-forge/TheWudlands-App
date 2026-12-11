@@ -27,15 +27,9 @@ LIFE_STATES = ("alive", "dead")
 
 
 def vital_status_list(value) -> list:
-    """Any stored vitalStatus as the list form. Older docs hold one word:
-    "dead" -> ["dead"], "soulless" -> ["alive", "soulless"] (a condition on
-    a living character), missing -> ["alive"]."""
-    if isinstance(value, (list, tuple)):
-        items = [str(v) for v in value if v]
-    elif isinstance(value, str) and value:
-        items = [value]
-    else:
-        items = []
+    """A vitalStatus in its one form: the life state first, then the conditions,
+    each once ("soulless" alone -> ["alive", "soulless"]); missing -> ["alive"]."""
+    items = [str(v) for v in value if v] if isinstance(value, (list, tuple)) else []
     life = next((s for s in items if s in LIFE_STATES), "alive")
     conditions = list(dict.fromkeys(s for s in items if s not in LIFE_STATES))
     return [life, *conditions]
@@ -76,10 +70,10 @@ class ProfStats:
     # Which profession slot ("prof1"|"prof2"|"prof3") is this character's
     # prime profession, if any ("none" otherwise) - the sole slot that
     # receives final-item assembly-bonus XP on finishing a blueprint-gated
-    # item (see backend.players.finish_craft). Player-chosen on the Stats
+    # item (see backend.crafting.finish_craft). Player-chosen on the Stats
     # page, persisted here so it survives between sessions.
     prime: str = 'none'
-    # Per-slot daily XP-cap tracking (see backend.players.
+    # Per-slot daily XP-cap tracking (see backend.crafting.
     # _profession_xp_grant_set_ops) - {"prof1": {"date": "2026-09-06",
     # "gained": 18}, ...}. "date" is a UTC calendar date (ISO 8601);
     # "gained" resets to 0 the first time that slot gains XP on a new date.
@@ -145,9 +139,7 @@ class PortraitArea:
     # x/y/width/height alone can't reproduce this (they're fractions of two
     # different bases, the source image's natural width and height, which
     # don't cancel out into a ratio without also knowing the natural size).
-    # Optional only because older records were saved before this field
-    # existed; a display falls back to an approximate fixed ratio for those.
-    aspect_ratio: Optional[float] = None
+    aspect_ratio: float
 
     def to_dict(self) -> dict:
         return {
@@ -228,10 +220,8 @@ class Character:
     # member of a party carries the same sessionId, which is how the soul
     # preview groups them. Cleared when the adventure ends.
     adventure: Optional[dict] = None
-    # storyIds of every adventure this character finished, with any ending
-    # (running away too) - for stories that require others to be completed
-    # first. How it ended the last time: the doc's storyEndings (adventures).
-    completed_stories: list = field(default_factory=list)
+    # What the character did with each story (done, how it ended) is kept
+    # apart, in story_history (backend.story_history).
     adventure_finished: int = 0
     adventure_run_away: int = 0
     # Your Legend reputation values, {name: 0-100} (see backend.legend).
@@ -274,7 +264,6 @@ class Character:
             "crafting": self.crafting,
             "gear": self.gear,
             "equippedLight": self.equipped_light,
-            "completedStories": self.completed_stories,
             "stats": {
                 "adventureFinished": self.adventure_finished,
                 "adventureRunAway": self.adventure_run_away,

@@ -49,10 +49,6 @@ SOUL_ATTRS = ("will", "insi", "lore", "pres")
 ATTR_GROUPS = {"body": BODY_ATTRS, "soul": SOUL_ATTRS}
 ATTR_KEYS = BODY_ATTRS + SOUL_ATTRS
 
-ATTR_NAMES = {
-    "migh": "Might", "agil": "Agility", "endu": "Endurance", "prec": "Precision",
-    "will": "Will", "insi": "Insight", "lore": "Lore", "pres": "Presence",
-}
 
 HEAL_HOURS = 20
 

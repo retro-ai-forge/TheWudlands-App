@@ -1,12 +1,13 @@
 """A story that passed review is live: its author can't resubmit it, only publish
-changes as a new story with a new id (backend.auth_routes: _submit_refusal
+changes as a new story with a new id (backend.submission: _submit_refusal
 before anything else, _store_review_entry for the final write). Runs against
 the real database (MONGODB_URI), like test_free_story_limit.py."""
 
 import pytest
 from fastapi import HTTPException
 
-from backend.auth_routes import _LIVE_STORY_LOCKED, _store_review_entry, submit_twine_story_for_review
+from backend.submission import _LIVE_STORY_LOCKED, _store_review_entry
+from backend.routes.reviews import submit_twine_story_for_review
 from backend.db import get_database
 
 AUTHOR = "5TestLiveStoryAuthor"

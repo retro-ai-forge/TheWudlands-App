@@ -8,16 +8,40 @@ import pytest
 
 from backend.character import Character
 from backend.db import get_database
-from backend.players import (
-    add_character,
-    get_or_create_player,
-    grant_character_item_balance,
-    grant_home_starter_kit,
-    grant_item_balance,
-)
+from backend import players
+from backend.players import add_character, get_player, grant_home_starter_kit
 from backend.resources_catalog import resolve_trapping_options
 
 TEST_ADDRESS = "5TestResourcesAddress"
+
+
+async def grant_item_balance(address: str, item_id: str, amount: int):
+    """Put `amount` of an item into the player's shared vault (tracked items
+    as new instances, the rest as a stacked count); the updated player."""
+    if amount <= 0:
+        raise ValueError("amount must be positive")
+    db = get_database()
+    if players._is_tracked_item(item_id):
+        update = {"$push": {"items": {"$each": [players._new_instance(item_id) for _ in range(amount)]}}}
+    else:
+        update = {"$inc": {f"itemBalances.{item_id}": amount}}
+    await db.player_vaults.update_one({"address": address}, update, upsert=True)
+    return await get_player(address)
+
+
+async def grant_character_item_balance(address: str, character_id: str, item_id: str, amount: int):
+    """Add to a character's crafting staging balances; the updated player,
+    None for an unknown character."""
+    if amount <= 0:
+        raise ValueError("amount must be positive")
+    db = get_database()
+    result = await db.characters.update_one(
+        {"address": address, "id": character_id},
+        {"$inc": {f"crafting.itemBalances.{item_id}": amount}},
+    )
+    if result.modified_count == 0:
+        return None
+    return await get_player(address)
 
 # Every collection a test player's data can land in (see CLAUDE.md schema).
 _PLAYER_COLLECTIONS = (
@@ -37,7 +61,7 @@ async def _purge_player(db) -> None:
 
 async def _new_character(db) -> Character:
     await _purge_player(db)
-    await get_or_create_player(TEST_ADDRESS)
+    await get_player(TEST_ADDRESS)
     character = Character(first_name="Test", last_name="Hero")
     await add_character(TEST_ADDRESS, character)
     return character
@@ -83,7 +107,7 @@ async def test_vault_grant_is_independent_of_characters(mongodb_uri):
 @pytest.mark.asyncio
 async def test_grants_reject_non_positive_amounts(mongodb_uri):
     # Item-id validation lives in the character-creation route (it checks each
-    # pick against the profession's trapping pool); the grant helpers trust
+    # pick against the profession's trapping pool); these grant helpers trust
     # their caller and only guard the amount.
     db = get_database()
     try:

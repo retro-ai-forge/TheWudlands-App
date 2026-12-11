@@ -92,16 +92,9 @@ def _load_size_classes() -> dict:
     return json.loads(_SIZE_CLASSES_PATH.read_text())
 
 
-_SIZE_CLASS_DATA = _load_size_classes()
-_NON_SLOT_KEYS = ("rawStackSize", "processedStackSize", "tinyStackSize")
 SLOT_COST_BY_SIZE_CLASS: dict[str, int] = {
-    key: value
-    for key, value in _SIZE_CLASS_DATA.items()
-    if not key.startswith("_") and key not in _NON_SLOT_KEYS
+    key: value for key, value in _load_size_classes().items() if not key.startswith("_")
 }
-RAW_STACK_SIZE: int = _SIZE_CLASS_DATA["rawStackSize"]
-PROCESSED_STACK_SIZE: int = _SIZE_CLASS_DATA["processedStackSize"]
-TINY_STACK_SIZE: int = _SIZE_CLASS_DATA["tinyStackSize"]
 
 
 def slot_cost_for_family(family_id: str) -> int:
@@ -322,14 +315,10 @@ def _load_item_catalog_entries() -> tuple[ItemCatalogEntry, ...]:
 
 
 ITEM_CATALOG_ENTRIES: tuple[ItemCatalogEntry, ...] = _load_item_catalog_entries()
-# Every concrete id an item-inventory-properties.json family accounts for,
-# regardless of storage bucket - a UI uses this to reclassify a resource
-# balance entry (e.g. arrow/bolt/oil) as "really an item" for display.
-ITEM_CATALOG_ID_SET: frozenset[str] = frozenset(entry.id for entry in ITEM_CATALOG_ENTRIES)
 # Concrete id -> its own entry (family/tier/kind) - used to
 # resolve a Character.items instance's own tier from its stored itemId
 # (e.g. deciding whether an owned T1 dagger is high enough tier to serve
-# as a T3 recipe's own "tool" requirement - see backend.players.
+# as a T3 recipe's own "tool" requirement - see backend.crafting.
 # _resolve_tool_for_craft).
 ITEM_CATALOG_ENTRIES_BY_ID: dict[str, ItemCatalogEntry] = {entry.id: entry for entry in ITEM_CATALOG_ENTRIES}
 
@@ -339,7 +328,7 @@ def resolve_item_balance_stack(item_id: str) -> tuple[int, int]:
     (stack_size, slot_cost) for one gear.itemBalances/vault.itemBalances
     concrete id (e.g. "rabbit_oil") - every itemBalances write path keys by
     this concrete per-tier id, never a bare family id (see
-    backend.players._resolve_recipe_output), so resolving it needs
+    backend.crafting._resolve_recipe_output), so resolving it needs
     ITEM_CATALOG_ENTRIES_BY_ID (concrete id -> family, across every
     catalog file) rather than looking
     the id up directly in the family-keyed ITEM_FAMILIES_BY_ID, which

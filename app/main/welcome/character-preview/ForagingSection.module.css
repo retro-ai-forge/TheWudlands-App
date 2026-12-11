@@ -416,7 +416,7 @@
   color: #c9a27a;
 }
 
-/* Found resources as inventory tiles (ResourceTiles from VaultTab). */
+/* Found resources as inventory tiles (ResourceTiles from inventory/ItemTiles.tsx). */
 .foundTiles {
   display: flex;
   flex-wrap: wrap;

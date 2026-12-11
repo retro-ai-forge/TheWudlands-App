@@ -11,8 +11,8 @@ import { SkyDialog } from "./SkyDialog";
 import { ProfessionsDialog } from "./ProfessionsDialog";
 import { VitalBars } from "./VitalBars";
 import { LegendBars } from "./LegendBars";
-import { IdList } from "./VaultTab";
-import type { BlueprintTierInfo, RawPlayerData } from "./VaultTab";
+import { IdList } from "./inventory/ItemLists";
+import type { BlueprintTierInfo, RawPlayerData } from "./inventory/types";
 import { getBlueprintCatalog } from "./catalogCache";
 
 // A hero's page, drawn more than listed: under the name race, age and the gender's icon in

@@ -10,7 +10,7 @@
 // app/lib/keyAccount.mjs, shared with the site; this is the command line around
 // them. Keys made here are real accounts: don't send funds to them.
 //
-// The login check asks the backend itself: backend/auth_routes.py makes the
+// The login check asks the backend itself: backend/routes/auth.py makes the
 // challenge message, the pair signs it the way a wallet's signRaw does, and
 // backend/auth.py checks it. It runs the project's Python (.venv/bin/python,
 // or $PYTHON) and touches no database.
@@ -33,7 +33,7 @@ const BACKEND_PY = `
 import asyncio, json, sys
 d = json.load(sys.stdin)
 if d["step"] == "challenge":
-    from backend.auth_routes import ChallengeRequest, get_auth_challenge
+    from backend.routes.auth import ChallengeRequest, get_auth_challenge
     r = asyncio.run(get_auth_challenge(ChallengeRequest(address=d["address"])))
     out = {"message": r.message, "nonce": r.nonce}
 else:
@@ -123,7 +123,7 @@ async function main(args) {
   console.log(`Address     ${pair.address}`);
   console.log(`Public key  ${u8aToHex(pair.publicKey)}`);
 
-  console.log('\nLogin check (backend/auth_routes.py makes the message, backend/auth.py checks it)');
+  console.log('\nLogin check (backend/routes/auth.py makes the message, backend/auth.py checks it)');
   if (!backendAvailable()) {
     console.log(`  skipped: no Python at ${PYTHON} (set PYTHON=...)`);
     return 0;

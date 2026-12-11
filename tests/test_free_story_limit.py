@@ -1,10 +1,10 @@
 """One free story per author: _other_free_story decides whether a free submit
-is allowed (backend.auth_routes, checked in submit_twine_story_for_review).
+is allowed (backend.routes.reviews, checked in submit_twine_story_for_review).
 Runs against the real database (MONGODB_URI), like test_adventures.py."""
 
 import pytest
 
-from backend.auth_routes import _other_free_story
+from backend.submission import _other_free_story
 from backend.db import get_database
 
 AUTHOR = "5TestFreeStoryAuthor"

@@ -6,7 +6,7 @@
  * promise — no duplicate network requests.
  */
 
-import type { BlueprintTierInfo, ResourceTierInfo } from "./VaultTab";
+import type { BlueprintTierInfo, ResourceTierInfo } from "./inventory/types";
 
 let _resourceCatalog: Promise<ResourceTierInfo> | null = null;
 let _toolCatalog: Promise<BlueprintTierInfo> | null = null;

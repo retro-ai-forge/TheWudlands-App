@@ -406,11 +406,12 @@ async def ensure_indexes() -> None:
         [("address", 1), ("storyId", 1)], unique=True
     )
 
-    # Twine review submissions: one doc per submission (a player can resubmit).
+    # Twine review submissions: one doc per submission (a player can resubmit);
+    # the Library lists the waiting ones.
     await db.twine_review.create_index(
         [("address", 1), ("storyId", 1)], unique=True
     )
-    await db.twine_review.create_index("submittedAt")
+    await db.twine_review.create_index("status")
 
     # Rejected submissions: one minimal doc per rejection, listed newest first.
     await db.twine_rejected.create_index("rejectedAt")
@@ -422,7 +423,9 @@ async def ensure_indexes() -> None:
     # resume/recovery; the log is write-once history of finished runs.
     await db.adventure_sessions.create_index("address")
     await db.adventure_log.create_index([("address", 1), ("endedAt", -1)])
-    await db.adventure_log.create_index("storyId")
+
+    # What each hero did with each story (backend.story_history), deleted per hero.
+    await db.story_history.create_index([("address", 1), ("characterId", 1)])
 
     # Runs left per player per story (backend.adventures run counter).
     await db.story_plays.create_index(
@@ -441,3 +444,10 @@ async def ensure_indexes() -> None:
     await db.market_offers.create_index("giveFamilies")
     await db.market_offers.create_index("giveTiers")
     await db.market_offers.create_index("askFamilies")
+
+    # Indexes no query uses any more (each costs a write on every insert):
+    # the shelf counts runs itself now (twine_shelf.plays), and nothing looks
+    # submissions up by submittedAt.
+    for collection, name in (("adventure_log", "storyId_1"), ("twine_review", "submittedAt_1")):
+        if name in await db[collection].index_information():
+            await db[collection].drop_index(name)

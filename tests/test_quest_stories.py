@@ -1,4 +1,4 @@
-"""Practice stories: `<<set $meta_quest to true>>` in StoryInit (backend/auth_routes.py
+"""Practice stories: `<<set $meta_quest to true>>` in StoryInit (backend/submission.py
 _is_quest; docs/QUEST-AGENDA.md decision 4, built 2026-12-11).
 
 - The value is true or false, nothing else; missing = false.
@@ -15,14 +15,13 @@ import pytest
 from fastapi import HTTPException
 
 from backend import twine_images
-from backend.auth_routes import (
+from backend.submission import (
     _check_twine_syntax,
     _other_free_story,
     _snapshot_fields,
     _story_store_problems,
-    approve_twine_review,
-    list_twine_reviews,
 )
+from backend.routes.reviews import approve_twine_review, list_twine_reviews
 from backend.db import get_database
 from tests.test_story_approval import _ago, _valid_story
 from tests.test_twine_syntax import VALID_INIT, _p, _story
@@ -34,6 +33,7 @@ REVIEWER = "5TestQuestStoryReviewer"
 async def _purge(db):
     await db.twine_review.delete_many({"address": AUTHOR})
     await db.twine_live.delete_many({"address": AUTHOR})
+    await db.twine_shelf.delete_many({"address": AUTHOR})
     await db.roles.delete_many({"address": REVIEWER})
 
 

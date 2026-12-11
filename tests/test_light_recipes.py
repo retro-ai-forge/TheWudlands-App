@@ -3,20 +3,13 @@ lists its options with the overflowing raws first (bone, reed, hide, fish,
 monster part) and the scarce ones (wood, fiber, meat) only as a fallback -
 crafting uses the first option the crafter has enough of."""
 
-from backend import players
-
-
-def _resolve(family, stock, tier=1, count=1):
-    resolved = players._resolve_recipe_ingredients(
-        players._RECIPES_BY_FAMILY[family], tier, {}, {}, character={}, count=count,
-        character_item_balances={}, player_item_balances=stock,
-    )
-    return None if resolved is None else resolved[3]
+from backend import crafting
+from tests.test_craft_tiers import recipe_takes as _resolve
 
 
 def test_no_light_needs_wood():
     for family in ("candle", "oil"):
-        recipe = players._RECIPES_BY_FAMILY[family]
+        recipe = crafting._RECIPES_BY_FAMILY[family]
         assert all(o["familyId"] != "wood" for slot in recipe["ingredients"] for o in slot["alternatives"])
 
 

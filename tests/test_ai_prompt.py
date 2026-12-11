@@ -6,7 +6,7 @@ teaches an AI a form the check refuses or holds."""
 import re
 from pathlib import Path
 
-from backend.auth_routes import _check_twine_syntax
+from backend.submission import _check_twine_syntax
 from tests.test_starter_template import _story_from_twee, _template
 
 PROMPT = Path(__file__).resolve().parent.parent / "public" / "downloads" / "wudlands-ai-prompt.txt"

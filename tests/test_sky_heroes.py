@@ -13,14 +13,15 @@ import random
 import pytest
 from fastapi import HTTPException
 
-from backend import auth_routes, roles, sky, story_genres
+from backend import roles, sky, story_genres
+from backend.routes import sky as sky_routes
 from backend.character import Character
 from backend.db import get_database
-from backend.players import add_character, delete_character, get_or_create_player
+from backend.players import add_character, delete_character, get_player
 
 ADDRESS = "5TestSkyHeroes"
 COLLECTIONS = ("characters", "player_characters", "player_vaults", "character_homes", "character_camp",
-               "character_blueprints", "soul_slots", "active_players", "player_gifts")
+               "character_blueprints", "soul_slots", "active_players", "player_gifts", "story_history")
 SIGN = "hearthfinder_sigil"
 
 
@@ -63,7 +64,6 @@ def test_every_genre_has_a_region():
 
 def test_the_five_sets_take_turns_and_a_star_shows_large_middle_then_grey():
     assert [sky.set_index(n) for n in range(7)] == [0, 4, 3, 2, 1, 0, 4]
-    assert [sky.size_of(3, m) for m in (3, 2, 1, 0)] == [0, 1, 2, 3]
     assert [sky.is_active(3, m) for m in (3, 2, 1, 0)] == [True, True, False, False]
 
 
@@ -105,22 +105,6 @@ def test_every_next_star_lies_beside_a_lit_one_and_a_full_set_opens_its_region()
         assert max(levels.values()) >= 5  # round the cycle: the start again
 
 
-def test_stories_before_openings_keep_their_star_or_take_a_new_one_in_their_region():
-    old = {
-        "a": {"figure": 2, "star": 1, "title": "A"},  # Roads & Ruins' birth sign
-        "b": {"figure": 1, "star": 3, "title": "B"},  # The Living Current: the centre no longer starts with it
-        "c": {"region": "Heart & Blood", "opening": 0, "figure": 0, "star": 0, "title": "C"},
-    }
-    levels: dict = {}
-    stories, changed, _ = sky._upgraded(old, levels)
-    assert changed
-    assert {k: stories["a"][k] for k in ("region", "opening", "figure", "star")} == \
-        {"region": "Roads & Ruins", "opening": 0, "figure": 0, "star": 1}
-    assert stories["b"]["region"] == "Uncharted" and stories["b"]["opening"] == 0
-    assert stories["c"] == old["c"]
-    assert sky._upgraded(stories, levels) == (stories, False, [])
-
-
 # ── The record ──────────────────────────────────────────────────────────────
 
 async def _purge(db):
@@ -141,7 +125,7 @@ async def _hero(first, sign=SIGN):
 @pytest.fixture
 async def db(warm_pool):
     await _purge(warm_pool)
-    await get_or_create_player(ADDRESS)
+    await get_player(ADDRESS)
     try:
         yield warm_pool
     finally:
@@ -237,16 +221,17 @@ async def test_the_last_result_counts_for_all_and_for_each_hero(db):
 async def test_a_test_run_keeps_how_the_hero_ended_it_until_the_tests_are_cleared(db, monkeypatch):
     elara = await _hero("Elara")
     story = sky.TEST_PREFIX + "abc"
-    await auth_routes._record_test_run(ADDRESS, elara, story, "ran")
-    doc = await get_database().characters.find_one({"address": ADDRESS, "id": elara})
-    assert {k: v for k, v in doc["storyEndings"][story].items() if k != "at"} == {"ending": "failure", "ran": True, "died": False}
+    await sky_routes._record_test_run(ADDRESS, elara, story, "ran")
+    history = {"address": ADDRESS, "characterId": elara, "storyId": story}
+    doc = await get_database().story_history.find_one(history)
+    assert {k: v for k, v in doc["ending"].items() if k != "at"} == {"ending": "failure", "ran": True, "died": False}
+    assert doc["test"] is True
 
     async def admin(_):
         return True
     monkeypatch.setattr(roles, "is_admin", admin)
-    await auth_routes.clear_my_sky_tests(ADDRESS)
-    doc = await get_database().characters.find_one({"address": ADDRESS, "id": elara})
-    assert story not in (doc.get("storyEndings") or {})
+    await sky_routes.clear_my_sky_tests(ADDRESS)
+    assert await get_database().story_history.find_one(history) is None
 
 
 async def test_running_away_is_its_own_result(db):
@@ -273,29 +258,29 @@ async def test_only_admins_add_and_clear_test_outcomes(db, monkeypatch):
         return admin
 
     monkeypatch.setattr(roles, "is_admin", is_admin)
-    ask = auth_routes.SkyTestRequest(characterId=hero_id, storyId=" $The.Salt Bell ", genre="horror", result="success")
-    for call in (auth_routes.add_my_sky_test(ask, ADDRESS), auth_routes.clear_my_sky_tests(ADDRESS)):
+    ask = sky_routes.SkyTestRequest(characterId=hero_id, storyId=" $The.Salt Bell ", genre="horror", result="success")
+    for call in (sky_routes.add_my_sky_test(ask, ADDRESS), sky_routes.clear_my_sky_tests(ADDRESS)):
         with pytest.raises(HTTPException) as refused:
             await call
         assert refused.value.status_code == 403
     assert await _stories() == {}
 
     admin = True
-    [story] = (await auth_routes.add_my_sky_test(ask, ADDRESS))["stories"]
+    [story] = (await sky_routes.add_my_sky_test(ask, ADDRESS))["stories"]
     assert story["title"] == "$The.Salt Bell" and story["id"].startswith(sky.TEST_PREFIX)
     assert story["heroes"] == {hero_id: "success"}
 
     # The same id is the same star, whatever the genre says now; another id is another.
     again = ask.model_copy(update={"storyId": "$the.salt bell", "genre": "love", "result": "died"})
-    [same] = (await auth_routes.add_my_sky_test(again, ADDRESS))["stories"]
+    [same] = (await sky_routes.add_my_sky_test(again, ADDRESS))["stories"]
     assert same == {**story, "last": {hero_id: "died"}, "heroes": {hero_id: "died"}}
-    assert len((await auth_routes.add_my_sky_test(ask.model_copy(update={"storyId": "2"}), ADDRESS))["stories"]) == 2
+    assert len((await sky_routes.add_my_sky_test(ask.model_copy(update={"storyId": "2"}), ADDRESS))["stories"]) == 2
 
     await sky.record(ADDRESS, "real", "A real one", ["love"], {hero_id: "success"})
-    assert [s["id"] for s in (await auth_routes.clear_my_sky_tests(ADDRESS))["stories"]] == ["real"]
+    assert [s["id"] for s in (await sky_routes.clear_my_sky_tests(ADDRESS))["stories"]] == ["real"]
     for wrong, status in (({"characterId": "nobody"}, 404), ({"genre": "pirates"}, 400), ({"storyId": "  "}, 400)):
         with pytest.raises(HTTPException) as refused:
-            await auth_routes.add_my_sky_test(ask.model_copy(update=wrong), ADDRESS)
+            await sky_routes.add_my_sky_test(ask.model_copy(update=wrong), ADDRESS)
         assert refused.value.status_code == status
 
 
@@ -342,17 +327,17 @@ async def test_a_middle_star_is_lived_again_a_grey_one_is_deleted_and_the_story_
     assert (again["region"], again["opening"]) == (region, 2) and again["heroes"] == {hero_id: "success"}
 
 
-async def test_grey_stars_and_past_ones_stored_earlier_are_deleted_when_the_sky_is_read(db):
+async def test_grey_stars_are_deleted_when_the_sky_is_read(db):
     hero_id = await _hero("Elara")
     await sky.record(ADDRESS, "kept", "Kept", ["love"], {hero_id: "success"})
     region = sky._REGION_OF["love"]
     kept = (await db.player_skies.find_one({"_id": ADDRESS}))["stories"]["kept"]
     grey = {**kept, "opening": -2}
     await db.player_skies.update_one(
-        {"_id": ADDRESS}, {"$set": {"stories.grey": grey, "stories.kept.past": [grey], "levels": {region: 0}}})
+        {"_id": ADDRESS}, {"$set": {"stories.grey": grey, "levels": {region: 0}}})
     assert list(await _stories()) == ["kept"]
     stored = (await db.player_skies.find_one({"_id": ADDRESS}))["stories"]
-    assert list(stored) == ["kept"] and "past" not in stored["kept"]
+    assert list(stored) == ["kept"]
 
 
 async def test_clearing_tests_keeps_the_openings_once_a_real_star_was_deleted(db, monkeypatch):
@@ -382,22 +367,22 @@ async def test_clearing_the_test_stories_takes_their_openings_back(db, monkeypat
 
     monkeypatch.setattr(roles, "is_admin", is_admin)
     region = sky._REGION_OF["horror"]
-    look = await auth_routes.fill_my_sky_test(auth_routes.SkyFillRequest(characterId=hero_id, genre="horror"), ADDRESS)
+    look = await sky_routes.fill_my_sky_test(sky_routes.SkyFillRequest(characterId=hero_id, genre="horror"), ADDRESS)
     assert look["levels"][region] == 1 and look["added"] == sum(len(f["stars"]) for f in sky.figures_at(region, 0))
-    cleared = await auth_routes.clear_my_sky_tests(ADDRESS)
+    cleared = await sky_routes.clear_my_sky_tests(ADDRESS)
     assert cleared["stories"] == [] and all(v == 0 for v in cleared["levels"].values())
 
 
-async def test_a_region_full_before_openings_opens_and_its_next_story_stays_in_it(db):
-    """Old stories filling a region (before openings it handed on to the next region) open it
-    when read; the next story of its genre goes to its new large set, not to another region."""
+async def test_a_full_set_stored_unopened_opens_when_read_and_its_next_story_stays_in_its_region(db):
+    """A large set full of stars while its region still stands at that opening (written some
+    other way than `record`) opens when read; the next story of its genre goes to the new
+    large set, not to another region."""
     hero_id = await _hero("Elara")
     region = "Guile, Wits & Reward"
-    old = [i for i, w in enumerate(sky._BEFORE_OPENINGS) if w and w[0] == region]
     stories = {
-        f"old{f}-{s}": {"title": f"Old {f} {s}", "figure": f, "star": s,
+        f"old{f}-{s}": {"title": f"Old {f} {s}", "region": region, "opening": 0, "figure": f, "star": s,
                         "last": {"at": "2026-11-01", "heroes": {hero_id: "success"}}, "heroes": {hero_id: {"result": "success", "at": "2026-11-01"}}}
-        for f in old for s in range(len(sky.figures_at(region, 0)[sky._BEFORE_OPENINGS[f][1]]["stars"]))
+        for f, figure in enumerate(sky.figures_at(region, 0)) for s in range(len(figure["stars"]))
     }
     await db.player_skies.update_one({"_id": ADDRESS}, {"$set": {"stories": stories}}, upsert=True)
     look = await sky.get_sky(ADDRESS)

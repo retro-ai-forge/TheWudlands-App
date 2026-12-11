@@ -2,17 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { flushSync } from "react-dom";
 import styles from "./CharacterTabs.module.css";
 import market from "./Market.module.css";
-import {
-  CONDITION_LABEL,
-  ItemIcon,
-  conditionOf,
-  getTierIndicator,
-  postJson,
-  type BlueprintTierInfo,
-  type RawPlayerData,
-} from "./VaultTab";
+import { CONDITION_LABEL, conditionOf } from "./inventory/condition";
+import { ItemIcon } from "./inventory/ItemIcon";
+import { getTierIndicator } from "./inventory/labels";
+import { postJson } from "./inventory/moves";
+import type { BlueprintTierInfo, RawPlayerData } from "./inventory/types";
 import { getItemCatalog } from "./catalogCache";
-import { getPortraitCropImgStyle } from "@/app/lib/portraitCrop";
+import { getPortraitCropImgStyle, type PortraitArea } from "@/app/lib/portraitCrop";
 import type { ItemInstance, SlotCharacterSummary } from "../types";
 
 /** What the home's selection bar hands over: the goods to offer. */
@@ -37,7 +33,7 @@ type Offer = {
     characterId: string;
     name: string;
     portraitUrl: string | null;
-    portraitFaceArea: { x: number; y: number; width: number; height: number } | null;
+    portraitFaceArea: PortraitArea | null;
   };
 };
 

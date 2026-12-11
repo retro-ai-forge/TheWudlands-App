@@ -8,7 +8,8 @@ import json
 import re
 from pathlib import Path
 
-from backend import foraging, players, recycling
+from backend import foraging, recycling
+from backend import crafting
 from backend.professions_catalog import PROFESSION_CATEGORIES
 from backend.resources_catalog import PROFESSION_RAW_FAMILIES, RESOURCE_ITEMS, resolve_trapping_options
 
@@ -51,8 +52,8 @@ def _character(profession_id: str, level: int = 5) -> dict:
 
 def test_crafting_xp_goes_to_the_profession_that_works_the_raw():
     # leather is made from hide (first option) at the tanning rack.
-    assert players._crafting_xp_increments(_character("leatherworker"), "leather", 1).get("exp1")
-    assert not players._crafting_xp_increments(_character("weaver"), "leather", 1)
+    assert crafting._crafting_xp_increments(_character("leatherworker"), "leather", 1).get("exp1")
+    assert not crafting._crafting_xp_increments(_character("weaver"), "leather", 1)
 
 
 def test_salvage_bonus_follows_the_professions_raws():

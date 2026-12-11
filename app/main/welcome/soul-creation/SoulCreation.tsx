@@ -29,7 +29,9 @@ import { useHeaderVisibility } from "@/app/main/HeaderVisibilityProvider";
 import { useWallet } from "@/app/main/WalletProvider";
 import { PortraitEditor, type PortraitArea } from "../PortraitEditor";
 import { FoldPicker } from "./FoldPicker";
-import { ItemInfoCard, formatResourceLabel, type BlueprintTierInfo } from "../character-preview/VaultTab";
+import { ItemInfoCard } from "../character-preview/inventory/ItemInfoCard";
+import { formatResourceLabel } from "../character-preview/inventory/labels";
+import type { BlueprintTierInfo } from "../character-preview/inventory/types";
 import { getItemCatalog } from "../character-preview/catalogCache";
 
 const PAGE_COUNT = 7;

@@ -8,7 +8,7 @@ import re
 import uuid
 from pathlib import Path
 
-from backend.auth_routes import _check_twine_syntax
+from backend.submission import _check_twine_syntax
 from backend.story_rules import TEMPLATE_TITLE
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "public" / "downloads" / "wudlands-starter.twee"

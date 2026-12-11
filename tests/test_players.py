@@ -9,20 +9,12 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from backend import legend
+from backend import item_condition, legend
 from backend.active_players import mark_active, remove_active_player
 from backend.character import Character
 from backend.db import get_database
-from backend.players import (
-    CraftRefused,
-    _is_tracked_item,
-    _new_instance,
-    add_character,
-    finish_craft,
-    get_or_create_player,
-    get_player,
-    start_craft,
-)
+from backend.crafting import CraftRefused, finish_craft, start_craft
+from backend.players import _is_tracked_item, _new_instance, add_character, get_player
 
 TEST_ADDRESS = "5TestPlayerAddress"
 CRAFT_TEST_ADDRESS = "5TestCraftChainAddress"
@@ -52,13 +44,13 @@ async def test_characters_persist_after_active_player_is_removed(mongodb_uri):
     db = get_database()
     await _purge_player(db, TEST_ADDRESS)
     try:
-        player = await get_or_create_player(TEST_ADDRESS)
+        player = await get_player(TEST_ADDRESS)
         assert player.address == TEST_ADDRESS
         assert player.characters == []
 
         # Calling it again (simulating a second login) must not invent
         # characters out of nothing.
-        again = await get_or_create_player(TEST_ADDRESS)
+        again = await get_player(TEST_ADDRESS)
         assert again.characters == []
 
         with_char = await add_character(
@@ -90,7 +82,7 @@ async def test_new_character_has_legend_and_old_ones_get_it_on_read(mongodb_uri)
     db = get_database()
     await _purge_player(db, TEST_ADDRESS)
     try:
-        await get_or_create_player(TEST_ADDRESS)
+        await get_player(TEST_ADDRESS)
         player = await add_character(
             TEST_ADDRESS, Character(first_name="Legend", last_name="Test", slot_number=1)
         )
@@ -122,7 +114,7 @@ async def _setup_craft_character(db, item_balances=None, blueprints=()) -> str:
     character's id.
     """
     await _purge_player(db, CRAFT_TEST_ADDRESS)
-    await get_or_create_player(CRAFT_TEST_ADDRESS)
+    await get_player(CRAFT_TEST_ADDRESS)
     player = await add_character(CRAFT_TEST_ADDRESS, Character(first_name="Crafter", last_name="Test"))
     character_id = player.characters[-1]["id"]
     # Crafting works from the character's home storage (not the vault). A
@@ -351,3 +343,64 @@ async def test_craft_takes_from_home_then_backpack_and_finishes_into_home(mongod
         assert crowbar["location"] == "home" and crowbar["quality"] == 4   # condition: new
     finally:
         await _purge_player(db, CRAFT_TEST_ADDRESS)
+
+
+async def _wear_every_tool(monkeypatch):
+    """Every borrowed tool loses its level (the wear roll at start always hits)."""
+    monkeypatch.setattr(item_condition, "roll", lambda chance, rng=None: True)
+
+
+@pytest.mark.asyncio
+async def test_a_kept_dagger_goes_back_to_its_hand_one_level_worn(mongodb_uri, monkeypatch):
+    # clean_fish = 1 fish + (a bone_blade used up, or a dagger kept): the dagger
+    # in the right hand is borrowed, and comes back there after the craft.
+    db = get_database()
+    try:
+        character_id = await _setup_craft_character(db, item_balances={"fish_1": 2})
+        dagger = {**_new_instance("dagger_1", "body"), "slotRef": ["Right Hand"]}
+        await db.characters.update_one(
+            {"address": CRAFT_TEST_ADDRESS, "id": character_id}, {"$push": {"gear.items": dagger}})
+        await _wear_every_tool(monkeypatch)
+
+        assert await start_craft(CRAFT_TEST_ADDRESS, character_id, "clean_fish", 1, count=1) is not None
+        char_doc = await _character_doc(db, character_id)
+        active = char_doc["crafting"]["activeCraft"]
+        assert [b["instanceId"] for b in active["borrowedInstances"]] == [dagger["instanceId"]]
+        held = next(i for i in char_doc["gear"]["items"] if i["instanceId"] == dagger["instanceId"])
+        assert held["location"] == "crafting" and held["slotRef"] == []
+
+        await _force_craft_ready(db, character_id)
+        assert await finish_craft(CRAFT_TEST_ADDRESS, character_id) is not None
+        char_doc = await _character_doc(db, character_id)
+        back = next(i for i in char_doc["gear"]["items"] if i["instanceId"] == dagger["instanceId"])
+        assert (back["location"], back["slotRef"], back["quality"]) == ("body", ["Right Hand"], 3)
+        assert char_doc["crafting"]["itemBalances"] == {}
+        assert await _vault_balances(db) == {"fish_1": 1, "clean_fish_1": 1}
+    finally:
+        await _purge_player(db, CRAFT_TEST_ADDRESS)
+
+
+@pytest.mark.asyncio
+async def test_a_tool_worn_below_broken_is_gone_and_a_second_start_waits_for_collecting(mongodb_uri, monkeypatch):
+    db = get_database()
+    try:
+        character_id = await _setup_craft_character(db, item_balances={"refined_ore_1": 4},
+                                                    blueprints=["blueprint_crowbar_1"])
+        anvil = {**_new_instance("anvil_1", "home"), "quality": 1}   # broken: one more wear and it's gone
+        await db.character_homes.update_one(
+            {"address": CRAFT_TEST_ADDRESS, "characterId": character_id}, {"$push": {"items": anvil}})
+        await _wear_every_tool(monkeypatch)
+
+        assert await start_craft(CRAFT_TEST_ADDRESS, character_id, "crowbar", 1, count=1) is not None
+        await _force_craft_ready(db, character_id)
+        with pytest.raises(CraftRefused, match="Collect the finished craft first"):
+            await start_craft(CRAFT_TEST_ADDRESS, character_id, "crowbar", 1, count=1)
+
+        assert await finish_craft(CRAFT_TEST_ADDRESS, character_id) is not None
+        assert await _home_item_ids(db) == ["crowbar_1"]            # the anvil broke for good
+        char_doc = await _character_doc(db, character_id)
+        assert not any(i["instanceId"] == anvil["instanceId"] for i in char_doc["gear"]["items"])
+        assert await _vault_balances(db) == {"refined_ore_1": 2}
+    finally:
+        await _purge_player(db, CRAFT_TEST_ADDRESS)
+

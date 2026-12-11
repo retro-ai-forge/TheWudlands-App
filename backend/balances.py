@@ -29,16 +29,14 @@ HYDRATION_CHAIN = "hydration"
 
 ASSETHUB_API = "https://assethub-polkadot.api.subscan.io"
 
-# Subscan's Hydration host, kept only to document why it is not used: it
-# returns a bare HTTP 404 (verified 2026-08-28), so Hydration is read over
-# RPC instead - see backend.hydration_rpc and the module docstring above.
-HYDRATION_API = "https://hydration.api.subscan.io"
+# Hydration is read over RPC, not Subscan: Subscan's Hydration host
+# (hydration.api.subscan.io) returns a bare HTTP 404 (verified 2026-08-28) -
+# see backend.hydration_rpc and the module docstring above.
 
 # WUD is registered separately on each chain and the ids differ: 31337 is
 # the AssetHub asset id, Hydration's registry calls the same token 1000085
 # (which is what backend.hydration_rpc queries by).
 WUD_ASSETHUB_ASSET_ID = 31337
-WUD_HYDRATION_ASSET_ID = 1000085
 WUD_SYMBOL = "WUD"
 DOT_SYMBOL = "DOT"
 
@@ -297,17 +295,6 @@ async def fetch_holdings(address: str) -> Optional[AccountHoldings]:
             tokens_by_chain[chain] = result
 
     return AccountHoldings(tokens_by_chain)
-
-
-async def fetch_dot_and_wud(address: str) -> Optional[dict[str, dict[str, TokenBalance]]]:
-    """
-    Read just the DOT and WUD balances for `address` on both chains.
-
-    Prefer fetch_holdings when NFTs are wanted too - it costs the same two
-    calls and carries both.
-    """
-    holdings = await fetch_holdings(address)
-    return holdings.balances if holdings else None
 
 
 async def fetch_nft_holdings(address: str) -> Optional[dict[int, NftHolding]]:

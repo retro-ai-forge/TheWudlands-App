@@ -9,7 +9,7 @@ import pytest
 from backend import legend
 from backend.character import Character
 from backend.db import get_database
-from backend.players import add_character, get_or_create_player
+from backend.players import add_character, get_player
 
 ADDRESS = "5TestLegendPlayer"
 
@@ -165,7 +165,7 @@ async def test_change_goes_straight_into_the_character(mongodb_uri):
     db = get_database()
     await _purge(db)
     try:
-        await get_or_create_player(ADDRESS)
+        await get_player(ADDRESS)
         player = await add_character(ADDRESS, Character(first_name="Lore", slot_number=1))
         cid = player.characters[0]["id"]
 

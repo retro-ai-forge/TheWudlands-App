@@ -182,8 +182,6 @@ export function signFigure(figures: Figure[], birthsign: string): Figure | undef
   return figures.find((f) => f.birthsign === birthsign);
 }
 
-export const signRegion = (birthsign: string) => FILE_REGIONS.findIndex((r) => r.sets[0][0]?.birthsign === birthsign);
-
 const RAD = Math.PI / 180;
 /** Longitude (clockwise from the top) and latitude (+-90 in the centre, 0 at the rim) on the disc. */
 export const onDisc = (lon: number, lat: number): Point => {

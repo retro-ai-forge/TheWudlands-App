@@ -14,14 +14,15 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi import HTTPException
 
-from backend import auth_routes, gifts, key_accounts, roles, sky
+from backend import gifts, key_accounts, roles, sky
+from backend.routes import sky as sky_routes
 from backend.character import Character
 from backend.db import get_database
-from backend.players import add_character, get_or_create_player
+from backend.players import add_character, get_player
 
 ADDRESS = "5TestSkyGifts"
 COLLECTIONS = ("characters", "player_characters", "player_vaults", "character_homes", "character_camp",
-               "character_blueprints", "soul_slots", "active_players", "player_gifts")
+               "character_blueprints", "soul_slots", "active_players", "player_gifts", "story_history")
 GENRE = "love"
 REGION = sky._REGION_OF[GENRE]
 
@@ -50,7 +51,7 @@ async def _hero(first):
 @pytest.fixture
 async def db(warm_pool):
     await _purge(warm_pool)
-    await get_or_create_player(ADDRESS)
+    await get_player(ADDRESS)
     try:
         yield warm_pool
     finally:
@@ -147,7 +148,7 @@ async def test_test_stories_earn_test_gifts_that_clear_tests_takes_back(db, monk
     async def admin(_):
         return True
     monkeypatch.setattr(roles, "is_admin", admin)
-    await auth_routes.clear_my_sky_tests(ADDRESS)
+    await sky_routes.clear_my_sky_tests(ADDRESS)
     assert await _gifts() == [] and await _filled() == []
 
 
@@ -180,7 +181,7 @@ async def test_only_a_living_hero_of_the_players_claims(db):
             await gifts.claim(ADDRESS, key, hero)
         assert refused.value.status == status
     with pytest.raises(HTTPException) as refused:
-        await auth_routes.claim_my_gift(auth_routes.GiftClaimRequest(giftId="nope", characterId=elara), ADDRESS)
+        await sky_routes.claim_my_gift(sky_routes.GiftClaimRequest(giftId="nope", characterId=elara), ADDRESS)
     assert refused.value.status_code in (400, 409)
 
 
@@ -309,9 +310,9 @@ async def test_trial_and_paid_stories_take_a_new_star_after_grey(db):
 
 async def test_a_try_run_gives_a_real_star_a_week_and_a_run_dot_and_the_reset_takes_it_back(db, monkeypatch):
     elara = await _hero("Elara")
-    monkeypatch.setattr(auth_routes, "TRY_RUNS_OPEN", True)
-    ask = auth_routes.TryRunRequest(characterId=elara, title="The Salt Bell", genre=GENRE, result="success", free=True)
-    look = await auth_routes.try_my_story(ask, ADDRESS)
+    monkeypatch.setattr(sky_routes, "TRY_RUNS_OPEN", True)
+    ask = sky_routes.TryRunRequest(characterId=elara, title="The Salt Bell", genre=GENRE, result="success", free=True)
+    look = await sky_routes.try_my_story(ask, ADDRESS)
     [story] = look["stories"]
     assert look["star"] is True and story["title"] == "The Salt Bell" and story["region"] == REGION
     assert story["id"].startswith(sky.TEST_PREFIX) and story["heroes"] == {elara: "success"}
@@ -321,24 +322,25 @@ async def test_a_try_run_gives_a_real_star_a_week_and_a_run_dot_and_the_reset_ta
 
     # Its star gone: the free story never gives another, the run still counts.
     await get_database().player_skies.update_one({"_id": ADDRESS}, {"$unset": {f"stories.{story['id']}": ""}})
-    again = await auth_routes.try_my_story(ask, ADDRESS)
+    again = await sky_routes.try_my_story(ask, ADDRESS)
     assert again["star"] is False and again["stories"] == [] and again["weeksUsed"] == 2
 
     await sky.forget_test_runs(ADDRESS)
     stored = await get_database().player_skies.find_one({"_id": ADDRESS})
     assert not stored.get("stories") and not stored.get("freeStars")
     doc = await get_database().characters.find_one({"address": ADDRESS, "id": elara})
-    assert doc["weeksUsed"] == 0 and doc["recentRuns"] == [] and not doc.get("storyEndings")
+    assert doc["weeksUsed"] == 0 and doc["recentRuns"] == []
+    assert await get_database().story_history.count_documents({"address": ADDRESS}) == 0
 
 
 async def test_closed_try_runs_are_for_admins_only(db, monkeypatch):
     elara = await _hero("Elara")
-    monkeypatch.setattr(auth_routes, "TRY_RUNS_OPEN", False)
+    monkeypatch.setattr(sky_routes, "TRY_RUNS_OPEN", False)
 
     async def not_admin(_):
         return False
     monkeypatch.setattr(roles, "is_admin", not_admin)
-    ask = auth_routes.TryRunRequest(characterId=elara, title="Closed", genre=GENRE, result="ran")
+    ask = sky_routes.TryRunRequest(characterId=elara, title="Closed", genre=GENRE, result="ran")
     with pytest.raises(HTTPException) as refused:
-        await auth_routes.try_my_story(ask, ADDRESS)
+        await sky_routes.try_my_story(ask, ADDRESS)
     assert refused.value.status_code == 403

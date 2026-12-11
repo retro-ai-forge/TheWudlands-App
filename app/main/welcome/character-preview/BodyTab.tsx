@@ -1,21 +1,14 @@
 import { Fragment, useEffect, useState } from "react";
 import styles from "./CharacterTabs.module.css";
 import { getPortraitCropImgStyle } from "@/app/lib/portraitCrop";
-import {
-  ItemDetailPopup,
-  ItemIcon,
-  computeBackpackContents,
-  computeSaddlepackContents,
-  computeCartContents,
-  getTierIndicator,
-  conditionColor,
-  conditionOf,
-  type BlueprintTierInfo,
-  type RawPlayerData,
-  type ResourceTierInfo,
-} from "./VaultTab";
+import { ItemDetailPopup } from "./inventory/ItemDetailPopup";
+import { ItemIcon } from "./inventory/ItemIcon";
+import { computeBackpackContents, computeSaddlepackContents, computeCartContents } from "./inventory/containers";
+import { getTierIndicator } from "./inventory/labels";
+import { conditionColor, conditionOf } from "./inventory/condition";
+import type { BlueprintTierInfo, RawPlayerData, ResourceTierInfo } from "./inventory/types";
 import type { ItemInstance, SlotCharacterSummary } from "../types";
-import { CHAKRA_SLOTS, activeChakraCount } from "./SoulTab";
+import { CHAKRA_SLOTS, activeChakraCount } from "./chakras";
 import { getItemCatalog, getResourceCatalog } from "./catalogCache";
 import { RACE_GROUP_RIDER_WEIGHT } from "@/app/lib/characterOptions";
 
@@ -39,12 +32,6 @@ const OVERLAY_SLOTS = [
 // .equipSlotGirdleOffset), Left Ring/Right Ring on their own line below.
 const HAND_GIRDLE_SLOTS = ["Left Hand", "Girdle", "Right Hand"];
 const RING_SLOTS = ["Left Ring", "Right Ring"];
-// Below everything else, at full portrait size rather than a small badge -
-// these are large enough to actually show a companion/mount's own portrait
-// once that art exists, capped at the same max size as the character's own
-// portrait (see .largeEquipSlot).
-const COMPANION_MOUNT_SLOTS = ["Companion", "Mount"];
-
 type SubSlot = { lines: string[]; position: string; slotKey: string };
 
 const MOUNT_SUB_SLOTS: SubSlot[] = [
@@ -119,20 +106,17 @@ function EquipSlotIcon({
 export function BodyTab({
   character,
   onPlayerDataUpdated,
-  onOpenHome,
   resting = false,
 }: {
   character: SlotCharacterSummary;
   onPlayerDataUpdated?: (data: RawPlayerData) => void;
-  onOpenHome?: () => void;
   resting?: boolean;
 }) {
-  // .frameBox's CSS aspect-ratio (2/3) is only a fallback for portraits
-  // saved before portraitFrameArea carried its own aspectRatio - once that
-  // field is present, it's this character's own saved frame shape and
-  // takes over via inline style, since the CSS default is only ever an
-  // approximation (the editor's frame can render at a slightly different
-  // ratio than its nominal one depending on the viewport it was framed on).
+  // The saved frame's own shape (portraitFrameArea.aspectRatio) takes over
+  // .frameBox's CSS aspect-ratio (2/3), which only shapes the empty frame of a
+  // character without a portrait: the editor's frame can render at a slightly
+  // different ratio than its nominal one depending on the viewport it was
+  // framed on.
   const frameAspectRatio = character.portraitFrameArea?.aspectRatio;
 
   // Family name/icon lookup for whatever's equipped - fetched once, the
@@ -149,8 +133,8 @@ export function BodyTab({
   }, []);
 
   // The clicked slot's own equipped instance, if any - opens the same
-  // salvage/destroy(-from-character)/unequip popup VaultTab.tsx's new
-  // "Items" accordion uses (source:"character"), scoped to whatever's worn
+  // salvage/destroy(-from-character)/unequip popup (ItemDetailPopup,
+  // source:"character") the item grids use, scoped to whatever's worn
   // right here rather than this character's whole backpack.
   const [selectedInstance, setSelectedInstance] = useState<ItemInstance | null>(null);
   const [carryPopup, setCarryPopup] = useState<"body" | "mount" | null>(null);
@@ -170,7 +154,7 @@ export function BodyTab({
   // letting the click fail server-side. A backpack still counts once
   // unequipped to home, not just worn - unequip_item's "home" destination
   // never empties its storage bucket, so it's still a real place to add
-  // more into (see backend.players.unequip_item's own docstring). Checked
+  // more into (see backend.equipment.unequip_item's own docstring). Checked
   // by familyId, not by "Back"/"Side" in slotRef - bolt_girdle/quiver/
   // ladder also list "Side" as one of their OWN alternative equip_slots
   // groups, so an equipped bolt_girdle sitting in "Side" must not count
@@ -207,15 +191,6 @@ export function BodyTab({
     instanceQuality: cartInstanceQuality,
     resourceBalances: cartResourceBalances,
   } = computeCartContents(character);
-
-  // Same emptiness check as HomeView's own hasHomeItems - lets the home
-  // button carry a small dropped.png badge (see below) so the player can
-  // tell home holds something without having to open it first. Checks
-  // gear.itemBalances.home (which now includes raw/processed materials
-  // that used to live in gear.resources.home) and gear.items at home.
-  const hasHomeItems =
-    character.gear.items.some((instance) => instance.location === "home") ||
-    Object.values(character.gear.itemBalances.home ?? {}).some((amount) => amount > 0);
 
   const hasCartItems =
     cartIds.length > 0 ||
@@ -622,7 +597,6 @@ export function BodyTab({
           cartSlotsUsed={character.gear.cartSlotsUsed}
           cartCapacity={character.gear.cartCapacity}
           mountCarryWeightUsed={character.gear.mountCarryWeightUsed}
-          mountCarryWeightCapacity={character.gear.mountCarryWeightCapacity}
           onPlayerDataUpdated={onPlayerDataUpdated}
           onClose={() => setSelectedInstance(null)}
           iconOverride={cartFilledIcon(selectedInstance)}

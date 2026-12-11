@@ -674,7 +674,7 @@ if (inventory) {
 // Same shape as `inventory`, but for the player's shared inventory.itemBalances
 // - a consumed "final" ingredient (e.g. iron_ration consuming a whole
 // jerky) is checked against this instead of `inventory`, mirroring
-// backend.players._resolve_ingredient_option's own resources-vs-itemBalances
+// backend.crafting._resolve_ingredient_option's own resources-vs-itemBalances
 // bucket split. "?itemBalances=" - absent (null) same as `inventory`.
 function readItemBalancesFromQuery() {
   try {
@@ -740,7 +740,7 @@ function toolIds(tool) {
 // first, then every higher one - a higher-tier material (raw, processed or
 // a consumed final item) can always stand in for a lower-tier requirement;
 // the selected tier, the lowest allowed, decides the outcome. Mirrors
-// backend.players._ingredient_tier_ids.
+// backend.crafting._ingredient_tier_ids.
 function tierIdsFrom(famId, tier) {
   const f = families[famId];
   if (!f) return [];
@@ -757,7 +757,7 @@ function usableAcrossTiers(balances, famId, tier) {
 let higherTierUse = null;
 
 // Takes `qty` out of `balances`, exact tier first, then the next ones up
-// (mirrors backend.players._take_across_tiers).
+// (mirrors backend.crafting._take_across_tiers).
 function takeAcrossTiers(balances, famId, tier, qty) {
   let remaining = qty;
   const f = families[famId];
@@ -1175,7 +1175,7 @@ window.getCurrentSelection = function () {
 };
 
 // True if the currently selected family/tier can be crafted right now by
-// a single backend start_craft call - mirrors backend.players.
+// a single backend start_craft call - mirrors backend.crafting.
 // _resolve_craft_chain exactly (see resolveChainPlan above, which this
 // just delegates to): a "processed" ingredient no longer needs to be
 // owned outright, since start_craft now auto-crafts its own shortfall
@@ -1185,7 +1185,7 @@ window.getCurrentSelection = function () {
 // missing") when there's no character context to actually confirm
 // against.
 // `count` (default 1) scales the whole plan's required quantities, same
-// as backend.players.start_craft's own `count` parameter.
+// as backend.crafting.start_craft's own `count` parameter.
 window.isCurrentSelectionCraftable = function (count) {
   count = count || 1;
   if (!select.value || !inventory || !ownedTools || !ownedBlueprints) return false;
@@ -1230,7 +1230,7 @@ const CRAFT_BLUEPRINT_MAX_SECONDS = 3600;
 // below already uses) - separate "assembly/craftsmanship" time that
 // doesn't disappear just because its own ingredients got auto-crafted in
 // the same action rather than a separate one beforehand (see
-// backend.players._craft_final_duration_seconds's own reasoning). Both
+// backend.crafting._craft_final_duration_seconds's own reasoning). Both
 // get the blueprint cap when genuinely blueprint-gated.
 //
 // finalXp (the assembly bonus) always uses the full chain regardless of
@@ -1286,7 +1286,7 @@ function stepDurationAndXp(step, isFinal) {
 // crafting-XP mechanics (see the README's "Crafting XP" section) without
 // a round trip - summed across EVERY step resolveChainPlan returns
 // (deepest auto-crafted intermediate through the requested item itself),
-// same as backend.players.start_craft/finish_craft now pays out per step
+// same as backend.crafting.start_craft/finish_craft now pays out per step
 // rather than just for the top-level request (see stepDurationAndXp).
 window.getCurrentSelectionXp = function (count) {
   count = count || 1;
@@ -1313,14 +1313,14 @@ window.getCurrentSelectionXp = function (count) {
 };
 
 // Exposed for the embedding page's own Craft button label - the crafting
-// timer length backend.players._craft_chain_duration_seconds would
+// timer length backend.crafting._craft_chain_duration_seconds would
 // compute for the current selection at the given count, without a round
 // trip - every auto-crafted intermediate step's own direct-ingredients-
 // only duration (stepDurationAndXp - a step fully covered by owned stock
 // never makes it into `steps` at all, so it contributes zero time), PLUS
 // the actually-requested item's own step (always the LAST entry), which
 // always uses its full recursive chain instead, added separately on top
-// (see stepDurationAndXp's own doc comment, and backend.players.
+// (see stepDurationAndXp's own doc comment, and backend.crafting.
 // _craft_chain_duration_seconds for the identical split).
 window.getCurrentSelectionDuration = function (count) {
   count = count || 1;
@@ -1927,7 +1927,7 @@ function computeDirectMaterials(famId, tier) {
 
 // This recipe's own DIRECT "raw" ingredients only, at ONE unit - NOT
 // recursive (unlike computeTotals' own full chain expansion) - mirrors
-// backend.players._resolve_recipe_direct_raw_totals exactly, including
+// backend.crafting._resolve_recipe_direct_raw_totals exactly, including
 // its alternatives priority (pickBestAlternative) and the "a 'processed'
 // ingredient contributes nothing here" rule (its own raw materials are
 // its own separate chain step's concern, not this one's).
@@ -1944,7 +1944,7 @@ function directRawTotals(famId, tier) {
   return totals;
 }
 
-// Mirrors backend.players._resolve_craft_chain - plans a full one-shot
+// Mirrors backend.crafting._resolve_craft_chain - plans a full one-shot
 // craft of `count` units of `famId`@`tier`, auto-crafting any "processed"
 // ingredient's own shortfall recursively from raw rather than requiring
 // it be owned outright the way a single backend start_craft call used to
@@ -1991,7 +1991,7 @@ function resolveChainPlan(famId, tier, count, workingInventory, workingItemBalan
         const f = families[toolFamId];
         if (!f) return ownedToolsWithVault.has(toolFamId);
         // Every tool - tool item or crafting station - only crafts recipes at
-        // its own tier or below (backend.players._resolve_tool_for_craft).
+        // its own tier or below (backend.crafting._resolve_tool_for_craft).
         return ownsFamily(ownedToolsWithVault, toolFamId, tier);
       });
       if (!hasTool) return null;

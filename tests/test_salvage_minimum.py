@@ -14,7 +14,7 @@ TIER = 2
 
 
 def _preview(family, condition, count=1):
-    return recycling.resolve_salvage_preview(family, TIER, CHARACTER, {}, [], count, condition=condition)
+    return recycling.resolve_salvage_preview(family, TIER, CHARACTER, count, condition=condition)
 
 
 def _family(low: int, high: float) -> str:

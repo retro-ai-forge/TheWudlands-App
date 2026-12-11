@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { PROFESSIONS, PROFESSION_RAW_FAMILIES } from "@/app/lib/characterOptions";
 import baseLevelsData from "../../../../backend/data/base-levels.json";
 import type { SlotCharacterSummary } from "../types";
-import type { RawPlayerData } from "./VaultTab";
+import type { RawPlayerData } from "./inventory/types";
 import { useModal } from "./useModal";
 import styles from "./ProfessionsDialog.module.css";
 

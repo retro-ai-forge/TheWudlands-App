@@ -10,17 +10,12 @@ resources_catalog.PROFESSION_RAW_FAMILIES) as a flat percent, 0 with no matching
 profession + a station-tool bonus (0/5/10/15/20/25/30% for
 none/T1/.../T6) from the single BEST-tier crafting-station tool the
 character has access to - every station works for every raw material
-alike, only its tier matters. Most station families (anvil, workbench,
-loom, scriptorium, grinding_stone, alchemy_stand, enchanters_table,
-lapidary_bench) are instance-tracked equippable gear (item-inventory-
-properties.json's needsItemDefinition:true - carried two-handed or hauled
-on a mount), the rest are a flat balance - see
-_best_owned_station_tool_tier. Recycling off a character's own body/
-backpack only counts what that character physically has on them, never
-the player's shared pool sitting back at the vault; recycling a vault item
-counts the shared pool too, since the character is right there + a worn
-hunters_charm's tier as a flat 1-6% (0 unworn). 25 + 30 + 30 + 6 = 91,
-matching the design note this module implements.
+alike, only its tier matters. Stations are condition-tracked items
+(needsItemDefinition), and only the ones the character has with them or
+at its home or camp count, never the shared vault - see
+_best_owned_station_tool_tier. Plus a worn hunters_charm's tier as a flat
+1-6% (0 unworn). 25 + 30 + 30 + 6 = 91, matching the design note this
+module implements.
 
 The recovered amount is never handed back as raw units alone: it's
 converted into the highest-tier processed intermediates the recipe's own
@@ -74,7 +69,7 @@ NON_RECOVERABLE_PROCESSED_FAMILIES: frozenset[str] = frozenset({"coal"})
 # Flat percentage-point penalty subtracted from the yield total by an
 # item's condition (backend.item_condition: new / used / damaged / broken,
 # data/item-conditions.json "salvagePenalty") - shown in the salvage popup
-# (VaultTab.tsx's SALVAGE_CONDITION_LABEL). Result is floored at 0.
+# (SALVAGE_CONDITION_PENALTY in app/.../inventory/ChopBlockPopup.tsx). Result is floored at 0.
 CONDITION_PENALTY = item_condition.SALVAGE_PENALTY
 SALVAGE_MINIMUM = item_condition.SALVAGE_MINIMUM
 
@@ -91,58 +86,30 @@ MAX_YIELD_PERCENT = 91
 # a crafting station (item kind "tool"), needsItemDefinition:true in item-
 # inventory-properties.json: a condition-tracked item instance (Character.
 # gear.items / home / camp / the vault's items), carried in both hands or
-# hauled on a mount - never a flat balance any more (scripts/
-# migrate_item_conditions.py converts the old stacked counts).
+# hauled on a mount.
 _STATION_TOOL_FAMILY_IDS: frozenset[str] = frozenset(
     entry.family_id for entry in items_catalog.ITEM_CATALOG_ENTRIES if "tool" in entry.kind
 )
 
 
-def _best_owned_station_tool_tier(
-    character: dict, player_tools: Dict[str, int], player_items: List[dict]
-) -> int:
+def _best_owned_station_tool_tier(character: dict) -> int:
     """
-    Highest tier among every crafting-station tool family the character has
-    access to - every station tool counts toward recycling equally
-    regardless of which raw material is being salvaged, only its tier
-    matters. `player_tools`/`player_items` are the player's shared pool
-    (inventory.tools / inventory.items, location "pool") - the caller
-    passes these empty to exclude the shared pool entirely (recycling off
-    the character's own body/backpack can only use tools physically
-    carried), or populated to include it (recycling a vault item, done
-    right there at the vault). The character's own tools/backpack+body
-    instances always count either way. 0 if none owned anywhere.
+    Highest tier among the crafting stations the character has with them
+    (body, backpack, saddlepack, cart) or at its home or camp storage
+    (merged into gear.items when read) - every station counts toward
+    recycling equally, whatever raw material is salvaged; only its tier
+    matters. 0 if none.
     """
-    # Flat counts are still checked: an account may hold a station as a
-    # stacked count from before stations became items, until
-    # scripts/migrate_item_conditions.py has converted it. Costs nothing
-    # once everything is an instance.
     best = 0
-    held_tools = character.get("crafting", {}).get("tools", {})
-    for entry in items_catalog.ITEM_CATALOG_ENTRIES:
-        if "tool" not in entry.kind:
-            continue
-        if held_tools.get(entry.id, 0) > 0 or player_tools.get(entry.id, 0) > 0:
-            best = max(best, entry.tier)
-
     for instance in (character.get("gear", {}).get("items", []) or []):
-        if instance.get("familyId") in _STATION_TOOL_FAMILY_IDS and instance.get("location") in (
-            "backpack",
-            "body",
-            "home",
-            "camp",
-            "saddlepack",
-            "cart",
-        ):
-            entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(instance.get("itemId"))
-            if entry:
-                best = max(best, entry.tier)
-    for instance in player_items:
-        if instance.get("familyId") in _STATION_TOOL_FAMILY_IDS and instance.get("location") == "pool":
+        if instance.get("familyId") in _STATION_TOOL_FAMILY_IDS and instance.get("location") in _STATION_LOCATIONS:
             entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(instance.get("itemId"))
             if entry:
                 best = max(best, entry.tier)
     return best
+
+
+_STATION_LOCATIONS = ("backpack", "body", "home", "camp", "saddlepack", "cart")
 
 
 def _equipped_charm_tier(character: dict) -> int:
@@ -191,13 +158,11 @@ class YieldBreakdown:
         return min(self.base + self.skill + self.tool + self.charm, MAX_YIELD_PERCENT)
 
 
-def resolve_yield(
-    character: dict, player_tools: Dict[str, int], player_items: List[dict], raw_family_id: str
-) -> YieldBreakdown:
+def resolve_yield(character: dict, raw_family_id: str) -> YieldBreakdown:
     return YieldBreakdown(
         base=SALVAGE_BASE_PERCENT,
         skill=_profession_skill_percent(character, raw_family_id),
-        tool=_best_owned_station_tool_tier(character, player_tools, player_items) * STATION_TOOL_PERCENT_PER_TIER,
+        tool=_best_owned_station_tool_tier(character) * STATION_TOOL_PERCENT_PER_TIER,
         charm=_equipped_charm_tier(character) * CHARM_PERCENT_PER_TIER,
     )
 
@@ -346,19 +311,14 @@ class RawMaterialRecovery:
 
 
 def resolve_salvage_preview(
-    family_id: str, tier: int, character: dict, player_tools: Dict[str, int],
-    player_items: Optional[List[dict]] = None, count: int = 1,
-    condition: str = "new",
+    family_id: str, tier: int, character: dict, count: int = 1, condition: str = "new",
 ) -> List[RawMaterialRecovery]:
     """
     What recycling `count` unit(s) of `family_id` at `tier` would hand back
     to `character`, one entry per recoverable raw material family. A
     family's non-recoverable ingredient lines (coal today) simply
     contribute nothing - they never appear here at all, per
-    NON_RECOVERABLE_PROCESSED_FAMILIES. `player_tools`/`player_items` -
-    the player's shared pool - should be passed empty by a caller scoring a
-    salvage off the character's own body/backpack (see
-    _best_owned_station_tool_tier).
+    NON_RECOVERABLE_PROCESSED_FAMILIES.
 
     `condition` ("new"/"used"/"damaged"/"broken") subtracts a flat penalty from
     the yield (data/item-conditions.json "salvagePenalty"), floored at 0.
@@ -372,7 +332,6 @@ def resolve_salvage_preview(
     """
     if family_id not in _RECIPES_BY_FAMILY:
         raise ValueError(f"Unknown recipe family: {family_id}")
-    player_items = player_items or []
     condition_penalty = CONDITION_PENALTY.get(condition, 0)
 
     buckets = _accumulate_recovery(family_id, "processed", count)
@@ -389,7 +348,7 @@ def resolve_salvage_preview(
 
     results: List[RawMaterialRecovery] = []
     for raw_family, bucket in buckets.items():
-        yield_breakdown = resolve_yield(character, player_tools, player_items, raw_family)
+        yield_breakdown = resolve_yield(character, raw_family)
         effective_yield = max(yield_breakdown.total - condition_penalty, 0)
         # total_units * effective_yield% / 100, rounded half up.
         recovered_units = (bucket.total_units * effective_yield + 50) // 100

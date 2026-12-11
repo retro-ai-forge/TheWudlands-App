@@ -11,6 +11,8 @@ The unlock rules are tested offline against stubbed holdings. The caching
 tests need Mongo and skip without MONGODB_URI, same as test_players.py.
 """
 
+from datetime import datetime, timezone
+
 import pytest
 
 from backend import soul_slots
@@ -30,12 +32,27 @@ from backend.soul_slots import (
     STAR_SLOT_NUMBERS,
     get_stored_slots,
     should_reverify,
-    store_slots,
     unlocked_from_holdings,
     unlocked_from_stars,
 )
 
 TEST_ADDRESS = "5TestSoulSlotAddress"
+
+
+async def _store_slots(address: str, changes: dict) -> None:
+    """Write a slot record as the current layout would have stored it."""
+    await get_database().soul_slots.update_one(
+        {"address": address},
+        {
+            "$set": {
+                **changes,
+                "layout_version": soul_slots.SLOT_LAYOUT_VERSION,
+                "updated_at": datetime.now(timezone.utc),
+            },
+            "$setOnInsert": {"address": address},
+        },
+        upsert=True,
+    )
 
 
 def _current_record(unlocked: list[int], stars=None) -> dict:
@@ -306,7 +323,7 @@ async def test_unavailable_lookup_falls_back_to_stored_unlocks(monkeypatch, mong
     db = get_database()
     await db.soul_slots.delete_many({"address": TEST_ADDRESS})
     try:
-        await store_slots(TEST_ADDRESS, {"unlocked": [1, 2, 7], "stars": 40})
+        await _store_slots(TEST_ADDRESS, {"unlocked": [1, 2, 7], "stars": 40})
         monkeypatch.setattr(soul_slots, "evaluate_fast_slots", _async_return(None))
 
         state = await soul_slots.resolve_fast_slots(TEST_ADDRESS, roll=0.0)
@@ -338,7 +355,7 @@ async def test_outage_does_not_serve_unlocks_from_an_older_layout(monkeypatch, m
     db = get_database()
     await db.soul_slots.delete_many({"address": TEST_ADDRESS})
     try:
-        # store_slots always stamps the *current* layout_version, so an old
+        # _store_slots always stamps the *current* layout_version, so an old
         # one has to be written directly.
         await db.soul_slots.update_one(
             {"address": TEST_ADDRESS},
@@ -371,7 +388,7 @@ async def test_fast_pass_keeps_previously_earned_star_slots(monkeypatch, mongodb
     db = get_database()
     await db.soul_slots.delete_many({"address": TEST_ADDRESS})
     try:
-        await store_slots(TEST_ADDRESS, {"unlocked": [1, 9], "stars": 40})
+        await _store_slots(TEST_ADDRESS, {"unlocked": [1, 9], "stars": 40})
         monkeypatch.setattr(soul_slots, "evaluate_fast_slots", _async_return(([1, 5], [0.0, 0.0, 0.0, 0.0])))
 
         state = await soul_slots.resolve_fast_slots(TEST_ADDRESS, roll=0.0)
@@ -423,7 +440,7 @@ async def test_resolve_fast_slots_reports_stars_pending_from_its_own_cadence(mon
 
     monkeypatch.setattr(soul_slots, "get_stored_slots", _async_return(stored))
     monkeypatch.setattr(soul_slots, "evaluate_fast_slots", _async_return(([1], [0.0, 0.0, 0.0, 0.0])))
-    monkeypatch.setattr(soul_slots, "store_slots", _async_return(None))
+    monkeypatch.setattr(soul_slots, "apply_slot_membership", _async_return(None))
 
     # A normal cache hit (not forced) still returns the last stars value...
     cached = await soul_slots.resolve_fast_slots(TEST_ADDRESS, roll=0.5)
@@ -455,7 +472,7 @@ async def test_natural_reverify_uses_one_shared_roll_for_both_passes(monkeypatch
 
     monkeypatch.setattr(soul_slots, "get_stored_slots", _async_return(stored))
     monkeypatch.setattr(soul_slots, "evaluate_fast_slots", _async_return(([1], [0.0, 0.0, 0.0, 0.0])))
-    monkeypatch.setattr(soul_slots, "store_slots", _async_return(None))
+    monkeypatch.setattr(soul_slots, "apply_slot_membership", _async_return(None))
     monkeypatch.setattr(soul_slots.random, "random", lambda: 0.02)
 
     state = await soul_slots.resolve_fast_slots(TEST_ADDRESS)  # roll=None
@@ -478,7 +495,7 @@ async def test_star_pass_revokes_stars_that_are_no_longer_held(monkeypatch, mong
     db = get_database()
     await db.soul_slots.delete_many({"address": TEST_ADDRESS})
     try:
-        await store_slots(TEST_ADDRESS, {"unlocked": [1, 2, 9, 10], "stars": 120})
+        await _store_slots(TEST_ADDRESS, {"unlocked": [1, 2, 9, 10], "stars": 120})
 
         async def no_stars(address):
             return 0, []
@@ -512,14 +529,14 @@ async def test_slots_are_stored_and_read_back(mongodb_uri):
     try:
         assert await get_stored_slots(TEST_ADDRESS) is None
 
-        await store_slots(TEST_ADDRESS, {"unlocked": [1, 2], "stars": 40})
+        await _store_slots(TEST_ADDRESS, {"unlocked": [1, 2], "stars": 40})
         stored = await get_stored_slots(TEST_ADDRESS)
         assert stored["unlocked"] == [1, 2]
         assert stored["stars"] == 40
         assert stored["updated_at"] is not None
 
         # A second write updates in place rather than inserting a duplicate.
-        await store_slots(TEST_ADDRESS, {"unlocked": [1, 2, 7]})
+        await _store_slots(TEST_ADDRESS, {"unlocked": [1, 2, 7]})
         assert await db.soul_slots.count_documents({"address": TEST_ADDRESS}) == 1
 
         stored = await get_stored_slots(TEST_ADDRESS)

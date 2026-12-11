@@ -38,7 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from backend import sky, story_rules, test_characters, twine_images
+from backend import sky, story_rules, submission, test_characters, twine_images
 from backend.character import is_alive
 from backend.db import get_database, transactional
 from backend.twine_graph import passage_links
@@ -719,8 +719,8 @@ async def _merge_with_memory(address, state, check, story_id):
     texts = {p.get("name", ""): p.get("text") or "" for p in doc.get("passages") or []}
     values = set().union(*[_sets_of(texts[n]) for n in [start, *choices]])
     if not values:
-        return [f"Nothing on the way remembers which way was taken. Set a value in each choice's scene, "
-                f"such as <<set $way to \"river\">>."], _story_view(doc), {}
+        return ["Nothing on the way remembers which way was taken. Set a value in each choice's scene, "
+                "such as <<set $way to \"river\">>."], _story_view(doc), {}
     asked = [v for v in sorted(values) if _reads(texts[meeting], v)]
     if not asked or not re.search(r"<<(if|switch)\b", texts[meeting]):
         value = sorted(values)[0]
@@ -775,7 +775,7 @@ async def _reimported(address, state, check, story_id):
 # ── Pictures (quest 9) ──
 
 # [img[file]] and a picture as a link, [img[file][Scene]], as SugarCube reads
-# them (auth_routes._IMG_MACRO_RE, plus the link part); `title|file` names the file last.
+# them (submission._IMG_MACRO_RE, plus the link part); `title|file` names the file last.
 _PICTURE = re.compile(r"\[[<>]?img\[([^\[\]]+?)\](?:\[([^\[\]]*)\])?\]", re.IGNORECASE)
 IMAGES_UNREADABLE = "The Images list couldn't be read just now - press Quest check again in a moment."
 UPLOAD_HOW = ("Open a scene, click Images, then Upload image and pick a picture "
@@ -799,9 +799,8 @@ async def _story_images(address: str, story_id: str) -> Optional[set]:
 
 def _picture_problems(name: str, text: str, images: set) -> list:
     """The submit check's image rules for one scene, and every picture really in the Images list."""
-    from backend import auth_routes  # it imports this module
 
-    problems = auth_routes._image_rule_errors([{"name": name, "text": text}])
+    problems = submission._image_rule_errors([{"name": name, "text": text}])
     for file, _target in _pictures(text):
         if file not in images:
             problems.append(f"{file} isn't in this story's Images list. Click Images in the scene window and "
@@ -920,7 +919,7 @@ async def _picture_link(address, state, check, story_id):
 
 async def _cover_set(address, state, check, story_id):
     """StoryInit holds exactly one picture, on its own, from the Images list:
-    the story's cover (auth_routes._story_cover, the submit check's rule)."""
+    the story's cover (submission._story_cover, the submit check's rule)."""
     doc, images, problems = await _picture_story(address, state, story_id)
     if problems:
         return problems, doc and _story_view(doc), {}
@@ -1056,10 +1055,9 @@ def _stylesheet(doc: dict) -> str:
 
 def _stylesheet_problems(css: str) -> list:
     """The submit check's stylesheet rules: nothing from outside, none of the platform's parts."""
-    from backend import auth_routes  # it imports this module
 
     return (story_rules.stylesheet_errors("Story Stylesheet", css)
-            + auth_routes._image_rule_errors([{"name": "Story Stylesheet", "text": css}]))
+            + submission._image_rule_errors([{"name": "Story Stylesheet", "text": css}]))
 
 
 async def _own_look(address, state, check, story_id):
@@ -1820,9 +1818,8 @@ def _init_findings(doc: dict, names) -> list:
     """The submit check's problems that name one of these StoryInit values
     ($meta_title...), word for word: what a real submit would say about them.
     `names` are patterns (plain names, or "meta_[A-Za-z]+" for all of them)."""
-    from backend import auth_routes  # it imports this module
 
-    errors = auth_routes._check_twine_syntax(doc)["errors"]
+    errors = submission._check_twine_syntax(doc)["errors"]
     wanted = [re.compile(rf"\${n}\b") for n in names]
     return [e for e in errors if any(w.search(e) for w in wanted)]
 
@@ -1933,9 +1930,8 @@ ENDING_EXAMPLES = {"success": '<<set $isEnding to "success:found_the_well">>',
 
 def _ending_findings(doc: dict) -> list:
     """The submit check's problems about endings, Retreat and LastResort, word for word."""
-    from backend import auth_routes  # it imports this module
 
-    return [e for e in auth_routes._check_twine_syntax(doc)["errors"] if _ENDING_WORDS.search(e)]
+    return [e for e in submission._check_twine_syntax(doc)["errors"] if _ENDING_WORDS.search(e)]
 
 
 def _reached(texts: dict, root: str) -> set:
@@ -2252,18 +2248,17 @@ async def _widget_call(address, state, check, story_id):
 async def _full_check(address, state, story_id):
     """The quest's story and the submit check's answer on it (the Quest check
     without a step: text and images, not the account's rules)."""
-    from backend import auth_routes  # it imports this module
 
     doc, problems = await _real_story(address, state, story_id)
     if problems:
         return doc, None, problems
-    result = auth_routes._check_twine_syntax(doc)
+    result = submission._check_twine_syntax(doc)
     errors = list(result["errors"])
     if not errors:
         try:
             errors = await asyncio.to_thread(
-                auth_routes._missing_image_problems, address, doc["storyId"],
-                auth_routes._without_test_characters(doc.get("passages") or []), twine_images.STAGE_CREATE)
+                submission._missing_image_problems, address, doc["storyId"],
+                submission._without_test_characters(doc.get("passages") or []), twine_images.STAGE_CREATE)
         except Exception:
             return doc, None, [IMAGES_UNREADABLE]
     if errors:
