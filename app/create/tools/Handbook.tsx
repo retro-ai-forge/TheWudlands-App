@@ -723,6 +723,12 @@ const LEVELS: Level[] = [
                 the Retreat story.
               </li>
               <li>
+                The Retreat story has no Run away of its own: none of its scenes sets{" "}
+                <span className={styles.code}>$meta_allowRunAway</span>, and every one of them always leads on toward one of its
+                endings. A way out inside an <span className={styles.code}>{"<<if>>"}</span> counts only when every branch has one,
+                with an <span className={styles.code}>{"<<else>>"}</span>.
+              </li>
+              <li>
                 A success in the Retreat story is refused. Name its failures apart, like
                 {" "}<span className={styles.code}>{`"failure:fled"`}</span>, if a follow-up story should open only for those who fled.
               </li>

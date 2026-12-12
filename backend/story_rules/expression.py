@@ -373,15 +373,27 @@ class _Expression:
                 if not (op == "to" and value.type == STR and ending_kind(value.literal)):
                     raise _Refused(_ENDING_VALUES, BLOCK)
                 self.scene.endings.append(value.literal)
+                self.scene.ending_paths.append(self.scene.branch_path())
             elif name == _SCENE_META_VARIABLE and not self.scene.is_init:
-                # Run away is switched off for one scene at a time (the user,
-                # 2026-12-10): the engine sets it back to true as each scene
-                # starts, and the submit check refuses two such scenes in a row
-                # (backend.submission), so a player is never held past one scene.
+                self.scene.sets_run_away = True  # never in the Retreat story (backend.submission)
+                # Run away is switched off for one whole scene at a time (the
+                # user, 2026-12-10): the engine sets it back to true as each
+                # scene starts, and the submit check refuses two such scenes in
+                # a row (backend.submission), so a player is never held past one
+                # scene. Never inside an <<if>> (the user, 2026-12-12): a scene
+                # switches it off or doesn't, and an ambush that only sometimes
+                # happens is a scene of its own.
                 if self.scene.in_setter or self.scene.in_action():
                     raise _Refused(
                         "Run away is switched off only for the scene that's shown - set $meta_allowRunAway in "
                         "the scene's own text, never by a click",
+                        BLOCK,
+                    )
+                if self.scene.branch_path():
+                    raise _Refused(
+                        "$meta_allowRunAway is set for the whole scene, never inside an <<if>> or <<switch>> - "
+                        "to switch Run away off only sometimes, lead to a scene of its own that switches it off, "
+                        "like <<if $ambush>>[[Go on|Ambush]]<<else>>[[Go on|Road]]<</if>>",
                         BLOCK,
                     )
                 if not (op == "to" and value.type == BOOL and value.literal is not None):

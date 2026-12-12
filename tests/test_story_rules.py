@@ -47,6 +47,8 @@ def _refused_lines():
     for heading, before, block in _doc_blocks():
         if before != "Not accepted:":
             continue
+        if block.startswith("::"):
+            continue  # a whole story: tests/test_twine_syntax.py (the Retreat story's examples)
         for line in block.splitlines():
             code = re.split(r"\s{2,}\(", line)[0].strip()
             if code:

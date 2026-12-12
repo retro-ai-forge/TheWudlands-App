@@ -268,6 +268,9 @@ def check_story(passages: list, story_data: dict, sources: Optional[dict] = None
             result.ending_scenes.add(name)
         if scene.locks_run_away:
             result.run_away_locked.add(name)
+        if scene.sets_run_away:
+            result.sets_run_away.add(name)
+        result.outlines[name] = scene.outline()
         if scene.is_init:
             result.declared_endings = scene.declared_endings
             result.genres = scene.genres

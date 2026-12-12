@@ -629,7 +629,7 @@ def _check_twine_syntax(doc: dict) -> dict:
         or any(str(t).lower() in story_rules.NON_SCENE_TAGS for t in (p.get("tags") or []))
     }
     graph = _StoryGraph(_scene_ways(passages, non_scenes, rules, report))
-    report.errors += _run_away_errors(rules, graph)
+    _run_away_errors(rules, graph, graph.reachable_from("Retreat"), report)
     _check_structure(passages, start_passage, non_scenes, rules, graph, report)
     report.errors += rules.errors
 
@@ -893,21 +893,138 @@ class _StoryGraph:
         return any(n in rules.ending_scenes and not self.outgoing.get(n) for n in nodes)
 
 
-def _run_away_errors(rules, graph: _StoryGraph) -> List[str]:
+def _run_away_errors(rules, graph: _StoryGraph, retreat: set, report: _Report) -> None:
     """Run away is switched off only for single scenes (the user, 2026-12-10):
     the engine sets $meta_allowRunAway back to true as each scene starts, and no
     scene that switches it off leads to another that does (itself included), so
-    even an endless ring lets a player leave by the next scene."""
-    errors: List[str] = []
-    for name in sorted(rules.run_away_locked):
+    even an endless ring lets a player leave by the next scene. Such a scene
+    switches it off whole, never inside an <<if>> (the story check), and always
+    ends the story or shows a way on, whatever its <<if>>s show (the user,
+    2026-12-12): without Run away, a player who gets neither would be held
+    there for good. The Retreat story's scenes never set it (_retreat_errors)."""
+    for name in sorted(rules.run_away_locked - retreat):
         for target in graph.outgoing.get(name, []):
             if target in rules.run_away_locked:
                 where = "back to itself" if target == name else f"to '{target}', which switches it off too"
-                errors.append(
+                report.errors.append(
                     f"Passage '{name}' switches Run away off and leads {where} - Run away is switched off "
                     "only for single scenes, so the next scene always offers it again"
                 )
-    return errors
+        outline = rules.outlines.get(name)
+        if outline is None:
+            continue
+        # A scene with no way on and no ending, an ending with ways on, and a
+        # refused way or ending are reported on their own (_scene_ways, the
+        # story check): here only the ones an <<if>> may hide.
+        if name in rules.ending_scenes:
+            if outline.always_ends() or graph.outgoing.get(name) or not rules.endings.get(name):
+                continue
+            problem = (
+                "switches Run away off and ends the story only in some branches of its <<if>> - with Run away "
+                "off, a player who gets no ending is stuck there for good: set $isEnding in every branch (an "
+                "<<if>> with an <<else>>) or outside the <<if>>"
+            )
+        else:
+            if not outline.ways or outline.always_leads_on():
+                continue
+            problem = (
+                "switches Run away off, but an <<if>> may hide all its ways on - with Run away off, a player "
+                "who sees none of them is stuck there for good: put a way on outside any <<if>>, or one in "
+                "every branch of an <<if>> with an <<else>>"
+            )
+        if name in rules.waiting:
+            report.findings.append(story_rules.finding(
+                f"Passage '{name}'", None, story_rules.UNSUPPORTED,
+                problem + " (the check can't read all of this scene, so one may be hidden there)",
+            ))
+        else:
+            report.errors.append(f"Passage '{name}' {problem}")
+
+
+def _retreat_errors(rules, retreat: set, non_scenes: set, report: _Report, has_ending: bool) -> None:
+    """The Retreat story is where Run away leads, so it never offers Run away,
+    and it always gets a player out (the user, 2026-12-12): none of its scenes
+    sets $meta_allowRunAway, and from every one of them a way on that no <<if>>
+    can hide leads on toward one of its endings. Loops are fine as long as such
+    a way leads out of them. Every scene but these may be a ring with no way
+    out (docs/QUESTS.md decision 6): there the player still has Run away.
+
+    Worked out backwards from the scenes that always end: a scene gets a player
+    out when it always shows a way on to one that does
+    (backend.story_rules.scene.ExitOutline). Past a scene the check can't fully
+    read, a scene that seems to trap a player only waits, like a missing ending
+    (_check_structure); with no ending at all, that one error says it."""
+    for name in sorted(retreat & rules.sets_run_away):
+        report.errors.append(
+            f"Passage '{name}' is part of the Retreat story and sets $meta_allowRunAway - the Retreat story "
+            "is where Run away leads, so it never offers Run away: only the main story's scenes switch it off"
+        )
+    if not has_ending:
+        return
+    outlines = rules.outlines
+    # A refused or unread scene, and one with a refused ending, is reported on
+    # its own, so it doesn't also count against the scenes before it.
+    out = {
+        name for name in retreat
+        if name in non_scenes or name not in outlines or (name in rules.ending_scenes and not rules.endings.get(name))
+    }
+    grown = True
+    while grown:
+        grown = False
+        for name in sorted(retreat - out):
+            outline = outlines[name]
+            if outline.always_ends() or outline.always_leads_to(out):
+                out.add(name)
+                grown = True
+    stuck = retreat - out
+
+    # Named: where a player gets stuck, not every scene before it - one that
+    # only leads on into such places gets a player out once they do.
+    def into_stuck(name: str) -> set:
+        return {t for targets, _ in outlines[name].ways for t in targets if t in stuck}
+
+    loops = _on_loops(stuck, into_stuck)
+    unsure = bool(retreat & rules.waiting)
+    for name in sorted(stuck):
+        if name not in loops and outlines[name].always_leads_to(retreat - {name}) and name not in rules.ending_scenes:
+            continue
+        if name in rules.ending_scenes:
+            message = (
+                f"Passage '{name}' ends the Retreat story only in some branches of its <<if>> - a player who "
+                "ran away has no Run away left, so a Retreat scene always ends or leads on: set $isEnding in "
+                "every branch (an <<if>> with an <<else>>) or outside the <<if>>"
+            )
+        else:
+            message = (
+                f"Passage '{name}' of the Retreat story may never reach an ending - a player who ran away has "
+                "no Run away left, so every Retreat scene needs a way on toward an ending that no <<if>> "
+                "hides: outside any <<if>>, or in every branch of an <<if>> with an <<else>>"
+            )
+        if unsure:
+            report.findings.append(story_rules.finding(
+                "Story", None, story_rules.UNSUPPORTED,
+                message + " (the check can't follow every way on, so it may be hidden there)",
+            ))
+        else:
+            report.errors.append(message)
+
+
+def _on_loops(scenes: set, leads) -> set:
+    """The scenes that can come back to themselves through these scenes
+    (`leads(scene)`: where each leads among them)."""
+    found = set()
+    for start in scenes:
+        seen: set = set()
+        stack = list(leads(start))
+        while stack:
+            current = stack.pop()
+            if current == start:
+                found.add(start)
+                break
+            if current not in seen:
+                seen.add(current)
+                stack.extend(leads(current))
+    return found
 
 
 def _special_scene_errors(name_set: set, graph: _StoryGraph) -> List[str]:
@@ -981,12 +1098,15 @@ def _check_structure(passages: list, start_passage: str, non_scenes: set, rules,
             "The main story has no ending — at least one scene reachable from the "
             f"start passage must be a dead end that sets $isEnding, like {ENDING_EXAMPLE}",
         )
-    if "Retreat" in name_set and not graph.has_ending(retreat_reachable, rules):
-        no_ending(
-            retreat_reachable,
-            "The Retreat story has no ending — at least one scene reachable from "
-            'Retreat must be a dead end with <<set $isEnding to "failure">> (running away is a failure)',
-        )
+    if "Retreat" in name_set:
+        retreat_ends = graph.has_ending(retreat_reachable, rules)
+        if not retreat_ends:
+            no_ending(
+                retreat_reachable,
+                "The Retreat story has no ending — at least one scene reachable from "
+                'Retreat must be a dead end with <<set $isEnding to "failure">> (running away is a failure)',
+            )
+        _retreat_errors(rules, retreat_reachable, non_scenes, report, retreat_ends)
 
     # The two stories must be completely independent — no scene in both graphs.
     overlap = sorted(start_reachable & retreat_reachable)

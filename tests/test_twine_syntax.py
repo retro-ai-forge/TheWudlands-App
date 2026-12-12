@@ -6,6 +6,7 @@ whether a story is accepted.
 """
 
 import json
+import re
 
 import pytest
 
@@ -15,6 +16,7 @@ from backend.submission import (
     _without_test_characters,
 )
 from backend.twine_graph import _link_target
+from tests.test_story_rules import _doc_blocks
 
 
 def _story(passages, start="1", fmt="SugarCube", with_retreat=True, tags=("adventure",), version="2.37.3"):
@@ -278,12 +280,430 @@ def test_run_away_is_switched_off_only_for_single_scenes():
                       "Run away is switched off only for single scenes, so the next scene always offers it again"]
     itself = run(("Ambush", off + "[[Again|Ambush]] [[Leave|End]]"))
     assert itself and "leads back to itself" in itself[0]
-    ifs = run(("Ambush", "<<if $x>>" + off + "<</if>>[[Fight|Camp]]"),
-              ("Camp", "<<set $meta_allowRunAway to false>>[[Leave|End]]"))
-    assert len(ifs) == 1  # a switch inside an <<if>> counts too
+    ifs = run(("Ambush", "<<if $x>>" + off + "<</if>>[[Fight|End]]"))
+    assert len(ifs) == 1 and "never inside an <<if>>" in ifs[0]  # a scene switches it off whole
     click = run(("Ambush", "[[Fight|End][$meta_allowRunAway to false]]"))
     assert click and "never by a click" in click[0]
     assert run(("Ambush", "<<set $meta_allowRunAway to true>>[[Fight|End]]")) == []
+
+
+_RUN_AWAY_OFF = "<<set $meta_allowRunAway to false>>"
+
+
+def _run_away_story(*scenes, extra=(), start="[[Go|A]]"):
+    """The story check of Start -> A and the given scenes; extra: (name, text, tags)."""
+    passages = [_p("0", "StoryInit", VALID_INIT), _p("1", "Start", start),
+                _p("9", "End", "<<set $isEnding to 'success'>>"),
+                _p("8", "LastResort", "Lost. <<set $isEnding to 'lastresort'>>")]
+    passages += [_p(str(10 + i), name, text) for i, (name, text) in enumerate(scenes)]
+    passages += [_p(str(50 + i), name, text, tags) for i, (name, text, tags) in enumerate(extra)]
+    return _check_twine_syntax(_story(passages))
+
+
+_WAYS_ON = [
+    "[[On|{to}]]",
+    "<<button [[On|{to}]]>><</button>>",
+    "<<link [[On|{to}]]>><</link>>",
+    '<<button "On" "{to}">><</button>>',
+    '<<button "On">><<goto "{to}">><</button>>',
+    '<<link "On">><<goto "{to}">><</link>>',
+    '<<button "On">><<goto `either("{to}", "End")`>><</button>>',
+    "[img[pic.webp][{to}]]",
+    "[img[pic.webp]]<<area 0.1 0.2 0.3 0.4 [[{to}]]>>",
+]
+
+
+@pytest.mark.parametrize("way_on", _WAYS_ON)
+def test_run_away_off_counts_every_way_on(way_on):
+    """A scene that switches Run away off leads neither back to itself nor to
+    another that does, by any way on the check reads."""
+    itself = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + way_on.format(to="A") + " [[Leave|End]]"))
+    assert any("'A' switches Run away off and leads back to itself" in e for e in itself["errors"]), itself["errors"]
+    in_row = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + way_on.format(to="B")),
+                             ("B", "Cell. " + _RUN_AWAY_OFF + "[[Leave|End]]"))
+    assert any("'A' switches Run away off and leads to 'B', which switches it off too" in e
+               for e in in_row["errors"]), in_row["errors"]
+
+
+@pytest.mark.parametrize("switch_off, extra", [
+    ("<<set $meta_allowRunAway = false>>", ()),
+    ("<<set $gold to 1, $meta_allowRunAway to false>>", ()),
+    # pasted in before the check (backend/story_paste.py), so it counts where it's used
+    ('<<include "Trap">>', [("Trap", _RUN_AWAY_OFF, None)]),
+    ("<<trap>>", [("Widgets", '<<widget "trap">>' + _RUN_AWAY_OFF + "<</widget>>", ["widget"])]),
+    ("", [("PassageHeader", _RUN_AWAY_OFF, None)]),
+])
+def test_run_away_off_counts_every_way_to_switch_it_off(switch_off, extra):
+    result = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + "[[On|B]]"),
+                             ("B", "Cell. " + switch_off + "[[Leave|End]]"), extra=extra)
+    assert any("'A' switches Run away off and leads to 'B', which switches it off too" in e
+               for e in result["errors"]), result["errors"]
+
+
+@pytest.mark.parametrize("odd", [
+    "<<set $meta_allowRunAway to !true>>",
+    "<<set State.variables.meta_allowRunAway to false>>",
+    "<<print $meta_allowRunAway = false>>",
+    "<<timed 1s>>" + _RUN_AWAY_OFF + "<</timed>>",
+])
+def test_run_away_off_the_check_cant_read_never_goes_live(odd):
+    """Switched off in a way the check can't read, Run away isn't checked, but
+    the story waits and can't be approved (reviews._approval_refusal)."""
+    result = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + "[[On|B]]"), ("B", "Cell. " + odd + "[[Leave|End]]"))
+    assert result["errors"] or result["held"], odd
+
+
+# --- with Run away off, a scene always lets a player on (the user, 2026-12-12) --
+# Wherever a scene switches Run away off, it ends the story or shows a way on
+# that no <<if>> can hide (submission._run_away_errors).
+
+_CELL = ("B", "Cell. [[Leave|End]]")
+
+
+def _held(result):
+    """The scenes the check names as places that hold a player with Run away off."""
+    return sorted(re.match(r"Passage '([^']+)'", e).group(1) for e in result["errors"]
+                  if "switches Run away off, but an <<if>> may hide all its ways on" in e
+                  or "switches Run away off and ends the story only in some branches" in e)
+
+
+def test_run_away_off_with_every_way_on_in_an_if_is_refused():
+    result = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + "<<if $gold gt 5>>[[Pay them off|B]]<</if>>"), _CELL)
+    assert result["errors"] == [
+        "Passage 'A' switches Run away off, but an <<if>> may hide all its ways on - with Run away off, a player "
+        "who sees none of them is stuck there for good: put a way on outside any <<if>>, or one in every branch "
+        "of an <<if>> with an <<else>>"
+    ]
+
+
+@pytest.mark.parametrize("ambush, lets_on", [
+    ("[[On|B]]", True),
+    ("<<if $x>>[[On|B]]<</if>>", False),
+    ("<<if $x>>[[On|B]]<<else>>[[Wait|B]]<</if>>", True),
+    ("<<if $x>>[[On|B]]<<elseif $y>>[[Wait|B]]<</if>>", False),
+    ("<<if $x>>[[On|B]]<<elseif $y>>[[Wait|B]]<<else>>[[Run|End]]<</if>>", True),
+    ("<<if $a>><<if $b>>[[One|B]]<<else>>[[Two|B]]<</if>><<else>>[[Three|B]]<</if>>", True),
+    ("<<if $a>><<if $b>>[[One|B]]<</if>><<else>>[[Three|B]]<</if>>", False),
+    ("<<switch $gold>><<case 1>>[[On|B]]<<default>>[[Wait|B]]<</switch>>", True),
+    ("<<switch $gold>><<case 1>>[[On|B]]<<case 2>>[[Wait|B]]<</switch>>", False),
+    ('<<button "On">><<if $x>><<goto "B">><</if>><</button>>', False),
+    ('<<button "On">><<if $x>><<goto "B">><<else>><<goto "End">><</if>><</button>>', True),
+    ("<<if $x>>[[Hide|B]]<</if>>[[On|End]]", True),
+])
+def test_run_away_off_never_lets_an_if_hide_every_way_on(ambush, lets_on):
+    """A way on counts when no <<if>> can hide it: outside them all, or in
+    every branch of an <<if>> with an <<else>> (a <<switch>> with a
+    <<default>>). A player who sees none would have no Run away either."""
+    result = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + ambush), _CELL)
+    if lets_on:
+        assert result["errors"] == [] and not result["held"], result["errors"]
+    else:
+        assert _held(result) == ["A"] and len(result["errors"]) == 1, result["errors"]
+
+
+@pytest.mark.parametrize("way_on", _WAYS_ON)
+def test_every_way_on_lets_a_player_on_with_run_away_off(way_on):
+    """Every way on the check reads counts, and only where no <<if>> hides it."""
+    shown = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + way_on.format(to="B")), _CELL)
+    assert shown["errors"] == [] and not shown["held"], shown["errors"]
+    hidden = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + "<<if $x>>" + way_on.format(to="B") + "<</if>>"),
+                             _CELL)
+    assert _held(hidden) == ["A"], hidden["errors"]
+
+
+_WHOLE_SCENE = (
+    "Passage 'A', line 1: <<set>>: $meta_allowRunAway is set for the whole scene, never inside an <<if>> or "
+    "<<switch>> - to switch Run away off only sometimes, lead to a scene of its own that switches it off, like "
+    "<<if $ambush>>[[Go on|Ambush]]<<else>>[[Go on|Road]]<</if>>"
+)
+
+
+@pytest.mark.parametrize("ambush, refused", [
+    (_RUN_AWAY_OFF + "[[On|B]]", False),
+    ("[[On|B]]" + _RUN_AWAY_OFF, False),
+    ("<<nobr>>" + _RUN_AWAY_OFF + "[[On|B]]<</nobr>>", False),
+    ("<<if $ambush>>" + _RUN_AWAY_OFF + "[[Fight|B]]<</if>>", True),
+    ("<<if $x>>Calm.<<elseif $y>>" + _RUN_AWAY_OFF + "<</if>>[[On|B]]", True),
+    ("<<if $x>>Calm.<<else>>" + _RUN_AWAY_OFF + "<</if>>[[On|B]]", True),
+    ("<<if $x>><<if $y>>" + _RUN_AWAY_OFF + "<</if>><</if>>[[On|B]]", True),
+    ("<<switch $gold>><<case 1>>" + _RUN_AWAY_OFF + "<<default>>Calm.<</switch>>[[On|B]]", True),
+    ("<<switch $gold>><<case 1>>Calm.<<default>>" + _RUN_AWAY_OFF + "<</switch>>[[On|B]]", True),
+    ("<<if $x>><<set $gold to 1, $meta_allowRunAway to false>><</if>>[[On|B]]", True),
+    # switched back on only sometimes is switched off only sometimes
+    (_RUN_AWAY_OFF + "<<if $x>><<set $meta_allowRunAway to true>><</if>>[[On|B]]", True),
+])
+def test_run_away_is_switched_off_for_a_whole_scene_never_inside_an_if(ambush, refused):
+    """A scene switches Run away off or doesn't (the user, 2026-12-12): an
+    ambush that happens only sometimes is a scene of its own. One error."""
+    result = _run_away_story(("A", "Ambush! " + ambush), _CELL)
+    assert result["errors"] == ([_WHOLE_SCENE] if refused else []), result["errors"]
+    assert not result["held"]
+
+
+@pytest.mark.parametrize("ambush, extra", [
+    ('<<if $x>><<include "Trap">><</if>>[[On|B]]', [("Trap", _RUN_AWAY_OFF, None)]),
+    ("<<trap>>[[On|B]]", [("Widgets", '<<widget "trap">><<if $x>>' + _RUN_AWAY_OFF + "<</if>><</widget>>",
+                           ["widget"])]),
+])
+def test_run_away_pulled_in_inside_an_if_is_refused_too(ambush, extra):
+    """<<include>> and widgets are pasted in before the check
+    (backend/story_paste.py): where they are pasted counts."""
+    result = _run_away_story(("A", "Ambush! " + ambush), _CELL, extra=extra)
+    assert len(result["errors"]) == 1 and "never inside an <<if>> or <<switch>>" in result["errors"][0], \
+        result["errors"]
+
+
+def test_run_away_off_pulled_in_needs_a_way_on_too():
+    trap = [("Trap", _RUN_AWAY_OFF, None)]
+    shown = _run_away_story(("A", 'Ambush! <<include "Trap">>[[On|B]]'), _CELL, extra=trap)
+    assert shown["errors"] == [] and not shown["held"], shown["errors"]
+    hidden = _run_away_story(("A", 'Ambush! <<include "Trap">><<if $x>>[[On|B]]<</if>>'), _CELL, extra=trap)
+    assert _held(hidden) == ["A"], hidden["errors"]
+
+
+@pytest.mark.parametrize("ambush, ends", [
+    (_RUN_AWAY_OFF + "<<set $isEnding to 'success'>>", True),
+    (_RUN_AWAY_OFF + "<<if $x>><<set $isEnding to 'success'>><<else>><<set $isEnding to 'failure'>><</if>>", True),
+    (_RUN_AWAY_OFF + "<<if $x>><<set $isEnding to 'success'>><</if>>", False),
+])
+def test_an_ending_with_run_away_off_ends_in_every_branch(ambush, ends):
+    result = _run_away_story(("A", "The end. " + ambush))
+    if ends:
+        assert result["errors"] == [] and not result["held"], result["errors"]
+    else:
+        assert result["errors"] == [
+            "Passage 'A' switches Run away off and ends the story only in some branches of its <<if>> - with Run "
+            "away off, a player who gets no ending is stuck there for good: set $isEnding in every branch (an "
+            "<<if>> with an <<else>>) or outside the <<if>>"
+        ]
+
+
+@pytest.mark.parametrize("ambush, own_error", [
+    ("Nothing here.", "has no outgoing links and doesn't set $isEnding"),
+    ("<<if $x>><<set $isEnding to 'success'>><</if>>[[On|B]]", "is marked as an ending but has outgoing links"),
+    ("<<if $x>><<set $isEnding to true>><</if>>", "$isEnding is set to"),
+])
+def test_run_away_off_adds_no_error_to_a_scene_refused_for_its_way_on(ambush, own_error):
+    """No way on at all, an ending with a way on, a refused ending: each has
+    its own error, and Run away adds none."""
+    result = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + ambush), _CELL)
+    assert _held(result) == [] and any(own_error in e for e in result["errors"]), result["errors"]
+
+
+def test_run_away_off_the_check_cant_fully_read_waits_instead():
+    """A way on may hide in what the check can't read: then the scene waits
+    (the story can't be approved anyway), and a refused one has its own hold."""
+    unread = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + '<<if $x>>[[On|B]]<</if>><<set $next to "B">>'
+                                    '<<button "Go">><<goto $next>><</button>>'), _CELL)
+    assert _held(unread) == [] and unread["held"], unread["errors"]
+    assert any("may hide all its ways on" in w and "the check can't read all of this scene" in w
+               for w in unread["warnings"]), unread["warnings"]
+    refused = _run_away_story(("A", "Ambush! " + _RUN_AWAY_OFF + "<<button [[On|B][$x to 1]]>><</button>>"), _CELL)
+    assert refused["errors"] == [] and refused["held"]
+    assert not any("Run away" in w for w in refused["warnings"]), refused["warnings"]
+
+
+def _run_away_examples():
+    """The examples of docs/STORY-RULES.md "Run away": (block, refused)."""
+    for heading, before, block in _doc_blocks():
+        if heading == "### Run away" and block.startswith("::"):
+            yield pytest.param(block, before == "Not accepted:", id=" ".join(block.split())[:50])
+
+
+@pytest.mark.parametrize("block, refused", list(_run_away_examples()))
+def test_every_run_away_example_in_the_rules(block, refused):
+    from tests.test_story_paste import _twee_scenes  # it imports this module
+    scenes = _twee_scenes(block)
+    result = _run_away_story(*[(s["name"], s["text"]) for s in scenes], start=f"[[Go|{scenes[0]['name']}]]")
+    if refused:
+        assert _held(result) == [s["name"] for s in scenes if _RUN_AWAY_OFF in s["text"]], result["errors"]
+    else:
+        assert result["errors"] == [] and not result["held"], result["errors"]
+
+
+# --- the Retreat story always gets a player out (the user, 2026-12-12) --------
+# Run away leads into the Retreat story, so it has no Run away of its own: none
+# of its scenes sets $meta_allowRunAway, and every one of them always leads on
+# toward an ending, whatever its <<if>>s show (submission._retreat_errors).
+
+_FLED = ("Fled", "You got away. <<set $isEnding to 'failure'>>")
+
+
+def _retreat_story(*scenes, extra=(), main="[[Go|End]]"):
+    """The story check of a short main story and the given Retreat story
+    ((name, text), Retreat first); extra: (name, text, tags)."""
+    passages = [_p("0", "StoryInit", VALID_INIT), _p("1", "Start", main),
+                _p("9", "End", "<<set $isEnding to 'success'>>"),
+                _p("8", "LastResort", "Lost. <<set $isEnding to 'lastresort'>>")]
+    passages += [_p(f"r{i}", name, text) for i, (name, text) in enumerate(scenes)]
+    passages += [_p(f"x{i}", name, text, tags) for i, (name, text, tags) in enumerate(extra)]
+    return _check_twine_syntax(_story(passages))
+
+
+def _stuck(result):
+    """The scenes the check names as places a player who ran away gets stuck."""
+    return sorted(re.match(r"Passage '([^']+)'", e).group(1) for e in result["errors"]
+                  if "of the Retreat story may never reach an ending" in e
+                  or "ends the Retreat story only in some branches" in e)
+
+
+@pytest.mark.parametrize("scenes, extra", [
+    ([("Retreat", "You flee. " + _RUN_AWAY_OFF + "[[On|Fled]]"), _FLED], ()),
+    ([("Retreat", "You flee. [[On|Hide]]"), ("Hide", "<<set $meta_allowRunAway to true>>[[On|Fled]]"), _FLED], ()),
+    ([("Retreat", 'You flee. <<include "Trap">>[[On|Fled]]'), _FLED], [("Trap", _RUN_AWAY_OFF, None)]),
+])
+def test_the_retreat_story_never_sets_run_away(scenes, extra):
+    result = _retreat_story(*scenes, extra=extra)
+    refused = [e for e in result["errors"] if "is part of the Retreat story and sets $meta_allowRunAway" in e]
+    assert len(refused) == 1, result["errors"]
+    assert not any("switches Run away off and leads" in e for e in result["errors"])
+
+
+def test_a_retreat_scene_switching_run_away_off_gets_one_error_not_two():
+    """Two such scenes in a row are refused once each, by the Retreat rule,
+    not also by the main story's rule."""
+    result = _retreat_story(("Retreat", _RUN_AWAY_OFF + "[[On|Hide]]"), ("Hide", _RUN_AWAY_OFF + "[[On|Fled]]"), _FLED)
+    assert len(result["errors"]) == 2, result["errors"]
+    assert all("is part of the Retreat story" in e for e in result["errors"])
+
+
+def test_a_loop_in_the_retreat_story_needs_a_way_out():
+    maze = [("Retreat", "You flee. [[Left|Maze1]] [[Right|Fled]]"), ("Maze1", "Dark. [[On|Maze2]]"), _FLED]
+    trapped = _retreat_story(*maze, ("Maze2", "Darker. [[On|Maze1]]"))
+    assert _stuck(trapped) == ["Maze1", "Maze2"]
+    assert trapped["errors"][0] == (
+        "Passage 'Maze1' of the Retreat story may never reach an ending - a player who ran away has no Run away "
+        "left, so every Retreat scene needs a way on toward an ending that no <<if>> hides: outside any <<if>>, "
+        "or in every branch of an <<if>> with an <<else>>"
+    )
+    way_out = _retreat_story(*maze, ("Maze2", "Darker. [[On|Maze1]] [[Climb out|Fled]]"))
+    assert way_out["errors"] == [] and not way_out["held"]
+    itself = _retreat_story(("Retreat", "You flee. [[On|Hall]] [[Run|Fled]]"), ("Hall", "[[Again|Hall]]"), _FLED)
+    assert _stuck(itself) == ["Hall"]
+    assert _retreat_story(("Retreat", "You flee. [[On|Hall]]"), ("Hall", "[[Again|Hall]] [[Out|Fled]]"), _FLED)[
+        "errors"] == []
+
+
+def test_the_main_story_may_still_be_a_ring_with_no_way_out():
+    """docs/QUESTS.md decision 6: a player caught there leaves by Run away."""
+    result = _retreat_story(("Retreat", "You flee. [[On|Fled]]"), _FLED,
+                            ("Ring1", "Round. [[On|Ring2]]"), ("Ring2", "And round. [[On|Ring1]]"),
+                            main="[[Go|End]] [[Wander|Ring1]]")
+    assert result["errors"] == [] and not result["held"]
+
+
+@pytest.mark.parametrize("hall, gets_out", [
+    ("[[Flee|Fled]]", True),
+    ("<<if $hasKey>>[[Unlock the gate|Fled]]<</if>>[[Back|Maze]]", False),
+    ("<<if $wounded>>[[Crawl away|Fled]]<<else>>[[Run|Fled]]<</if>>", True),
+    ("<<if $wounded>>[[Crawl away|Fled]]<<elseif $tired>>[[Walk|Fled]]<</if>>[[Back|Maze]]", False),
+    ("<<if $wounded>>[[Crawl away|Fled]]<<elseif $tired>>[[Walk|Fled]]<<else>>[[Run|Fled]]<</if>>", True),
+    ("<<if $a>><<if $b>>[[One|Fled]]<<else>>[[Two|Fled]]<</if>><<else>>[[Three|Fled]]<</if>>", True),
+    ("<<if $a>><<if $b>>[[One|Fled]]<</if>><<else>>[[Three|Fled]]<</if>>[[Back|Maze]]", False),
+    ("<<if $a>>[[One|Fled]]<<else>>[[Two|Maze]]<</if>>", False),
+    ("<<switch $gold>><<case 1>>[[Walk|Fled]]<<default>>[[Run|Fled]]<</switch>>", True),
+    ("<<switch $gold>><<case 1>>[[Walk|Fled]]<<case 2>>[[Run|Fled]]<</switch>>[[Back|Maze]]", False),
+    ('<<button "Run">><<if $x>><<goto "Fled">><</if>><</button>>[[Back|Maze]]', False),
+    ('<<button "Run">><<if $x>><<goto "Fled">><<else>><<goto "Fled">><</if>><</button>>', True),
+    ("<<if $x>>[[Back|Maze]]<</if>>[[Flee|Fled]]", True),
+])
+def test_an_if_never_hides_the_retreat_storys_way_out(hall, gets_out):
+    """A way out counts when no <<if>> can hide it: outside them all, or in
+    every branch of an <<if>> with an <<else>> (a <<switch>> with a
+    <<default>>). Maze leads back, so a hidden way out leaves a loop."""
+    result = _retreat_story(("Retreat", "You flee. [[On|Hall]]"), ("Hall", hall), ("Maze", "[[On|Hall]]"), _FLED)
+    assert _stuck(result) == ([] if gets_out else ["Hall", "Maze"]), result["errors"]
+    if gets_out:
+        assert result["errors"] == [] and not result["held"]
+
+
+@pytest.mark.parametrize("way_out", [
+    "[[Out|{to}]]",
+    "[[Out->{to}]]",
+    "[[{to}<-Out]]",
+    "[[Out|{to}][$gold to 1]]",
+    "<<button [[Out|{to}]]>><</button>>",
+    "<<link [[Out|{to}]]>><</link>>",
+    '<<button "Out" "{to}">><</button>>',
+    '<<button "Out">><<goto "{to}">><</button>>',
+    '<<link "Out">><<goto "{to}">><</link>>',
+    '<<button "Out">><<goto `either("{to}", "Hall")`>><</button>>',
+    "[img[pic.webp][{to}]]",
+    "[img[pic.webp]]<<area 0.1 0.2 0.3 0.4 [[{to}]]>>",
+])
+def test_every_way_on_can_be_the_retreat_storys_way_out(way_out):
+    """Every way on the check reads counts, and counts only where no <<if>>
+    hides it. A random jump counts when one of its scenes gets the player out:
+    the others are checked as scenes of their own (here it may land back in
+    Hall, and the player tries again)."""
+    shown = _retreat_story(("Retreat", "You flee. [[On|Hall]]"), ("Hall", way_out.format(to="Fled")), _FLED)
+    assert shown["errors"] == [] and not shown["held"], shown["errors"]
+    hidden = _retreat_story(("Retreat", "You flee. [[On|Hall]]"),
+                            ("Hall", "<<if $x>>" + way_out.format(to="Fled") + "<</if>>[[Back|Maze]]"),
+                            ("Maze", "[[On|Hall]]"), _FLED)
+    assert _stuck(hidden) == ["Hall", "Maze"], hidden["errors"]
+
+
+def test_a_retreat_ending_ends_in_every_branch():
+    some = _retreat_story(("Retreat", "You flee. [[On|Road]]"), ("Road", "[[On|Fled]]"),
+                          ("Fled", "<<if $gold gt 5>><<set $isEnding to 'failure'>><</if>>"))
+    assert some["errors"] == [
+        "Passage 'Fled' ends the Retreat story only in some branches of its <<if>> - a player who ran away has "
+        "no Run away left, so a Retreat scene always ends or leads on: set $isEnding in every branch (an <<if>> "
+        "with an <<else>>) or outside the <<if>>"
+    ]
+    every = _retreat_story(("Retreat", "You flee. [[On|Fled]]"),
+                           ("Fled", "<<if $gold gt 5>>You ride.<<set $isEnding to 'failure'>><<else>>You walk."
+                                    "<<set $isEnding to 'failure'>><</if>>"))
+    assert every["errors"] == [] and not every["held"]
+
+
+def test_only_where_a_player_gets_stuck_is_named():
+    """Not every scene before it: one that only leads on into such places
+    gets a player out once they do."""
+    road = [("Retreat", "You flee. [[On|Road]]"), ("Road", "[[On|Bridge]] [[Run|Fled]]")]
+    assert _stuck(_retreat_story(*road, ("Bridge", "<<if $x>>[[Cross|Fled]]<</if>>"), _FLED)) == ["Bridge"]
+    assert _stuck(_retreat_story(*road, ("Bridge", "[[On|Maze1]]"), ("Maze1", "[[On|Maze2]]"),
+                                 ("Maze2", "[[On|Maze1]]"), _FLED)) == ["Maze1", "Maze2"]
+    # A random jump into a trap: the trap is named, not the scene with the jump.
+    pit = _retreat_story(("Retreat", 'You flee. <<button "Run">><<goto `either("Fled", "Pit")`>><</button>>'),
+                         ("Pit", "Dark. [[Wait|Pit]]"), _FLED)
+    assert _stuck(pit) == ["Pit"]
+
+
+def test_a_retreat_story_without_an_ending_gets_one_error():
+    result = _retreat_story(("Retreat", "You flee. [[On|Maze]]"), ("Maze", "[[On|Maze]]"))
+    assert [e for e in result["errors"] if "Retreat" in e] == [
+        "The Retreat story has no ending — at least one scene reachable from Retreat must be a dead end with "
+        '<<set $isEnding to "failure">> (running away is a failure)'
+    ]
+
+
+def test_a_retreat_story_the_check_cant_follow_waits_instead():
+    """Past a way on the check can't read, a scene that seems to trap a player
+    may not: the story waits (it can't be approved anyway)."""
+    result = _retreat_story(("Retreat", "You flee. [[On|Hall]] [[Run|Fled]]"),
+                            ("Hall", '<<set $next to "Fled">><<button "Out">><<goto $next>><</button>>'), _FLED)
+    assert _stuck(result) == [] and result["held"]
+    assert any("may never reach an ending" in w and "the check can't follow every way on" in w
+               for w in result["warnings"]), result["warnings"]
+
+
+def _retreat_examples():
+    """The Retreat story examples in docs/STORY-RULES.md: (block, refused)."""
+    for _, before, block in _doc_blocks():
+        if block.startswith(":: Retreat"):
+            yield pytest.param(block, before == "Not accepted:", id=" ".join(block.split())[:50])
+
+
+@pytest.mark.parametrize("block, refused", list(_retreat_examples()))
+def test_every_retreat_story_example_in_the_rules(block, refused):
+    from tests.test_story_paste import _twee_scenes  # it imports this module
+    result = _retreat_story(*[(s["name"], s["text"]) for s in _twee_scenes(block)])
+    if refused:
+        assert _stuck(result), result["errors"]
+    else:
+        assert result["errors"] == [] and not result["held"], result["errors"]
 
 
 def test_missing_required_metadata_field():

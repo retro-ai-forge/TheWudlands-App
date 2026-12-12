@@ -4,6 +4,7 @@ its macros, HTML, links and pictures, what it ends with, where it leads."""
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Optional
 
 from backend.story_rules.expression import _PLATFORM_VALUE_RE, _Expression
@@ -71,6 +72,56 @@ from backend.story_rules.vocabulary import (
     plain_text_problem,
 )
 
+# ── How a scene goes on ──────────────────────────────────────────────────────
+
+
+def surely(paths: list, branchings: dict) -> bool:
+    """Whether a scene always shows one of these places (each a branch path,
+    see _Scene.branch_path), whatever its <<if>>s and <<switch>>es show: one
+    outside them all, or one in every branch of an <<if>> with an <<else>>
+    (of a <<switch>> with a <<default>>), there again by the same rule. The
+    check doesn't know how a condition comes out, so it counts on neither."""
+    if any(not path for path in paths):
+        return True
+    inside: dict = {}
+    for path in paths:
+        inside.setdefault(path[0][0], []).append(path)
+    for number, found in inside.items():
+        branches, always = branchings.get(number, ((), False))
+        if always and all(
+            surely([path[1:] for path in found if path[0][1] == branch], branchings) for branch in branches
+        ):
+            return True
+    return False
+
+
+
+@dataclass
+class ExitOutline:
+    """How one scene goes on, for the rules a whole story needs (Run away's
+    and the Retreat story's, backend.submission): its ways on and its endings
+    with their branch paths, and its <<if>>s and <<switch>>es (number ->
+    (branch numbers, whether one is always taken))."""
+
+    ways: list
+    ending_paths: list
+    branchings: dict
+
+    def always_ends(self) -> bool:
+        """It ends the story however its <<if>>s come out."""
+        return surely(self.ending_paths, self.branchings)
+
+    def always_leads_on(self) -> bool:
+        """It always shows a way on, wherever that leads."""
+        return surely([path for _targets, path in self.ways], self.branchings)
+
+    def always_leads_to(self, scenes: set) -> bool:
+        """It always shows a way on that can lead to one of these scenes. A
+        random jump counts when one of its scenes is among them: where else
+        it may land is checked as a scene of its own."""
+        return surely([path for targets, path in self.ways if any(t in scenes for t in targets)], self.branchings)
+
+
 # ── One scene ────────────────────────────────────────────────────────────────
 
 # The hotspot editor writes an area's four numbers with two decimals each, so
@@ -97,6 +148,13 @@ class _Scene:
         self.genres: Optional[list] = None  # $meta_genres, StoryInit only
         self.genres_seen = False  # $meta_genres is set at all, also refused
         self.destinations: list = []  # (scene, leads there)
+        # The scene's ways on and endings, each with where in the <<if>>s and
+        # <<switch>>es it stands (branch_path), and per <<if>>/<<switch>> its
+        # branches and whether one of them is always taken: see outline().
+        self.ways: list = []  # (scenes it may lead to, branch path)
+        self.ending_paths: list = []  # the branch path of each $isEnding it sets
+        self.branchings: dict = {}  # number -> (branch numbers, has an <<else>>/<<default>>)
+        self.sets_run_away = False  # sets $meta_allowRunAway at all (not StoryInit)
         self.labels: dict = {}  # choice text -> the branches it was found in, see choice_label
         self.first_area: Optional[int] = None  # where the first <<area>> is, see cmd_area
         self._branching = 0  # numbers each <<if>> and <<switch>>, see branch_path
@@ -328,6 +386,7 @@ class _Scene:
             if problem:
                 self.refuse(pos, f"{problem}, like [[Go north|North]]")
         self.choice_label(pos, link.text if link.text is not None else link.target)
+        self.way([link.target])
         if link.setter is not None:
             self.setter(pos, link.setter)
 
@@ -342,12 +401,15 @@ class _Scene:
 
     def image(self, i: int) -> int:
         try:
-            setter, end = _parse_image(self.text, i)
+            setter, target, end = _parse_image(self.text, i)
         except _Refused as ex:
             self.refuse(i, str(ex), ex.kind)
             return i + 2
-        if self.content_allowed(i) and setter is not None:
-            self.setter(i, setter)
+        if self.content_allowed(i):
+            if target is not None:
+                self.way([target])
+            if setter is not None:
+                self.setter(i, setter)
         return end
 
     def html_tag(self, i: int) -> int:
@@ -535,6 +597,11 @@ class _Scene:
         if top and top["kind"] == name:
             if name == "switch" and not top["cases"]:
                 self.refuse(top["pos"], "<<switch>> needs at least one <<case>>", NOTE)
+            if name == "if" and "id" in top:
+                self.branchings[top["id"]] = (tuple(range(top["branch"] + 1)), top["else_seen"])
+            elif name == "switch" and "id" in top:
+                # Its <<case>>s and <<default>> are branches 1 and up.
+                self.branchings[top["id"]] = (tuple(range(1, top["branch"] + 1)), top["default"])
             self.frames.pop()
             return
         if name in _REFUSED_MACROS:
@@ -579,7 +646,16 @@ class _Scene:
         """Where in the scene's <<if>>s and <<switch>>es a text is: per
         enclosing one, its number and which branch (if: 0, each <<elseif>> or
         <<else>> one more; switch: each <<case>> or <<default>> one more)."""
-        return tuple((f["id"], f["branch"]) for f in self.frames if f["kind"] in ("if", "switch"))
+        return tuple((f.get("id"), f.get("branch", 0)) for f in self.frames if f["kind"] in ("if", "switch"))
+
+    def way(self, targets: list) -> None:
+        """A way on (a random jump: all its scenes), with where it stands."""
+        scenes = tuple(t for t in targets if t and t[:1] not in ("$", "_"))
+        if scenes:
+            self.ways.append((scenes, self.branch_path()))
+
+    def outline(self) -> "ExitOutline":
+        return ExitOutline(list(self.ways), list(self.ending_paths), dict(self.branchings))
 
     @staticmethod
     def exclusive(a: tuple, b: tuple) -> bool:
@@ -720,6 +796,7 @@ class _Scene:
                 if problem:
                     raise _Refused(f"{problem}, like {example}")
             self.choice_label(pos, link.text if link.text is not None else link.target)
+            self.way([link.target])
             return
         if 1 <= len(args) <= 2 and all(kind_ == "str" for kind_, _ in args):
             problem = plain_text_problem(args[0][1])
@@ -729,6 +806,7 @@ class _Scene:
             if len(args) == 2:
                 _check_quoted(args[1][1])
                 self.destinations.append((args[1][1], True))
+                self.way([args[1][1]])
             return
         raise _Refused(f"write where it leads as a link inside it, like {example}")
 
@@ -743,8 +821,10 @@ class _Scene:
                 UNSUPPORTED,
             )
         if raw.strip().startswith("`"):
-            for target in _random_goto_targets(raw.strip()):
+            targets = _random_goto_targets(raw.strip())
+            for target in targets:
                 self.destinations.append((target, True))
+            self.way(targets)
             return
         if re.search(r"\b(?:either|random)\s*\(", raw):
             raise _Refused(
@@ -756,6 +836,7 @@ class _Scene:
             raise _Refused(_GOTO_FORMS)
         _check_quoted(args[0][1])
         self.destinations.append((args[0][1], True))
+        self.way([args[0][1]])
 
     def cmd_area(self, pos: int, raw: str) -> None:
         if not self.content_allowed(pos):
@@ -782,6 +863,7 @@ class _Scene:
             )
         if self.first_area is None:
             self.first_area = pos
+        self.way([link.target])
         # No choice_label: the engine reports a tap on an area by a handle, never
         # by its text, which players don't get (engine/src/clean.js), so two areas
         # - or an area and a link - may have the same text.
