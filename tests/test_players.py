@@ -1,8 +1,7 @@
 """
-Exercises the permanent player/character storage in backend.players, and
-confirms it's independent of the active_players registry - i.e. characters
-survive logout / idle eviction, unlike the old design where they lived
-inside the TTL-evicted active_players document.
+Exercises the player and character storage in backend.players: characters
+stay when the player goes offline (active_players is separate), Legend on
+read, crafting chains, worn tools, and saving a new character.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -19,10 +18,9 @@ from backend.players import _is_tracked_item, _new_instance, add_character, get_
 TEST_ADDRESS = "5TestPlayerAddress"
 CRAFT_TEST_ADDRESS = "5TestCraftChainAddress"
 
-# Every collection a player's data lives in since the schema unification (see
-# CLAUDE.md) - a player no longer sits in one `players` doc, so cleanup has to
-# sweep each of them, or a failed run leaves characters behind that break the
-# next run's "starts empty" assumptions.
+# Every collection a player's data lives in (docs/DEVELOPERS.md, the
+# collections): cleanup sweeps each of them, or a failed run leaves characters
+# behind that break the next run's "starts empty" assumptions.
 _PLAYER_COLLECTIONS = (
     "characters",
     "player_characters",
@@ -78,7 +76,7 @@ async def test_characters_persist_after_active_player_is_removed(mongodb_uri):
 
 
 @pytest.mark.asyncio
-async def test_new_character_has_legend_and_old_ones_get_it_on_read(mongodb_uri):
+async def test_a_new_character_has_every_legend_name_and_a_partial_one_reads_whole(mongodb_uri):
     db = get_database()
     await _purge_player(db, TEST_ADDRESS)
     try:
@@ -91,8 +89,8 @@ async def test_new_character_has_legend_and_old_ones_get_it_on_read(mongodb_uri)
         assert len(char["legend"]) == 20 and "mercy" in char["legend"]
         assert not any(k.startswith("meta_") for k in char["legend"])
 
-        # A character stored before the legend existed (or with names
-        # missing) reads back with every name, keeping what it had.
+        # A legend missing names (one added to the game later) reads back
+        # with every name, keeping what it had: no migration needed.
         await db.characters.update_one(
             {"address": TEST_ADDRESS, "id": char["id"]},
             {"$set": {"legend": {"mercy": 7}}},
@@ -404,3 +402,51 @@ async def test_a_tool_worn_below_broken_is_gone_and_a_second_start_waits_for_col
     finally:
         await _purge_player(db, CRAFT_TEST_ADDRESS)
 
+
+
+SAVE_TEST_ADDRESS = "5TestSaveNewCharacter"
+
+
+async def test_a_new_character_takes_a_free_slot_and_its_kit_once(mongodb_uri):
+    # players.save_new_character: the creation route's transaction.
+    from backend import character_creation
+    from backend.character import ProfStats
+    from backend.players import save_new_character
+    from backend.soul_slots import FREE_SLOT_NUMBERS
+
+    db = get_database()
+
+    async def purge():
+        await _purge_player(db, SAVE_TEST_ADDRESS)
+        await db.soul_slots.delete_many({"address": SAVE_TEST_ADDRESS})
+        await db.player_skies.delete_one({"_id": SAVE_TEST_ADDRESS})
+
+    def hero(slot):
+        return Character(first_name="New", last_name="Hero", slot_number=slot,
+                         profession=ProfStats(profession_1="miner", level_1=1, prime="prof1"))
+
+    await purge()
+    try:
+        await get_player(SAVE_TEST_ADDRESS)
+        slot = FREE_SLOT_NUMBERS[0]
+        first = hero(slot)
+        assert await save_new_character(SAVE_TEST_ADDRESS, first, {"wood_1": 2}, ["blueprint_crowbar_1"]) is True
+        home = await db.character_homes.find_one({"address": SAVE_TEST_ADDRESS, "characterId": first.id})
+        assert home["itemBalances"] == {"wood_1": 2}
+        blueprints = await db.character_blueprints.find_one({"address": SAVE_TEST_ADDRESS, "characterId": first.id})
+        assert blueprints["blueprints"] == ["blueprint_crowbar_1"]
+
+        with pytest.raises(character_creation.InvalidCharacter):
+            await save_new_character(SAVE_TEST_ADDRESS, hero(slot), {"wood_1": 2}, [])
+        with pytest.raises(character_creation.InvalidCharacter):
+            await save_new_character(SAVE_TEST_ADDRESS, hero(9999), {"wood_1": 2}, [])
+        assert await db.characters.count_documents({"address": SAVE_TEST_ADDRESS}) == 1
+
+        # The kit comes once per slot: a new hero there after a delete gets none.
+        await db.characters.delete_many({"address": SAVE_TEST_ADDRESS})
+        await db.player_characters.update_one({"address": SAVE_TEST_ADDRESS}, {"$set": {"characters": []}})
+        again = hero(slot)
+        assert await save_new_character(SAVE_TEST_ADDRESS, again, {"wood_1": 2}, []) is True
+        assert await db.character_homes.find_one({"address": SAVE_TEST_ADDRESS, "characterId": again.id}) is None
+    finally:
+        await purge()

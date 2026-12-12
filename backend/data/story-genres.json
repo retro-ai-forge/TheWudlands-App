@@ -1,5 +1,5 @@
 {
-  "_comment": "Story genres: the curated list. A story names 1 to 5 of them in its $meta_genres (checked by backend/story_rules.py, no other words). The Library shows them in these groups (app/library/GenreList.tsx) with the icons in public/icons/tag-<id>.png; the ids are written in stories, so only the groups may change. The colours aren't drawn at the moment.",
+  "_comment": "Story genres: the curated list. A story names 1 to 5 of them in its $meta_genres (checked by the backend/story_rules package, no other words). The Library shows them in these groups (app/library/GenreList.tsx) with the icons in public/icons/tag-<id>.png; the ids are written in stories, so only the groups may change. The colours aren't drawn at the moment.",
   "categories": [
     {
       "title": "Combat & Peril",

@@ -1,6 +1,6 @@
 """
 Every find_one_and_update in the backend must go through
-backend.db.find_one_and_update_checked (CLAUDE.md, "Firestore note"): on
+backend.db.find_one_and_update_checked (docs/DEVELOPERS.md, "Database"): on
 Firestore a direct call can hand a document back to callers whose write did
 not land. This fails as soon as a direct call is added anywhere in backend/.
 """
@@ -38,6 +38,6 @@ def _raw_calls(path: Path) -> list[str]:
 def test_backend_never_calls_find_one_and_update_directly():
     raw = [call for path in sorted(BACKEND.rglob("*.py")) for call in _raw_calls(path)]
     assert not raw, (
-        "Use backend.db.find_one_and_update_checked instead (CLAUDE.md, Firestore note):\n  "
+        "Use backend.db.find_one_and_update_checked instead (docs/DEVELOPERS.md, Database):\n  "
         + "\n  ".join(raw)
     )

@@ -26,6 +26,7 @@ character come from points set aside at the first run, at most 10 per pair.
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 from backend.db import get_database
 
@@ -64,8 +65,8 @@ def default_legend() -> dict:
 
 
 def with_defaults(legend) -> dict:
-    """A stored legend with every known name present (0 when missing), for
-    characters created before the legend existed or before a name was added."""
+    """A legend with every known name present (0 when missing), as floats: the
+    functions here take a partial one, and a name added later needs no migration."""
     out = default_legend()
     for key, value in (legend or {}).items():
         if key in out:
@@ -161,20 +162,15 @@ def apply_changes(legend, changes) -> dict:
     return out
 
 
-def _parse_time(value):
-    if isinstance(value, datetime):
-        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-    if isinstance(value, str) and value:
-        parsed = datetime.fromisoformat(value)
-        return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
-    return None
+def _parse_time(value: Optional[str]) -> Optional[datetime]:
+    """legendUpdatedAt, always written as an ISO text with its time zone."""
+    return datetime.fromisoformat(value) if value else None
 
 
 def decayed(legend, updated_at, now=None) -> dict:
     """The legend as it is now: the stored values with what has faded since
     the last write (updated_at, the character's legendUpdatedAt). Computed
-    on read, nothing is written. No timestamp (a character stored before the
-    fade existed, or never written) means nothing has faded yet.
+    on read, nothing is written. No timestamp means nothing has faded yet.
 
     A fade moves its pair's scale like a change (_apply_one, no echoes):
     Renown falls in full, and once it is 0 Obscurity grows, at the growth

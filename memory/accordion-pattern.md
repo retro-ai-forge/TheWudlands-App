@@ -1,26 +1,12 @@
 ---
 name: accordion-pattern
-description: Established accordion visual style and behavior used across storyteller, guide, and characters pages
+description: Fold-outs - the website uses the shared fold.module.css; the game screens keep their own accordion classes
 metadata:
   type: project
 ---
 
-All accordion sections across the app use the same GuideTable-inspired style:
+Website fold-outs (`<details>`) all use `app/styles/fold.module.css`: `fold`, `summary`, `body`, `inner` for a fold inside a fold, and `fold.crimson` / `fold.ash` for the red and grey twins. The name stands left in capitals with ▾/▴ on the right, no brackets in the name, no page-local fold styles. Rows inside a fold (a name over its description) are the page's own, such as `.raceEntry` on Origins (`app/guide/origins/characters.module.css`).
 
-**Outer accordion** (e.g. Gender / Race / Profession / Story Impact / Classes on characters page):
-- CSS classes: `.accordionItem`, `.accordionHeader`, `.accordionChevron`, `.accordionBody`
-- Dark `#1a1a1a` header background, `#c07a3a` text, `#3a3020` border, chevron `▾`/`▴` on right in `#7a6a3a`
-- Single-open behavior: `useState<string | null>(null)` — one state per accordion group
+The game screens after login keep their earlier look, including the `.accordionItem` / `.accordionHeader` classes in `CharacterTabs.module.css` (used by the crafting view).
 
-**Nested sub-accordion** (e.g. race categories, profession categories, genders inside Race/Profession/Gender):
-- CSS classes: `.subAccordionItem`, `.subAccordionHeader`, `.subAccordionBody`
-- Slightly dimmer: `#111108` bg, `#a89968` text, `#2a2018` border
-- Separate `useState<string | null>(null)` per nested group (e.g. `openRaceCategory`, `openProfessionCategory`, `openGender`)
-
-**Content rows inside sub-accordion**:
-- CSS classes: `.raceEntry` (reused for races, professions, genders), `.raceName`, `.raceDescription`
-- Vertical list: name on top in `#c07a3a`, description below in `#d4c9a8`, separated by `#1e1a10` borders
-
-**Storyteller page** uses `<details>`/`<summary>` with `.group`/`.groupSummary`/`.groupBody` classes (same colors, no JS state needed).
-
-**Why:** User explicitly requested consistent accordion visual language across all pages matching the GuideTable mobile style.
+**Why:** the user asked for one fold look across the website (`docs/WEBSITE.md` "The look"); the game view keeps its earlier look on purpose (`html[data-view="game"]`).

@@ -83,7 +83,6 @@ async def test_the_test_party_is_stored_as_its_own_field(db, storage):
     # The author's working copy keeps what the editor sent.
     working = await db.twine_stories.find_one({"address": AUTHOR, "storyId": STORY})
     assert working["storyData"]["formatUrl"] == "https://example.org/format.js"
-    assert working["storyData"]["wallet"] == AUTHOR
 
     # A reviewer opening the submission gets the party back.
     story = await get_twine_review_story(AUTHOR, STORY, address=REVIEWER)

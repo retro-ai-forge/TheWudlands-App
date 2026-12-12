@@ -50,7 +50,7 @@ async def record_ending(
 async def mark_free_legend(db, address: str, character_id: str, story_id: str, moment: str, at: str) -> bool:
     """Marks a free story's run Legend for `moment` ("start" or "end") as given
     to the hero. True only for the call whose write set the mark - an update's
-    modified count, which Firestore reports reliably (CLAUDE.md) - so two
+    modified count, which Firestore reports reliably (docs/DEVELOPERS.md) - so two
     requests at once never both give it."""
     key = _key(address, character_id, story_id)
     try:

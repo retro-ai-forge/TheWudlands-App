@@ -10,13 +10,26 @@ the flows built on it: crafting, equipment and storage.
 import asyncio
 import functools
 import inspect
+import math
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
+
 from pymongo import ReturnDocument
-from backend import condition, foraging, item_condition, items_catalog, legend, sky, story_history
-from backend.character import Character, vital_status_list
+
+from backend import (
+    character_creation,
+    condition,
+    foraging,
+    item_condition,
+    items_catalog,
+    legend,
+    sky,
+    soul_slots,
+    story_history,
+)
+from backend.character import Character
 from backend.db import find_one_and_update_checked, get_database, run_in_transaction
 
 
@@ -34,14 +47,9 @@ class Player:
         }
 
 
-# The sums the client shows beside a character's gear, worked out on every read.
+# The sums the client shows beside a character's gear, worked out on every read
+# (with each bag's backpackSlotsUsed / backpackCapacity ..., see _derive).
 _GEAR_SUMS = (
-    ("backpackSlotsUsed", items_catalog.backpack_slots_used),
-    ("backpackCapacity", items_catalog.backpack_capacity),
-    ("saddlepackSlotsUsed", items_catalog.saddlepack_slots_used),
-    ("saddlepackCapacity", items_catalog.saddlepack_capacity),
-    ("cartSlotsUsed", items_catalog.cart_slots_used),
-    ("cartCapacity", items_catalog.cart_capacity),
     ("carryWeightUsed", items_catalog.carry_weight_used),
     ("carryWeightCapacity", items_catalog.carry_weight_capacity),
     ("bodyGearWeight", items_catalog.body_gear_weight),
@@ -52,23 +60,20 @@ _GEAR_SUMS = (
 )
 
 
-def _derive(character: dict, pc_entry: Optional[dict]) -> None:
+def _derive(character: dict) -> None:
     """What the client reads beside the stored character: the Legend faded to now, the
-    attributes healed to now (condition.annotate), the gear sums, a running foraging
-    trip without its secret outcome or a lost character's real return (backend.foraging),
-    and the character's player_characters status."""
+    attributes healed to now (condition.annotate), the gear sums, and a running foraging
+    trip without its secret outcome or a lost character's real return (backend.foraging)."""
     character["legend"] = legend.decayed(character.get("legend"), character.get("legendUpdatedAt"))
     condition.annotate(character)
     for key, measure in _GEAR_SUMS:
         character["gear"][key] = measure(character)
+    for bag in CONTAINER_LOCATIONS:
+        character["gear"][f"{bag}SlotsUsed"] = items_catalog.bag_slots_used(character, bag)
+        character["gear"][f"{bag}Capacity"] = items_catalog.bag_capacity(character, bag)
     active_forage = (character.get("foraging") or {}).get("activeForage")
     if isinstance(active_forage, dict):
         character["foraging"]["activeForage"] = foraging.hide_pending_result(active_forage)
-    if pc_entry:
-        pc_entry = foraging.public_pc_entry(pc_entry)
-        character["pcStatus"] = pc_entry.get("status", ["free"])
-        character["pcTags"] = pc_entry.get("tags", ["alive"])
-        character["pcTimers"] = pc_entry.get("timers", {})
 
 
 async def _build_player(db, address: str, character_id: Optional[str] = None) -> Player:
@@ -88,32 +93,27 @@ async def _build_player(db, address: str, character_id: Optional[str] = None) ->
         query = {"address": address, **({"id": character_id} if character_id else {})}
         return [doc async for doc in db.characters.find(query, {"_id": 0})]
 
-    characters, homes, camps, blueprints, pc_doc = await asyncio.gather(
+    characters, homes, camps, blueprints = await asyncio.gather(
         _characters(),
         _by_character(db.character_homes),
         _by_character(db.character_camp),
         _by_character(db.character_blueprints),
-        db.player_characters.find_one({"address": address}),
     )
-    pc_entries = {e["characterId"]: e for e in (pc_doc or {}).get("characters", [])}
     for character in characters:
         cid = character["id"]
         availability = character.get("availability") or {}
         gear = character["gear"]
         character["blueprints"] = blueprints.get(cid, {}).get("blueprints", [])
         character["vault"] = {"items": [], "itemBalances": {}}
-        character["homeMeta"] = character["campMeta"] = None
         if not availability.get("inAdventure"):
             home = homes.get(cid, {})
             gear["itemBalances"]["home"] = home.get("itemBalances", {})
             gear["items"] = gear["items"] + home.get("items", [])
-            character["homeMeta"] = {"homeType": home.get("homeType")}
         elif availability.get("resting") and cid in camps:
             camp = camps[cid]
             gear["itemBalances"]["camp"] = camp.get("itemBalances", {})
             gear["items"] = gear["items"] + camp.get("items", [])
-            character["campMeta"] = {"homeType": camp.get("homeType")}
-        _derive(character, pc_entries.get(cid))
+        _derive(character)
 
     return Player(address=address, characters=characters)
 
@@ -210,20 +210,69 @@ def _check_transfer(from_loc: str, to_loc: str, in_adventure: bool, rest_allowed
     return False
 
 
-def _check_container_capacity_slots(character: dict, container: str, slot_cost) -> None:
-    if container == "backpack":
-        cap_fn, used_fn, label = items_catalog.backpack_capacity, items_catalog.backpack_slots_used, "backpack"
-    elif container == "saddlepack":
-        cap_fn, used_fn, label = items_catalog.saddlepack_capacity, items_catalog.saddlepack_slots_used, "saddlepack"
-    elif container == "cart":
-        cap_fn, used_fn, label = items_catalog.cart_capacity, items_catalog.cart_slots_used, "cart"
-    else:
-        return
-    capacity = cap_fn(character)
-    if capacity == 0:
-        raise ValueError(f"No {label} equipped")
-    if used_fn(character) + slot_cost > capacity:
-        raise ValueError(f"{label.capitalize()} is full")
+def _check_reach(character: dict, source: str, target: str) -> None:
+    """ValueError unless the transfer rules let this character move something
+    from `source` to `target` now (home and vault off an adventure, camp
+    resting on one)."""
+    availability = character.get("availability") or {}
+    in_adventure = availability.get("inAdventure", False)
+    if not _check_transfer(source, target, in_adventure, availability.get("resting", False)):
+        raise ValueError(f"Transfer from {source} to {target} not allowed")
+
+
+def _bag_balances(character: dict, bag: str) -> dict:
+    """A copy of the stacked items in the character's `bag`."""
+    return dict(character.get("gear", {}).get("itemBalances", {}).get(bag) or {})
+
+
+def _added_slots(item_id: str, before: int, units: int) -> int:
+    """The bag slots `units` more of a stacked item take beside `before` units
+    of it already there: whole stacks, each its slot cost."""
+    stack_size, slot_cost = items_catalog.resolve_item_balance_stack(item_id)
+    return (math.ceil((before + units) / stack_size) - math.ceil(before / stack_size)) * slot_cost
+
+
+def _free_bag_slots(character: dict, bag: str) -> Optional[int]:
+    """The free slots in the character's worn `bag`, None when none is worn."""
+    capacity = items_catalog.bag_capacity(character, bag)
+    return capacity - items_catalog.bag_slots_used(character, bag) if capacity else None
+
+
+def _check_container_capacity_slots(character: dict, container: str, slot_cost: int) -> None:
+    """ValueError unless the worn `container` (backpack, saddlepack or cart) has
+    `slot_cost` slots free."""
+    free = _free_bag_slots(character, container)
+    if free is None:
+        raise ValueError(f"No {container} equipped")
+    if slot_cost > free:
+        raise ValueError(f"{container.capitalize()} is full")
+
+
+_IN_NO_BAG = frozenset({"mount", "companion"})  # family kinds
+
+
+def _bag_refusal(family_id: str, bag: str) -> Optional[str]:
+    """Why an item of `family_id` can't go into `bag`, or None. Bags, mounts and
+    companions go into none, only home or camp; a backpack or saddlepack takes
+    what is backpackable, the cart a ladder too."""
+    family = items_catalog.ITEM_FAMILIES_BY_ID.get(family_id)
+    if family is None:
+        return None
+    if family_id in CONTAINER_LOCATIONS or _IN_NO_BAG & set(family.kind):
+        return f"A {family_id} goes only to home or camp"
+    if bag != "cart" and not family.backpackable:
+        return f"A {family_id} doesn't fit in a {bag}"
+    return None
+
+
+def _check_fits_bag(character: dict, instance: dict, bag: str) -> None:
+    """ValueError unless the item instance may go into the worn `bag` and fits."""
+    refusal = _bag_refusal(instance["familyId"], bag)
+    if refusal:
+        raise ValueError(refusal)
+    _check_container_capacity_slots(
+        character, bag, items_catalog.slot_cost_for_item(instance["itemId"], instance["familyId"])
+    )
 
 
 async def _set_storage_balances(db, storage_type: str, address: str, character_id: str, balances: dict) -> None:
@@ -332,24 +381,6 @@ async def _inc_vault_itembalances(db, address: str, amounts: Dict[str, int]) -> 
             )
 
 
-async def _prune_char_zeros(
-    db, address: str, character_id: str, doc: dict,
-    char_paths: list, **_kwargs,
-):
-    unset = {}
-    for cp in char_paths:
-        v = doc
-        for k in cp.split("."):
-            v = v.get(k) if isinstance(v, dict) else None
-        if v == 0:
-            unset[cp] = ""
-    if unset:
-        await db.characters.update_one(
-            {"address": address, "id": character_id},
-            {"$unset": unset},
-        )
-
-
 async def _create_pc_entry(
     db,
     address: str,
@@ -366,7 +397,7 @@ async def _create_pc_entry(
         "characterId": character_id,
         "name": name,
         "status": ["free"],
-        "tags": vital_status_list(vital_status),
+        "tags": list(vital_status),
         "timers": {},
         "slotNumber": slot_number,
         "availability": {"inAdventure": False, "resting": False, "restLocation": None, "adventure": None},
@@ -494,16 +525,15 @@ async def get_character_previews(address: str) -> list[dict]:
 
 
 async def get_single_character(address: str, character_id: str) -> Optional[dict]:
-    """Fetch one fully-assembled character (with blueprints and pc-injected fields).
+    """Fetch one fully-assembled character (with its blueprints).
 
     Home, camp, and vault data are NOT included — the frontend lazy-loads
     those from their own endpoints.
     """
     db = get_database()
-    char_doc, bp_doc, pc_doc = await asyncio.gather(
+    char_doc, bp_doc = await asyncio.gather(
         db.characters.find_one({"address": address, "id": character_id}, {"_id": 0}),
         db.character_blueprints.find_one({"address": address, "characterId": character_id}),
-        db.player_characters.find_one({"address": address}),
     )
     if char_doc is None:
         return None
@@ -511,8 +541,7 @@ async def get_single_character(address: str, character_id: str) -> Optional[dict
     char_doc["vault"] = {"items": [], "itemBalances": {}}
     char_doc["gear"]["itemBalances"].setdefault("home", {})
     char_doc["gear"]["itemBalances"].setdefault("camp", {})
-    pc_entry = next((e for e in (pc_doc or {}).get("characters", []) if e["characterId"] == character_id), None)
-    _derive(char_doc, pc_entry)
+    _derive(char_doc)
     return char_doc
 
 
@@ -541,14 +570,54 @@ async def get_player_vault(address: str) -> dict:
 
 @_in_transaction
 async def add_character(address: str, character: Character) -> Optional[Player]:
-    """Insert a new character for `address`; answers with all its characters."""
+    """The tests' way to make a character: inserted as given, without the slot
+    check, blueprints or starter kit (the game uses save_new_character).
+    Answers with all the player's characters."""
     await _insert_character(address, character)
     return BUILD_PLAYER
 
 
+@_in_transaction
+async def save_new_character(
+    address: str, character: Character, resources: Dict[str, int], blueprints: List[str]
+) -> Optional[bool]:
+    """A character from the Soul Creation wizard, checked already
+    (backend.character_creation), saved with everything it starts with - or
+    none of it: its soul slot entry, its blueprints, the slot's starter kit
+    and foraging pool. The slot is read in here, so two requests can't both
+    take it: one the wallet has unlocked and empty, else InvalidCharacter.
+
+    The starter kit comes once per soul slot, ever (soul_slots), so deleting
+    and recreating a character never mints materials; it lands in the new
+    character's home. A foraging pool left by a deleted character in the slot
+    is inherited (foraging.ensure_slot_pool). Blueprints are soulbound to the
+    character, in character_blueprints."""
+    pc = await get_database().player_characters.find_one({"address": address}, {"characters": 1})
+    problem = character_creation.slot_problem(
+        character.slot_number,
+        soul_slots.unlocked_slot_numbers(await soul_slots.get_stored_slots(address)),
+        [entry.get("slotNumber") for entry in (pc or {}).get("characters", [])],
+    )
+    if problem:
+        raise character_creation.InvalidCharacter(problem)
+    await _insert_character(address, character)
+    if blueprints:
+        await get_database().character_blueprints.update_one(
+            {"address": address, "characterId": character.id}, {"$set": {"blueprints": list(blueprints)}}, upsert=True
+        )
+    if not await soul_slots.has_claimed_starter_kit(address, character.slot_number):
+        await grant_home_starter_kit(address, character.id, dict(resources))
+        await soul_slots.mark_starter_kit_claimed(address, character.slot_number)
+    professions = character.profession
+    await foraging.ensure_slot_pool(
+        address, character.slot_number, [professions.profession_1, professions.profession_2, professions.profession_3]
+    )
+    return True
+
+
 async def _insert_character(address: str, character: Character) -> None:
     """The character's doc and its soul slot entry - for a flow that already
-    runs in a transaction (the create route's, add_character)."""
+    runs in a transaction (save_new_character, add_character)."""
     db = get_database()
     char_dict = character.to_dict()
     char_dict["address"] = address
@@ -663,8 +732,7 @@ async def update_character_portrait(
     """
     Overwrite one of `address`'s characters' portrait fields - the standalone
     re-framing editor opened from the character preview page (as opposed to
-    the Soul Creation wizard, which sets these once at creation via
-    add_character). Returns None if the address/character pair doesn't match
+    the Soul Creation wizard, which sets these once at creation). Returns None if the address/character pair doesn't match
     any player document.
     """
     db = get_database()
@@ -860,8 +928,8 @@ async def set_resting(
 ) -> bool | None:
     """Toggle resting state for a character that is currently in adventure.
 
-    When starting rest, ensures a ``character_camp`` doc exists (with
-    the chosen ``homeType``). When stopping rest, clears the flag but
+    When starting rest, ensures a ``character_camp`` doc exists. When
+    stopping rest, clears the flag but
     leaves the camp doc in place (items may still be there — the doc
     is only deleted when the adventure itself ends).
 
@@ -895,7 +963,6 @@ async def set_resting(
                     "characterId": character_id,
                     "items": [],
                     "itemBalances": {},
-                    "homeType": location or "cave",
                 }},
                 upsert=True,
             )

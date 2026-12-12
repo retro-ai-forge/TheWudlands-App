@@ -35,9 +35,6 @@ def test_piece_blueprints_exist_for_every_tier_named_after_the_piece():
             blueprint = by_id[f"blueprint_{family}_{tier}"]
             assert blueprint.family_id == f"blueprint_{family}" and blueprint.tier == tier
             assert blueprint.name == "Blueprint: " + items_catalog.ITEM_CATALOG_ENTRIES_BY_ID[f"{family}_{tier}"].name
-    # The old set blueprints are gone.
-    for armor in ("cloth", "leather", "chainmail", "iron", "ebony", "chitin", "meteoric_iron", "darksteel"):
-        assert not any(b.family_id == f"blueprint_{armor}" for b in craft_catalog.BLUEPRINT_ITEMS)
 
 
 def test_creation_offers_each_piece_separately():

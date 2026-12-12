@@ -531,7 +531,7 @@ function SoulSlotCard({
                 {forageRemainingSeconds === 0 ? "Back" : `Foraging ${formatRemainingCompactLong(forageRemainingSeconds)}`}
               </span>
             )}
-            {occupant.portraitUrl && occupant.portraitUrl !== "empty" && !faceCropFailed ? (
+            {occupant.portraitUrl && !faceCropFailed ? (
               occupant.portraitFaceArea ? (
                 <span className={styles.slotFaceCropWrap}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -554,7 +554,7 @@ function SoulSlotCard({
                   onError={() => setFaceCropFailed(true)}
                 />
               )
-            ) : occupant.portraitUrl && occupant.portraitUrl !== "empty" ? (
+            ) : occupant.portraitUrl ? (
               // A portrait URL was set but failed to load - show a plain
               // placeholder instead of a blank/broken image.
               <span className={styles.slotQuestionMark} aria-hidden="true">
@@ -565,8 +565,7 @@ function SoulSlotCard({
                 </svg>
               </span>
             ) : (
-              // No portrait was ever set for this character (portraitUrl is
-              // the "empty" sentinel, never a real URL to attempt loading).
+              // No portrait was ever set for this character (portraitUrl "").
               <span className={styles.slotNoPortrait} aria-label="No portrait">
                 no
                 <br />

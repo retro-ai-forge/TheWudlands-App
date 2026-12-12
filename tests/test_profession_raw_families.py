@@ -8,10 +8,13 @@ import json
 import re
 from pathlib import Path
 
-from backend import foraging, recycling
-from backend import crafting
+from backend import crafting, foraging, recycling
 from backend.professions_catalog import PROFESSION_CATEGORIES
-from backend.resources_catalog import PROFESSION_RAW_FAMILIES, RESOURCE_ITEMS, resolve_trapping_options
+from backend.resources_catalog import (
+    PROFESSION_RAW_FAMILIES,
+    RESOURCE_ITEMS,
+    resolve_trapping_options,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,7 +30,7 @@ def test_every_profession_has_three_known_raw_families():
 def test_every_raw_family_belongs_to_some_profession():
     worked = {f for families in PROFESSION_RAW_FAMILIES.values() for f in families}
     assert worked == {item.family_id for item in RESOURCE_ITEMS}
-    # The four that used to have no home at all.
+    # The rarer raws and their trades, as designed.
     assert "pigment" in PROFESSION_RAW_FAMILIES["dyer"]
     assert "venom" in PROFESSION_RAW_FAMILIES["poisoner"]
     assert "essence" in PROFESSION_RAW_FAMILIES["alchemist"]

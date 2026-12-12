@@ -204,9 +204,9 @@ async def test_salvage_at_home_leaves_the_worn_backpack_alone(mongodb_uri):
 
 
 @pytest.mark.asyncio
-async def test_salvage_a_stored_backpack_takes_its_contents_only_when_shown(mongodb_uri):
-    """A backpack lying at home: its contents come along when the backpack
-    is in the selection, and stay apart from the same item lying loose."""
+async def test_a_backpack_lying_at_home_salvages_alone(mongodb_uri):
+    """A bag at home is empty (taking it off emptied it there): salvaging it
+    and the planks beside it takes both and leaves what they give back."""
     db = get_database()
     try:
         stored_pack = {
@@ -214,19 +214,15 @@ async def test_salvage_a_stored_backpack_takes_its_contents_only_when_shown(mong
             "location": "home", "slotRef": [], "quality": 4,
         }
         character = await _character_with_home(db, {"plank_1": 3}, [stored_pack])
-        await db.characters.update_one(
-            {"address": TEST_ADDRESS, "id": character.id},
-            {"$set": {"gear.itemBalances.backpack": {"plank_1": 2}}},
-        )
 
-        loose_only = await preview_home_salvage(TEST_ADDRESS, character.id, selected_ids=["plank_1"])
-        assert [row["id"] for row in loose_only] == ["plank_1"]
+        assert [row["id"] for row in await preview_home_salvage(TEST_ADDRESS, character.id, selected_ids=["pack"])] == ["pack"]
+        rows = await preview_home_salvage(TEST_ADDRESS, character.id)
+        assert sorted(row["id"] for row in rows) == ["pack", "plank_1"]
 
-        with_pack = await preview_home_salvage(TEST_ADDRESS, character.id, selected_ids=["pack"])
-        assert sorted(row["id"] for row in with_pack) == ["backpack:plank_1", "pack"]
-
-        await salvage_home(TEST_ADDRESS, character.id, ["plank_1"])
-        doc = await db.characters.find_one({"address": TEST_ADDRESS, "id": character.id})
-        assert doc["gear"]["itemBalances"]["backpack"] == {"plank_1": 2}
+        assert await salvage_home(TEST_ADDRESS, character.id, ["pack", "plank_1"]) is not None
+        home = await _home(db, character.id)
+        assert home["items"] == []
+        assert "plank_1" not in home["itemBalances"]
+        assert home["itemBalances"]  # what they gave back
     finally:
         await _purge_player(db)

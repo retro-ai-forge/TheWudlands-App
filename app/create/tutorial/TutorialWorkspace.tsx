@@ -35,7 +35,7 @@ import { HANDBOOK_ANCHORS } from "../tools/handbookAnchors";
 // first), done in order - a later one can be read, greyed, until the earlier
 // ones are finished. The Handbook that followed them is in Creator Tools now
 // (app/create/tools/Handbook.tsx); its old #links here are forwarded there.
-// Earning needs a login: the server checks every step (backend/tutorials.py).
+// Earning needs a login: the server checks every step (backend/tutorials/).
 // Steps the page can finish have a Finish button; the others are checked by
 // the editor's Tutorial check, which tells this page the answer (postMessage).
 

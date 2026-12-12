@@ -16,14 +16,19 @@ import {
   SOUL_ATTRIBUTES,
   type BirthsignId,
 } from "@/app/lib/characterOptions";
-import {
-  getDisplayedAge,
-  getLifeEnergyFill,
-  LIFE_ENERGY_MIN_AGE_MONTHS,
-  LIFE_ENERGY_MAX_AGE_MONTHS,
-} from "@/app/lib/ageScaling";
+import { getDisplayedAge, getLifeEnergyFill } from "@/app/lib/ageScaling";
 import { NAME_MAX_LENGTH, fullNameProblem, nameProblem, normalizeName } from "@/app/lib/characterNames";
 import creationRules from "@/backend/data/character-creation-rules.json";
+import {
+  DEFAULT_AGE_MONTHS,
+  DEFAULT_BODY_SOUL,
+  ageMonthsAt,
+  bodySoulAt,
+  clampToIllu,
+  loadIlluMask,
+  offsetForAge,
+  type IlluMask,
+} from "./lifeTriangle";
 import SoulBulb from "./SoulBulb";
 import { useHeaderVisibility } from "@/app/main/HeaderVisibilityProvider";
 import { useWallet } from "@/app/main/WalletProvider";
@@ -98,18 +103,6 @@ const BLUEPRINT_SOURCE_LABELS: Record<string, string> = {
   item: "Item Blueprint",
 };
 
-// Ids owned (quantity > 0) across one or more stackable pools, deduplicated -
-// used to build the embedded recipe viewer's "?tools=" ownership list, which
-// only cares whether something is owned at all, not how many.
-function ownedIds(...pools: Record<string, number>[]): string[] {
-  const ids = new Set<string>();
-  for (const pool of pools) {
-    for (const [id, qty] of Object.entries(pool)) {
-      if (qty > 0) ids.add(id);
-    }
-  }
-  return [...ids];
-}
 
 // Generates a single random starter kit: for each tier, picks up to 3
 // distinct raw materials and distributes that tier's full budget among them.
@@ -150,36 +143,12 @@ function generateStarterKit(options: TrappingsOptions, previous?: Record<string,
   return roll();
 }
 
-// Summed quantities across one or more stackable pools - used for the
-// recipe viewer's "?inv=" resource check, where how many matters (have >=
-// needed), not just whether something is owned at all. Mirrors ownedTools'
-// "counts either way" reasoning: the player's existing shared vault is just
-// as usable for this not-yet-saved character's crafting as whatever's been
-// allocated to it on the Trappings step.
-function combineBalances(...pools: Record<string, number>[]): Record<string, number> {
-  const combined: Record<string, number> = {};
-  for (const pool of pools) {
-    for (const [id, qty] of Object.entries(pool)) {
-      combined[id] = (combined[id] ?? 0) + qty;
-    }
-  }
-  return combined;
-}
-
 export function SoulCreation({
   onExit,
   slotNumber,
-  playerTools,
-  playerResourceBalances,
 }: {
   onExit: () => void;
   slotNumber: number;
-  /** The player's existing shared tool pool - available to this new
-   * character too, even before it's saved, since tools live on the player. */
-  playerTools: Record<string, number>;
-  /** The player's existing shared resource vault - same "available before
-   * this character is even saved" reasoning as playerTools. */
-  playerResourceBalances: Record<string, number>;
 }) {
   const [page, setPage] = useState(0);
   const { setHidden: setHeaderHidden } = useHeaderVisibility();
@@ -309,10 +278,8 @@ export function SoulCreation({
     setRecipeViewerLoaded(false);
     setRecipeViewerSrc(
       `/craft/recipe-viewer.html?embedded=1&inv=${encodeURIComponent(
-        JSON.stringify(combineBalances(selectedResources, playerResourceBalances))
-      )}&tools=${encodeURIComponent(
-        JSON.stringify(ownedIds(playerTools))
-      )}&blueprints=${encodeURIComponent(
+        JSON.stringify(selectedResources)
+      )}&tools=${encodeURIComponent("[]")}&blueprints=${encodeURIComponent(
         JSON.stringify(Object.values(blueprintSelections).filter(Boolean))
       )}`
     );
@@ -321,21 +288,20 @@ export function SoulCreation({
 
   // Live updates once the iframe has actually loaded (and can receive
   // messages) - keeps the currently-selected item/tier in the embedded
-  // viewer untouched, just refreshes what's owned/needed. Tools don't
-  // change during creation (no tool-selection step exists), but including
-  // them here is harmless.
+  // viewer untouched, just refreshes what's owned/needed. A new hero owns
+  // what the Trappings step picked and no tools.
   useEffect(() => {
     if (!recipeViewerLoaded) return;
     recipeViewerRef.current?.contentWindow?.postMessage(
       {
         type: "recipe-viewer:update",
-        inv: combineBalances(selectedResources, playerResourceBalances),
-        tools: ownedIds(playerTools),
+        inv: selectedResources,
+        tools: [],
         blueprints: Object.values(blueprintSelections).filter(Boolean),
       },
       window.location.origin
     );
-  }, [selectedResources, playerResourceBalances, blueprintSelections, playerTools, recipeViewerLoaded]);
+  }, [selectedResources, blueprintSelections, recipeViewerLoaded]);
 
   // Page 4 (Birthsign) — a single required pick; null blocks Continue.
   const [birthsign, setBirthsign] = useState<BirthsignId | null>(null);
@@ -375,7 +341,7 @@ export function SoulCreation({
   // Page 2 (Attributes) — spending the Body/Soul totals from the triangle
   // (page 1) across the 4 stats each. Every stat starts at the backend's
   // floor of 1 (see AttributeStats in character.py); the lowest
-  // possible pool is 4 (BODY_SOUL_RATIO_MIN), which exactly covers that
+  // possible pool is 4 (group.min, lifeTriangle.ts), which exactly covers that
   // 4-stats-at-1 floor with nothing left to spend.
   type BodyAttrKey = "migh" | "agil" | "endu" | "prec";
   type SoulAttrKey = "will" | "insi" | "lore" | "pres";
@@ -431,54 +397,14 @@ export function SoulCreation({
     });
   }
 
-  // Alpha mask of equilize-middle-illu.png, sampled once at its natural
-  // resolution so the joystick's travel area matches its actual silhouette
-  // instead of a rough circle approximation.
-  const illuMaskRef = useRef<{ data: Uint8ClampedArray; width: number; height: number } | null>(null);
+  // The illustration's alpha mask (lifeTriangle.ts), so the joystick stays on
+  // its silhouette.
+  const illuMaskRef = useRef<IlluMask | null>(null);
   useEffect(() => {
-    const img = new window.Image();
-    img.src = "/images/soul-creation/equilize-middle-illu.png";
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      ctx.drawImage(img, 0, 0);
-      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      illuMaskRef.current = { data, width: canvas.width, height: canvas.height };
-    };
+    loadIlluMask((mask) => {
+      illuMaskRef.current = mask;
+    });
   }, []);
-
-  const ALPHA_THRESHOLD = 24;
-  function isIlluOpaqueAt(u: number, v: number) {
-    if (u < 0 || u > 1 || v < 0 || v > 1) return false;
-    const mask = illuMaskRef.current;
-    if (!mask) return Math.hypot(u - 0.5, v - 0.5) <= 0.5; // fallback circle until the mask loads
-    const x = Math.min(mask.width - 1, Math.max(0, Math.floor(u * mask.width)));
-    const y = Math.min(mask.height - 1, Math.max(0, Math.floor(v * mask.height)));
-    return mask.data[(y * mask.width + x) * 4 + 3] > ALPHA_THRESHOLD;
-  }
-
-  // Clamps a candidate offset (in pixels from the illustration's center) to
-  // the furthest opaque point along the ray from that center, assuming the
-  // artwork is star-shaped (a straight line from its center to any opaque
-  // point stays inside the silhouette) — true for the sun/star illustration.
-  function clampToIlluShape(dx: number, dy: number, boxWidth: number, boxHeight: number) {
-    if (dx === 0 && dy === 0) return { x: 0, y: 0 };
-    const toUv = (t: number) => ({ u: 0.5 + (dx * t) / boxWidth, v: 0.5 + (dy * t) / boxHeight });
-    const full = toUv(1);
-    if (isIlluOpaqueAt(full.u, full.v)) return { x: dx, y: dy };
-    let lo = 0;
-    let hi = 1;
-    for (let i = 0; i < 16; i++) {
-      const mid = (lo + hi) / 2;
-      const { u, v } = toUv(mid);
-      if (isIlluOpaqueAt(u, v)) lo = mid;
-      else hi = mid;
-    }
-    return { x: dx * lo, y: dy * lo };
-  }
 
   // The illustration's box size, in the same coordinate space used for
   // joystickOffset (which is always tracked relative to its center).
@@ -497,167 +423,17 @@ export function SoulCreation({
     return size;
   }
 
-  // The lower-right⟷upper-left diagonal of the joystick's travel area controls
-  // Life Energy/Age: the lower-right end is youngest (23, fullest life
-  // energy), the upper-left end is oldest (58, lowest). Endpoints are the
-  // shape's own boundary along that diagonal (via clampToIlluShape); since
-  // the shape is star-convex from its center, every point on the segment
-  // between them is guaranteed to stay inside it.
-  function getAgeDiagonal(boxWidth: number, boxHeight: number) {
-    const lowerRight = clampToIlluShape(boxWidth, boxHeight, boxWidth, boxHeight);
-    const upperLeft = clampToIlluShape(-boxWidth, -boxHeight, boxWidth, boxHeight);
-    return { upperLeft, lowerRight };
-  }
-
-  // t=0 at the upperLeft end (oldest, 58yr) — t=1 at the lowerRight end
-  // (youngest, 23yr) — 420 whole-month steps between them.
-  function ageMonthsToDiagonalT(ageMonths: number) {
-    return (LIFE_ENERGY_MAX_AGE_MONTHS - ageMonths) / (LIFE_ENERGY_MAX_AGE_MONTHS - LIFE_ENERGY_MIN_AGE_MONTHS);
-  }
-
-  function diagonalTToAgeMonths(t: number) {
-    return Math.round(LIFE_ENERGY_MAX_AGE_MONTHS - t * (LIFE_ENERGY_MAX_AGE_MONTHS - LIFE_ENERGY_MIN_AGE_MONTHS));
-  }
-
-  function pointOnDiagonal(t: number, upperLeft: { x: number; y: number }, lowerRight: { x: number; y: number }) {
-    return {
-      x: upperLeft.x + t * (lowerRight.x - upperLeft.x),
-      y: upperLeft.y + t * (lowerRight.y - upperLeft.y),
-    };
-  }
-
-  // Projects a point onto the axis from `start` to `end`, returning how far
-  // along it the point's closest projection falls — 0 at `start`, 1 at
-  // `end`, clamped. Movement perpendicular to the axis doesn't affect it.
-  function projectOntoAxis(
-    point: { x: number; y: number },
-    start: { x: number; y: number },
-    end: { x: number; y: number }
-  ): number {
-    const ab = { x: end.x - start.x, y: end.y - start.y };
-    const ap = { x: point.x - start.x, y: point.y - start.y };
-    const abLenSq = ab.x * ab.x + ab.y * ab.y;
-    return abLenSq === 0 ? 0 : Math.max(0, Math.min(1, (ap.x * ab.x + ap.y * ab.y) / abLenSq));
-  }
-
-  // Projects the current joystick offset onto the age diagonal to find the
-  // age it represents.
+  // The age and the Body/Soul split stay at their defaults until the joystick
+  // has been placed (the triangle wakes on the first click): its resting
+  // dead-centre offset would read as the age diagonal's middle (~43).
   function getCharAgeMonths(): number {
-    // Before activation the joystick sits at its default dead-center offset,
-    // which projects to the age diagonal's midpoint (~43) rather than the
-    // narrative default (28) — so age must stay pinned until the joystick
-    // actually has a meaningful position (set the moment it activates).
-    if (!triangleActivated) return 28 * 12;
-    const box = getIlluBoxSize();
-    if (!box) return 28 * 12;
-    const { upperLeft, lowerRight } = getAgeDiagonal(box.boxWidth, box.boxHeight);
-    return diagonalTToAgeMonths(projectOntoAxis(joystickOffset, upperLeft, lowerRight));
+    const box = triangleActivated ? getIlluBoxSize() : null;
+    return box ? ageMonthsAt(illuMaskRef.current, box, joystickOffset) : DEFAULT_AGE_MONTHS;
   }
 
-  // The axis exactly perpendicular (in real pixel space) to the age
-  // diagonal controls the Body/Soul split: the "highest" end favors Body,
-  // the "most left" end favors Soul — one always shrinks as the other
-  // grows. Same star-convexity guarantee as the age diagonal. True
-  // perpendicularity matters: it's what guarantees every point sitting on
-  // the age diagonal itself (including its upper-left/oldest end) has a
-  // perfectly neutral 45/45 split, with zero component along this axis — a
-  // rotate-by-90°-in-pixel-space of the age direction (boxWidth, boxHeight)
-  // is (boxHeight, -boxWidth), since their dot product is exactly 0. (A
-  // naive (1,-1) box-unit diagonal isn't truly perpendicular here, since
-  // boxWidth ≠ boxHeight — 208×213 source art — and previously let the
-  // oldest corner drift off-center.) Any reach asymmetry between the two
-  // ends is handled separately, per-side, in getBodySoulRatioT below.
-  function getBodySoulAxis(boxWidth: number, boxHeight: number) {
-    const highest = clampToIlluShape(boxHeight, -boxWidth, boxWidth, boxHeight);
-    const mostLeft = clampToIlluShape(-boxHeight, boxWidth, boxWidth, boxHeight);
-    return { highest, mostLeft };
-  }
-
-  // highest/mostLeft sit on the same line through the center but, since the
-  // shape isn't symmetric, rarely at equal distances from it — projecting
-  // onto the segment between them (like the age axis does) lands the center
-  // off from t=0.5 and the true edges short of t=0/1 (49/49, 98/4 instead of
-  // 50/50, 100/4). Measuring each side against its own distance keeps the
-  // center exactly at 0.5, and BOOST saturates to the true 0/1 ends a bit
-  // before the physical edge, so imprecise dragging still reaches them.
-  const BODY_SOUL_AXIS_BOOST = 1.15;
-  function getBodySoulRatioT(boxWidth: number, boxHeight: number): number {
-    const { highest, mostLeft } = getBodySoulAxis(boxWidth, boxHeight);
-    const highestDist = Math.hypot(highest.x, highest.y);
-    const mostLeftDist = Math.hypot(mostLeft.x, mostLeft.y);
-    if (highestDist === 0 || mostLeftDist === 0) return 0.5;
-    const unit = { x: highest.x / highestDist, y: highest.y / highestDist };
-    const signed = joystickOffset.x * unit.x + joystickOffset.y * unit.y;
-    if (signed >= 0) {
-      return 0.5 + 0.5 * Math.max(0, Math.min(1, (signed / highestDist) * BODY_SOUL_AXIS_BOOST));
-    }
-    return 0.5 - 0.5 * Math.max(0, Math.min(1, (-signed / mostLeftDist) * BODY_SOUL_AXIS_BOOST));
-  }
-
-  // The budget numbers live in backend/data/character-creation-rules.json,
-  // which the server's check (backend/character_budget.py) reads too.
-  const BODY_SOUL_RATIO_MAX: number = creationRules.group.max; // dominant attribute, at either end of the axis
-  const BODY_SOUL_RATIO_MIN: number = creationRules.group.min; // yielding attribute, at either end of the axis
-
-  // The total of Body + Soul isn't fixed — it peaks near mid-age (104, the
-  // raw split's own natural maximum — the true highest the two can ever add
-  // up to, reached near the Body/Soul axis itself), tapers to 90 at the
-  // oldest end, and drops much further to 33 at the youngest end. Exposed as
-  // its own value below (bodySoulSum) rather than buried in the split.
-  const BODY_SOUL_SUM_AT_OLDEST: number = creationRules.bodySoulSum.atOldest;
-  const BODY_SOUL_SUM_PEAK: number = creationRules.bodySoulSum.peak;
-  const BODY_SOUL_SUM_AT_YOUNGEST: number = creationRules.bodySoulSum.atYoungest;
-  const BODY_SOUL_SUM_PEAK_AGE_T: number = creationRules.bodySoulSum.peakAt; // where along the age diagonal the peak sits
-
-  function ageTToBodySoulSum(ageT: number): number {
-    // Clamped defensively — the interpolation below is bounded by construction,
-    // but capping here too means any future edit to it can't push the total
-    // past its intended ends instead of quietly overshooting.
-    const clamp = (n: number) => Math.max(BODY_SOUL_SUM_AT_YOUNGEST, Math.min(BODY_SOUL_SUM_PEAK, n));
-    if (ageT <= BODY_SOUL_SUM_PEAK_AGE_T) {
-      const localT = ageT / BODY_SOUL_SUM_PEAK_AGE_T;
-      return clamp(BODY_SOUL_SUM_AT_OLDEST + localT * (BODY_SOUL_SUM_PEAK - BODY_SOUL_SUM_AT_OLDEST));
-    }
-    const localT = (ageT - BODY_SOUL_SUM_PEAK_AGE_T) / (1 - BODY_SOUL_SUM_PEAK_AGE_T);
-    return clamp(BODY_SOUL_SUM_PEAK + localT * (BODY_SOUL_SUM_AT_YOUNGEST - BODY_SOUL_SUM_PEAK));
-  }
-
-  // Matches what getBodySoul's own formulas produce at the activation resting
-  // point (age 28, dead-center on the Body/Soul axis) — so activating the
-  // triangle doesn't cause a visible jump from this placeholder.
-  const DEFAULT_BODY_SOUL = { body: 25, soul: 25, bodySoulSum: 50 };
-
-  // Body/Soul are derived from two independent projections of the same
-  // joystick offset: the age diagonal sets how much total the two share
-  // (bodySoulSum), and the perpendicular axis sets how that total is split
-  // between them. The raw split (4–100) always sums to 104, so it's rescaled
-  // to match bodySoulSum while preserving the ratio.
   function getBodySoul(): { body: number; soul: number; bodySoulSum: number } {
-    // Same reasoning as getCharAgeMonths — stay pinned to the placeholder
-    // split until the joystick has actually been placed somewhere.
-    if (!triangleActivated) return DEFAULT_BODY_SOUL;
-    const box = getIlluBoxSize();
-    if (!box) return DEFAULT_BODY_SOUL;
-
-    const { upperLeft, lowerRight } = getAgeDiagonal(box.boxWidth, box.boxHeight);
-    const ageT = projectOntoAxis(joystickOffset, upperLeft, lowerRight);
-    const bodySoulSum = ageTToBodySoulSum(ageT);
-
-    const ratioT = getBodySoulRatioT(box.boxWidth, box.boxHeight);
-    const bodyRaw = BODY_SOUL_RATIO_MIN + ratioT * (BODY_SOUL_RATIO_MAX - BODY_SOUL_RATIO_MIN);
-    const soulRaw = BODY_SOUL_RATIO_MAX - ratioT * (BODY_SOUL_RATIO_MAX - BODY_SOUL_RATIO_MIN);
-    const rawSum = bodyRaw + soulRaw;
-
-    // bodySoulSum (33–104) rarely equals the raw split's own sum (104), so
-    // scaling by it can push a value under 4 — clamp hard so neither
-    // attribute ever leaves [4, 100], matching their true min/max.
-    const clamp = (n: number) => Math.max(BODY_SOUL_RATIO_MIN, Math.min(BODY_SOUL_RATIO_MAX, Math.round(n)));
-
-    return {
-      body: clamp((bodyRaw / rawSum) * bodySoulSum),
-      soul: clamp((soulRaw / rawSum) * bodySoulSum),
-      bodySoulSum: Math.round(bodySoulSum),
-    };
+    const box = triangleActivated ? getIlluBoxSize() : null;
+    return box ? bodySoulAt(illuMaskRef.current, box, joystickOffset) : DEFAULT_BODY_SOUL;
   }
 
   // Set once, on the first click anywhere on page 1 (outside form controls).
@@ -667,10 +443,7 @@ export function SoulCreation({
     if (triangleActivated) return;
     setTriangleActivated(true);
     const box = getIlluBoxSize();
-    if (box) {
-      const { upperLeft, lowerRight } = getAgeDiagonal(box.boxWidth, box.boxHeight);
-      setJoystickOffset(pointOnDiagonal(ageMonthsToDiagonalT(28 * 12), upperLeft, lowerRight));
-    }
+    if (box) setJoystickOffset(offsetForAge(illuMaskRef.current, box, DEFAULT_AGE_MONTHS));
   }
 
   function isFormControl(target: EventTarget | null) {
@@ -706,7 +479,7 @@ export function SoulCreation({
     const start = joystickDragStartRef.current;
     const dx = start.offsetX + (e.clientX - start.pointerX);
     const dy = start.offsetY + (e.clientY - start.pointerY);
-    setJoystickOffset(clampToIlluShape(dx, dy, box.boxWidth, box.boxHeight));
+    setJoystickOffset(clampToIllu(illuMaskRef.current, dx, dy, box));
   }
 
   function handlePagePointerUp(e: React.PointerEvent<HTMLDivElement>) {
@@ -975,12 +748,8 @@ export function SoulCreation({
           profession1: sentProfession1,
           profession2: sentProfession2,
           profession3: sentProfession3,
-          // An untouched portrait step leaves this blank - stored as a
-          // deliberately unloadable placeholder rather than "", so the soul
-          // slot's existing broken-image handling renders it as a "?"
-          // instead of silently reading as "no portrait was ever framed"
-          // (the separate, neutral empty-soul art).
-          portraitUrl: portraitUrl.trim() || "empty",
+          // An untouched portrait step leaves it "": no portrait.
+          portraitUrl: portraitUrl.trim(),
           birthsign: birthsign ?? "",
           portraitZoom,
           portraitPan,

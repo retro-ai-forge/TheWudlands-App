@@ -36,9 +36,6 @@ export function ItemGrid({
   onPlayerDataUpdated,
   reserveBottomPx = 0,
   hideScrollbar = false,
-  packedItems,
-  saddlepackPackedItems,
-  cartPackedItems,
   backpackSlotsUsed,
   backpackCapacity,
   saddlepackSlotsUsed,
@@ -49,7 +46,6 @@ export function ItemGrid({
   resourceBalances,
   resourceTierInfo,
   resourceDestinations,
-  iconOverrides,
   selectMode,
   selectBusy,
   selectedIds,
@@ -98,40 +94,6 @@ export function ItemGrid({
    * scrolls via drag/touch/trackpad, just no visible bar) - off by
    * default so the Vault tab's own usage is unaffected; HomeView opts in. */
   hideScrollbar?: boolean;
-  /** source:"character" only - passed straight through to every tile's
-   * own ItemDetailPopup (see its identical props) so a family:"backpack"
-   * row - worn (BodyTab doesn't use ItemGrid) or sitting unequipped in
-   * home (HomeView does) - can show what's packed inside/how full it is.
-   * Character-level (see computeBackpackContents), so the SAME values
-   * apply no matter which row/instance was actually clicked - HomeView
-   * computes this once per render and hands it to every tile alike. */
-  packedItems?: {
-    ids: string[];
-    tierInfo: BlueprintTierInfo;
-    balances: Record<string, number>;
-    lookupIds: Record<string, string>;
-    instanceQuality: Record<string, number | null>;
-    resourceBalances: Record<string, number>;
-    resourceTierInfo: ResourceTierInfo;
-  };
-  saddlepackPackedItems?: {
-    ids: string[];
-    tierInfo: BlueprintTierInfo;
-    balances: Record<string, number>;
-    lookupIds: Record<string, string>;
-    instanceQuality: Record<string, number | null>;
-    resourceBalances: Record<string, number>;
-    resourceTierInfo: ResourceTierInfo;
-  };
-  cartPackedItems?: {
-    ids: string[];
-    tierInfo: BlueprintTierInfo;
-    balances: Record<string, number>;
-    lookupIds: Record<string, string>;
-    instanceQuality: Record<string, number | null>;
-    resourceBalances: Record<string, number>;
-    resourceTierInfo: ResourceTierInfo;
-  };
   backpackSlotsUsed?: number;
   backpackCapacity?: number;
   saddlepackSlotsUsed?: number;
@@ -155,7 +117,7 @@ export function ItemGrid({
    * for why this varies by caller (a home resource can reach both backpack
    * and vault; a packed one only ever reaches one of the two). */
   resourceDestinations?: ResourcePopupDestination[];
-  iconOverrides?: Record<string, string>;
+
   selectMode?: boolean;
   selectBusy?: boolean;
   selectedIds?: Set<string>;
@@ -421,7 +383,7 @@ export function ItemGrid({
               onPointerMove={handlePointerMove}
               onContextMenu={(e) => e.preventDefault()}
             >
-              <ItemIcon icon={iconOverrides?.[lookupIds?.[id] ?? id] ?? info?.icon} alt={name} className={styles.itemGridImg} />
+              <ItemIcon icon={info?.icon} alt={name} className={styles.itemGridImg} />
               {!!info?.tier && (
                 <span className={styles.itemGridTierBadge}>
                   {getTierIndicator(info.tier)}
@@ -518,9 +480,6 @@ export function ItemGrid({
           })()}
           characterId={characterId}
           characterFirstName={characterFirstName}
-          packedItems={packedItems}
-          saddlepackPackedItems={saddlepackPackedItems}
-          cartPackedItems={cartPackedItems}
           backpackSlotsUsed={backpackSlotsUsed}
           backpackCapacity={backpackCapacity}
           saddlepackSlotsUsed={saddlepackSlotsUsed}
@@ -530,7 +489,6 @@ export function ItemGrid({
           mountCarryWeightUsed={mountCarryWeightUsed}
           onPlayerDataUpdated={onPlayerDataUpdated}
           onClose={() => setSelectedId(null)}
-          iconOverride={iconOverrides?.[lookupIds?.[selectedId] ?? selectedId]}
         />
       )}
     </div>

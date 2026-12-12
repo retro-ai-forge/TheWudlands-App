@@ -23,7 +23,7 @@ from pathlib import Path
 
 BACKEND = Path(__file__).parent.parent / "backend"
 CHECKED_MODULES = ("players.py", "crafting.py", "equipment.py", "storage.py", "story_history.py", "foraging.py",
-                   "condition.py", "legend.py", "soul_slots.py", "market.py", "key_accounts.py", "tutorials.py")
+                   "condition.py", "legend.py", "soul_slots.py", "market.py", "key_accounts.py", "tutorials/progress.py")
 DECORATORS = {"_in_transaction", "transactional"}
 WRITE_METHODS = {"update_one", "update_many", "insert_one", "insert_many", "delete_one", "delete_many",
                  "replace_one", "bulk_write", "find_one_and_update_checked"}

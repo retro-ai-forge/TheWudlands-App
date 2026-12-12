@@ -41,7 +41,7 @@ import random
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from backend.character import VITAL_STATUSES, is_alive, vital_status_list
+from backend.character import VITAL_STATUSES, is_alive
 from backend.db import get_database, transactional
 
 BODY_ATTRS = ("migh", "agil", "endu", "prec")
@@ -154,7 +154,7 @@ def is_dead(doc: dict) -> bool:
     """No physical actions (foraging, crafting, adventures): the life state
     is dead, or every Body attribute is at 0 (a drained group never heals,
     so the stored loss is enough). Soulless alone doesn't count."""
-    if not is_alive(doc.get("vitalStatus")):
+    if not is_alive(doc["vitalStatus"]):
         return True
     lost = doc.get("attrLost")
     if not lost:   # nothing lost (or no attributes stored): Body is whole
@@ -163,11 +163,11 @@ def is_dead(doc: dict) -> bool:
 
 
 def vital_status_for(attr_max: dict, lost: Optional[dict], current=("alive",)) -> list:
-    """The vitalStatus list (see backend.character.vital_status_list): the
+    """The vitalStatus list ([life state, *conditions], backend.character): the
     life state turns dead once Body is drained, and soulless is added once
     Soul is - the two stack (["dead", "soulless"]). Other conditions
     (vampire, cursed, ...) are kept."""
-    status = vital_status_list(current)
+    status = list(current)
     drained = drained_groups(attr_max, lost)
     life = "dead" if "body" in drained else status[0]
     conditions = status[1:]
@@ -281,7 +281,7 @@ async def apply_loss(address: str, character_id: str, points: dict, db=None,
     clock = now.isoformat() if healable and not is_busy(doc) else None
     await _save(db, address, character_id, lost, clock)
 
-    old_status = vital_status_list(doc.get("vitalStatus"))
+    old_status = list(doc["vitalStatus"])
     new_status = vital_status_for(attr_max, lost, old_status)
     if new_status != old_status:
         await _set_vital_status(db, address, character_id, new_status)

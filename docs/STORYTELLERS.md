@@ -2,69 +2,58 @@
 
 ![The Wudlands Engine](/public/images/create/wudland-engine.jpg)
 
-Welcome, Narrative Architect. The Wudlands engine lets you create branching, scene-driven adventures — complete with images, choices, stat checks, and multiple endings — without writing any code.
+Welcome, storyteller. In the Wudlands you write branching adventures that players' heroes live through - with pictures, choices, dice and several endings - and the heroes remember them. You need no coding: the quests on the Create page teach the editor step by step.
 
 ## How Adventures Work
 
-Adventures are self-contained story add-ons: a scene graph of interconnected scenes, each with text, an optional image, and a set of player choices that lead to other scenes. The engine handles everything else — loading, validation, session management, rendering, and player routing. You focus entirely on the story.
+A story is a Twine story in SugarCube 2.37.3. The same SugarCube runs in the editor's Test and on the server, so what you test is what players get. The platform plays a story one click at a time and checks every step: a player can only take a way your scene offers, and there is no way back. Planned: skill checks, fights and side stories that the server runs and your scenes call.
 
-## Writing Adventures with Twine
+## Writing in the Editor
 
-Adventures are authored using [Twine](https://snapcraft.io/twinejs), a free, open-source tool for creating interactive fiction. Twine gives you a visual map of your story's branching paths, making it easy to see how scenes connect, spot dead ends, and manage complex narratives.
+The [Twine](https://twinery.org/) editor is built into the site. Your stories are kept in your browser and, while you are logged in, saved to your account. It gives you:
 
-You can use the integrated Wudlands twine browser editor. Twine lets you:
+- **A map of your story:** drag, connect and arrange scenes; see where paths meet, split or loop.
+- **Test, Play and Run here,** with your test party (a `TestCharacters` scene) standing in for the heroes.
+- **Images and Hotspot** in the scene window: upload pictures and draw clickable areas on them.
+- **The Quest check** inside the quests, and the full story check when you submit.
 
-- **Visually map** your entire scene graph — drag, connect, and rearrange passages
-- **Preview and playtest** your adventure before submitting
-- **Manage branching complexity** — see at a glance where paths converge, diverge, or loop
-- **Write rich scene text** with formatting, stat checks, and conditional content
-
-The Wudlands platform provides a Twine story format that maps Twine passages directly to engine scenes, so what you build in Twine is what players experience in the game.
+Start from the starter story (Creator Tools, level 1 of the Handbook; import it with Library > Import): it holds every required scene and the `StoryInit` values. What a story may contain, with accepted and refused examples, is in [the story rules](STORY-RULES.md).
 
 ## Scene Structure
 
-Every adventure is a graph of scenes, each identified by a unique id. The engine walks this graph one step at a time, driven by the player's choices.
-
 ### Required Scenes
 
-Every adventure must include three special scenes:
-
-- **start** — the normal starting point when a player begins the adventure
-- **LastResort** — a fallback the engine uses if a scene link is broken or missing, so the player can always exit gracefully
-- **retreat** — an always-available exit the player can use to leave mid-adventure
+- **StoryInit** - the story's values (`$meta_title`, `$meta_genres`, `$meta_access`, `$meta_endings`, ...) and at most one picture, the cover. It only sets up values.
+- **The start scene** - where the story begins (Twine's start; `Start` in the template).
+- **Retreat** - where the platform's Run away button leads, from any scene of the main story unless that scene switches Run away off for itself. No scene leads there, and its scenes end in failures: running away is a failure.
+- **LastResort** - shown only when the engine fails. The player gets the run back and nothing counts.
 
 ### Scene Content
 
-Each scene can include:
-
-- **Text** — the narrative content the player reads, supporting rich formatting
-- **Image** — a single image reference with a CSS style preset applied at render time
-- **Choices** — buttons the player clicks to move to the next scene, each pointing to a target scene id
-- **Interactive elements** — checkboxes, radio buttons, and other inputs for richer player interaction
-- **Ending flag** — marks the scene as a story conclusion (decrements play count)
+- **Text** with formatting, values and `<<if>>` branches.
+- **Pictures** from your story's Images list.
+- **Choices:** links and buttons, each leading to another scene; a button may also set a value.
+- **Inputs:** radio buttons, checkboxes, drop-downs and cycles.
+- **Dice:** `random()` and `either()`, also a random jump to one of several scenes.
+- **Endings:** a scene that ends the story sets `$isEnding` to `"success"` or `"failure"`, optionally with a name (`"success:dragon_slain"`), and every ending is listed in `$meta_endings`.
 
 ### Branching & Flow
 
-Any graph structure is valid: linear paths, branching trees, convergent storylines, loops, and combinations of all of these. Endless loops or completely isolated sections should be avoided unless the story specifically calls for them.
+Any shape works: lines, trees, paths that meet again, loops, even a ring with no way out if that is your story (a player caught there still has Run away). A scene with no way on must be an ending.
 
-## Adventure Dependencies & Unlocks
+## Follow-up Stories (planned)
 
-Adventures can form chains. Each adventure may declare:
+A story may continue another: its `StoryInit` names the earlier story's endings that open it (`$meta_follows`), and your scenes can tell which one did (`$follows`). Running away reaches the Retreat story's failures, so name one of those when a follow-up should open for those who fled. Details: [the story rules](STORY-RULES.md), "Endings".
 
-- **requires** — a list of other adventures the player must have completed before entering this one
-- **unlocks** — a list of adventures that become available once the player completes this one
+## Pictures
 
-Locked adventures are displayed with their missing prerequisites listed, so players know what to do next.
-
-## Image Specifications & Style Presets
-
-Each scene may reference a single image by filename. At runtime, the frontend loads the image and applies CSS filters based on the scene's declared style preset. The exact visual style — dark, eerie, bright, washed-out — is controlled by the preset, not the raw image, so a single illustration can serve multiple moods.
+Pictures are uploaded to your story's Images list (Images in the scene window) and shown by file name, like `[img[gate_open.webp]]`; pictures from anywhere else are refused. A scene's card on the story map shows its first picture. The cover is the one picture in `StoryInit`: paint the title on it, since the Library shows the picture alone (upright pictures, 3:4 or 2:3, fit best).
 
 ## Image Hotspots (clickable regions)
 
-A scene image can carry **clickable regions** that jump to another scene, exactly like a choice button — a left door and a right door, _climb_ or _jump_, a map the player taps to travel. You don't type coordinates: in the passage editor, press **Hotspots**, drag a box over the part of the image you mean, and pick the scene it leads to. The editor draws every region back onto the image as a numbered, labelled box, so you always _see_ where each link sits. The read-only image preview shows the same boxes without opening the editor.
+A scene picture can carry **clickable regions** that jump to another scene, exactly like a choice button — a left door and a right door, _climb_ or _jump_, a map the player taps to travel. You don't type coordinates: in the scene window, press **Hotspot**, drag a box over the part of the picture you mean, and pick the scene it leads to. The editor draws every region back onto the picture as a numbered, labelled box, so you always _see_ where each link sits, and the Debug toggle outlines them in Test.
 
-Under the hood each region is one `<<area>>` macro placed beneath the image:
+Under the hood each region is one `<<area>>` line placed beneath the picture:
 
 ```
 [img[ruined-gate.webp]]
@@ -72,7 +61,7 @@ Under the hood each region is one `<<area>>` macro placed beneath the image:
 <<area 0.55 0.20 0.45 0.80 [[Climb the wall->wallTop]]>>
 ```
 
-The four numbers are `x y width height` as fractions (0–1) of the image, and the `[[...]]` is an ordinary link, so a hotspot counts as a real choice: its target is validated on submit and it keeps a scene from being treated as a dead end. The label doubles as an accessible fallback button rendered beneath the image, so every hotspot is reachable by keyboard and screen reader too. Keep regions to two or three per image so choices stay clear.
+The four numbers are `x y width height` as fractions (0–1) of the picture, and every region must lie on it. The `[[...]]` is an ordinary link, so a hotspot counts as a real choice: its target is checked on submit and it keeps a scene from being a dead end. Players never see the label: they tap the picture, and the platform reports the tap without its text. Keep regions to two or three per picture so choices stay clear.
 
 ## Story Tags
 
@@ -98,19 +87,19 @@ Each genre has its own icon (`/icons/tag-<name>.png`), shown on the back of your
 
 ## Submission
 
-Adventures are submitted alongside their image assets. The engine validates every adventure against the platform schema before making it available to players. Validation checks include:
+Submitting needs a wallet login. The story check reads every scene and answers with the line and the reason:
 
-- Presence of all required fields
-- Existence of `Start`, `LastResort`, and `Retreat` scenes
-- Validity of all choice targets (every `to` field must point to an existing scene)
-- Every ending marked with `$isEnding`: `"success"` or `"failure"` (at least one success in the main story; the Retreat story ends in failures), each listed in `$meta_endings`, and `"lastresort"` in `LastResort`; no scene leads to `Retreat` (the Run away button opens it)
+- **Refused:** anything that would run code where it may not, load from outside the story or break the platform's rules - missing `StoryInit`, `Retreat` or `LastResort`, a link to a scene that doesn't exist, a scene with no way on that isn't an ending, endings not listed in `$meta_endings`, a scene leading to `Retreat`.
+- **Handed in, but waiting:** code and what the engine can't play yet. A reviewer has to change it before the story can go live.
 
-Adventures that fail validation are not published. You can update a submitted story by submitting it again, but only within 7 days of your last submit (each submit starts the 7 days again). After that it is locked and waits for a reviewer, however long that takes: reviewers only look at stories you can no longer change. If it is rejected, you get the reason and can fix it and submit it again. If it passes, it goes live and players can play it. A live story is final: it can't be resubmitted. To publish changes, duplicate it in the editor and submit the copy as a new story. Only the platform fixes bugs in a live story. Everything you need to know about the addon format, image specifications, style presets, and submission requirements is documented in the Storyteller section of the app.
+Each writer has at most one free story (`$meta_access` `"free"`). A practice story (`<<set $meta_quest to true>>`) is marked Quest in the Library and deleted after its 7 days instead of going to the reviewers.
+
+You can update a submitted story by submitting it again, but only within 7 days of your last submit (each submit starts the 7 days again). After that it is locked and waits for a reviewer, however long that takes: reviewers only look at stories you can no longer change. If it is rejected, you get the reason and can fix it and submit it again. If it passes, it goes live and players can play it. A live story is final: it can't be resubmitted. To publish changes, duplicate it in the editor and submit the copy as a new story. Only the platform fixes bugs in a live story.
 
 ## Revenue Share
 
-When a player pays the entry fee for your adventure, the revenue split is applied at transaction time: **80%** is routed to the wallet address you declare in your adventure, and **20%** is retained by the platform. The platform operates on Polkadot. You need no separate Ethereum address: should a payment ever be made on an Ethereum-compatible network, it goes to the Ethereum address your wallet makes from the same recovery phrase (Nova Wallet, Talisman and SubWallet show it), and we confirm it with you first. For details see the terms (GTC) in the app.
+When a player pays for your story (payments are coming), **80%** goes to the wallet you submitted it from and **20%** stays with the platform. The platform operates on Polkadot. You need no separate Ethereum address: should a payment ever be made on an Ethereum-compatible network, it goes to the Ethereum address your wallet makes from the same recovery phrase (Nova Wallet, Talisman and SubWallet show it), and we confirm it with you first. For details see the terms (GTC) in the app.
 
-## Play Count Model
+## Runs
 
-Play counts are tracked per player per adventure. When a player enters your adventure, the engine checks their remaining play count. If the count is zero, entry is refused until the player pays the entry fee again. Play count decrements when the player reaches an ending scene or uses the retreat. Only reaching an ending of the main story counts as completing it, which unlocks follow-up stories; a retreat doesn't. This mirrors the real-world model of paying for the seat, not the outcome.
+Your story's `$meta_access` decides how players get runs: a `free` story can be played any time, a `trial` story gives each player one run, and a `paid` story needs a purchase of three runs (payments are coming). Starting takes a run; reaching an ending, success or failure, keeps it spent, and only LastResort gives it back. Players pay for the seat, not the outcome.

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from backend import condition, foraging
-from backend.character import AttributeStats, Character, ProfStats, has_soul, is_alive, vital_status_list
+from backend.character import AttributeStats, Character, ProfStats, has_soul, is_alive
 from backend.db import get_database
 from backend.players import add_character
 
@@ -78,16 +78,12 @@ def test_drained_body_is_dead_and_drained_soul_soulless():
     assert condition.vital_status_for(MAX, body_gone) == ["dead"]
     # Soulless is a condition on top of the life state - still alive.
     assert condition.vital_status_for(MAX, soul_gone) == ["alive", "soulless"]
-    # Both stack; an old one-word "soulless" reads as alive + soulless.
-    assert condition.vital_status_for(MAX, {**body_gone, **soul_gone}, "soulless") == ["dead", "soulless"]
+    # Both stack.
+    assert condition.vital_status_for(MAX, {**body_gone, **soul_gone}, ["alive", "soulless"]) == ["dead", "soulless"]
     assert condition.vital_status_for(MAX, {**body_gone, **soul_gone}) == ["dead", "soulless"]
 
 
-def test_vital_status_list_puts_the_life_state_first():
-    assert vital_status_list(None) == ["alive"]
-    assert vital_status_list(["soulless"]) == ["alive", "soulless"]
-    assert vital_status_list(["dead", "soulless"]) == ["dead", "soulless"]
-    assert vital_status_list(["soulless", "dead"]) == ["dead", "soulless"]
+def test_only_the_life_state_counts_for_physical_actions():
     # Only the life state counts for physical actions; soulless for soul ones.
     assert is_alive(["alive", "soulless"]) and not has_soul(["alive", "soulless"])
     assert not is_alive(["dead"]) and has_soul(["dead"])

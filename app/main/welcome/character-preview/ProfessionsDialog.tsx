@@ -1,7 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
-import { PROFESSIONS, PROFESSION_RAW_FAMILIES } from "@/app/lib/characterOptions";
-import baseLevelsData from "../../../../backend/data/base-levels.json";
+import { PROFESSIONS, PROFESSION_LEVEL_XP, PROFESSION_RAW_FAMILIES } from "@/app/lib/characterOptions";
 import type { SlotCharacterSummary } from "../types";
 import type { RawPlayerData } from "./inventory/types";
 import { useModal } from "./useModal";
@@ -13,8 +12,6 @@ import styles from "./ProfessionsDialog.module.css";
 // Escape, closes it; the Close button shows only when the keyboard reaches it. The seals are drawn initials until there are pictures.
 
 type Slot = "prof1" | "prof2" | "prof3";
-
-const LEVELS = baseLevelsData.levels;
 
 const SLOTS: [Slot, "lvl1" | "lvl2" | "lvl3", "exp1" | "exp2" | "exp3"][] = [
   ["prof1", "lvl1", "exp1"],
@@ -28,8 +25,8 @@ function familyName(id: string) {
 
 /** How far toward the next level (0-1) and that level's XP; null at the top level. */
 function progress(lvl: number, exp: number): { share: number; next: number | null } {
-  const here = LEVELS.find((l) => l.level === lvl)?.XP ?? 0;
-  const next = LEVELS.find((l) => l.level === lvl + 1)?.XP;
+  const here = PROFESSION_LEVEL_XP[lvl - 1] ?? 0;
+  const next = PROFESSION_LEVEL_XP[lvl];
   if (next === undefined) return { share: 1, next: null };
   return { share: Math.min(1, Math.max(0, (exp - here) / (next - here))), next };
 }

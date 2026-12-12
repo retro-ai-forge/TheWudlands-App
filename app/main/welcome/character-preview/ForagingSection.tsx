@@ -316,11 +316,8 @@ export function ForagingSection({
                 }, {}),
               ).map(([key, n]) => `${ATTR_NAMES[key] ?? key} −${n}`),
               ...Object.entries(ammoByFamily).map(([family, n]) => `${n} ${label(family)}${n === 1 ? "" : "s"}`),
-              // Only entries with a condition level: results from before the
-              // condition rework recorded wear as points, which no longer
-              // match the item (it was converted to a level afterwards).
               ...(lastResult.gear ?? [])
-                .filter((g) => g.wear > 0 && !g.destroyed && g.condition)
+                .filter((g) => g.wear > 0 && !g.destroyed)
                 .map((g) => `${g.name} → ${g.condition}`),
               // Gone for good (dropped below broken, or a stacked piece used up)
               // - "lost", since "broken" is now a condition that still works.

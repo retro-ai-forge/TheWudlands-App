@@ -1,4 +1,4 @@
-"""How much each finding of the story check weighs (backend/story_rules.py,
+"""How much each finding of the story check weighs (the backend/story_rules package,
 docs/STORY-RULES.md "How the check decides"): refused (BLOCK), the story
 waits (CODE, UNSUPPORTED) or the reviewer decides (NOTE)."""
 

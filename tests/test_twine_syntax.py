@@ -11,7 +11,6 @@ import pytest
 
 from backend.submission import (
     _check_twine_syntax,
-    _twine_tags,
     _count_playable_scenes,
     _without_test_characters,
 )
@@ -576,19 +575,6 @@ def test_count_playable_scenes_excludes_non_playable():
     assert _count_playable_scenes(passages) == 2
 
 
-def test_twine_tags_distinct_sorted_no_engine_tags():
-    # Only to point a story that still tags its genre in Twine to $meta_genres.
-    doc = {
-        "tags": ["romance", "magic", "script"],
-        "passages": [
-            _p("1", "Start", "[[End]]", tags=["forest", "combat"]),
-            _p("2", "End", "<<set $isEnding to 'success'>>", tags=["combat"]),
-            _p("3", "Story Stylesheet", "", tags=["stylesheet"]),
-        ],
-    }
-    assert _twine_tags(doc) == ["combat", "forest", "magic", "romance"]
-
-
 # --- reserved passages are exempt --------------------------------------------
 
 
@@ -1020,12 +1006,9 @@ def test_without_meta_genres_the_story_is_refused():
     ]
 
 
-def test_twine_story_and_scene_tags_dont_count_any_more():
+def test_twine_story_and_scene_tags_dont_count():
     result = _check_twine_syntax(_story_with_init(NO_GENRES_INIT, story_tags=("adventure",), start_tags=["horror"]))
-    assert any(
-        "must list the story's genres" in e and "Twine's story tags, such as 'adventure', aren't read any more" in e
-        for e in result["errors"]
-    ), result["errors"]
+    assert any("must list the story's genres" in e for e in result["errors"]), result["errors"]
 
 
 def test_the_singular_meta_genre_gets_a_hint():

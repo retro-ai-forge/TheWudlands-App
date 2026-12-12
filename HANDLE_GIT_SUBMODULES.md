@@ -24,3 +24,9 @@ git push
 # Check what commit each submodule is pinned to
 git submodule status
 ```
+
+## Working in the submodule
+
+- Commit and push on its **`develop`** branch, never `main`/`master`.
+- A detached HEAD means the parent pins an older commit: `git -C twinejs-integrated checkout develop` gets back on the branch.
+- After committing inside it, record the new commit in the parent (`git add twinejs-integrated && git commit`).

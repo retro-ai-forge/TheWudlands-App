@@ -30,11 +30,8 @@ LOST_EQUIPMENT_LEVEL: int = int(RULES.get("lostEquipment", BROKEN))
 
 def level(quality) -> Optional[int]:
     """The condition level of an instance's stored quality, 1..4 - None for
-    an item without condition (a stack). Anything above 4 (an old-style
-    point value not yet migrated) counts as new."""
-    if quality is None:
-        return None
-    return max(0, min(NEW, int(quality)))
+    an item without condition (a stack)."""
+    return None if quality is None else int(quality)
 
 
 def label(quality) -> str:

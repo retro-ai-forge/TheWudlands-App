@@ -11,7 +11,7 @@ import StarterDownload from "./StarterDownload";
 
 // The Handbook: six reference levels, from the first story in ten minutes to
 // submitting. Moved here from the quest page as they were (decided 2026-12-10,
-// docs/QUEST-AGENDA.md decision 7): the quests teach by doing, and Creator Tools
+// docs/QUESTS.md decision 7): the quests teach by doing, and Creator Tools
 // is to be reworked once every quest exists. Each level: one goal, a "Try it",
 // and the full rules as fold-outs; their ids stay (handbookAnchors.ts), so links
 // like #legend still land, and the quest page forwards its old ones here.
@@ -677,8 +677,7 @@ const LEVELS: Level[] = [
                 nothing may remove it.
               </li>
               <li>
-                <span className={styles.code}>true</span> and <span className={styles.code}>false</span> aren&apos;t used any more, and <span className={styles.code}>StoryInit</span> never
-                sets <span className={styles.code}>$isEnding</span>.
+                <span className={styles.code}>StoryInit</span> never sets <span className={styles.code}>$isEnding</span>.
               </li>
             </ul>
 

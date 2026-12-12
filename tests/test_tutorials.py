@@ -1,4 +1,4 @@
-"""The tutorials (backend/tutorials.py, data/tutorials.json).
+"""The tutorials (backend/tutorials/, data/tutorials.json).
 
 - Steps are earned in order, tutorials of a set too; a step further on is
   refused and stores nothing.
@@ -51,7 +51,11 @@ from pathlib import Path
 
 import pytest
 
-from backend import tutorials
+from backend import tutorials, twine_images
+from backend.tutorials import common as tutorial_common
+from backend.tutorials import set1_easy_peasy as easy_peasy
+from backend.tutorials import set2_paths_and_chance as paths_and_chance
+from backend.tutorials import set3_ready_for_wudlands as ready_for_wudlands
 from backend.routes.tutorials import TutorialStepRequest, check_twine_story
 from backend.db import get_database
 
@@ -362,7 +366,7 @@ async def test_the_help_quest_takes_an_ai_scene_the_story_check_accepts(db):
     assert not (await helper("@@color:red;Pay up@@ [[Pay|Boat]]"))["credited"]
 
     many = await helper("\n".join(f"<<run x{i}>>" for i in range(9)))
-    assert many["problems"][-1] == f"... and {9 - tutorials.SCENE_FINDINGS_SHOWN} more"
+    assert many["problems"][-1] == f"... and {9 - tutorial_common.SCENE_FINDINGS_SHOWN} more"
 
     done = await helper('The ferryman holds out his hand.\n'
                         '<<if $lead.equipment.includes("rope")>>He eyes your rope.<</if>>\n'
@@ -436,7 +440,7 @@ async def test_the_scene_window_quest_reads_text_tag_size_and_rename(db):
     signpost = lambda text: {"name": "Signpost", "text": text}  # noqa: E731
     some = await check("link-forms", start, cave, signpost("[[Cave]]\n[[Enter the cave|Cave]]"))
     assert some["problems"][0].startswith("Signpost still needs 3 of the five forms")
-    five = "\n".join(tutorials.LINK_FORMS.values())
+    five = "\n".join(easy_peasy.LINK_FORMS.values())
     back = await check("link-forms", start, cave, signpost(five + "\n[[Home|Start]]"))
     assert back["problems"] == [tutorials.NO_WAY_BACK_TO_START]
     lost = await check("link-forms", start, cave, signpost(five.replace("->Next", "->Road")))
@@ -469,15 +473,15 @@ async def test_the_scene_window_quest_reads_text_tag_size_and_rename(db):
 
 
 def test_twines_tag_colours_are_the_editors():
-    """tutorials.TWINE_TAG_HUES are color.ts colorString's thresholds, in order, and the hue
+    """easy_peasy.TWINE_TAG_HUES are color.ts colorString's thresholds, in order, and the hue
     is hueString's sum of character codes mod 360."""
     source = (Path(__file__).parent.parent / "twinejs-integrated" / "src" / "util" / "color.ts").read_text()
     body = source[source.index("export function colorString"):]
     thresholds = tuple((int(n), c) for n, c in re.findall(r"if \(hue < (\d+)\) \{\s*return '(\w+)';", body))
-    assert thresholds == tutorials.TWINE_TAG_HUES
+    assert thresholds == easy_peasy.TWINE_TAG_HUES
     assert re.search(r"return '(\w+)';\s*\}\s*$", body.strip()).group(1) == "red"
     assert "result += value.charCodeAt(i)" in source and "return result % 360" in source
-    assert [tutorials.twine_tag_colour(t) for t in ("dark", "x", "danger", "dungeon")] == ["yellow", "green", "blue", "orange"]
+    assert [easy_peasy.twine_tag_colour(t) for t in ("dark", "x", "danger", "dungeon")] == ["yellow", "green", "blue", "orange"]
 
 
 async def test_the_choices_quest_reads_ways_texts_and_a_click_that_sets(db):
@@ -580,16 +584,16 @@ async def test_the_story_map_quest_reads_a_row_the_start_and_a_delete(db):
 
 
 def test_the_five_link_forms_are_told_apart():
-    forms = {link: tutorials.link_form(*tutorials._LINK.search(link).groups())
-             for link in tutorials.LINK_FORMS.values()}
-    assert list(forms.values()) == list(tutorials.LINK_FORMS)
+    forms = {link: easy_peasy.link_form(*easy_peasy._LINK.search(link).groups())
+             for link in easy_peasy.LINK_FORMS.values()}
+    assert list(forms.values()) == list(easy_peasy.LINK_FORMS)
     # A scene name with a hyphen is still a plain link.
-    assert tutorials.link_form("Half-way", None) == "plain"
+    assert easy_peasy.link_form("Half-way", None) == "plain"
 
 
 def test_quest_titles_fit_one_line_of_the_panel():
     """'Quest N: title' fits one line of the panel beside the editor: titles of at most 15 characters."""
-    titles = [t["title"] for a_set in json.loads((Path(tutorials.__file__).parent / "data" / "tutorials.json")
+    titles = [t["title"] for a_set in json.loads((Path(tutorials.__file__).parent.parent / "data" / "tutorials.json")
                                                   .read_text())["sets"] for t in a_set["tutorials"]]
     assert all(len(title) <= 15 for title in titles), [t for t in titles if len(t) > 15]
 
@@ -638,7 +642,7 @@ def images(monkeypatch):
         assert (wallet, stage, story_id) == (PLAYER, "create", "s9")
         return [{"filename": f} for f in sorted(files)]
 
-    monkeypatch.setattr(tutorials.twine_images, "list_images", list_images)
+    monkeypatch.setattr(twine_images, "list_images", list_images)
     return files
 
 
@@ -1147,7 +1151,7 @@ async def test_the_endings_quest_reads_the_submit_checks_endings(db):
 
 async def test_the_party_quest_wants_one_hero_a_party_then_a_legend(db):
     await _quests_done(db, *EASY_PEASY, *STORYTELLER, T18, T19, story="s9")
-    hero = json.loads(tutorials.HERO_EXAMPLE)[0]
+    hero = json.loads(ready_for_wudlands.HERO_EXAMPLE)[0]
     elara = {**hero, "firstName": "Elara", "lastName": "Moonwhisper", "race": "elf", "gender": "f"}
 
     async def check(step, party=None, scenes=None, init=()):
@@ -1184,19 +1188,19 @@ async def test_the_party_quest_wants_one_hero_a_party_then_a_legend(db):
 
 
 def test_a_roll_in_an_elseif_counts():
-    assert tutorials._rolls("<<if $x>>a<<elseif random(1, 6) gt 3>>b<</if>>")
-    assert not tutorials._rolls("<<if $x>>a<<elseif $y>>b<</if>>")
+    assert paths_and_chance._rolls("<<if $x>>a<<elseif random(1, 6) gt 3>>b<</if>>")
+    assert not paths_and_chance._rolls("<<if $x>>a<<elseif $y>>b<</if>>")
 
 
 def test_a_visit_count_counts_the_rounds_too():
     texts = {"Start": "[[In|Hall]]", "Hall": '<<if visited("Hall") gte 3>>[[Out|Daylight]]<</if>> [[On|Stairs]]',
              "Stairs": "[[On|Cellar]]", "Cellar": "[[Up|Hall]]", "Daylight": "Sun."}
     doc = {"passages": [{"name": n, "text": t} for n, t in texts.items()]}
-    problems, loop, _ = tutorials._loop(doc, "Start", 3)
+    problems, loop, _ = paths_and_chance._loop(doc, "Start", 3)
     assert not problems and loop == ["Hall", "Stairs", "Cellar"]
-    problems, counts = tutorials._round_counter(texts, "Start", loop)
+    problems, counts = paths_and_chance._round_counter(texts, "Start", loop)
     assert not problems and counts(' visited("Hall") gte 3')
-    assert tutorials._if_blocks("<<if $a>>x<<if $b>>y<</if>>z<</if>>") == [(" $b", "y"), (" $a", "x<<if $b>>y<</if>>z")]
+    assert paths_and_chance._if_blocks("<<if $a>>x<<if $b>>y<</if>>z<</if>>") == [(" $b", "y"), (" $a", "x<<if $b>>y<</if>>z")]
 
 
 def _template_text(name):
@@ -1267,7 +1271,7 @@ async def test_the_key_to_wallet_quest_passes_once_a_wallet_signed_in(db, monkey
                                       "walletLoginAt": None})
     try:
         # A set marked walletNeeded earns nothing for a key account (Set 4 on; none yet).
-        the_set = tutorials._TUTORIALS[T23][0]
+        the_set = tutorial_common._TUTORIALS[T23][0]
         monkeypatch.setitem(the_set, "walletNeeded", True)
         gated = await tutorials.attempt(PLAYER, T23, "words")
         assert "needs a wallet" in gated["problems"][0] and not gated["credited"]
@@ -1284,9 +1288,9 @@ async def test_the_key_to_wallet_quest_passes_once_a_wallet_signed_in(db, monkey
 
 
 def test_three_sets_of_eight_eight_and_seven_quests():
-    sizes = [len(s["tutorials"]) for s in tutorials._DATA["sets"]]
+    sizes = [len(s["tutorials"]) for s in tutorial_common._DATA["sets"]]
     assert sizes == [8, 8, 7]
-    assert [t["id"] for t in tutorials._DATA["sets"][2]["tutorials"]] == [T17, T18, T19, T20, T21, T22, T23]
+    assert [t["id"] for t in tutorial_common._DATA["sets"][2]["tutorials"]] == [T17, T18, T19, T20, T21, T22, T23]
 
 
 async def test_a_key_player_gives_16_quest_stars_and_the_rest_wait_for_a_wallet(db):
@@ -1302,7 +1306,7 @@ async def test_a_key_player_gives_16_quest_stars_and_the_rest_wait_for_a_wallet(
     await db.key_accounts.insert_one({"_id": PLAYER, "address": PLAYER, "createdAt": now, "lastVisitAt": now,
                                       "walletLoginAt": None})
     await _hero(db, "hero-a")
-    order = [t["id"] for t in tutorials._ORDER]
+    order = [t["id"] for t in tutorial_common._ORDER]
     quests = order[:20]
 
     async def finish(ids):

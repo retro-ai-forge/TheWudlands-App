@@ -23,26 +23,16 @@ VITAL_STATUSES = (
 # ["dead", "soulless"]. The life state alone decides physical actions
 # (foraging, adventures); conditions decide their own kind - soulless
 # blocks soul actions such as magic.
-LIFE_STATES = ("alive", "dead")
 
 
-def vital_status_list(value) -> list:
-    """A vitalStatus in its one form: the life state first, then the conditions,
-    each once ("soulless" alone -> ["alive", "soulless"]); missing -> ["alive"]."""
-    items = [str(v) for v in value if v] if isinstance(value, (list, tuple)) else []
-    life = next((s for s in items if s in LIFE_STATES), "alive")
-    conditions = list(dict.fromkeys(s for s in items if s not in LIFE_STATES))
-    return [life, *conditions]
-
-
-def is_alive(value) -> bool:
+def is_alive(vital_status: list) -> bool:
     """Can take physical actions: the life state (first entry) is alive."""
-    return vital_status_list(value)[0] == "alive"
+    return vital_status[0] == "alive"
 
 
-def has_soul(value) -> bool:
+def has_soul(vital_status: list) -> bool:
     """Can take soul actions such as magic: not soulless."""
-    return "soulless" not in vital_status_list(value)
+    return "soulless" not in vital_status
 
 @dataclass
 class ClassStats:
@@ -161,7 +151,7 @@ class Character:
     slot_number: int = 0
     first_name: str = ''
     last_name: str = ''
-    # See vital_status_list: [life state, *conditions].
+    # [life state, *conditions], see the top of this file.
     vital_status: list = field(default_factory=lambda: ["alive"])
     age_month: int = 23
     gender: str = 'd'
@@ -198,11 +188,6 @@ class Character:
         "items": [],
         "itemBalances": {"backpack": {}, "saddlepack": {}, "cart": {}},
     })
-    # Which light source (if any) is currently lit and held, e.g.
-    # {"family": "torch", "tier": 4, "litAt": "<isoformat>", "hand": "Left Hand"}.
-    # Not an item instance - see backend/data/light-source-burn-hours.json;
-    # remaining burn time is computed lazily from litAt, not stored directly.
-    equipped_light: Optional[dict] = None
     # Player-toggled (see backend.players.set_in_adventure) - whether this
     # character is currently out on an adventure, away from the player's
     # shared vault. Changes what unequip_item does with a freed item: while
@@ -236,7 +221,7 @@ class Character:
             "slotNumber": self.slot_number,
             "firstName": self.first_name,
             "lastName": self.last_name,
-            "vitalStatus": vital_status_list(self.vital_status),
+            "vitalStatus": list(self.vital_status),
             "age_month": self.age_month,
             "gender": self.gender,
             "raceGroup": self.race_group,
@@ -251,19 +236,12 @@ class Character:
             "profession": self.profession.to_dict(),
             "attr": self.attr.to_dict(),
             "createdAt": self.created_at.isoformat(),
-            # A character is immediately usable on creation - timeRdy is
-            # stamped to created_at (already in the past by the time this is
-            # read back), which is the signal the frontend uses to show no
-            # countdown at all, just a "ready" status.
             "availability": {
-                "name": "ready",
-                "timeRdy": self.created_at.isoformat(),
                 "inAdventure": self.in_adventure,
                 "adventure": self.adventure,
             },
             "crafting": self.crafting,
             "gear": self.gear,
-            "equippedLight": self.equipped_light,
             "stats": {
                 "adventureFinished": self.adventure_finished,
                 "adventureRunAway": self.adventure_run_away,

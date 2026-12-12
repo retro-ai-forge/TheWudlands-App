@@ -12,10 +12,10 @@ import pytest
 
 from backend import crafting, players, storage
 from backend.character import Character
-from backend.db import TransactionConflict
 from backend.crafting import CraftRefused, start_craft
+from backend.db import TransactionConflict
 from backend.players import _new_instance, add_character, get_player
-from backend.storage import check_out_item_instance, move_storage_item_to_container
+from backend.storage import check_out_item_instance, move_item
 
 ADDRESS = "5TestTransactionFlows"
 COLLECTIONS = (
@@ -70,7 +70,7 @@ async def test_parallel_vault_to_home_moves_the_item_exactly_once(warm_pool, cha
             {"address": ADDRESS, "characterId": character_id}, {"$set": {"items": []}}, upsert=True
         )
         results = await asyncio.gather(
-            *(check_out_item_instance(ADDRESS, character_id, shovel["instanceId"], "home") for _ in range(6)),
+            *(check_out_item_instance(ADDRESS, character_id, shovel["instanceId"]) for _ in range(6)),
             return_exceptions=True,
         )
         assert [_outcome(r) for r in results].count("moved") == 1
@@ -90,12 +90,32 @@ async def test_a_failure_halfway_leaves_the_item_where_it_was(warm_pool, charact
         {"address": ADDRESS, "characterId": character_id}, {"$set": {"items": [shovel]}}, upsert=True
     )
 
-    async def broken(*_args, **_kwargs):
-        raise RuntimeError("connection dropped")
+    real_database = storage.get_database
 
-    monkeypatch.setattr(storage, "find_one_and_update_checked", broken)
+    class BrokenCharacters:
+        def __init__(self, collection):
+            self._collection = collection
+
+        def __getattr__(self, name):
+            return getattr(self._collection, name)
+
+        async def update_one(self, *_args, **_kwargs):
+            raise RuntimeError("connection dropped")
+
+    class BrokenDatabase:
+        def __init__(self, database):
+            self._database = database
+
+        def __getattr__(self, name):
+            collection = getattr(self._database, name)
+            return BrokenCharacters(collection) if name == "characters" else collection
+
+        def __getitem__(self, name):
+            return self._database[name]
+
+    monkeypatch.setattr(storage, "get_database", lambda: BrokenDatabase(real_database()))
     with pytest.raises(RuntimeError):
-        await move_storage_item_to_container(ADDRESS, character_id, shovel["instanceId"], "home", "backpack")
+        await move_item(ADDRESS, character_id, shovel["instanceId"], "home", "backpack")
     monkeypatch.undo()
 
     assert [i["instanceId"] for i in (await _home(db, character_id))["items"]] == [shovel["instanceId"]]
@@ -165,7 +185,7 @@ async def test_parallel_loads_never_duplicate_a_stack(warm_pool, character_id):
         {"$set": {"items": [], "itemBalances": {"wood_1": 10}}}, upsert=True,
     )
     results = await asyncio.gather(
-        *(storage.load_balance_from_storage(ADDRESS, character_id, "wood_1", 4, "home", "backpack") for _ in range(6)),
+        *(storage.move_balance(ADDRESS, character_id, "wood_1", 4, "home", "backpack") for _ in range(6)),
         return_exceptions=True,
     )
     loaded = sum(1 for r in results if r is not None and not isinstance(r, BaseException))

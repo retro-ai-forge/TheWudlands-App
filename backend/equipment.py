@@ -1,885 +1,331 @@
-"""Equipping and unequipping items on a character's body, mount and companion."""
+"""Equipping and unequipping: an item goes onto a character's body slots from
+their bags, their home or camp, or the player's shared vault, and off again
+into a bag, home or camp.
+
+- What is in reach follows the transfer rules (players._TRANSFER_RULES):
+  home and vault only off an adventure, camp only resting on one.
+- An item instance (condition-tracked gear) moves as it is. Units of a
+  balance (chalk, a tinderbox: no condition) become one instance on the body
+  - a stack with a quantity when the family stacks, never above its stack
+  size - and go back to a balance when taken off.
+- A worn backpack, saddlepack or cart goes only home or to camp, with what it
+  holds; so does a mount or companion, with the gear in its own slots (and
+  what that holds). One of each bag is worn at a time.
+
+Each flow runs in one transaction (players._in_transaction): it reads the
+character, decides and writes whole fields. A refusal raises ValueError
+(HTTP 400), a missing item returns None (404), success answers with the
+character (BUILD_PLAYER).
+"""
 
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
-from pymongo import ReturnDocument
-from backend import items_catalog
-from backend.db import find_one_and_update_checked, get_database
+from typing import List, Optional
 
+from backend import items_catalog
+from backend.db import get_database
 from backend.players import (
     BUILD_PLAYER,
-    Player,
+    CONTAINER_LOCATIONS,
     STORAGE_COLLECTIONS,
-    _get_storage_items,
-    _get_vault,
+    Player,
+    _added_slots,
+    _bag_balances,
+    _bag_refusal,
+    _check_container_capacity_slots,
+    _check_fits_bag,
+    _check_reach,
     _in_transaction,
     _inc_storage_balances,
     _inc_vault_itembalances,
     _pull_storage_items,
     _push_storage_items,
-    _set_storage_balances,
+    _storage_coll,
+    _storage_filter,
 )
 
-
-_MOUNT_SUB_SLOTS = frozenset({"Bridle", "Saddle", "Barding", "Saddlepack", "Hitch"})
-
-
-_COMPANION_SUB_SLOTS = frozenset({"Charm", "Rune"})
-
-
-def _has_parent_equipped(character: dict, parent_slot: str) -> bool:
-    """True when the character has something equipped in the given slot."""
-    return any(
-        i.get("location") == "body" and parent_slot in i.get("slotRef", [])
-        for i in character.get("gear", {}).get("items", [])
-    )
+BAGS = CONTAINER_LOCATIONS  # the carry places on a character, and the families worn as them
+STORAGES = tuple(STORAGE_COLLECTIONS)  # home, camp
+# The slots an animal's own gear sits in: taking the animal off takes that along.
+ANIMAL_SLOTS = {
+    "Mount": frozenset({"Bridle", "Saddle", "Barding", "Saddlepack", "Hitch"}),
+    "Companion": frozenset({"Charm", "Rune"}),
+}
 
 
-@_in_transaction
-async def equip_item(address: str, character_id: str, instance_id: str, slots: List[str], amount: Optional[int] = None, from_location: Optional[str] = None) -> Optional[Player]:
-    """
-    Equip one of a character's own item instances into `slots` - exactly
-    the slot names its family requires: one slot for an ordinary item, or
-    both of a twoHanded family's two named slots at once (order doesn't
-    matter). Once equipped, slotRef holds every slot name the instance
-    occupies - for a twoHanded item, both at once - which is what makes the
-    occupancy check below correctly block a later attempt to equip
-    something else into just one of those slots.
+@dataclass
+class _Found:
+    """The item to equip: where it is (body, a bag, home, camp or vault) and
+    either the instance or, for units of a balance, how many there are."""
 
-    Raises ValueError if `slots` doesn't exactly match one of the instance's
-    family's equip_slots groups (e.g. both hands together for a two-handed
-    item, or a single named slot for an ordinary one - see items_catalog.
-    ItemFamily.equip_slots). Returns None if the instance isn't
-    found backpacked/home-stored/saddlepacked/equipped on this character (a
-    location:"crafting" one is borrowed for an in-progress craft and can't
-    be touched until it's released - see start_craft/finish_craft), or if
-    any of `slots` is already occupied by another equipped instance.
+    place: str
+    item_id: str
+    instance: Optional[dict] = None
+    units: int = 1
 
-    Source location:"body" is allowed too - not just backpack/home/
-    saddlepack - so this same function doubles as the reslot action: moving
-    an already-equipped instance to a DIFFERENT one of its own family's
-    equip_slots groups (swap hands, move a dagger from Left Hand to Girdle,
-    ...) without unequipping it first. The occupancy check below already
-    excludes this instance's own id from "already occupied by another
-    instance", so reslotting into overlapping slots (e.g. Left Hand ->
-    Right Hand while nothing else is equipped there) works with no special
-    casing.
-    """
-    db = get_database()
-    doc = await db.characters.find_one({"address": address, "id": character_id})
-    if doc is None:
-        return None
-    character = doc
-    # "home"/"saddlepack" count as equippable sources too - unequip_item can
-    # leave an instance there, and there's no other path back to "body" for
-    # it, so it must be re-equippable directly from either. "body" itself is
-    # also allowed - see the reslot note above.
-    instance = next(
-        (
-            i for i in character.get("gear", {}).get("items", [])
-            if i["instanceId"] == instance_id and i.get("location") in ("backpack", "saddlepack", "cart", "body")
-        ),
-        None,
-    )
-    if instance is None:
-        home_items_eq = await _get_storage_items(db, "home", address, character_id)
-        instance = next(
-            (i for i in home_items_eq if i["instanceId"] == instance_id and i.get("location") == "home"),
-            None,
-        )
-    if instance is None:
-        camp_items_eq = await _get_storage_items(db, "camp", address, character_id)
-        instance = next(
-            (i for i in camp_items_eq if i["instanceId"] == instance_id and i.get("location") == "camp"),
-            None,
-        )
 
-    is_balance_equip = False
-    is_balance_merge = False
-    equip_qty = 1
-    balance_bucket: Optional[str] = None
-    existing_equipped: Optional[dict] = None
-    if instance is None:
-        balance_id = instance_id
-        buckets = ("backpack", "home", "camp", "saddlepack", "cart")
-        if from_location and from_location in buckets:
-            buckets = (from_location,) + tuple(b for b in buckets if b != from_location)
-        for bucket in buckets:
-            if bucket in ("home", "camp"):
-                stor_doc = await db[STORAGE_COLLECTIONS[bucket]].find_one({"address": address, "characterId": character_id})
-                qty = (stor_doc or {}).get("itemBalances", {}).get(balance_id, 0)
-                if qty > 0:
-                    balance_bucket = bucket
-                    break
-            else:
-                qty = character.get("gear", {}).get("itemBalances", {}).get(bucket, {}).get(balance_id, 0)
-                if qty > 0:
-                    balance_bucket = bucket
-                    break
-        if balance_bucket is None:
-            return None
-        entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(balance_id)
-        if entry is None:
-            return None
-        family = items_catalog.ITEM_FAMILIES_BY_ID.get(entry.family_id)
-        if family is None:
-            return None
-        if family.stack_size > 1 and not family.equip_slots:
-            raise ValueError("Stackable items cannot be equipped")
-        equip_qty = min(amount or 1, qty) if family.stack_size > 1 else 1
-        existing_equipped = next(
-            (i for i in character.get("gear", {}).get("items", [])
-             if i.get("itemId") == balance_id and i.get("location") == "body"
-             and sorted(i.get("slotRef", [])) == sorted(slots)),
-            None,
-        ) if family.stack_size > 1 else None
-        if existing_equipped:
-            current_qty = existing_equipped.get("quantity", 1)
-            room = family.stack_size - current_qty
-            if room <= 0:
-                raise ValueError("Stack is full")
-            equip_qty = min(equip_qty, room)
-            instance = existing_equipped
-            is_balance_equip = True
-            source_location = balance_bucket
-            is_balance_merge = True
-        else:
-            instance = {
-                "instanceId": uuid.uuid4().hex,
-                "itemId": balance_id,
-                "familyId": entry.family_id,
-                "quality": None,
-                "location": balance_bucket,
-                "slotRef": [],
-                "createdAt": datetime.now(timezone.utc).isoformat(),
-            }
-            if family.stack_size > 1:
-                instance["quantity"] = equip_qty
-            is_balance_equip = True
-            source_location = balance_bucket
-            is_balance_merge = False
-    else:
-        source_location = instance["location"]
-        family = items_catalog.ITEM_FAMILIES_BY_ID.get(instance["familyId"])
+def _items(character: dict) -> list:
+    return character.setdefault("gear", {}).setdefault("items", [])
 
-    if family is None:
-        raise ValueError(f"Unknown item family: {instance['familyId']}")
 
+def _check_amount(amount: Optional[int]) -> None:
+    if amount is not None and amount < 1:
+        raise ValueError("Amount must be at least 1")
+
+
+async def _storage(db, storage: str, address: str, character_id: str) -> dict:
+    return await _storage_coll(db, storage).find_one(_storage_filter(address, character_id)) or {}
+
+
+async def _find_own(db, character: dict, address: str, character_id: str, wanted: str,
+                    preferred: Optional[str]) -> Optional[_Found]:
+    """An instance the character wears or keeps in a bag, at home or at camp;
+    else units of a balance in a bag, at home or at camp (`preferred` first)."""
+    for item in _items(character):
+        if item["instanceId"] == wanted and item.get("location") in ("body", *BAGS):
+            return _Found(item["location"], item["itemId"], item)
+    storages = {}
+    for storage in STORAGES:
+        storages[storage] = await _storage(db, storage, address, character_id)
+        for item in storages[storage].get("items", []):
+            if item["instanceId"] == wanted and item.get("location") == storage:
+                return _Found(storage, item["itemId"], item)
+    places = ["backpack", "home", "camp", "saddlepack", "cart"]
+    if preferred in places:
+        places.remove(preferred)
+        places.insert(0, preferred)
+    for place in places:
+        balances = storages[place].get("itemBalances", {}) if place in STORAGES else _bag_balances(character, place)
+        if balances.get(wanted, 0) > 0:
+            return _Found(place, wanted, units=balances[wanted])
+    return None
+
+
+async def _find_in_vault(db, address: str, wanted: str) -> Optional[_Found]:
+    vault = await db.player_vaults.find_one({"address": address}) or {}
+    for item in vault.get("items", []):
+        if item["instanceId"] == wanted and item.get("location") == "pool":
+            return _Found("vault", item["itemId"], item)
+    units = vault.get("itemBalances", {}).get(wanted, 0)
+    return _Found("vault", wanted, units=units) if units > 0 else None
+
+
+def _family_of(found: _Found):
+    if found.instance is not None:
+        return items_catalog.ITEM_FAMILIES_BY_ID.get(found.instance["familyId"])
+    entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(found.item_id)
+    return entry and items_catalog.ITEM_FAMILIES_BY_ID.get(entry.family_id)
+
+
+def _check_slots(worn: list, family, slots: List[str]) -> None:
+    """`slots` must be exactly one of the family's slot groups, and an
+    animal's own slots need the animal worn."""
+    if not family.equip_slots:
+        raise ValueError(f"{family.family_id} can't be equipped")
     if not any(sorted(slots) == sorted(group) for group in family.equip_slots):
         options = " or ".join("+".join(group) for group in family.equip_slots)
         raise ValueError(f"{family.family_id} must be equipped into one of: {options}")
+    for animal, animal_slots in ANIMAL_SLOTS.items():
+        if animal_slots & set(slots) and not any(animal in i.get("slotRef", []) for i in worn):
+            raise ValueError(f"Equip a {animal.lower()} first")
 
-    slot_set = frozenset(slots)
-    if slot_set & _MOUNT_SUB_SLOTS and not _has_parent_equipped(character, "Mount"):
-        raise ValueError("Equip a mount first")
-    if slot_set & _COMPANION_SUB_SLOTS and not _has_parent_equipped(character, "Companion"):
-        raise ValueError("Equip a companion first")
 
-    # One backpack (and separately, one saddlepack) per character, total -
-    # see equip_item_from_pool's identical check for why. Only relevant
-    # when this instance is actually MOVING onto the body from somewhere
-    # else (home/backpack/saddlepack) - a pure body->body reslot
-    # (source_location == "body") is the SAME already-worn one changing
-    # slots, never a second one appearing, so that case is exempt.
-    if family.family_id in ("backpack", "saddlepack", "cart") and source_location != "body":
-        other = next(
-            (i for i in character.get("gear", {}).get("items", [])
-             if i.get("location") == "body"
-             and i.get("familyId") == family.family_id
-             and i["instanceId"] != instance_id),
-            None,
-        )
-        if other is None:
-            home_items_chk = await _get_storage_items(db, "home", address, character_id)
-            other = next(
-                (i for i in home_items_chk
-                 if i.get("familyId") == family.family_id
-                 and i["instanceId"] != instance_id),
-                None,
+async def _take(db, address: str, character_id: str, character: dict, found: _Found, units: int, sets: dict) -> None:
+    """Take what is being equipped away from where it was, off the body."""
+    if found.instance is not None:
+        if found.place in STORAGES:
+            await _pull_storage_items(db, found.place, address, character_id, [found.instance["instanceId"]])
+        elif found.place == "vault":
+            await db.player_vaults.update_one(
+                {"address": address}, {"$pull": {"items": {"instanceId": found.instance["instanceId"]}}}
             )
-        if other:
-            where = "equipped" if other.get("location") == "body" else "in your home"
-            raise ValueError(f"You already have a {family.family_id} {where}")
-
-    # Replaces the whole matched array element in one $set, rather than two
-    # separate dotted-path $set keys (location, slotRef) both routed
-    # through the same $[item] array filter - see unequip_item's identical
-    # fix for why (this environment's Firestore MongoDB-compatible backend
-    # was observed silently dropping the second of two array-filtered $set
-    # keys in one update).
-    equipped_instance = {**instance, "location": "body", "slotRef": slots}
-
-    if is_balance_equip and is_balance_merge:
-        item_idx = next(
-            i for i, it in enumerate(character.get("gear", {}).get("items", []))
-            if it["instanceId"] == existing_equipped["instanceId"]
-        )
-        qty_path = f"gear.items.{item_idx}.quantity"
-        if balance_bucket in ("home", "camp"):
-            await _inc_storage_balances(db, balance_bucket, address, character_id, {balance_id: -equip_qty})
-            doc = await find_one_and_update_checked(
-                db.characters,
-                {"address": address, "id": character_id},
-                {"$inc": {qty_path: equip_qty}},
-                return_document=ReturnDocument.AFTER,
-            )
-        else:
-            balance_path = f"gear.itemBalances.{balance_bucket}.{balance_id}"
-            doc = await find_one_and_update_checked(
-                db.characters,
-                {
-                    "address": address,
-                    balance_path: {"$gte": equip_qty},
-                },
-                {
-                    "$inc": {balance_path: -equip_qty, qty_path: equip_qty},
-                },
-                return_document=ReturnDocument.AFTER,
-            )
-    elif is_balance_equip:
-        if balance_bucket in ("home", "camp"):
-            await _inc_storage_balances(db, balance_bucket, address, character_id, {balance_id: -equip_qty})
-            doc = await find_one_and_update_checked(
-                db.characters,
-                {"address": address, "id": character_id,
-                    "gear.items": {
-                        "$not": {
-                            "$elemMatch": {
-                                "slotRef": {"$in": slots}},
-                        }
-                    },
-                },
-                {
-                    "$push": {"gear.items": equipped_instance},
-                },
-                return_document=ReturnDocument.AFTER,
-            )
-            if doc is None:
-                await _inc_storage_balances(db, balance_bucket, address, character_id, {balance_id: equip_qty})
-        else:
-            balance_path = f"gear.itemBalances.{balance_bucket}.{balance_id}"
-            doc = await find_one_and_update_checked(
-                db.characters,
-                {"address": address, "id": character_id,
-                            "gear.items": {
-                                "$not": {
-                                    "$elemMatch": {
-                                        "slotRef": {"$in": slots}},
-                        }
-                    },
-                    balance_path: {"$gte": equip_qty},
-                },
-                {
-                    "$inc": {balance_path: -equip_qty},
-                    "$push": {"gear.items": equipped_instance},
-                },
-                return_document=ReturnDocument.AFTER,
-            )
-    elif (
-        source_location == "body"
-        and family is not None
-        and family.stack_size > 1
-        and instance.get("quantity", 1) > 0
-    ):
-        target_instance = next(
-            (i for i in character.get("gear", {}).get("items", [])
-             if i["instanceId"] != instance_id
-             and i.get("itemId") == instance.get("itemId")
-             and i.get("location") == "body"
-             and any(s in (i.get("slotRef") or []) for s in slots)),
-            None,
-        )
-        if target_instance:
-            src_qty = instance.get("quantity", 1)
-            tgt_qty = target_instance.get("quantity", 1)
-            room = family.stack_size - tgt_qty
-            transfer = min(amount or src_qty, src_qty, room)
-            if transfer <= 0:
-                raise ValueError("Stack is full")
-            leftover = src_qty - transfer
-            filt = {"address": address, "id": character_id}
-            src_iid = instance_id
-            tgt_iid = target_instance["instanceId"]
-            if leftover > 0:
-                await db.characters.update_one(
-                    {**filt, "gear.items.instanceId": src_iid},
-                    {"$set": {"gear.items.$.quantity": leftover}},
-                )
-                doc = await find_one_and_update_checked(
-                    db.characters,
-                    {**filt, "gear.items.instanceId": tgt_iid},
-                    {"$set": {"gear.items.$.quantity": tgt_qty + transfer}},
-                    return_document=ReturnDocument.AFTER,
-                )
-            else:
-                await db.characters.update_one(
-                    {**filt, "gear.items.instanceId": tgt_iid},
-                    {"$set": {"gear.items.$.quantity": tgt_qty + transfer}},
-                )
-                doc = await find_one_and_update_checked(
-                    db.characters,
-                    filt,
-                    {"$pull": {"gear.items": {"instanceId": src_iid}}},
-                    return_document=ReturnDocument.AFTER,
-                )
-        else:
-            doc = await find_one_and_update_checked(
-                db.characters,
-                {
-                    "address": address,
-                    "id": character_id,
-                    "$and": [
-                        {"gear.items": {"$elemMatch": {"instanceId": instance_id, "location": source_location}}},
-                        {"gear.items": {"$not": {"$elemMatch": {"instanceId": {"$ne": instance_id}, "slotRef": {"$in": slots}}}}},
-                    ],
-                },
-                {"$set": {"gear.items.$[item]": equipped_instance}},
-                array_filters=[{"item.instanceId": instance_id, "item.location": source_location}],
-                return_document=ReturnDocument.AFTER,
-            )
-    elif source_location in ("home", "camp"):
-        await _pull_storage_items(db, source_location, address, character_id, [instance_id])
-        doc = await find_one_and_update_checked(
-            db.characters,
-            {
-                "address": address,
-                "id": character_id,
-                "gear.items": {"$not": {"$elemMatch": {"instanceId": {"$ne": instance_id}, "slotRef": {"$in": slots}}}},
-            },
-            {"$push": {"gear.items": equipped_instance}},
-            return_document=ReturnDocument.AFTER,
-        )
-        if doc is None:
-            await _push_storage_items(db, source_location, address, character_id, [{**instance, "location": source_location, "slotRef": []}])
+    elif found.place in BAGS:
+        bag = _bag_balances(character, found.place)
+        bag[found.item_id] -= units
+        if bag[found.item_id] <= 0:
+            del bag[found.item_id]
+        sets[f"gear.itemBalances.{found.place}"] = bag
+    elif found.place in STORAGES:
+        await _inc_storage_balances(db, found.place, address, character_id, {found.item_id: -units})
     else:
-        doc = await find_one_and_update_checked(
-            db.characters,
-            {
-                "address": address,
-                "id": character_id,
-                "$and": [
-                    {"gear.items": {"$elemMatch": {"instanceId": instance_id, "location": source_location}}},
-                    {"gear.items": {"$not": {"$elemMatch": {"instanceId": {"$ne": instance_id}, "slotRef": {"$in": slots}}}}},
-                ],
-            },
-            {"$set": {"gear.items.$[item]": equipped_instance}},
-            array_filters=[{"item.instanceId": instance_id, "item.location": source_location}],
-            return_document=ReturnDocument.AFTER,
-        )
-    if doc is None:
+        await _inc_vault_itembalances(db, address, {found.item_id: -units})
+
+
+async def _equip(db, address: str, character_id: str, character: dict, found: _Found,
+                 slots: List[str], amount: Optional[int]):
+    _check_amount(amount)
+    _check_reach(character, found.place, "body")
+    family = _family_of(found)
+    if family is None:
         return None
-    return True
+    items = _items(character)
+    moving = found.instance
+    moving_id = moving["instanceId"] if moving else None
+    others = [i for i in items if i.get("location") == "body" and i["instanceId"] != moving_id]
+    _check_slots(others, family, slots)
+    if family.family_id in BAGS and found.place != "body" and any(i.get("familyId") == family.family_id for i in others):
+        raise ValueError(f"The character already wears a {family.family_id}")
 
-
-@_in_transaction
-async def equip_item_from_pool(address: str, character_id: str, instance_id: str, slots: List[str], amount: Optional[int] = None) -> Optional[Player]:
-    """
-    Equip one item instance straight from `address`'s shared pool
-    (vault.items, location:"pool") into `slots` on one of their
-    characters - unlike the check-out-then-equip flow (still used by the
-    frontend's "Move to backpack" action), this never routes through the
-    backpack at all, so it's never gated by backpack_capacity(): an item
-    landing straight in a hand/body slot never occupies a backpack slot in
-    the first place (backpack_slots_used only counts location:"backpack"
-    instances), so requiring backpack room for it was never correct - it
-    also meant a character with no backpack yet worn couldn't equip even a
-    bare weapon into an empty hand, a chicken-and-egg gate purely from
-    routing through an unrelated intermediate step.
-
-    Same validation as equip_item otherwise: raises ValueError if `slots`
-    doesn't exactly match one of the family's equip_slots groups, or a
-    the
-    character is currently out on an adventure (Character.availability.
-    inAdventure - there's no reaching the shared vault mid-adventure, same
-    reasoning as unequip_item never sending a freed item back to it while
-    that's true). Returns None if the instance isn't in the pool, the
-    address/character pair doesn't match, or any of `slots` is already
-    occupied by another equipped instance.
-    """
-    db = get_database()
-    doc = await db.characters.find_one({"address": address, "id": character_id})
-    if doc is None:
-        return None
-    character = doc
-    if character.get("availability", {}).get("inAdventure", False):
-        raise ValueError("Character is out on an adventure - no reaching the shared vault")
-    vault_efp = await _get_vault(db, address)
-    instance = next(
-        (i for i in vault_efp["items"] if i["instanceId"] == instance_id),
+    stacks = family.stack_size > 1
+    # More of an item joins its stack already in these slots.
+    stack = next(
+        (i for i in others if stacks and i.get("itemId") == found.item_id and sorted(i.get("slotRef", [])) == sorted(slots)),
         None,
-    )
+    ) if moving is None or found.place == "body" else None
+    if stack is None:
+        for slot in slots:
+            if any(slot in i.get("slotRef", []) for i in others):
+                raise ValueError(f"{slot} is taken")
 
-    # Balance-item path: instance_id is actually a concrete item id (e.g.
-    # "rope_1") living in vault.itemBalances rather than vault.items.
-    # Promote units to a temporary instance so they can be equipped, or
-    # merge into an existing equipped stack of the same item.
-    is_balance_equip = False
-    is_balance_merge = False
-    equip_qty = 1
-    balance_id: Optional[str] = None
-    existing_equipped: Optional[dict] = None
-    if instance is None:
-        balance_id = instance_id
-        balance_qty = vault_efp["itemBalances"].get(balance_id, 0)
-        if balance_qty <= 0:
-            return None
-        entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(balance_id)
-        if entry is None:
-            return None
-        family = items_catalog.ITEM_FAMILIES_BY_ID.get(entry.family_id)
-        if family is None:
-            return None
-        if family.stack_size > 1 and not family.equip_slots:
-            raise ValueError("Stackable items cannot be equipped")
-        equip_qty = min(amount or 1, balance_qty) if family.stack_size > 1 else 1
-        existing_equipped = next(
-            (i for i in character.get("gear", {}).get("items", [])
-             if i.get("itemId") == balance_id and i.get("location") == "body"
-             and sorted(i.get("slotRef", [])) == sorted(slots)),
-            None,
-        ) if family.stack_size > 1 else None
-        if existing_equipped:
-            current_qty = existing_equipped.get("quantity", 1)
-            room = family.stack_size - current_qty
+    sets: dict = {}
+    if moving is None or stack is not None:
+        have = found.units if moving is None else moving.get("quantity", 1)
+        units = min(amount or (1 if moving is None else have), have, family.stack_size) if stacks else 1
+        if stack is not None:
+            room = family.stack_size - stack.get("quantity", 1)
             if room <= 0:
                 raise ValueError("Stack is full")
-            equip_qty = min(equip_qty, room)
-            instance = existing_equipped
-            is_balance_equip = True
-            is_balance_merge = True
+            units = min(units, room)
+            stack["quantity"] = stack.get("quantity", 1) + units
+        if moving is not None:  # a worn stack joining another
+            if units < have:
+                moving["quantity"] = have - units
+            else:
+                items.remove(moving)
         else:
-            instance = {
-                "instanceId": uuid.uuid4().hex,
-                "itemId": balance_id,
-                "familyId": entry.family_id,
-                "quality": None,
-                "location": "pool",
-                "slotRef": [],
-                "createdAt": datetime.now(timezone.utc).isoformat(),
-            }
-            if family.stack_size > 1:
-                instance["quantity"] = equip_qty
-            is_balance_equip = True
+            if stack is None:
+                instance = {
+                    "instanceId": uuid.uuid4().hex,
+                    "itemId": found.item_id,
+                    "familyId": family.family_id,
+                    "quality": None,
+                    "location": "body",
+                    "slotRef": list(slots),
+                    "createdAt": datetime.now(timezone.utc).isoformat(),
+                }
+                if stacks:
+                    instance["quantity"] = units
+                items.append(instance)
+            await _take(db, address, character_id, character, found, units, sets)
     else:
-        family = items_catalog.ITEM_FAMILIES_BY_ID.get(instance["familyId"])
-
-    if family is None:
-        raise ValueError(f"Unknown item family: {instance['familyId']}")
-
-    if not any(sorted(slots) == sorted(group) for group in family.equip_slots):
-        options = " or ".join("+".join(group) for group in family.equip_slots)
-        raise ValueError(f"{family.family_id} must be equipped into one of: {options}")
-
-    slot_set = frozenset(slots)
-    if slot_set & _MOUNT_SUB_SLOTS and not _has_parent_equipped(character, "Mount"):
-        raise ValueError("Equip a mount first")
-    if slot_set & _COMPANION_SUB_SLOTS and not _has_parent_equipped(character, "Companion"):
-        raise ValueError("Equip a companion first")
-
-    for container_fam, checker in (
-        ("backpack", items_catalog.has_backpack_available),
-        ("saddlepack", items_catalog.has_saddlepack_available),
-        ("cart", items_catalog.has_cart_available),
-    ):
-        if instance["familyId"] == container_fam and checker(character):
-            existing = next(
-                (i for i in character.get("gear", {}).get("items", [])
-                 if i.get("familyId") == container_fam and i.get("location") == "body"),
-                None,
-            )
-            if existing is None:
-                home_items_efp = await _get_storage_items(db, "home", address, character_id)
-                existing = next(
-                    (i for i in home_items_efp if i.get("familyId") == container_fam), None,
-                )
-            where = "equipped" if existing and existing.get("location") == "body" else "in your home"
-            raise ValueError(f"You already have a {container_fam} {where}")
-
-    equipped_instance = {**instance, "location": "body", "slotRef": slots}
-
-    if is_balance_equip and is_balance_merge:
-        if vault_efp["itemBalances"].get(balance_id, 0) < equip_qty:
-            return None
-        item_idx = next(
-            i for i, it in enumerate(character.get("gear", {}).get("items", []))
-            if it["instanceId"] == existing_equipped["instanceId"]
-        )
-        qty_path = f"gear.items.{item_idx}.quantity"
-        await _inc_vault_itembalances(db, address, {balance_id: -equip_qty})
-        doc = await find_one_and_update_checked(
-            db.characters,
-            {"address": address, "id": character_id},
-            {"$inc": {qty_path: equip_qty}},
-            return_document=ReturnDocument.AFTER,
-        )
-    elif is_balance_equip:
-        if vault_efp["itemBalances"].get(balance_id, 0) < equip_qty:
-            return None
-        await _inc_vault_itembalances(db, address, {balance_id: -equip_qty})
-        doc = await find_one_and_update_checked(
-            db.characters,
-            {"address": address, "id": character_id,
-                        "gear.items": {
-                            "$not": {
-                                "$elemMatch": {
-                                    "slotRef": {"$in": slots}},
-                    }
-                },
-            },
-            {"$push": {"gear.items": equipped_instance}},
-            return_document=ReturnDocument.AFTER,
-        )
-        if doc is None:
-            await _inc_vault_itembalances(db, address, {balance_id: equip_qty})
-    else:
-        # Pull instance from vault, push to character gear.
-        pool_instance_efp = next(
-            (i for i in vault_efp["items"] if i["instanceId"] == instance_id and i.get("location") == "pool"),
-            None,
-        )
-        if pool_instance_efp is None:
-            return None
-        new_vault_items_efp = [i for i in vault_efp["items"] if i["instanceId"] != instance_id]
-        await db.player_vaults.update_one(
-            {"address": address},
-            {"$set": {"items": new_vault_items_efp}},
-            upsert=True,
-        )
-        doc = await find_one_and_update_checked(
-            db.characters,
-            {"address": address, "id": character_id,
-                        "gear.items": {
-                            "$not": {
-                                "$elemMatch": {
-                                    "instanceId": {"$ne": instance_id},
-                                    "slotRef": {"$in": slots}},
-                    }
-                },
-            },
-            {"$push": {"gear.items": equipped_instance}},
-            return_document=ReturnDocument.AFTER,
-        )
-    if doc is None:
-        return None
+        placed = {**moving, "location": "body", "slotRef": list(slots)}
+        if found.place in ("body", *BAGS):
+            items[next(n for n, i in enumerate(items) if i["instanceId"] == moving_id)] = placed
+        else:
+            items.append(placed)
+            await _take(db, address, character_id, character, found, 1, sets)
+    sets["gear.items"] = items
+    await db.characters.update_one({"address": address, "id": character_id}, {"$set": sets})
     return BUILD_PLAYER
 
 
 @_in_transaction
-async def unequip_item(
-    address: str, character_id: str, instance_id: str, destination: Optional[str] = None, amount: Optional[int] = None
-) -> Optional[Player]:
-    """
-    Unequip one of a character's item instances - clears slotRef to []
-    (freeing both slots at once for a two-handed item) either way.
-
-    `destination` picks where it lands:
-    - None (default) - automatic, based on Character.in_adventure
-      (player-toggled - see set_in_adventure): "home" while True (still
-      this character's own, but NOT counted against backpack capacity -
-      there's no shared vault to send it back to mid-adventure), or the
-      player's shared vault (location:"pool") while False - safely at
-      base, there's no reason to keep it personally held at all.
-    - "backpack" / "saddlepack" - skips the vault/home choice entirely,
-      landing straight in one of this character's own carry locations
-      instead, regardless of in_adventure. Raises ValueError if the
-      character doesn't actually have that container equipped (a worn
-      backpack for "backpack"; a mount's saddlebags - see
-      items_catalog.has_saddlepack_equipped - for "saddlepack").
-
-    Never capacity-gated either way (see the item-instance plan's
-    "Backpack capacity" section). Returns None if the instance isn't found
-    equipped ("body") on this character - a location:"crafting" one is
-    borrowed for an in-progress craft and can't be touched until it's
-    released (see start_craft/finish_craft).
-
-    Unequipping a family:"backpack" or family:"saddlepack" instance
-    straight to the shared vault (target_location "pool") also empties the
-    corresponding storage bucket into the vault first, in the same update.
-    Unequipping either container to "home" cascades its contents to home
-    too (gear.items location:"backpack/saddlepack" → "home",
-    gear.itemBalances.backpack/saddlepack merged into
-    gear.itemBalances.home) so items land at home
-    individually rather than staying locked inside an unequipped container.
-
-    Unequipping a mount or companion (slotRef contains "Mount"/"Companion")
-    also cascades every item in its sub-slots (Bridle, Saddle, Barding,
-    Saddlepack, Hitch, Charm) to the same destination - vault when not in
-    adventure, home when in adventure.  If a saddlepack or cart is among
-    those sub-items its own storage bucket is emptied the same way as if it
-    were unequipped directly.
-    """
+async def equip_item(address: str, character_id: str, instance_id: str, slots: List[str],
+                     amount: Optional[int] = None, from_location: Optional[str] = None) -> Optional[Player]:
+    """Equip one of the character's own items into `slots`: exactly one of its
+    family's slot groups (both hands at once for a two-handed item).
+    `instance_id` names an instance worn (it moves to other slots), in a bag,
+    at home or at camp - or, for units of a balance, the item id:
+    `from_location` names the bag, home or camp to take them from first,
+    `amount` how many of a stacking family (1 by default)."""
     db = get_database()
-    doc = await db.characters.find_one({"address": address, "id": character_id})
-    if doc is None:
+    character = await db.characters.find_one({"address": address, "id": character_id})
+    if character is None:
         return None
-    character = doc
-    instance = next(
-        (i for i in character.get("gear", {}).get("items", []) if i["instanceId"] == instance_id and i.get("location") == "body"),
-        None,
-    )
-    if instance is None:
+    found = await _find_own(db, character, address, character_id, instance_id, from_location)
+    if found is None:
         return None
+    return await _equip(db, address, character_id, character, found, slots, amount)
 
-    family_obj = items_catalog.ITEM_FAMILIES_BY_ID.get(instance.get("familyId", ""))
-    is_balance_origin = (
-        family_obj is not None
-        and not family_obj.needs_item_definition
-        and (family_obj.stack_size <= 1 or bool(family_obj.equip_slots))
-    )
 
-    if destination == "backpack" and not items_catalog.has_backpack_available(character):
-        raise ValueError("No backpack equipped")
-    if destination == "saddlepack":
-        sp_cap = items_catalog.saddlepack_capacity(character)
-        if sp_cap == 0:
-            raise ValueError("No saddlepack equipped")
-        sp_cost = items_catalog.slot_cost_for_family(instance["familyId"])
-        if items_catalog.saddlepack_slots_used(character) + sp_cost > sp_cap:
-            raise ValueError("Saddlepack is full")
-    if destination == "cart":
-        cart_cap = items_catalog.cart_capacity(character)
-        if cart_cap == 0:
-            raise ValueError("No cart equipped")
-        cart_cost = items_catalog.slot_cost_for_family(instance["familyId"])
-        if items_catalog.cart_slots_used(character) + cart_cost > cart_cap:
-            raise ValueError("Cart is full")
+@_in_transaction
+async def equip_item_from_pool(address: str, character_id: str, instance_id: str, slots: List[str],
+                               amount: Optional[int] = None) -> Optional[Player]:
+    """Equip an item straight from the player's shared vault - an instance,
+    or units of a balance by item id - off an adventure only. Never through a
+    bag, so a hero without a backpack can still take a sword in hand."""
+    db = get_database()
+    character = await db.characters.find_one({"address": address, "id": character_id})
+    if character is None:
+        return None
+    found = await _find_in_vault(db, address, instance_id)
+    if found is None:
+        return None
+    return await _equip(db, address, character_id, character, found, slots, amount)
 
-    target_location = destination or ("home" if character.get("availability", {}).get("inAdventure", False) else "pool")
 
-    # Which sub-slots to cascade depends on what's being unequipped:
-    # mount strips mount gear, companion strips companion gear.
-    instance_slots = set(instance.get("slotRef", []))
-    is_mount = "Mount" in instance_slots
-    is_companion = "Companion" in instance_slots
-    cascade_sub_slots: frozenset[str] = frozenset()
-    if is_mount:
-        cascade_sub_slots = _MOUNT_SUB_SLOTS
-    elif is_companion:
-        cascade_sub_slots = _COMPANION_SUB_SLOTS
-    is_mount_or_companion = is_mount or is_companion
+def _carried_along(items: list, worn: dict, animal: Optional[str]) -> tuple[list, list]:
+    """What goes with `worn` when it goes home or to camp: (instances, bags
+    whose balances go too) - a bag's own contents; an animal's gear in its
+    slots, and the contents of a bag among that gear."""
+    gear = [
+        i for i in items
+        if animal and i.get("location") == "body" and i is not worn and set(i.get("slotRef", [])) & ANIMAL_SLOTS[animal]
+    ]
+    bags = [family for family in (worn["familyId"], *(i["familyId"] for i in gear)) if family in BAGS]
+    return gear + [i for i in items if i.get("location") in bags], bags
 
-    if target_location == "pool":
-        pooled_instances: list = [] if is_balance_origin else [{**instance, "location": "pool", "slotRef": []}]
-        pull_ids = [instance_id]
-        vault_balance_inc: Dict[str, int] = {}
-        if is_balance_origin:
-            vault_balance_inc[instance['itemId']] = instance.get("quantity", 1)
 
-        # This instance IS the currently-equipped backpack (location:
-        # "body" was just required to find it above), so its storage
-        # bucket is unambiguously "in use" right now - cascade whatever's
-        # in it along with it. See this function's own docstring.
-        clear_sets: Dict[str, object] = {}
-        if instance["familyId"] == "backpack":
-            for other in character.get("gear", {}).get("items", []):
-                if other.get("location") == "backpack":
-                    pooled_instances.append({**other, "location": "pool", "slotRef": []})
-                    pull_ids.append(other["instanceId"])
-            for item_id, qty in character.get("gear", {}).get("itemBalances", {}).get("backpack", {}).items():
-                if qty > 0:
-                    vault_balance_inc[item_id] = vault_balance_inc.get(item_id, 0) + qty
-            clear_sets["gear.itemBalances.backpack"] = {}
+@_in_transaction
+async def unequip_item(address: str, character_id: str, instance_id: str, destination: Optional[str],
+                       amount: Optional[int] = None) -> Optional[Player]:
+    """Take a worn item off into `destination`: a bag (backpack, saddlepack or
+    cart, room permitting), home or camp. A backpack, saddlepack or cart goes
+    only home or to camp and takes what it holds; a mount or companion too,
+    with the gear in its own slots and what that holds. Units of a balance go
+    back to a balance there: `amount` of a stack, all by default."""
+    if destination not in (*BAGS, *STORAGES):
+        raise ValueError("Unequip into a backpack, saddlepack, cart, home or camp")
+    _check_amount(amount)
+    db = get_database()
+    character = await db.characters.find_one({"address": address, "id": character_id})
+    if character is None:
+        return None
+    items = _items(character)
+    worn = next((i for i in items if i["instanceId"] == instance_id and i.get("location") == "body"), None)
+    family = worn and items_catalog.ITEM_FAMILIES_BY_ID.get(worn["familyId"])
+    if not family:
+        return None
+    _check_reach(character, "body", destination)
+    animal = next((a for a in ANIMAL_SLOTS if a in worn.get("slotRef", [])), None)
+    refusal = destination in BAGS and _bag_refusal(family.family_id, destination)
+    if refusal:
+        raise ValueError(refusal)
 
-        if instance["familyId"] == "saddlepack":
-            for other in character.get("gear", {}).get("items", []):
-                if other.get("location") == "saddlepack":
-                    pooled_instances.append({**other, "location": "pool", "slotRef": []})
-                    pull_ids.append(other["instanceId"])
-            for item_id, qty in character.get("gear", {}).get("itemBalances", {}).get("saddlepack", {}).items():
-                if qty > 0:
-                    vault_balance_inc[item_id] = vault_balance_inc.get(item_id, 0) + qty
-            clear_sets["gear.itemBalances.saddlepack"] = {}
-
-        if instance["familyId"] == "cart":
-            for other in character.get("gear", {}).get("items", []):
-                if other.get("location") == "cart":
-                    pooled_instances.append({**other, "location": "pool", "slotRef": []})
-                    pull_ids.append(other["instanceId"])
-            for item_id, qty in character.get("gear", {}).get("itemBalances", {}).get("cart", {}).items():
-                if qty > 0:
-                    vault_balance_inc[item_id] = vault_balance_inc.get(item_id, 0) + qty
-            clear_sets["gear.itemBalances.cart"] = {}
-
-        if is_mount_or_companion:
-            # Cascade every item occupying a mount/companion sub-slot to the vault.
-            # For saddlepack or cart among those, also empty their storage.
-            for other in character.get("gear", {}).get("items", []):
-                if other.get("location") == "body" and other["instanceId"] != instance_id:
-                    if set(other.get("slotRef", [])) & cascade_sub_slots:
-                        pooled_instances.append({**other, "location": "pool", "slotRef": []})
-                        pull_ids.append(other["instanceId"])
-                        if other["familyId"] == "saddlepack":
-                            for si in character.get("gear", {}).get("items", []):
-                                if si.get("location") == "saddlepack":
-                                    pooled_instances.append({**si, "location": "pool", "slotRef": []})
-                                    pull_ids.append(si["instanceId"])
-                            for item_id, qty in character.get("gear", {}).get("itemBalances", {}).get("saddlepack", {}).items():
-                                if qty > 0:
-                                    vault_balance_inc[item_id] = vault_balance_inc.get(item_id, 0) + qty
-                            clear_sets["gear.itemBalances.saddlepack"] = {}
-                        if other["familyId"] == "cart":
-                            for ci in character.get("gear", {}).get("items", []):
-                                if ci.get("location") == "cart":
-                                    pooled_instances.append({**ci, "location": "pool", "slotRef": []})
-                                    pull_ids.append(ci["instanceId"])
-                            for item_id, qty in character.get("gear", {}).get("itemBalances", {}).get("cart", {}).items():
-                                if qty > 0:
-                                    vault_balance_inc[item_id] = vault_balance_inc.get(item_id, 0) + qty
-                            clear_sets["gear.itemBalances.cart"] = {}
-
-        update: Dict = {
-            "$pull": {"gear.items": {"instanceId": {"$in": pull_ids}}},
-        }
-        if clear_sets:
-            update["$set"] = clear_sets
-
-        doc = await find_one_and_update_checked(
-            db.characters,
-            {"address": address, "id": character_id, "gear.items": {"$elemMatch": {"instanceId": instance_id, "location": "body"}}},
-            update,
-            return_document=ReturnDocument.AFTER,
-        )
-        if doc is not None:
-            if vault_balance_inc:
-                await _inc_vault_itembalances(db, address, vault_balance_inc)
-            if pooled_instances:
-                await db.player_vaults.update_one(
-                    {"address": address},
-                    {"$push": {"items": {"$each": pooled_instances}}},
-                    upsert=True,
-                )
-    else:
-        # "home", "backpack", or "saddlepack" - all three stay on this
-        # character, just changing location/slotRef.
-        moved_instance = {**instance, "location": target_location, "slotRef": []}
-
-        # Container unequipped to home: cascade its contents to home too.
-        # Mount/companion unequipped to home: cascade all sub-slot items to home.
-        if (instance["familyId"] in ("backpack", "saddlepack", "cart") or is_mount_or_companion) and target_location in ("home", "camp"):
-            stor = target_location
-            gear = character.get("gear", {})
-            sub_slot_ids: set[str] = set()
-            sub_buckets_to_clear: set[str] = set()
-            if is_mount_or_companion:
-                for other in gear.get("items", []):
-                    if other.get("location") == "body" and other["instanceId"] != instance_id:
-                        if set(other.get("slotRef", [])) & cascade_sub_slots:
-                            sub_slot_ids.add(other["instanceId"])
-                            if other["familyId"] in ("saddlepack", "cart"):
-                                sub_buckets_to_clear.add(other["familyId"])
-
-            new_items = []
-            storage_bound: list = []
-            for it in gear.get("items", []):
-                if it["instanceId"] == instance_id:
-                    storage_bound.append(moved_instance)
-                elif it["instanceId"] in sub_slot_ids:
-                    storage_bound.append({**it, "location": stor, "slotRef": []})
-                elif not is_mount_or_companion and it.get("location") == instance["familyId"]:
-                    storage_bound.append({**it, "location": stor, "slotRef": []})
-                elif it.get("location") in sub_buckets_to_clear:
-                    storage_bound.append({**it, "location": stor, "slotRef": []})
-                else:
-                    new_items.append(it)
-
-            stor_coll = STORAGE_COLLECTIONS[stor]
-            stor_doc = await db[stor_coll].find_one({"address": address, "characterId": character_id})
-            stor_balances = dict(stor_doc.get("itemBalances", {}) if stor_doc else {})
-            extra_sets: Dict[str, object] = {}
-
-            if not is_mount_or_companion:
-                bucket = instance["familyId"]
-                for item_id, qty in gear.get("itemBalances", {}).get(bucket, {}).items():
-                    if qty > 0:
-                        stor_balances[item_id] = stor_balances.get(item_id, 0) + qty
-                extra_sets[f"gear.itemBalances.{bucket}"] = {}
-
-            for bucket in sub_buckets_to_clear:
-                for item_id, qty in gear.get("itemBalances", {}).get(bucket, {}).items():
-                    if qty > 0:
-                        stor_balances[item_id] = stor_balances.get(item_id, 0) + qty
-                extra_sets[f"gear.itemBalances.{bucket}"] = {}
-
-            doc = await find_one_and_update_checked(
-                db.characters,
-                {"address": address, "id": character_id, "gear.items": {"$elemMatch": {"instanceId": instance_id, "location": "body"}}},
-                {"$set": {
-                    "gear.items": new_items,
-                    **extra_sets,
-                }},
-                return_document=ReturnDocument.AFTER,
-            )
-            if doc is not None:
-                await _set_storage_balances(db, stor, address, character_id, stor_balances)
-                await _push_storage_items(db, stor, address, character_id, storage_bound)
-        elif is_balance_origin:
-            total_qty = instance.get("quantity", 1)
-            unequip_qty = min(amount, total_qty) if amount is not None else total_qty
-            leftover = total_qty - unequip_qty
-            if target_location in ("home", "camp"):
-                if leftover > 0:
-                    item_idx = next(
-                        i for i, it in enumerate(character.get("gear", {}).get("items", []))
-                        if it["instanceId"] == instance_id
-                    )
-                    doc = await find_one_and_update_checked(
-                        db.characters,
-                        {"address": address, "id": character_id, "gear.items": {"$elemMatch": {"instanceId": instance_id, "location": "body"}}},
-                        {"$set": {f"gear.items.{item_idx}.quantity": leftover}},
-                        return_document=ReturnDocument.AFTER,
-                    )
-                else:
-                    doc = await find_one_and_update_checked(
-                        db.characters,
-                        {"address": address, "id": character_id, "gear.items": {"$elemMatch": {"instanceId": instance_id, "location": "body"}}},
-                        {"$pull": {"gear.items": {"instanceId": instance_id}}},
-                        return_document=ReturnDocument.AFTER,
-                    )
-                if doc is not None:
-                    await _inc_storage_balances(db, target_location, address, character_id, {instance["itemId"]: unequip_qty})
-            else:
-                if leftover > 0:
-                    item_idx = next(
-                        i for i, it in enumerate(character.get("gear", {}).get("items", []))
-                        if it["instanceId"] == instance_id
-                    )
-                    doc = await find_one_and_update_checked(
-                        db.characters,
-                        {"address": address, "id": character_id, "gear.items": {"$elemMatch": {"instanceId": instance_id, "location": "body"}}},
-                        {
-                            "$set": {f"gear.items.{item_idx}.quantity": leftover},
-                            "$inc": {f"gear.itemBalances.{target_location}.{instance['itemId']}": unequip_qty},
-                        },
-                        return_document=ReturnDocument.AFTER,
-                    )
-                else:
-                    doc = await find_one_and_update_checked(
-                        db.characters,
-                        {"address": address, "id": character_id, "gear.items": {"$elemMatch": {"instanceId": instance_id, "location": "body"}}},
-                        {
-                            "$pull": {"gear.items": {"instanceId": instance_id}},
-                            "$inc": {f"gear.itemBalances.{target_location}.{instance['itemId']}": unequip_qty},
-                        },
-                        return_document=ReturnDocument.AFTER,
-                    )
-        elif target_location in ("home", "camp"):
-            doc = await find_one_and_update_checked(
-                db.characters,
-                {"address": address, "id": character_id, "gear.items": {"$elemMatch": {"instanceId": instance_id, "location": "body"}}},
-                {"$pull": {"gear.items": {"instanceId": instance_id}}},
-                return_document=ReturnDocument.AFTER,
-            )
-            if doc is not None:
-                await _push_storage_items(db, target_location, address, character_id, [moved_instance])
+    sets: dict = {}
+    if not family.needs_item_definition:  # units of a balance go back to one
+        have = worn.get("quantity", 1)
+        units = min(amount or have, have)
+        if destination in BAGS:
+            bag = _bag_balances(character, destination)
+            before = bag.get(worn["itemId"], 0)
+            _check_container_capacity_slots(character, destination, _added_slots(worn["itemId"], before, units))
+            sets[f"gear.itemBalances.{destination}"] = {**bag, worn["itemId"]: before + units}
         else:
-            doc = await find_one_and_update_checked(
-                db.characters,
-                {"address": address, "id": character_id, "gear.items": {"$elemMatch": {"instanceId": instance_id, "location": "body"}}},
-                {"$set": {"gear.items.$[item]": moved_instance}},
-                array_filters=[{"item.instanceId": instance_id, "item.location": "body"}],
-                return_document=ReturnDocument.AFTER,
-            )
-    if doc is None:
-        return None
-    return True
+            await _inc_storage_balances(db, destination, address, character_id, {worn["itemId"]: units})
+        if units < have:
+            worn["quantity"] = have - units
+        else:
+            items.remove(worn)
+    elif destination in BAGS:
+        _check_fits_bag(character, worn, destination)
+        items[items.index(worn)] = {**worn, "location": destination, "slotRef": []}
+    else:
+        along, emptied = _carried_along(items, worn, animal)
+        going = [worn, *along]
+        going_ids = {i["instanceId"] for i in going}
+        items[:] = [i for i in items if i["instanceId"] not in going_ids]
+        balances: dict = {}
+        for bag in emptied:
+            for item_id, qty in _bag_balances(character, bag).items():
+                if qty > 0:
+                    balances[item_id] = balances.get(item_id, 0) + qty
+            sets[f"gear.itemBalances.{bag}"] = {}
+        await _push_storage_items(
+            db, destination, address, character_id, [{**i, "location": destination, "slotRef": []} for i in going]
+        )
+        await _inc_storage_balances(db, destination, address, character_id, balances)
+    sets["gear.items"] = items
+    await db.characters.update_one({"address": address, "id": character_id}, {"$set": sets})
+    return BUILD_PLAYER

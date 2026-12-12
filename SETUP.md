@@ -128,7 +128,7 @@ The one-time index provisioning step, run manually, decoupled from every contain
 scripts/setup_db_indexes.py 
 
 ## Login keys (key accounts)
-Players without a wallet log in with a login key (backend/key_accounts.py, CLAUDE.md "Login keys and key accounts").
+Players without a wallet log in with a login key (backend/key_accounts.py, docs/DEVELOPERS.md "Free login (key accounts)").
 Once per environment:
 
 1. Salt for the daily limit on new key accounts - create it once and keep it (changing it only restarts that day's counts):
@@ -292,9 +292,12 @@ Python deps `google-cloud-storage` and `python-multipart` are in
 Privileged actions are controlled by a Firestore `roles` collection, one doc per
 wallet address: `{"address": "<wallet>", "roles": ["reviewer", "admin"]}`.
 
-- `reviewer` - may access (read) stories handed in for review.
-- `admin` - may delete/modify any story's images (not just their own). Admin
-  implies reviewer.
+- `reviewer` - opens a submission in the editor once its 7 days of grace are
+  over, saves fixes to it (Save review), approves or rejects it.
+- `admin` - everything a reviewer may, plus: deleting a waiting submission at
+  any time, managing any story's editor images, starting adventures (until the
+  control layer exists), and the sky's test buttons (and try runs while they
+  are closed to players). Admin implies reviewer.
 
 Owners can always manage their own story's images regardless of roles. Grant a
 role from the project venv:

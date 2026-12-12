@@ -197,7 +197,7 @@ export function StatsTab({
                 title="Edit portrait"
                 aria-label="Edit portrait"
               >
-                {character.portraitUrl && character.portraitUrl !== "empty" ? (
+                {character.portraitUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={character.portraitUrl}

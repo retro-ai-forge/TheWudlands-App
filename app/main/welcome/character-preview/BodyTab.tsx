@@ -148,22 +148,13 @@ export function BodyTab({
   });
   const activeCount = activeChakraCount(character.attr);
 
-  // Mirrors VaultTab.tsx's identical check (and backend.items_catalog.
-  // has_backpack_available) - greys out the popup's "Move to backpack"
-  // button when there's no "backpack" family to pack into, instead of
-  // letting the click fail server-side. A backpack still counts once
-  // unequipped to home, not just worn - unequip_item's "home" destination
-  // never empties its storage bucket, so it's still a real place to add
-  // more into (see backend.equipment.unequip_item's own docstring). Checked
-  // by familyId, not by "Back"/"Side" in slotRef - bolt_girdle/quiver/
-  // ladder also list "Side" as one of their OWN alternative equip_slots
-  // groups, so an equipped bolt_girdle sitting in "Side" must not count
-  // as a backpack.
+  // Worn bags only (a bag taken off empties into home or camp). Checked by
+  // familyId, not by slot: quiver, bolt girdle and ladder can sit in "Side" too.
   const hasBackpackEquipped = character.gear.items.some(
-    (instance) => (instance.location === "body" || instance.location === "home") && instance.familyId === "backpack"
+    (instance) => instance.location === "body" && instance.familyId === "backpack"
   );
   const hasSaddlepackEquipped = character.gear.items.some(
-    (instance) => (instance.location === "body" || instance.location === "home") && instance.familyId === "saddlepack"
+    (instance) => instance.location === "body" && instance.familyId === "saddlepack"
   );
   // What's actually packed into whichever backpack is worn - handed to
   // ItemDetailPopup only for a worn family:"backpack" instance's own
@@ -327,7 +318,7 @@ export function BodyTab({
                   style={frameAspectRatio ? { aspectRatio: frameAspectRatio } : undefined}
                   onClick={() => setShowSoul(true)}
                 >
-                  {character.portraitUrl && character.portraitUrl !== "empty" ? (
+                  {character.portraitUrl ? (
                     character.portraitFrameArea ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -357,7 +348,7 @@ export function BodyTab({
                   onClick={() => setShowSoul(false)}
                 >
                   <div className={styles.chakraPortraitClip}>
-                    {character.portraitUrl && character.portraitUrl !== "empty" && (
+                    {character.portraitUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={character.portraitUrl}
@@ -450,7 +441,7 @@ export function BodyTab({
               );
               const mountIcon = mountInst ? catalog[mountInst.itemId]?.icon : null;
 
-              const usePortrait = !backpackIcon && character.portraitUrl && character.portraitUrl !== "empty";
+              const usePortrait = !backpackIcon && character.portraitUrl;
               const bodyIconSrc = backpackIcon ?? (usePortrait ? character.portraitUrl : "/images/character/char-preview-body.png");
               const bodyImgClass = backpackIcon ? styles.carryIconImg : styles.carryIconImgDark;
 
@@ -616,7 +607,7 @@ export function BodyTab({
             (i) => i.location === "body" && i.familyId === "backpack"
           );
           const bpInfo = bpInst ? catalog[bpInst.itemId] : null;
-          const iconSrc = bpInfo?.icon ?? (character.portraitUrl && character.portraitUrl !== "empty" ? character.portraitUrl : "/images/character/char-preview-body.png");
+          const iconSrc = bpInfo?.icon ?? (character.portraitUrl || "/images/character/char-preview-body.png");
           const tier = bpInfo?.tier ?? 0;
           const statusClass = ratio > 1.3 ? styles.carryPopupStatusRed : ratio > 1 ? styles.carryPopupStatusYellow : styles.carryPopupStatusGreen;
           const statusText = ratio > 1.3

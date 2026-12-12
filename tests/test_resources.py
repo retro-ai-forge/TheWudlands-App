@@ -43,7 +43,7 @@ async def grant_character_item_balance(address: str, character_id: str, item_id:
         return None
     return await get_player(address)
 
-# Every collection a test player's data can land in (see CLAUDE.md schema).
+# Every collection a test player's data can land in (docs/DEVELOPERS.md, the collections).
 _PLAYER_COLLECTIONS = (
     "characters",
     "player_characters",

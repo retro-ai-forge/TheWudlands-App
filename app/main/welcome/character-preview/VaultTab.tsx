@@ -137,22 +137,13 @@ export function VaultTab({
     return { playerItemLookupIds: lookupIds, playerItemRowQuality: rowQuality, playerItemsCombined: combined };
   }, [playerItems, playerItemBalances, playerTools]);
 
-  // Whether this character currently has a physical backpack worn -
-  // mirrors backend.items_catalog.has_backpack_available - also counts a
-  // home-located backpack, not just a worn one (unequip_item's "home"
-  // destination never empties its storage bucket, so it's still a real
-  // place to add more into). Checked by familyId, not by "Back"/"Side" in
-  // slotRef - bolt_girdle/quiver/ladder also list "Side" as one of their
-  // OWN alternative equip_slots groups, so an equipped bolt_girdle sitting
-  // in "Side" must not count as a backpack. "Move to backpack" only makes
-  // sense with one available, so both the vault and character item popups
-  // grey that button out otherwise instead of letting the click fail
-  // server-side with "No backpack equipped".
+  // Worn bags only (a bag taken off empties into home or camp). Checked by
+  // familyId, not by slot: quiver, bolt girdle and ladder can sit in "Side" too.
   const hasBackpackEquipped = character.gear.items.some(
-    (instance) => (instance.location === "body" || instance.location === "home") && instance.familyId === "backpack"
+    (instance) => instance.location === "body" && instance.familyId === "backpack"
   );
   const hasSaddlepackEquipped = character.gear.items.some(
-    (instance) => (instance.location === "body" || instance.location === "home") && instance.familyId === "saddlepack"
+    (instance) => instance.location === "body" && instance.familyId === "saddlepack"
   );
   const hasMountEquipped = character.gear.items.some(
     (instance) => instance.location === "body" && instance.slotRef?.includes("Mount")
@@ -161,8 +152,8 @@ export function VaultTab({
     (instance) => instance.location === "body" && instance.slotRef?.includes("Companion")
   );
 
-  const hasCartInBodyOrHome = character.gear.items.some(
-    (instance) => (instance.location === "body" || instance.location === "home") && instance.familyId === "cart"
+  const hasCartEquipped = character.gear.items.some(
+    (instance) => instance.location === "body" && instance.familyId === "cart"
   );
 
   const vaultSelectionHasDuplicateContainer = useMemo(() => {
@@ -170,7 +161,7 @@ export function VaultTab({
     const existing: Record<string, boolean> = {
       backpack: hasBackpackEquipped,
       saddlepack: hasSaddlepackEquipped,
-      cart: hasCartInBodyOrHome,
+      cart: hasCartEquipped,
     };
     for (const id of vaultSelectedIds) {
       const baseId = stripStackSuffix(id);
@@ -183,11 +174,12 @@ export function VaultTab({
       if (fam && existing[fam]) return true;
     }
     return false;
-  }, [vaultSelectedIds, playerItemLookupIds, playerItems, mergedCatalogTierInfo, hasBackpackEquipped, hasSaddlepackEquipped, hasCartInBodyOrHome]);
+  }, [vaultSelectedIds, playerItemLookupIds, playerItems, mergedCatalogTierInfo, hasBackpackEquipped, hasSaddlepackEquipped, hasCartEquipped]);
 
 
+  // The vault reaches only home (backend.storage.bulk_move_vault).
   const batchMoveVault = useCallback(
-    async (destination: "backpack" | "saddlepack" | "cart" | "home") => {
+    async () => {
       if (vaultBatchBusy || vaultSelectedIds.size === 0) return;
       setVaultBatchBusy(true);
       const instanceIds: string[] = [];
@@ -211,7 +203,7 @@ export function VaultTab({
       const balances = Array.from(balanceTotals, ([id, amount]) => ({ id, amount }));
       const r = await postJson(
         `/api/auth/me/characters/${character.id}/vault/bulk-move`,
-        { destination, instanceIds, balances }
+        { instanceIds, balances }
       );
       if (r.ok) onPlayerDataUpdated?.(r.data);
       setVaultBatchBusy(false);
@@ -328,7 +320,7 @@ export function VaultTab({
                         className={styles.selectionBarBtn}
                         title="Move to home"
                         disabled={vaultBatchBusy || vaultSelectedIds.size === 0 || vaultSelectionHasDuplicateContainer}
-                        onClick={() => batchMoveVault("home")}
+                        onClick={batchMoveVault}
                       >
                         <div className={styles.selectionBarIcon} style={{ backgroundImage: `url(${HOME_ACTION_ICON})` }} />
                       </button>
@@ -471,7 +463,7 @@ export function VaultTab({
               hasSaddlepackEquipped={hasSaddlepackEquipped}
               hasMountEquipped={hasMountEquipped}
               hasCompanionEquipped={hasCompanionEquipped}
-              hasCartEquipped={hasCartInBodyOrHome}
+              hasCartEquipped={hasCartEquipped}
               inAdventure={character.availability.inAdventure}
               characterId={character.id}
               characterFirstName={character.firstName}

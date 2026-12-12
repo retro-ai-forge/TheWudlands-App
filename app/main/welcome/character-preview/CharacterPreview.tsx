@@ -287,9 +287,7 @@ export function CharacterPreview({
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          // Same "empty" placeholder convention as the wizard's own save -
-          // see SoulCreation.tsx's handleContinue.
-          portraitUrl: draft.portraitUrl.trim() || "empty",
+          portraitUrl: draft.portraitUrl.trim(),
           portraitZoom: draft.portraitZoom,
           portraitPan: draft.portraitPan,
           portraitFrameArea: draft.portraitFrameArea,
@@ -300,7 +298,7 @@ export function CharacterPreview({
       setEditingPortrait(false);
       onPortraitSaved({
         ...character,
-        portraitUrl: draft.portraitUrl.trim() || "empty",
+        portraitUrl: draft.portraitUrl.trim(),
         portraitZoom: draft.portraitZoom,
         portraitPan: draft.portraitPan,
         portraitFrameArea: draft.portraitFrameArea,
@@ -545,12 +543,7 @@ export function CharacterPreview({
                 {character.firstName} {character.lastName}
               </h1>
               <PortraitEditor
-                // "empty" is the DB's own unloadable-placeholder sentinel for
-                // "no portrait set" (see handleSavePortrait below and the
-                // wizard's matching save) - showing it as literal text would
-                // leave the player deleting it by hand before they can paste
-                // a real URL.
-                initialUrl={character.portraitUrl === "empty" ? "" : character.portraitUrl}
+                initialUrl={character.portraitUrl}
                 initialZoom={character.portraitZoom}
                 initialPan={character.portraitPan}
                 onChange={(value) => {

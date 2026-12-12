@@ -58,7 +58,7 @@ const VIEW_W = 250;
 const VIEW_H = 125;
 /** The figures, one per set (quests are done in order, so star n is quest n): Sets 1-3 are
  *  tutorials.json's (8, 8, 7), the third figure holds Set 4 too (4, a wallet needed), the
- *  small one Set 5 (3); both planned, docs/QUEST-AGENDA.md. */
+ *  small one Set 5 (3); both planned, docs/QUESTS.md. */
 const SIZES = [8, 8, 11, 3];
 /** Where stars may stand: clear of the edges (a gold star and its glow need room) and of a
  *  key player's counter in the upper right corner. */

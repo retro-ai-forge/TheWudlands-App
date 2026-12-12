@@ -22,6 +22,17 @@ import { ItemInfoBody } from "./ItemInfoCard";
  * closes just itself (back to this backpack's popup, not both at once)
  * on an outside click or a successful move, the same way any other
  * popup already closes itself - see ItemDetailPopup's own handleClick. */
+/** What a worn bag holds, in the shape ItemGrid takes (containers.ts). */
+type PackedContents = {
+  ids: string[];
+  tierInfo: BlueprintTierInfo;
+  balances: Record<string, number>;
+  lookupIds: Record<string, string>;
+  instanceQuality: Record<string, number | null>;
+  resourceBalances: Record<string, number>;
+  resourceTierInfo: ResourceTierInfo;
+};
+
 function PackedItemsRow({
   ids,
   tierInfo,
@@ -427,7 +438,7 @@ export function ItemDetailPopup({
   hasSaddlepackEquipped: boolean;
   hasMountEquipped?: boolean;
   hasCompanionEquipped?: boolean;
-  /** location:"body" rows only - whether this character currently counts as out on an adventure (Character.availability.inAdventure). Picks the automatic-unequip icon: home while true, the shared vault while false - see backend.equipment.unequip_item. */
+  /** Whether this character is out on an adventure (Character.availability.inAdventure): the vault is out of reach then. */
   inAdventure?: boolean;
   duplicateContainer?: boolean;
   /** location:"body" rows only - the slot(s) this instance currently occupies (its own slotRef) - used to exclude that same group from the reslot button list below (equipToSlots), since re-clicking your own current slot(s) would be a no-op. */
@@ -435,44 +446,14 @@ export function ItemDetailPopup({
   characterId: string;
   /** source:"vault" only - named in the "on the road" notice that replaces the whole action row while inAdventure is true. */
   characterFirstName?: string;
-  /** A family:"backpack" instance only (worn, or sitting unequipped in
-   * home - see BodyTab/HomeView's own packedItems) - this character's own
-   * gear.items (location:"backpack") plus gear.itemBalances.backpack, in
-   * the same {ids, tierInfo, balances, lookupIds, instanceQuality} shape
-   * ItemGrid itself takes. Renders as a horizontally-scrolling row of
-   * what's actually packed in the character's backpack storage, between
-   * the name and description - character-level storage, not tied to
-   * which specific backpack instance's popup happens to be open (see
-   * Character.gear's own docstring). Omitted for any other row, or a
-   * backpack instance sitting in the shared vault pool (no character
-   * context to read packed contents from there). */
-  packedItems?: {
-    ids: string[];
-    tierInfo: BlueprintTierInfo;
-    balances: Record<string, number>;
-    lookupIds: Record<string, string>;
-    instanceQuality: Record<string, number | null>;
-    resourceBalances: Record<string, number>;
-    resourceTierInfo: ResourceTierInfo;
-  };
-  saddlepackPackedItems?: {
-    ids: string[];
-    tierInfo: BlueprintTierInfo;
-    balances: Record<string, number>;
-    lookupIds: Record<string, string>;
-    instanceQuality: Record<string, number | null>;
-    resourceBalances: Record<string, number>;
-    resourceTierInfo: ResourceTierInfo;
-  };
-  cartPackedItems?: {
-    ids: string[];
-    tierInfo: BlueprintTierInfo;
-    balances: Record<string, number>;
-    lookupIds: Record<string, string>;
-    instanceQuality: Record<string, number | null>;
-    resourceBalances: Record<string, number>;
-    resourceTierInfo: ResourceTierInfo;
-  };
+  /** A worn bag's contents (BodyTab), shown in its popup between the name
+   * and the description: the character's gear.items at that bag's location
+   * plus its itemBalances - character-level, not tied to the bag instance.
+   * Omitted for anything else, and for a bag lying at home or in the vault,
+   * which holds nothing. */
+  packedItems?: PackedContents;
+  saddlepackPackedItems?: PackedContents;
+  cartPackedItems?: PackedContents;
   backpackSlotsUsed?: number;
   backpackCapacity?: number;
   saddlepackSlotsUsed?: number;
@@ -697,10 +678,7 @@ export function ItemDetailPopup({
     setPending(true);
     setFlashMessage(null);
     finish(
-      await postJson(`/api/auth/me/characters/${characterId}/item-balances/${moveId}/to-vault`, {
-        amount,
-        location: storageType,
-      })
+      await postJson(`/api/auth/me/characters/${characterId}/item-balances/${moveId}/to-vault`, { amount })
     );
   };
 
@@ -876,29 +854,28 @@ export function ItemDetailPopup({
     if (target.closest("button")) return;
     onClose();
   };
-  // A worn/home-stored backpack's own popup packs its own double-row scrollable
-  // item matrix (PackedItemsRow) in the middle - taller than a plain
-  // item's icon/description/meta stack, so it gets its own near-zero top
-  // gap and relaxed max-height (even past the fixed footer - see
-  // .backpackPopupOverlay/.backpackPopupCard) instead of the generic
-  // popup's usual headroom, which would force it to scroll far sooner
-  // than it has to.
+  // A worn bag's popup shows what it holds (PackedItemsRow, a double-row
+  // scrollable matrix) - taller than a plain item's icon/description/meta
+  // stack, so it gets a near-zero top gap and a relaxed max-height (even
+  // past the fixed footer - see .backpackPopupOverlay/.backpackPopupCard).
+  // A bag lying at home or in the vault holds nothing: a plain popup.
   const isBackpack = info?.familyId === "backpack";
   const isSaddlepack = info?.familyId === "saddlepack";
   const isCart = info?.familyId === "cart";
   const isContainer = isBackpack || isSaddlepack || isCart;
   const activePackedItems = isCart ? cartPackedItems : isSaddlepack ? saddlepackPackedItems : packedItems;
+  const showsContents = isContainer && !!activePackedItems;
   const containerTitle = name;
 
   const [confirmMove, setConfirmMove] = useState<{ label: string; action: () => void } | null>(null);
 
   return (
     <div
-      className={`${styles.itemPopupOverlay} ${isContainer ? styles.backpackPopupOverlay : ""}`}
+      className={`${styles.itemPopupOverlay} ${showsContents ? styles.backpackPopupOverlay : ""}`}
       onClick={handleClick}
     >
       <div
-        className={`${styles.itemPopupCard} ${isContainer ? styles.backpackPopupCard : ""}`}
+        className={`${styles.itemPopupCard} ${showsContents ? styles.backpackPopupCard : ""}`}
       >
           <>
             <ItemInfoBody
@@ -908,7 +885,7 @@ export function ItemDetailPopup({
               iconOverride={iconOverride}
               afterName={
                 <>
-                  {isContainer && activePackedItems && (
+                  {showsContents && (
                     <PackedItemsRow
                       {...activePackedItems}
                       hasBackpackEquipped={hasBackpackEquipped}

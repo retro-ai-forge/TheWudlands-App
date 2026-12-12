@@ -3449,16 +3449,6 @@
   color: #d4a060;
 }
 
-/* A resource/tool row that can be clicked to reveal quick-transfer quantity
-   buttons underneath it (see .transferButtons). */
-.transferableRow {
-  cursor: pointer;
-}
-
-.transferableRow:hover td {
-  background: #1a1a10;
-}
-
 .transferButtons {
   display: flex;
   flex-wrap: wrap;
@@ -3530,16 +3520,6 @@
 .transferDestinationIcon:disabled {
   cursor: default;
   opacity: 0.5;
-}
-
-/* Replaces the whole quantity-button row (see ResourceList's
-   destinationUnavailableLabel prop) when there's nowhere for the transfer
-   to actually go right now - "No backpack equipped"/"Backpack full". */
-.transferUnavailable {
-  margin: 0;
-  padding: 0.3rem 0;
-  font-size: 0.8rem;
-  color: #8a7a52;
 }
 
 .selectionBar {

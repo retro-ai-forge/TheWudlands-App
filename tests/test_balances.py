@@ -10,8 +10,6 @@ payloads; the live tests hit the real API and skip without a key.
 
 The wallet the live tests read is SUBSCAN_TEST_ADDRESS in .env - change it
 there, not here.
-
-For the raw Subscan connection itself, see test_subscan_connection.py.
 """
 
 import pytest

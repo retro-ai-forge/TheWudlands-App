@@ -163,6 +163,15 @@ export const PROFESSION_RAW_FAMILIES: Record<string, string[]> = {
   actor: ["feather", "fiber", "bone"],
 };
 
+// Total XP needed to reach each profession level, 1-30 (index 0 = level 1). The levels
+// are hard-coded on the server (backend/crafting.py _PROFESSION_LEVEL_TOTAL_XP); this
+// copy is for the professions dialog, checked by tests/test_profession_levels.py.
+export const PROFESSION_LEVEL_XP: readonly number[] = [
+  0, 100, 220, 360, 540, 740, 1000, 1300, 1600, 2100,
+  2600, 3200, 4000, 4800, 5900, 7200, 8700, 11000, 13000, 15000,
+  19000, 23000, 27000, 33000, 39000, 47000, 57000, 68000, 82000, 100000,
+];
+
 /** A profession's raw families as display text, e.g. "Hide, Skin, Monster Part" ("" if unknown). */
 export function professionRawFamiliesLabel(id: string): string {
   const families = PROFESSION_RAW_FAMILIES[id];

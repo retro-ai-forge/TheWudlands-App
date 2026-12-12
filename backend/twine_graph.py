@@ -128,11 +128,13 @@ def _truthy(value) -> bool:
     return bool(value)
 
 
-def _scene_allows_run_away(text: str, story_default: bool) -> bool:
-    """A scene may set $meta_allowRunAway itself (false for an ambush, true
-    again in the scenes after it); otherwise the StoryInit value applies."""
+def _locks_run_away(text: str) -> bool:
+    """A scene that switches Run away off for itself (an ambush). StoryInit
+    always sets $meta_allowRunAway to true (the submit check), and the engine
+    sets it back to true as each scene starts, so only the scene's own value
+    counts."""
     value = _extract_set_value(text, "meta_allowRunAway")
-    return story_default if value is None else _truthy(value)
+    return value is not None and not _truthy(value)
 
 
 def build_story_graph(passages: list, story_data: dict) -> dict:
@@ -150,11 +152,10 @@ def build_story_graph(passages: list, story_data: dict) -> dict:
         endingValues - {passage: [values]}: what each of those sets
                      ("success:dragon_slain", "failure"; several when its
                      <<if>> branches end differently)
-        allowRunAway - whether Retreat may be entered from main-story scenes
-                     ($meta_allowRunAway in StoryInit, the story default)
-        noRetreat  - main-story scenes where Retreat can't be entered: a scene
-                     that sets $meta_allowRunAway itself uses its own value
-                     (e.g. false for an ambush), every other scene the default
+        mainScenes - the scenes reachable from the start, where Run away
+                     may open Retreat
+        noRetreat  - main-story scenes where it can't: those that set
+                     $meta_allowRunAway to false themselves (an ambush)
 
     Only meaningful for a story that passed _check_twine_syntax (the submit
     validator), which guarantees unique names, a start passage, Retreat and
@@ -206,20 +207,13 @@ def build_story_graph(passages: list, story_data: dict) -> dict:
             endings[name] = "finished"
             ending_values[name] = values[name]
 
-    story_init = by_name.get("StoryInit", {}).get("text", "")
-    allow_run_away = _truthy(_extract_set_value(story_init, "meta_allowRunAway"))
-
     return {
         "start": start,
         "links": links,
         "endings": endings,
         "endingValues": ending_values,
         "mainScenes": sorted(main),
-        "allowRunAway": allow_run_away,
-        "noRetreat": sorted(
-            name for name in main
-            if not _scene_allows_run_away(by_name[name].get("text", ""), allow_run_away)
-        ),
+        "noRetreat": sorted(name for name in main if _locks_run_away(by_name[name].get("text", ""))),
     }
 
 
@@ -227,23 +221,15 @@ def step_allowed(graph: dict, from_passage: str, to_passage: str) -> bool:
     """Whether a player may move from one scene to another.
 
     Allowed: a literal link out of the current scene; LastResort from anywhere
-    (the engine's fault route); Retreat from any main-story scene when the
-    story allows running away, unless that scene sets $meta_allowRunAway to
-    false (or the story default is false and the scene doesn't set it true).
+    (the engine's fault route); Retreat from a main-story scene that allows
+    running away (not in noRetreat).
     """
     if to_passage == LAST_RESORT_PASSAGE:
         return True
     if to_passage in graph["links"].get(from_passage, []):
         return True
-    if (
+    return (
         to_passage == RETREAT_PASSAGE
-        and from_passage in graph.get("mainScenes", [])
-        and (
-            from_passage not in graph["noRetreat"]
-            if "noRetreat" in graph
-            # graphs saved before per-scene $meta_allowRunAway
-            else graph.get("allowRunAway")
-        )
-    ):
-        return True
-    return False
+        and from_passage in graph["mainScenes"]
+        and from_passage not in graph["noRetreat"]
+    )

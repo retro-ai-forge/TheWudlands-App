@@ -3,6 +3,8 @@
 Reference for designing city markets and the exchange of goods ("give me 20 reed, I give you an ore").
 The imbalance between foraging and recipes is part of the design; trade is where players even it out.
 
+**Status 2026-12-12:** foraging moves into adventures soon (`ARCHITECTURE.md` "Foraging in adventures"), so the "found" side gets measured again then. The "need" side below still follows the recipes of 2026-11-13.
+
 First measured on 2026-11-12 from `backend/data/craft-recipes.json`; updated on 2026-11-13 for the foraging rules of that day:
 the gear bonus comes on top of the site's find, mining light is burned per site unit, and torch, candle and oil are made
 from interchangeable raws (see "Light"). Recipes or professions changing will shift the numbers.
@@ -48,7 +50,7 @@ the recipes for exact figures.
 - **Units for 1 ore** is a starting point for exchange rates: how many units of a raw are worth one ore, by scarcity. For example, 3 fiber, 24 crystal or 7 bone buy 1 ore. Wood is as scarce as ore.
 - **Off-scale raws:** stone is off the scale, because almost no recipe uses it. Markets probably want a floor price for it instead of the computed rate.
 - **Reed** was useless before; now light burns all of it (see "Light"), so it has no rate of its own yet - it trades like hide, its fallback.
-- **Story-only raws:** pigment, essence, venom and clockwork are never foraged; stories hand them out. Their price is for the stories and markets to set.
+- **The rarer raws:** pigment, essence, venom and clockwork were story-only when this was measured, so the foraging columns leave them out. Since then every raw family belongs to a trade that forages it (`data/profession-raw-families.json`: pigment the dyer, cooper and painter, essence the alchemist and enchanter, venom the poisoner, clockwork the tinsmith); stories hand them out too.
 
 ## Scale
 

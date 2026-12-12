@@ -24,7 +24,7 @@ offer stays in "My offers" until its seller deletes it, and takes one of the
 
 Every flow that writes runs in one transaction (backend.db.transactional);
 the open -> closed status change is an update_one checked on its
-modified_count (reliable on Firestore, see CLAUDE.md), so two buyers - or a
+modified_count (reliable on Firestore, see docs/DEVELOPERS.md), so two buyers - or a
 buyer and a cancel - never both get the offer.
 """
 

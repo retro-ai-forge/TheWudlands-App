@@ -1,54 +1,20 @@
-import { useState } from "react";
 import styles from "../CharacterTabs.module.css";
 import type { ResourceTierInfo, BlueprintTierInfo } from "./types";
-import { TRANSFER_AMOUNTS, TransferButtons } from "./TransferButtons";
 import { formatResourceLabel, getTierIndicator, isProcessedResource, getResourceIcon, stripBlueprintPrefix, getKindIcon } from "./labels";
 
 export function ResourceList({
   balances,
   emptyLabel,
   tierInfo,
-  onTransfer,
-  amounts = TRANSFER_AMOUNTS,
-  showInfinity = true,
-  destinationIcon,
-  destinationUnavailableLabel,
 }: {
   balances: Record<string, number>;
   emptyLabel: string;
   tierInfo?: ResourceTierInfo;
-  /** When given, clicking a row reveals quick-transfer quantity buttons that call this with (id, amount). */
-  onTransfer?: (id: string, amount: number) => Promise<boolean>;
-  /** Quick-transfer quantity options - see TransferButtons' own comment on its identical prop. */
-  amounts?: readonly number[];
-  /** See TransferButtons' own identical prop - false for Party's Resources (a genuine raw/processed-materials row, always paired with destinationIcon), true (default) for anything else, e.g. the crafting-staging resources list, which has no destinationIcon of its own. */
-  showInfinity?: boolean;
-  /** When given, shown as a small static icon at the end of every expanded
-   * row - purely a label for where onTransfer sends the material (e.g. a
-   * backpack icon), not a separate clickable trigger of its own. */
-  destinationIcon?: string;
-  /** When given (alongside destinationIcon), replaces the whole quantity-
-   * button row with this text instead of the buttons - e.g. "No backpack
-   * equipped"/"Backpack full" when there's nowhere for onTransfer to
-   * actually put anything right now, rather than letting every click fail
-   * server-side. */
-  destinationUnavailableLabel?: string;
 }) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [pendingId, setPendingId] = useState<string | null>(null);
-
   const entries = Object.entries(balances).filter(([, qty]) => qty > 0);
   if (entries.length === 0) {
     return <p className={styles.inventoryEmpty}>{emptyLabel}</p>;
   }
-
-  const handlePick = async (id: string, amount: number) => {
-    if (!onTransfer) return;
-    setExpandedId(null);
-    setPendingId(id);
-    await onTransfer(id, amount);
-    setPendingId(null);
-  };
 
   // Split into processed and raw, group each by family
   const groupByFamilyAndType = (items: Array<[string, number]>) => {
@@ -97,45 +63,19 @@ export function ResourceList({
               return tierA - tierB;
             });
 
-            return familyItems.flatMap(([id, qty]) => {
+            return familyItems.map(([id, qty]) => {
               const icon = getResourceIcon(id, tierInfo);
               const tierData = tierInfo?.[id];
               const tier = tierData?.tier ?? 0;
               const isGreyed = tier > 0 && highestTierByFamily[family] > tier;
-              const isExpanded = expandedId === id;
-              const rows = [
-                <tr
-                  key={id}
-                  onClick={onTransfer ? () => setExpandedId(isExpanded ? null : id) : undefined}
-                  className={onTransfer ? styles.transferableRow : undefined}
-                >
+              return (
+                <tr key={id}>
                   <td style={isGreyed ? { color: "#665b42" } : undefined}>{icon}</td>
                   <td><span className={styles.tierSymbol}>{getTierIndicator(tier)}</span></td>
                   <td style={isGreyed ? { color: "#665b42" } : undefined}>{tierData?.name ?? formatResourceLabel(id)}</td>
                   <td>{qty}</td>
-                </tr>,
-              ];
-              if (isExpanded && onTransfer) {
-                rows.push(
-                  <tr key={`${id}-transfer`}>
-                    <td colSpan={4}>
-                      {destinationUnavailableLabel ? (
-                        <p className={styles.transferUnavailable}>{destinationUnavailableLabel}</p>
-                      ) : (
-                        <TransferButtons
-                          owned={qty}
-                          pending={pendingId === id}
-                          onPick={(amount) => handlePick(id, amount)}
-                          amounts={amounts}
-                          showInfinity={showInfinity}
-                          destinationIcon={destinationIcon}
-                        />
-                      )}
-                    </td>
-                  </tr>
-                );
-              }
-              return rows;
+                </tr>
+              );
             });
           })}
         </tbody>
@@ -163,8 +103,6 @@ export function IdList({
   textColor,
   fixedIcon,
   balances,
-  onTransfer,
-  transferableIds,
   quantityHiddenIds,
   lookupIds,
   dividerClassName,
@@ -181,10 +119,6 @@ export function IdList({
   fixedIcon?: string;
   /** When given, adds a quantity column (like ResourceList's) looked up per id - for stackable owned counts (e.g. Tools), unlike Blueprints which are just owned/not. */
   balances?: Record<string, number>;
-  /** When given (alongside `balances`), clicking a row reveals quick-transfer quantity buttons that call this with (id, amount). */
-  onTransfer?: (id: string, amount: number) => Promise<boolean>;
-  /** When given, only ids in this set are actually transferable - the rest render as plain, non-clickable rows even though `onTransfer`/`balances` are set (e.g. a merged list where only some entries support the action). Omit to make every row transferable, as before. */
-  transferableIds?: Set<string>;
   /** When given, these ids skip the quantity column entirely - for individually-tracked item instances (needsItemDefinition:true), which never stack, so a bare "1" reads as a strange, meaningless count rather than useful information. */
   quantityHiddenIds?: Set<string>;
   /** When given, row id -> the id `tierInfo` should actually be looked up by - for a list where each row is its own uniquely-keyed thing (e.g. one row per item instanceId) but several rows can share the same underlying catalog entry (itemId). Defaults to each row using its own id, as before. */
@@ -192,18 +126,7 @@ export function IdList({
   /** Divider style between the item/tool split (see below) - defaults to the gold .resourceDivider; Blueprints Known passes the blue .toolsResourceDivider to match its own blue text color. */
   dividerClassName?: string;
 }) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [pendingId, setPendingId] = useState<string | null>(null);
-
   if (ids.length === 0) return <p className={styles.inventoryEmpty}>{emptyLabel}</p>;
-
-  const handlePick = async (id: string, amount: number) => {
-    if (!onTransfer) return;
-    setExpandedId(null);
-    setPendingId(id);
-    await onTransfer(id, amount);
-    setPendingId(null);
-  };
 
   // Find highest tier for each family, both to grey out lower tiers and to
   // order families themselves (highest-tier family first) - same ordering
@@ -247,22 +170,13 @@ export function IdList({
       })
     : ids;
 
-  const canTransferList = Boolean(onTransfer && balances);
-  const columnCount = balances ? 4 : 3;
-
   const renderRow = (id: string) => {
-    const canTransfer = canTransferList && (!transferableIds || transferableIds.has(id));
     const info = tierInfo?.[lookupIds?.[id] ?? id];
     const isGreyed = info && highestTierByFamily[info.familyId] > info.tier;
     const icon = fixedIcon ?? (info?.kind ? getKindIcon(info.kind) : "");
-    const isExpanded = expandedId === id;
     const owned = balances?.[id] ?? 0;
-    const rows = [
-      <tr
-        key={id}
-        onClick={canTransfer ? () => setExpandedId(isExpanded ? null : id) : undefined}
-        className={canTransfer ? styles.transferableRow : undefined}
-      >
+    return (
+      <tr key={id}>
         <td>{icon}</td>
         <td><span className={styles.tierSymbol}>{info?.tier ? getTierIndicator(info.tier) : null}</span></td>
         <td style={{
@@ -276,22 +190,8 @@ export function IdList({
         {balances && (
           <td>{quantityHiddenIds?.has(id) ? "" : owned}</td>
         )}
-      </tr>,
-    ];
-    if (isExpanded && canTransfer) {
-      rows.push(
-        <tr key={`${id}-transfer`}>
-          <td colSpan={columnCount}>
-            <TransferButtons
-              owned={owned}
-              pending={pendingId === id}
-              onPick={(amount) => handlePick(id, amount)}
-            />
-          </td>
-        </tr>
-      );
-    }
-    return rows;
+      </tr>
+    );
   };
 
   // Mixed lists (blueprints: items then tools) get split into two tables
@@ -303,13 +203,13 @@ export function IdList({
     return (
       <>
         {nonToolIds.length > 0 && (
-          <table className={styles.inventoryTable}><tbody>{nonToolIds.flatMap(renderRow)}</tbody></table>
+          <table className={styles.inventoryTable}><tbody>{nonToolIds.map(renderRow)}</tbody></table>
         )}
         {nonToolIds.length > 0 && toolIds.length > 0 && (
           <div className={dividerClassName ?? styles.resourceDivider} />
         )}
         {toolIds.length > 0 && (
-          <table className={styles.inventoryTable}><tbody>{toolIds.flatMap(renderRow)}</tbody></table>
+          <table className={styles.inventoryTable}><tbody>{toolIds.map(renderRow)}</tbody></table>
         )}
       </>
     );
@@ -317,7 +217,7 @@ export function IdList({
 
   return (
     <table className={styles.inventoryTable}>
-      <tbody>{sortedIds.flatMap(renderRow)}</tbody>
+      <tbody>{sortedIds.map(renderRow)}</tbody>
     </table>
   );
 }

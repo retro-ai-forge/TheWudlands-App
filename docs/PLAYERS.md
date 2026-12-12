@@ -1,6 +1,8 @@
 # The Wudlands — Player's Guide
 
-Welcome, adventurer. The Wudlands is an old-school round-based Fighting Fantasy-style RPG — inspired by UltraQuest, Lone Wolf Saga, EverQuest, Dungeon Crawl Classic, and the books of Steve Jackson and Ian Livingstone — with scene-driven gameplay, pixel-art, ascii-art, narrative-driven adventures, and onchain character progression.
+Welcome, adventurer. In the Wudlands your heroes live the stories writers make: you create characters, craft their gear, trade with other players and send your heroes on adventures where every choice counts and there is no way back. It is inspired by the Fighting Fantasy gamebooks of Steve Jackson and Ian Livingstone, Lone Wolf, UltraQuest, EverQuest and Dungeon Crawl Classics.
+
+Character creation, crafting and the market are open now; adventures open to every player once the story engine's control layer is built.
 
 Visit [The Wudlands](https://thewudlands.eu/) to begin your journey.
 
@@ -8,7 +10,7 @@ Visit [The Wudlands](https://thewudlands.eu/) to begin your journey.
 
 A player's welcome page shows ten soul-creation slots. The first is free and open to everyone — it is clickable the moment the page renders, without waiting on any lookup. The other nine are earned by what the player's wallet holds: an NFT from a specific collection, a total token balance, or a number of Grid Miner stars. Locked slots still show their artwork, greyed out, so a player can see what each reward looks like before qualifying for it.
 
-Requirements are read from two public sources. Token balances and NFT collection ownership come from the Subscan API in a single call per chain, covering both Polkadot Asset Hub and Hydration — fast enough for the page to wait on. The Grid Miner star count is slower: it reads every owned item from Asset Hub's `nfts` pallet over RPC, then fetches each item's metadata document from IPFS to total the `Stars` trait. Those two slots therefore resolve on a second, background request and keep their loading indicator until it returns, so the rest of the grid is never held up.
+Requirements are read from public sources. Token balances and NFT collection ownership come from the Subscan API for Polkadot Asset Hub and from Hydration's own RPC — fast enough for the page to wait on. The Grid Miner star count is slower: it reads every owned item from Asset Hub's `nfts` pallet over RPC, then fetches each item's metadata document from IPFS to total the `Stars` trait. Those two slots therefore resolve on a second, background request and keep their loading indicator until it returns, so the rest of the grid is never held up.
 
 Token thresholds are cumulative — holding 5B WUD unlocks the 1B slot as well. Balances are summed across both chains.
 
@@ -39,11 +41,11 @@ Where you place the marker on the creation page sets your character's age and ho
 
 The age also decides how many professions a character has learned: one at first, a second from 51 years and a third from 61 (in human years; other races show their own age). Two professions can't come from the same group. The game checks all of this again when the character is saved.
 
-## Class & Profession Level Progression
+## Profession Levels
 
-Character classes and crafting professions level from 1 to 30, using a shared XP curve that starts cheap and escalates steadily rather than exploding: each level costs roughly 1.2× the previous one's XP, so early levels come fast while level 30 asks for real investment. The table below is the reference progression chart — `Total XP` is the cumulative XP needed to reach that level, `Diff` is how much more that level costs than the one before it.
+Crafting professions level from 1 to 30 on a shared XP curve that starts cheap and escalates steadily rather than exploding: each level costs roughly 1.2× the previous one's XP, so early levels come fast while level 30 asks for real investment. `Total XP` is the XP needed to reach a level, `Diff` how much more that level costs than the one before it.
 
-Profession level also governs what happens when a craft fails: at low levels a failed craft can lose few of the ingredients, while higher levels let the crafter salvage and save back some of the material, softening the risk as mastery grows.
+*Planned:* profession level will also soften failed crafts - at low levels a failed craft may lose some of its ingredients, at higher levels the crafter saves some of them back.
 
 | Level | Total XP | Diff to previous |
 |-------|----------|-------------------|
@@ -80,7 +82,7 @@ Profession level also governs what happens when a craft fails: at low levels a f
 
 ## Professions: Raw Materials and Starting Blueprints
 
-Every profession works with 3 raw-material families. They decide what its soul slot can forage, which raw materials earn it crafting XP, its salvage bonus and the starter materials it may pick at creation. Every raw material belongs to at least one profession.
+Every profession works with 3 raw-material families. They decide what its soul slot can forage (foraging moves into adventures soon), which raw materials earn it crafting XP, its salvage bonus and the starter materials it may pick at creation. Every raw material belongs to at least one profession.
 
 Every profession also has its own blueprints - the things its trade makes ("Own") - and blueprints it may pick because it uses them ("Also Offered"). At character creation you pick **1 starting blueprint** from your professions' lists, at the tier of your number of professions (1 profession: T1, 2: T2, 3: T3). Every blueprint is owned by at least one profession, so anything that can be crafted has a profession whose trade it is - and characters depend on each other for the rest: a sword needs a kiln, a furnace and an anvil, each another trade's station.
 
@@ -132,7 +134,7 @@ Every armor piece has its own blueprint: an iron helmet, breastplate and greaves
 
 ## Crafting XP
 
-Each profession can gain at most 30% of its current level's XP cost per day, from raw-material and final-item XP combined — grinding past that cap earns nothing more until the next day.
+Each profession can gain at most 30% of what its next level costs per day, from raw-material and final-item XP combined — grinding past that cap earns nothing more until the next day.
 
 Crafting pays out two kinds of XP, which can land on different professions from the same craft. **Raw-material XP** is automatic: we count all raw materials used across a recipe's full creation chain, but not tools or other ingredients that already have their own blueprint. Consuming a raw material grants XP equal to the amount consumed to every profession the character has that works that material (see Professions: Raw Materials and Starting Blueprints) — a single craft can pay out to more than one profession at once if its raw materials overlap across professions.
 
@@ -326,6 +328,8 @@ In both tables, raw materials are counted down the whole creation chain, and an 
 
 ### Light Sources
 
+*Light is for foraging, which moves into adventures soon; these numbers may change with it.*
+
 Mining ore, crystal and clockwork needs 1 hour of light per unit the site gives - without it they are dug in the dark: half the find and a risk of accidents. Every light costs 2 raw materials at tier 1 (crafting takes the first option you have enough of); the raw materials' tier follows the light's tier, and burn time doubles each tier. A burning light also counts like a weapon for the trip:
 
 | Light Source | Raw Materials | Burns (T1 / T6) | Raw per Hour (T1) | Bonus (T1 / T6) |
@@ -370,28 +374,37 @@ Food never revives: a drained Body (dead) or drained Soul (soulless) doesn't hea
 
 Rations take preserved food from several trades: the Iron Ration needs jerky (butcher), roasted nuts (cook) and fig cake (baker); the Fisherman's Ration smoked fish (fisher) and fig cake (baker). For now provisions are only recorded in the adventure log - stories will decide later what an adventure without them costs.
 
-## Backpacks & Carry Capacity
+## Storage, Bags and Weight
 
-Every character has a base carry capacity from their own attributes, plus a bonus from whichever backpack they currently have equipped or sitting unequipped at home (the two add together, they don't replace each other, and only the single biggest backpack bonus available counts if more than one qualifies).
+Your things are kept in four places:
 
-**Base capacity** = `10 + (might + endurance) / 3` slots, always available even with no backpack at all.
+| Place | What it is |
+|---|---|
+| **Vault** | shared by all your heroes. It trades only with a hero's home, and can put gear straight onto a hero who is at home - never during an adventure. |
+| **Home** | one per hero, with no slot limit, used while the hero is free. |
+| **Camp** | one per hero on an adventure, used while resting; whatever is left there when the adventure ends is lost. |
+| **Bags** | the worn backpack, saddlepack (on a mount) and cart, which travel with the hero. |
 
-**Backpack bonus**, added on top once a backpack of that tier is equipped:
+Home trades with the vault, the body and the bags while the hero is free; camp trades with the body and the bags while the hero rests on an adventure, never with home or the vault. Body and bags trade with each other at any time.
 
-| Tier | Backpack | Slot Bonus |
-|---|---|---:|
-| 1 | Bindle Backpack | +4 |
-| 2 | Ragged Backpack | +7 |
-| 3 | Traveler's Backpack | +10 |
-| 4 | Journeyman's Backpack | +14 |
-| 5 | Adventurer's Backpack | +17 |
-| 6 | Explorer's Great Backpack | +20 |
+### Bags
 
-With no backpack equipped or at home at all, backpack capacity is 0 — nothing can be carried there. Home storage itself has no slot limit of its own and is available on resting as an overflow/staging area, regardless of backpack capacity.
+Only a **worn** bag carries anything, and a hero wears one of each. Its slots come from its tier:
+
+| Tier | Backpack | Backpack Slots | Saddlepack Slots | Cart Slots |
+|---|---|---:|---:|---:|
+| 1 | Bindle Backpack | 4 | 8 | 6 |
+| 2 | Ragged Backpack | 7 | 16 | 10 |
+| 3 | Traveler's Backpack | 10 | 28 | 14 |
+| 4 | Journeyman's Backpack | 14 | 40 | 18 |
+| 5 | Adventurer's Backpack | 17 | 56 | 22 |
+| 6 | Explorer's Great Backpack | 20 | 80 | 26 |
+
+Taking a bag off sends it home (or to camp) with everything in it. Bags, mounts and companions never go into a bag; the ladder goes only into the cart. Everything else fits any bag with room.
 
 ### Size Classes & Slot Weight
 
-Every equippable item belongs to a size class, which decides how many backpack slots one unit of it costs:
+Every piece of gear belongs to a size class, which decides how many bag slots one unit of it costs:
 
 | Size Class | Slots per Item |
 |---|---:|
@@ -405,7 +418,7 @@ Tiny and Light both take 1 slot each — the difference is that a Tiny item is o
 
 ### Stacking Limits
 
-Raw and processed crafting materials (ore, wood, meat, fiber, and so on) sit outside the size-class system above — they default to Tiny sizing and stack by their own fixed limit instead:
+Raw and processed crafting materials (ore, wood, meat, fiber, and so on) stack by their own fixed limit:
 
 | Kind | Units per Slot |
 |---|---:|
@@ -413,11 +426,25 @@ Raw and processed crafting materials (ore, wood, meat, fiber, and so on) sit out
 | Processed material | 20 |
 | Stackable Tiny item (ammo, potions, food, and similar consumables) | 10 |
 
-A raw material's own slot cost works out to `ceil(quantity / 40)`, a processed material's to `ceil(quantity / 20)`, and a stackable Tiny item's (arrows, bolts, lantern oil, potions, cooked food, ...) to `ceil(quantity / 10)`. Most equippable gear — weapons, armor, tools — doesn't stack at all (stack size 1): each individual instance takes up its own full slot(s) at its size class's own weight, regardless of how many of that item the character is carrying.
+So 41 wood takes two slots, and 10 arrows one. Most gear — weapons, armor, tools — doesn't stack: each piece takes its own slots at its size class's weight.
+
+### Carry Weight
+
+What a hero wears, plus the backpack and everything in it, counts against their carry weight: `10 + (Might + Endurance) / 3`. The stats page shows **Light** within it, **Encumbered** up to 130% of it and **Crushed** beyond; adventures will make that count. The saddlepack and its contents ride on the mount and count against the mount's own carry capacity instead.
+
+### Equipping
+
+Gear goes onto the body from a bag, home, camp or (off an adventure) the vault. Taking something off asks where it goes: a bag with room, or home or camp. Units of a stack (arrows, torches) become one worn item and go back to a stack when taken off.
+
+## Item Condition
+
+Weapons, armor, tools, stations, bags, tents and creatures wear: **new → used → damaged → broken**, and below broken they are gone. Broken still works like new - it is the warning. Wear is a small chance to drop one step each time: a borrowed crafting tool or station 2% per item crafted, a foraging weapon 10% and a foraging tool 5% per trip, the tent and bedroll 5% per night out. Stacked items don't wear but may lose a unit. Mounts and companions show it as health: Good, Tired, Exhausted, Dying. A green, yellow or red corner on an item's tile shows it, and a broken item glows red.
+
+**Salvage.** The chopping block at home or camp breaks gear and materials back into raw materials: more with a profession that works them and a better station, less for worn items (0 / -10 / -25 / -50% from new to broken). A damaged or broken item with a big recipe still gives back at least one of its most common raw material.
 
 ## Companions & Mounts
 
-Companions and mounts are living creatures that travel with a character. Each one is equipped into its own slot on the character's Body page: a **Companion** (a familiar, pet or spirit at the character's side) goes into the Companion slot, and a **Mount** (a creature the character rides) goes into the Mount slot. A character can have one of each at a time.
+Companions and mounts are living creatures that travel with a character. Each one is equipped into its own slot on the character's Body page: a **Companion** (a familiar, pet or spirit at the character's side) goes into the Companion slot, and a **Mount** (a creature the character rides) goes into the Mount slot. A character can have one of each at a time. Taken off, a creature goes home or to camp with its gear, never into a bag; mount gear and a companion's charm or rune can only be put on while the creature is worn.
 
 Like other gear, every creature belongs to a family with six tiers: T1-T3 are ordinary creatures, while T4-T6 are magical or mythic.
 
@@ -466,7 +493,8 @@ No trade covers everything it needs. Foraging finds plenty of some raw materials
 **Rules**
 - The market is only open at home, never at a camp during an adventure.
 - An offer stays open for 7 days. If nobody accepts it, your goods come back home. You can cancel an open offer at any time.
-- You can have up to 10 open offers at a time.
+- You can have up to 10 offers at a time, open or closed: a sold, cancelled or expired offer keeps its place until you delete it.
+- Posting and accepting offers needs a wallet login; a free login can look but not trade.
 - You can't accept your own offers. Blueprints can't be traded.
 
 ## Crafting Recipe Viewer

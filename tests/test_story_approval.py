@@ -22,6 +22,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend import adventures, twine_images
+from backend.routes import reviews
 from backend.routes.reviews import (
     _LIVE_ID_TAKEN,
     RejectReviewRequest,
@@ -66,7 +67,7 @@ async def _submission(db, days_ago: float = 8, **extra):
     stamp = _ago(days_ago)
     await db.twine_review.insert_one({
         "address": AUTHOR, "storyId": STORY, "name": "Approval Tale", "ifid": "IFID-A",
-        "status": "submitted", "lastUpdate": stamp, "submittedAt": stamp,
+        "status": "submitted", "lastUpdate": stamp, "submittedAt": stamp, "sceneCount": 2,
         **_valid_story("Hello [[End]]"),
         "metadata": {"meta_title": "Approval Tale", "meta_access": "free"},
         "privateMeta": {"meta_email": "author@example.org"},
@@ -193,6 +194,28 @@ async def test_a_live_story_id_is_never_taken_twice(db, storage):
     assert (taken.value.status_code, taken.value.detail) == (409, _LIVE_ID_TAKEN)
     assert (await db.twine_review.find_one({"address": AUTHOR, "storyId": STORY}))["status"] == "submitted"
     assert storage == []  # the other story's served images are untouched
+
+
+async def test_a_save_review_meanwhile_never_goes_live_unchecked(db, storage, monkeypatch):
+    # A reviewer's Save review lands after Approve checked the submission and
+    # before its transaction: the saved version wasn't checked, so nothing goes live.
+    await _submission(db)
+    run_in_transaction = reviews.run_in_transaction
+
+    async def saved_meanwhile(fn):
+        await db.twine_review.update_one(
+            {"address": AUTHOR, "storyId": STORY}, {"$set": {"editedAt": _ago(0), "editedBy": REVIEWER}}
+        )
+        return await run_in_transaction(fn)
+
+    monkeypatch.setattr(reviews, "run_in_transaction", saved_meanwhile)
+    with pytest.raises(HTTPException) as refused:
+        await approve_twine_review(AUTHOR, STORY, address=REVIEWER)
+
+    assert refused.value.status_code == 409
+    assert await db.twine_live.find_one({"_id": STORY}) is None
+    assert await db.twine_review.find_one({"address": AUTHOR, "storyId": STORY}) is not None
+    assert ("delete", AUTHOR, twine_images.STAGE_SERVED, STORY) in storage
 
 
 async def test_submit_refuses_a_live_story_id(db, storage):

@@ -1,249 +1,316 @@
-# The Wudlands — Developer's Guide
+# The Wudlands — Developer's guide
 
 ![Engine Architecture](/public/images/dev-section/engine.jpg)
 
-This is the core engine that hosts and runs several adventures in parallel for users. It tracks the current position of an adventurer, game-specific variables, and session status.
+The Wudlands brings writers and players together. Writers make interactive stories in Twine, and 80% of what players pay for them goes to the writer. Players make characters, craft, and send them on adventures whose stories change them. This guide is the developers' map: what is built, where the code lives, the database rules, login, a story's way from the editor to an adventure, and the tests. To run the project locally, see [SETUP.md](../SETUP.md).
 
-Want to run the project locally? See [SETUP.md](../SETUP.md) for the full setup instructions.
+## Where the project stands
 
-## Architecture Overview
+- **Built:** the website, character creation, crafting, storage and the trade market, the story editor with its check and review, the quests that teach writing, and the sky of souls.
+- **Foraging (to be removed soon):** it moves into adventures (ARCHITECTURE.md, "Foraging in adventures"). Don't build on it.
+- **Adventures:** the story engines run, but the control layer that will drive them is not built yet. Until it is, only admins can start an adventure (ARCHITECTURE.md, "Today's adventure API, and the gate").
+- **Blockchain:** not built yet. Firestore is the record and stays the place for fast queries; revenue and player progress will be copied to the Polkadot ledger from time to time. Today wallets are used for login and for the holdings that open soul slots.
+- **From web2 to web3:** a player starts with a free login (a key made in the browser, no wallet) and moves to a wallet for trading, submitting stories and, later, payments. The same 12 words import into any Polkadot wallet.
 
-The Wudlands platform is built on a **Next.js** frontend and a **FastAPI** backend. The frontend handles rendering, player interaction, wallet integration, and scene content display. The backend is responsible for session state, addon loading, player routing, play count tracking, and revenue share logic. Both layers are designed to run multiple player sessions concurrently without interference — each session is isolated, stateful, and independently routed through its addon's scene graph.
+## The docs
 
-| Layer | Responsibility |
-|-------|---|
-| Next.js Frontend | Scene rendering, player input, wallet connection, image display, CSS filter application, adventure selection UI. |
-| FastAPI Backend | Session management, addon loading and validation, scene graph traversal, play count tracking, dependency resolution, revenue split logic. |
-| Addon Engine | Stateless per-request scene lookup. Falls back to `LastResort` on missing scene. Each player session is independently routed with no shared in-memory state. |
-| Scene Graph | An id-keyed map of scene objects defined in the addon. Traversed by player choice. Any relationships, loops, and branches are valid structures. |
-| Session State | Stored in a shared persistence layer. Holds current scene id, play count, completed adventure record, and player identity. |
-| Addon Validation | Schema-checked on contribution. Required fields, scene existence, choice targets, and ending flags are all verified before an addon is made available to players. |
-| Dependencies | Resolved per player at adventure entry. Completed addons are recorded. Unlocks are evaluated on completion and made available immediately. |
-| Revenue Share | Applied at transaction time. 80% to the contributor's wallet address, 20% to the platform. Polkadot; on an Ethereum-compatible network the address the same recovery phrase makes, confirmed with the contributor first. |
-| Blockchain | Currently Polkadot. Migration to another chain might happen. |
-| Soul Slots | Ten welcome-page creation slots. One free, nine gated on wallet holdings — NFT collections, token balances, and Grid Miner stars. Checked per wallet and cached, re-verified on roughly one login in thirty-three, or immediately via the Reload button. |
-
-### Three Cloud Run services
-
-The platform runs as three Cloud Run services. The main one holds the whole game. The two story engines exist for one reason: story code must never run where the game's credentials are. Full details are in [ARCHITECTURE.md](../ARCHITECTURE.md), "The three services".
-
-| Service | Runs | Story code |
-|---|---|---|
-| `serverless-wudlands` | The whole game: the website, the Twine editor's files, the wallet login and the FastAPI backend. It holds the database and the image bucket, and it is the control layer that decides every step of an adventure. | **Never** |
-| `engine-live` | The real SugarCube 2.37.3, one click at a time, for **live** stories (`twine_live`) that players play. | Reviewed stories |
-| `engine-test` | The same engine for **submitted** stories (`twine_review`), when their author or a reviewer does a test run. Test runs have no effect on characters. | Unreviewed stories |
-
-**What the engines are for.** A Twine story is a SugarCube program: its `<<set>>`, `<<if>>` and links are evaluated as JavaScript. The story check reads every story without running it and keeps code out, but the engines are built for the case where something slips past it:
-
-- **Nothing to steal:** the engines run under `engine-sa`, a service account with no roles, and they have no database access, no bucket access and no secrets. `serverless-wudlands` loads the story and the saved state, sends them with the click, and saves what comes back.
-- **No way out:** all their outgoing traffic goes into the private network `engine-net`, which has no route to the internet, a deny-all firewall rule and a DNS policy that answers no lookups. Every deploy checks this.
-- **Only the main service calls them:** callers need `roles/run.invoker`; the browser never talks to an engine and never picks one. The engine is chosen by where the story came from: `twine_live` goes to `engine-live`, `twine_review` to `engine-test`.
-- **A fresh worker for every click, on both engines** (decided 2026-12-06): every click gets a clean worker that is ended afterwards, so a story can only damage its own click - never another player's, not even its own next one. No worker is shared. The two engines stay apart so unreviewed stories never run on the machines that serve players, and `engine-test` is capped at one instance: when busy it answers 429 instead of queueing testers, and nobody can grow the bill through it.
-
-Both engines are one image, built from the `twinejs-integrated` submodule's `engine/` and tagged with its commit; only their instance limits differ. Deploy with `rav run gcp_engine_deploy` (both engines, with the network flags and the checks) and set up the network once with `rav run gcp_engine_network`; see [SETUP.md](../SETUP.md), "Story engines". The engines are deployed but the backend doesn't call them yet: today's adventure step API is admin-only until the control layer replaces it.
-
-## The Story Engine
-
-A story is written in Twine with the SugarCube 2.37.3 story format, and it runs on the server with that same SugarCube. Players never get the story's other scenes, its variables or the engine: for each click they receive only the finished scene. The engine lives in the `twinejs-integrated` submodule's `engine/` folder. Its design, from the shims it needs to how it cleans the output, is in `twinejs-integrated/APP_INTEGRATION_HEADLESS.md`, "The engine (Node.js + jsdom)".
-
-- **Real SugarCube in Node with jsdom.** A headless browser used about four times the memory (336 MB against 88 MB with one story open). A rewrite of the commands in Python would differ from what authors test in the editor. The engine builds each story page with the editor's own publish code, so players get the page the author tested.
-- **One click per call.** `POST /start` begins a story, `POST /step` applies the player's click, and `POST /move` sends the story to a scene the server picks (`Retreat`, `LastResort`, or a skill check's success or failure scene). Each call restores SugarCube from the saved state, sets fresh character data (`$char`, `$lead`), applies the player's picks and click by their labels, and returns the cleaned scene, the new state, the ending if one was reached, and each character's Legend changes. The saved state is a few hundred bytes.
-- **Nothing kept between calls** except built story pages, cached per snapshot id. The story, its saved state and the characters come with every call, so any engine instance can serve any click.
-- **Limits per click:** 2 seconds and a memory cap, with Node's permission model on top (no child processes, no files beyond the engine's own).
-
-### The control layer around each click
-
-The engine only calculates. `serverless-wudlands` decides everything else (ARCHITECTURE.md, "`serverless-wudlands` is the control layer"):
-
-1. **Check the click:** is it this player's session, does the step counter (`seq`) match, is the choice offered?
-2. **Pick the engine** from where the story came from, never from anything the browser sends.
-3. **Send and read the answer:** the story's snapshot, the saved state, fresh character data and the click go in; the new scene and the story's requests come back.
-4. **Distrust the engine:** the next scene must be one the clicked choice can lead to (the step graph from `backend/twine_graph.py`), Legend changes must stay within the rules and the story's points, and the HTML is cleaned again.
-5. **Apply what only Python may do:** skill checks are rolled on the server, and injuries and other consequences go through `condition`. Story code changes nothing but Legend.
-
-**Special scenes.** `LastResort` is reached only when the engine fails (an error or the time limit). The run is then given back. `Retreat` opens only through the platform's Run away button: no scene may link to it. Planned: an adventure becomes a stack of frames (main story, side stories, fights). The control layer pushes and pops them at a click, and only one story ever runs per page (ARCHITECTURE.md, "The story stack").
-
-**Status:** the engines are deployed and tested (`cd twinejs-integrated/engine && npm test`), but the backend doesn't call them yet. Today's step API (`backend/adventures.py`) still trusts the browser, so starting an adventure is admin-only until the control layer replaces it (ARCHITECTURE.md, "Today's adventure API, and the gate").
-
-## Parallel Sessions
-
-Any number of players can run the same story, or different stories, at the same time. Nothing about a session is held in memory between requests. All of it lives in the database, and the engines remember nothing.
-
-- **One document per running adventure:** `adventure_sessions` holds the party, the pinned story version, the current scene, the saved state and a step counter `seq`. Its status goes `starting → active → ending → done`, and then the document is deleted. Each finished run leaves a write-once record in `adventure_log`.
-- **Every step is a conditional update on `seq`.** Two requests for the same step can't both apply it; a stale or repeated one gets the current state (409). On Firestore this goes through `backend.db.find_one_and_update_checked`, never a raw `find_one_and_update` (see CLAUDE.md, the Firestore note).
-- **Recovery:** if a request dies halfway, `recover_adventures` finishes or undoes it the next time the player lists or starts adventures.
-- **Characters:** a character is in at most one adventure at a time, linked through `availability.adventure` on its character document. Adventures, foraging and crafting exclude each other.
-- **Scaling:** `serverless-wudlands` and `engine-live` add instances as players come; each engine instance takes at most 4 requests at a time. `engine-test` stays at one instance and answers 429 when busy, so testers get "try again in a moment" instead of waiting.
-
-**Runs per story** (`story_plays`): the story's `$meta_access` decides how a player starts.
-
-| `$meta_access` | Runs to start with |
+| Doc | For |
 |---|---|
-| `free` | no counter |
-| `trial` | 1 |
-| `paid` | 0 |
+| [SETUP.md](../SETUP.md) | running, deploying, cloud setup |
+| [ARCHITECTURE.md](../ARCHITECTURE.md) | the services, the control layer, adventures, the sky of souls, open decisions |
+| [GAME-SYSTEMS.md](GAME-SYSTEMS.md) | characters, items and storage, crafting, food, foraging, Legend and the market, as built |
+| [WEBSITE.md](WEBSITE.md) | the website's look and its pages |
+| [QUESTS.md](QUESTS.md) | the writing quests (tutorials): what is built and what comes next |
+| [STORY-RULES.md](STORY-RULES.md) | what a story may contain: the story check's rules, written for writers |
+| [STORYTELLERS.md](STORYTELLERS.md), [PLAYERS.md](PLAYERS.md) | the guides for writers and for players |
+| [balance/](balance/), [crafting-agent.md](../public/craft/crafting-agent.md) | balance notes; how the crafting diagram is made |
+| [APP_INTEGRATION_HEADLESS.md](../twinejs-integrated/APP_INTEGRATION_HEADLESS.md) | how the editor fits into the app, and the story engine |
+| [CLAUDE.md](../CLAUDE.md) | working rules and conventions, for people and AI agents |
 
-A purchase adds 3 runs.
+## Code layout
 
-- **Starting** takes a run; at 0 runs the start is refused (HTTP 402).
-- **A finished ending,** success or failure (running away included), keeps the run spent: the seat is paid for, not the outcome.
-- **`LastResort` or a failed start** gives the run back.
-- **No double counting:** taking and returning a run are conditional writes keyed on the session id, so a retry never charges or refunds twice.
+- `app/`: the Next.js site (React, TypeScript, CSS Modules), one folder per page (`create`, `guide`, `library`, ...). `app/main/` is the game view after login (soul slots, characters, the star map), and `app/lib/` holds logic shared by pages.
+- `backend/`: FastAPI.
+  - `main.py` makes the app and mounts the routers of `routes/` (listed in `ROUTERS` in `routes/__init__.py`, one module per area, all under `/api/auth`).
+  - The game logic sits beside it, one module per system: `players.py`, `storage.py`, `equipment.py`, `crafting.py`, `sky.py`, and so on.
+  - The story check is the `story_rules/` package and the quests are the `tutorials/` package.
+  - Numbers and lists are in `data/*.json`, so balance changes rarely need code.
+- `twinejs-integrated/`: a git submodule holding the Twine editor (served under `/twine/`) and the story engine (`engine/`). Work on its `develop` branch.
+- `scripts/`: maintenance tools. Anything that writes is a dry run unless given `--apply`.
+- `tests/`: pytest (see Tests below).
 
-## Story Validation
+## Database
 
-A story is checked when it is submitted, when a reviewer uses Save review, and once more on Approve, so a submission older than a rule can't go live. The check is `_check_twine_syntax` in `backend/submission.py` with `backend/story_rules.py`; the rules for authors are in [STORY-RULES.md](STORY-RULES.md). It reads the story without running it. Only `BLOCK` findings refuse the submit. Other findings are stored as warnings, and `CODE` or `UNSUPPORTED` ones hold the story so it can't be approved yet.
+The database is **Google Firestore with MongoDB compatibility**, used through Motor. It is not MongoDB, and the differences matter:
 
-**Required scenes.** Scene names are case-sensitive, so they must be written exactly like this:
+- **Reads are billed by the whole document,** even with a projection. So a list many people read gets its own small documents (`twine_shelf`), and a number shown often is kept as a counter instead of being counted on every read.
+- **`find_one_and_update` gives wrong answers under concurrency:** several callers can each get a document back as if they had won. Always call `backend.db.find_one_and_update_checked`, which writes a fresh `_writeToken` and returns the document only to the caller whose token it carries. `update_one(...).modified_count` and `delete_one(...).deleted_count` are reliable; `matched_count` is not. `tests/test_no_raw_find_one_and_update.py` fails on any direct call.
+- **Transactions:** every public function that writes two or more collections runs in one transaction.
+  - The machinery is `backend.db.run_in_transaction`, with the decorators `@transactional` and, in `players.py`, `@_in_transaction`. An `@_in_transaction` flow may return `BUILD_PLAYER` to answer with the player read after the commit.
+  - Returning None or raising rolls everything back.
+  - A write conflict (code 112) runs the whole function again after a short random wait. So the function must read what it decides on inside itself, and keep side effects such as cloud storage or email until after the commit. After 8 tries the request gets 409, "please try again".
+  - `tests/test_multi_document_flows_are_transactional.py` checks that the flows carry the decorators. Adventures are the exception: they have their own statuses and recovery instead.
+- **Indexes** are made once per database by `python scripts/setup_db_indexes.py` (`db.ensure_indexes`), never at startup. Never change a TTL index's `expireAfterSeconds`: creating the index again then fails.
+- **Migrate old data instead of reading around it:** a change to a stored shape comes with a one-time script (`scripts/migrate_...`, dry run first), and the code reads only the new shape. Delete the script once it has run on every database.
 
-| Scene | What it is |
+| Collection | Holds |
 |---|---|
-| `StoryInit` | SugarCube's startup scene. Sets the story's metadata (below) and never sets `$isEnding` or character data. |
-| the start scene | Any name: the scene marked as the start in the editor (`startPassage`). The template calls it `Start`. |
-| `Retreat` | The first scene of the Retreat story, opened only by the platform's Run away button. No scene may lead to it, its own story's scenes included. |
-| `LastResort` | The fault scene the server sends a story to when the engine fails. It links nowhere, nothing links to it, and it sets `<<set $isEnding to "lastresort">>`. |
+| `characters` | one document per character (`address`, `id`): attributes, profession, gear on the body and in the bags, Legend, timers |
+| `player_characters` | per player, a light summary of every character (status, tags, timers, slot, portrait, adventure) for the soul slots screen, written alongside the character; no profession levels (read them from the character) |
+| `player_vaults` | per player, the vault all their heroes share |
+| `character_homes`, `character_camp` | per character, home storage (used while free) and camp storage (used while resting on an adventure) |
+| `character_blueprints` | per character, its soulbound blueprints |
+| `soul_slots` | per player, the unlocked slots, the starter kits claimed, the foraging pools |
+| `sessions`, `nonces` | logins (both expire through TTL indexes) |
+| `key_accounts`, `key_account_quota` | free logins, and the daily limit per network |
+| `active_players` | who is online (a 15-minute window, cleaned up by TTL) |
+| `roles` | reviewers and admins |
+| `twine_stories` | the editor's working copies |
+| `twine_review`, `twine_rejected` | submissions (waiting, or kept as a record once approved), and rejections |
+| `twine_live`, `twine_shelf` | live stories, and the small entry per story that the Library lists |
+| `story_snapshots` | the fixed copy of a live story version that a run plays |
+| `adventure_sessions`, `adventure_log` | running adventures, and the write-once record of each finished one |
+| `story_plays`, `story_history` | runs left per player and story; per hero and story, when and how it last ended |
+| `player_skies`, `player_gifts` | the sky of souls, and the gifts it earned |
+| `tutorial_progress` | quest steps and quest stars |
+| `market_offers` | trade offers |
 
-`TestCharacters` is optional: the test party for the editor. No scene may link to it, and on submit it is stored apart from the scenes.
+How storage, items and characters work is in [GAME-SYSTEMS.md](GAME-SYSTEMS.md); the sky and adventures are in [ARCHITECTURE.md](../ARCHITECTURE.md).
 
-**Two independent stories in one file.** The main story is every scene reachable from the start scene; the Retreat story is every scene reachable from `Retreat`. No scene may belong to both.
+## Login
 
-- Each story must reach at least one ending: a dead end that sets `$isEnding`.
-- The main story needs at least one `success`. The Retreat story ends only in `failure`, because running away is a failure.
-- Every success or failure value a scene sets must be listed in `$meta_endings` (STORY-RULES.md, "Endings").
+### With a wallet
 
-**Required in StoryInit** (each as `<<set $name to …>>`):
+The code is in `backend/auth.py` and `backend/routes/auth.py`; the browser side is `app/lib/signIn.ts`.
 
-| Variable | Rule |
-|---|---|
-| `$meta_title` | Letters, digits, spaces and `- ? ! & '`, at most 80 characters; the template's "My Wudlands Story" is refused |
-| `$meta_description`, `$meta_author` | Quoted text, not empty |
-| `$meta_maxCharNum` | 1 to 4 |
-| `$meta_adventureTier` | 1 to 6 |
-| `$meta_durationWeeks` | 1 to 4 |
-| `$meta_access` | `"free"`, `"trial"` or `"paid"` |
-| `$meta_allowRunAway` | `true` (a scene may set it to `false` later) |
-| `$meta_endings` | A list of every success and failure ending, as `kind`, `kind:name` or `kind:group:name` |
-| `$meta_genres` | 1 to 5 genres from the platform's list, each once |
+1. `POST /api/auth/challenge` returns the text to sign. Nothing is stored yet; times are UTC ISO texts:
+   ```
+   The Wudlands — Sign in with your wallet.
+   This is a free, off-chain signature to prove wallet ownership.
+   No blockchain transaction will be sent and no funds will be spent.
 
-**Also checked** (STORY-RULES.md has the full list):
+   Domain: thewudlands.eu
+   Wallet: {address}
+   Nonce: {32 random hex characters}
+   Timestamp: {now}
+   Session Duration: 72 hours
+   Expires: {now + 5 minutes}
+   ```
+2. The wallet signs it. This is an off-chain signature: no transaction, no fee. Wallet extensions wrap the text in `<Bytes>...</Bytes>`; both forms are accepted.
+3. `POST /api/auth/verify` checks the format and the domain, the expiry, that the nonce was never used (the `nonces` collection, unique and kept for 5 minutes) and the sr25519 signature. It then stores a session in `sessions` (deleted by TTL when it ends) and sets it as the cookie `session_token`: httpOnly, Secure, SameSite=Lax, valid for 72 hours. Because nothing lives in memory, any instance can check what another one issued.
+4. Every authenticated route depends on `get_current_address` (`backend/routes/deps.py`), which reads the cookie and marks the player as online. `POST /api/auth/logout` deletes the session.
 
-- **Story format:** exactly SugarCube 2.37.3.
-- **Allowed commands:** only listed macros and expressions; no JavaScript, no `<script>` or `<style>`, no web addresses.
-- **Images:** only images uploaded to the story.
-- **Choices:** every link and button text is plain words and unique in its scene.
-- **Character data:** read only in the allowed ways.
-- **Legend:** at most 2 Legend pairs.
-- **Stylesheet:** the Story Stylesheet doesn't touch the platform's parts of the page.
+### Free login (key accounts)
 
-## Story Lifecycle: Editor, Submit, Review, Live
+This is for players without a wallet. The code is `backend/key_accounts.py` (rules in `data/key-account-rules.json`); the browser side is `app/lib/loginKey.mjs`, `keyAccount.mjs`, `keyStore.ts` and `app/main/KeyPopup.tsx`.
 
-A story moves through four places: the author's editor, a frozen submission, the reviewers, and the live stories that adventures play. Its text lives in Firestore and its images in the cloud storage bucket. Each stage has its own collection and its own image folder. The routes are in `backend/routes/reviews.py` and `backend/routes/stories.py`, and the bucket code in `backend/twine_images.py`.
+- **The key:** the browser makes one, `WUDLANDS-` followed by 7 groups of 4 characters: 16 random bytes in Crockford base32, plus 2 Reed-Solomon check characters, so every typo of 1-2 characters and every swap of neighbours is caught.
+- **Signing:** the 16 bytes are BIP39 entropy. Their 12 words give an sr25519 account with no derivation path (the same address a wallet gets when importing them), which signs the normal challenge with `keyAccount: true`.
+- **Where it lives:** the server never sees the key. The browser keeps it in localStorage only, never in a cookie, address, QR code or log.
+- **Naming:** players see this as a "free login"; the code they write down stays "your key".
+
+The rules:
+
+- **Daily limit:** each network may start at most `newPerNetworkPerDay` (20) new key accounts per UTC day; past that, 429. The network address is salted and hashed, and an IPv6 address counts by its /64. Behind a load balancer, set `KEY_QUOTA_SKIP_HOPS`.
+- **What needs a wallet:** a key account that no wallet has signed in for (`key_accounts.has_no_wallet`) can't post or accept market offers, submit a story or claim a gift (403); paid stories will need a purchase too. It gives its heroes at most 16 quest stars.
+- **Cleanup:** such an account is deleted, with everything it owns, after 30 days without a visit (`scripts/cleanup_key_accounts.py`, run weekly). An account is never deleted while it has a role, a running adventure, a waiting submission, a live story, an open offer or any holdings, nor when its holdings can't be read. The terms describe this at `/gtc#key-accounts`.
+- **Moving to a wallet:** "Move to a wallet" in the account menu and `/guide/wallet` show the 12 words. Once a wallet signs in for the address, it is a wallet account for good.
+- **Trust:** `keyAccount` is the client's word, so a client claiming to be a wallet only skips the quota and the cleanup.
+- **The screens:**
+  - The wallet picker hands over to the key popup when it finds no wallet, and a saved key logs in at once.
+  - The header's Log in / Log out button shows "Free login", which opens Show my key / Log out. Logging out forgets the key on that device.
+  - The key card (Save as picture, Print) carries the Telegram QR code (never the key) and the site's address.
+  - After a hero is made, a key player is asked once per device whether they wrote the key down (`remindKeyAfterHero`).
+  - A browser still holding the key of an account a wallet has since signed in for offers to forget it.
+- **Records:** `key_accounts` (`_id` = address) is written at the first key login, and only for an address with no player data. It keeps `lastVisitAt`, and `walletLoginAt` once a wallet signs in. `GET /api/auth/me` sends `keyAccount` (`since`, `hasWallet`, `deleteAfterDaysAway`).
+- **The quota's details:** `key_account_quota` keeps the network as a salted hash (`NETWORK_HASH_SALT`) for 2 days. The address is read from the right of X-Forwarded-For, skipping private hops.
+- **The cleanup's details:** it deletes everything in `ACCOUNT_COLLECTIONS` plus the account's closed market offers, and keeps `adventure_log` and `twine_rejected`.
+  - It reads everything again in one transaction before deleting (`delete_abandoned_key_account`).
+  - Holdings that can't be read count as held (`balances.holds_any_asset` returns None for "can't tell", never "empty").
+- **Tests:** `node --test scripts/make-key.test.mjs`, `tests/test_key_accounts.py` and `tests/test_cleanup_key_accounts.py`. `node scripts/make-key.mjs [key]` makes a key or reads one.
+
+### Who is online
+
+`backend/active_players.py`: `{address, last_active_at}`, counted while under 15 minutes old (`ONLINE_WINDOW`).
+
+- Every authenticated request and the login mark the player (`mark_active`), an upsert throttled per instance to one write per address per 5 minutes; the login forces it. A failure is logged and never fails the request.
+- The header badge (`VersionBadge.tsx`) asks `GET /api/auth/active-players/count` every 5 minutes while the tab is visible, which also keeps a reading player online. Logout deletes the entry.
+- The 8-hour TTL index only cleans up; the count filters by the window itself.
+
+### Roles and holdings
+
+- **Roles:** the `roles` collection holds `{address, roles: ["reviewer" | "admin"]}`, and admin includes reviewer (`backend/roles.py`; pages ask `GET /api/auth/me/roles`). To grant one, see SETUP.md, "Reviewer / admin roles".
+- **Holdings:** what a wallet holds opens soul slots (`backend/soul_slots.py`). `backend/balances.py` reads DOT and WUD on AssetHub through Subscan, Hydration over its own RPC (`backend/hydration_rpc.py`) and NFTs. Holdings also keep a key account from being cleaned up.
+
+## A story's way: editor, submit, review, live
+
+A story's text lives in Firestore and its images in the cloud storage bucket, one collection and one image folder per stage. The routes are in `backend/routes/stories.py` and `backend/routes/reviews.py`, the submission rules in `backend/submission.py` and the bucket code in `backend/twine_images.py`.
 
 | Stage | Text in | Images in | Removed when |
 |---|---|---|---|
-| Writing | `twine_stories` (and the browser) | `twine-images/{wallet}/create/{storyId}/` | the author deletes the story (both) |
+| Writing | `twine_stories` (and the browser) | `twine-images/{wallet}/create/{storyId}/` | the author deletes the story |
 | Submitted | `twine_review` (status `submitted`) | `twine-images/{wallet}/review/{storyId}/` | approve, reject or delete |
-| Live | `twine_live` (`_id` = story id), plus `story_snapshots` | `twine-images/served/{storyId}/` | never |
+| Live | `twine_live` (`_id` = story id), `twine_shelf`, `story_snapshots` | `twine-images/served/{storyId}/` | never |
 | Rejected | `twine_rejected` (a record with the reason) | none | never |
 
-### 1. Writing in the editor
+### 1. Writing
 
-- **Text:** the integrated Twine editor keeps the story in the author's browser. When the author is logged in with a wallet, each change is saved to `twine_stories` about a second later. Each time the editor opens, any story in the browser that the database doesn't have is uploaded (`mergeFromCloud`).
-- **Images:** the Image Manager uploads them through the backend into `create/{storyId}/`, with a thumbnail under `thumbs/`. Uploading needs a login. The story itself doesn't need to be in the database yet.
-- **Delete:** `delete_twine_story` removes the `twine_stories` entry and then the story's `create/` folder. The folder delete is best effort, after the database delete.
-- **Duplicate:** the copy gets a new story id, and `POST /me/twine-stories/{id}/images/copy-from/{sourceId}` copies the original's `create/` folder into the copy's new folder (`twine_images.copy_story`).
+- **Text:** the editor keeps stories in the browser. While the author is logged in, each change is saved to `twine_stories` about a second later, and stories the database lacks are uploaded when the editor opens.
+- **Images:** the Image Manager uploads them through the backend into `create/{storyId}/`, with thumbnails under `thumbs/`.
+- **Delete and Duplicate:** deleting a story also deletes its `create/` folder (best effort, after the database delete). Duplicate copies the folder to the copy's new id.
+- **The sealed frame:** the editor runs every story (Test, Run here, Play, Proof) in a sealed frame without the viewer's login: `sandbox="allow-scripts"` and a CSP first in the frame's head (`SEALED_FRAME_CSP`: `connect-src 'none'`, no forms, images only from the story bucket, fonts only `data:`), with in-memory storage for SugarCube. So story code can't use anyone's session or send anything out (`twinejs-integrated/src/util/replace-dom.ts`; checked in real Chromium). There is no `allow-modals`, so no alert or prompt can appear over the app's address; SugarCube's error alerts become a box in the page (`DIALOG_SHIM`).
+- **The test party:** a story may hold a `TestCharacters` scene, a JSON list of up to 4 heroes (at most `$meta_maxCharNum`), checked like real characters: names, races, birthsigns, professions and groups, attribute budgets, real item ids, Legend 0-100 with one side per pair (`backend/test_characters.py`).
+  - Test, Run here and Play first send it to `POST /api/auth/twine-test-party`, which needs no login, stores nothing and lists at most 20 problems. With problems the story doesn't start; without, the answer is the party as a story reads `$char`.
+  - The editor then sets `$char` and `$lead` at every scene as the engine does, carrying only Legend changes on (`APP_INTEGRATION_HEADLESS.md`, "Test party in the editor").
+  - On submit a problem refuses the story. The party is stored as `twine_review.testCharacters`, put back into review copies as a scene, and copied to `twine_live` on Approve.
+- **Story formats:** only the built-in ones, Paperthin and SugarCube 2.37.3 (`platformStoryFormat` in `twinejs-integrated/src/store/story-formats/defaults.ts`). A format's code runs on the app's address with the login, so users can't add their own: the button is gone, the formats' `repair` drops any added before, and review copies always use the built-in SugarCube. A submission must name exactly SugarCube 2.37.3.
+- **The starter template:** writers start from `public/downloads/wudlands-starter.twee`, downloaded from the Handbook in Creator Tools.
+  - `tests/test_starter_template.py` imports it the way the editor does and runs the submit check. As imported, only its placeholder title is refused; with a real title it passes without a warning.
+  - Its comments stand on their own lines (the passage editor is narrow) and never hold `[[links]]` or `[img[...]]`, because the structure and image lookups read the raw text.
 
 ### 2. Submit
 
-1. The story check runs (`backend/story_rules.py`, rules in [STORY-RULES.md](STORY-RULES.md)). A `BLOCK` finding refuses the submit. Every other finding is stored with the submission as a warning. `CODE` and `UNSUPPORTED` warnings also hold the story, so it can't be approved yet.
-2. Every `[img[…]]` must exist in `create/`.
-3. `create/` is **copied** to `review/{storyId}/`, replacing what was there.
-4. The submission is frozen in `twine_review` with status `submitted`. The test party is stored as its own field, not as a scene. The write (`_store_review_entry`) runs in a transaction that also looks in `twine_live`, so a story that is already live never gets a waiting entry again.
+Submitting needs a wallet.
 
-The editor copy in `twine_stories` and its `create/` folder stay; the author keeps working on them.
+1. The submit check runs (below). A `BLOCK` finding refuses the submit; every other finding is stored as a warning.
+2. Every picture the story shows must be in `create/`. The folder is copied to `review/{storyId}/`, replacing what was there.
+3. The submission is frozen in `twine_review` with status `submitted`. The test party is stored as its own field, never as a scene. The final write runs in a transaction that also looks in `twine_live`, so a live story never gets a waiting entry again.
+4. Each author may have one free story (`$meta_access` free) in the queue.
+
+The editor copy and its `create/` folder stay with the author, who keeps working on them.
 
 ### 3. Days of grace (7 days after the last submit)
 
-- **Resubmit:** the author may submit again. Each submit replaces the frozen copy, copies `create/` to `review/` again, and restarts the 7 days.
-- **Delete:** the Delete button on the review page (`delete_twine_review`), for the author or an admin, removes the `twine_review` entry and its `review/` folder. The delete only goes through if the entry is unchanged since it was read, so a resubmit that lands in between survives.
-- **Reviewers:** can't act yet.
+- **The author** may submit again: this replaces the frozen copy and its pictures, and restarts the 7 days.
+- **Delete** (the author, or an admin at any time; reviewers never, they reject) removes the waiting entry and its `review/` folder, never the editor copy. It only goes through if the entry hasn't changed since it was read, so a resubmit that lands in between survives (`tests/test_review_delete.py`).
+- **Reviewers** can't act yet.
 
-### 4. Before the reviewers (after the 7 days)
+### 4. Before the reviewers
 
-- **Author:** can no longer submit or delete the story; only admins may delete it.
-- **Reviewers:** open a local review copy in the editor that shows the images from `review/`. With **Save review** they may fix the frozen copy; every save is recorded in `reviewEdits`.
-- **Held stories:** a story with JavaScript, or with something the engine can't play yet, waits: Approve refuses it.
+After the 7 days the story is locked for its author and waits for review, with no time limit.
 
-### 5a. Approve
+- **Opening it:** reviewers open a local review copy in the editor (`/review/:owner/:storyId`, `twinejs-integrated/src/util/review-copies.ts`), with new ids and the `review/` pictures, never synced or submitted. `GET /twine-reviews/{owner}/{id}/story` sends it with today's check run on the stored submission (`checkProblems`, `checkWarnings`), and Test, Play and Publish refuse the copy until a Save review passes; a missing or malformed list counts as unchecked (`refuseUncheckedReviewCopy`).
+- **Save review** (`PUT /twine-reviews/{owner}/{id}`) stores their fixes to the frozen copy after the full submit check, with pictures only from `review/`. The author's ids, name, IFID and wallet are kept, `lastUpdate` is untouched, and every save is recorded in `reviewEdits` (`tests/test_review_edits.py`).
+- **Held stories:** a story with code (`CODE`) or with something the engine can't play yet (`UNSUPPORTED`) waits: Approve refuses it.
+- **Practice stories** (`<<set $meta_quest to true>>`, taught in the quests) never reach the reviewers: reading `GET /twine-reviews` deletes those past their 7 days, with their pictures (`_sweep_quest_submissions`), and Approve refuses them.
 
-1. The story check runs again on the stored submission, so a submission older than a rule can't go live.
-2. `review/` is **copied** to `served/{storyId}/`. This folder has no wallet in its path, because served images are public.
-3. In **one transaction**:
-   - the whole story goes into `twine_live`, with who approved it and when, `privateMeta`, `reviewEdits`, the test party and the Legend points;
-   - its entry in `twine_review` is **deleted**.
-4. Then `review/` is deleted.
-5. From now on, `twine_live` locks the story id: its author can never submit it again. A new version goes out as a Duplicate with a new story id.
+### 5. Approve or reject
 
-### 5b. Reject
-
-- The `twine_review` entry is deleted, a record with the reason goes into `twine_rejected` (the reason is shown publicly), and `review/` is deleted.
-- The author may fix the story and submit it again.
+- **Approve** runs the check again on the stored submission, so a submission older than a rule can't go live.
+  1. `review/` is copied to `served/{storyId}/`. This folder has no wallet in its path, because served pictures are public.
+  2. In one transaction: the story goes into `twine_live` (with who approved it, the test party and the Legend points), its shelf entry into `twine_shelf`, and the review entry is kept as an `approved` record without its text. A Save review since the check (`editedAt` changed) gives 409 "The submission changed meanwhile" instead, so nothing unchecked goes live.
+  3. `review/` is deleted.
+- **What `twine_live` keeps:** `passages` as the check read them, with widgets, includes, header and footer pasted in, and `sourcePassages`, the writer's own, when they differ (`_live_story_doc`). Listings name their fields, so neither is ever sent with them.
+- **From then on the story id is locked for good:** the author can't submit it again. Changes go out as a new story (the editor's Duplicate), and only the platform fixes a live story.
+- **Reject** deletes the entry and its `review/` folder and writes a `twine_rejected` record. The reason is shown publicly, and the author may submit again.
+- **The Library** (`/library`) shows all four stages as covers, with the reviewers' and authors' buttons: Open in editor, Approve and Reject (with a reason, shown publicly) for reviewers, the last two only after the 7 days; Delete for the author in the Days of Grace and for admins. Its shelf reads `GET /twine-live` (no login), which reads only `twine_shelf`: public fields, the cover's served address, and `plays`, a counter raised once per run when it ends (`adventures._finalize`, guarded by the session's `playCounted`). A live story taken down by hand takes its `twine_shelf` entry with it (`tests/test_live_shelf.py`).
 
 ### 6. Playing
 
-- Adventures play only stories in `twine_live` (`adventures._live_story`).
-- At an adventure's start, the live story is copied into `story_snapshots`: text plus the step graph (`backend/twine_graph.py`), one fixed copy per version. A running adventure keeps its snapshot.
-- Images load from `served/`.
+- Adventures play only `twine_live` (`adventures._live_story`).
+- At an adventure's start the live story is copied into `story_snapshots` (`_id` = `author:storyId:hash`), with its step graph (`backend/twine_graph.py`). A running adventure keeps its snapshot, so a new version never breaks a run.
 
 ### Image cleanup
 
-The bucket doesn't record when a file was last read, so unused folders are found by story id instead. `scripts/cleanup_story_images.py` deletes a folder of any stage only when **both** of these hold:
+The bucket doesn't record when a file was last read. So `scripts/cleanup_story_images.py` deletes a folder of any stage only when both hold: its story id is in none of `twine_stories`, `twine_review` and `twine_live`, and its newest file is older than 30 days. The 30 days cover pictures uploaded before a story's first sync. The script is a dry run by default (`--apply` to delete, `--days` for a longer grace time); it refuses to apply when the database lists no story at all, and reads the stories again right before deleting.
 
-- its story id is in none of `twine_stories`, `twine_review` and `twine_live`;
-- its newest file is older than 30 days.
+## The story check
 
-The 30 days cover images uploaded before a story's first sync, and a story that another browser of the same wallet uploads again. The script is a dry run by default:
+The check reads a story without running it: an allow-list read the way SugarCube reads a scene. It runs on submit, on Save review, on Approve and in the quests' Quest check. The code is the `backend/story_rules/` package, plus `backend/story_paste.py`, which pastes widgets, `<<include>>` and the header and footer scenes first. The platform's own rules (StoryInit metadata, endings, images, genres) are in `backend/submission.py`. The rules for writers, with accepted and refused examples, are in [STORY-RULES.md](STORY-RULES.md); `tests/test_story_rules.py` plays every example.
 
-```bash
-source .venv/bin/activate
-python scripts/cleanup_story_images.py            # lists what would go
-python scripts/cleanup_story_images.py --apply    # deletes it
-python scripts/cleanup_story_images.py --days 60  # a longer grace time
-```
+Every finding has a weight:
 
-With `--apply` it refuses to run when the database lists no story at all, since that points to the wrong database. It reads the stories again right before deleting, so a story saved in the meantime keeps its folder.
+| Weight | Effect |
+|---|---|
+| `BLOCK` | refuses the submit: code in the wrong place, anything that loads or leads outside, system words, broken platform or game rules |
+| `CODE` | the story waits: code, or anything the reading can't follow |
+| `UNSUPPORTED` | the story waits: what the engine can't play yet |
+| `NOTE` | a warning only |
 
-## Adventure Dependencies & Unlocks
+A waiting story can't be approved: the control layer couldn't follow where it leads, and reviewers couldn't read what it shows players. The warnings are stored on the review entry (`warnings` as `{place, line, kind, message}`, with the flags `held` and `hasCode`); the public queue shows only `warningCount` and the flags.
 
-Each addon may declare a list of prerequisite addon ids in its `requires` field and a list of addon ids it unlocks in its `unlocks` field. The engine resolves these at the player level: before a player can enter an addon, the backend checks whether all entries in that addon's `requires` list appear in the player's completed adventure record. If they do not, the adventure is displayed as locked with the missing prerequisites listed. When a player completes an adventure, the engine marks it in their record and evaluates the `unlocks` list, making newly accessible adventures available immediately.
+How it reads:
 
-## Blockchain & Revenue Share
+- **Pasting first:** widgets with written-out arguments, `<<include>>`, and `PassageHeader`/`PassageFooter` around every scene. What can't be pasted stays and waits. The limits are 64 KB per scene and 512 KB per story, and findings in pasted text name both lines (`SourceMap`).
+- **Only listed macros and expressions:** a typed expression grammar with no free words, so `Config`, `State`, `setup` and `window` can't appear. Character fields are allowed only by kind: names printed alone, fixed lists only compared with known values, equipment only `.includes()` of a real item or family id, Legend only `+=`/`-=` of whole numbers.
+- **Plain words where SugarCube would run code:** a link's text, the story's name, and quoted text. SugarCube runs a link's text as JavaScript, so `[[alert(1)|Cave]]` would run.
+- **Every text a player can pick is unique in its scene,** unless it stands in different branches of one `<<if>>`/`<<switch>>`. The engine seeds SugarCube's random numbers per run, so the scene shown again for the click takes the branch the player saw.
+- **Skipped parts are still scanned:** a refused command's arguments, a refused scene and CSS in a scene are scanned for the worst cases. A scene with a waiting warning gets no dead-end refusals on top.
+- **The platform's parts of the page** (`.wud-...`, `#ui-...`, `[data-passage]`, the scene's side padding) are off limits to the stylesheet and to scenes (`PLATFORM_CSS`, `PLATFORM_HTML`). The text inset is the story's `--scene-gutter` (0-48px).
+- **Endings, genres, Legend points and the test party** are the platform's rules (STORY-RULES.md, "Endings"; `$meta_genres`; at most 2 Legend pairs, `legendPoints` per pair at most 10).
+- **Tests:** `tests/test_story_rules.py` (every example of STORY-RULES.md), `test_story_check_weights.py`, `test_story_endings.py`, `test_story_paste.py` and `test_twine_syntax.py`.
 
-The platform operates on a blockchain environment, currently targeting Polkadot. No separate Ethereum address is collected: a payment on an Ethereum-compatible network would go to the Ethereum address the contributor's wallet makes from the same recovery phrase (Nova Wallet, Talisman and SubWallet show it), confirmed with the contributor first - the server can't work it out from the Polkadot address, and Polkadot Hub's mapped contract address is a different one that only works there. When a player pays the entry fee for an adventure, the revenue split is applied at transaction time: 80% is routed to the wallet address declared in the addon's `polkadot_address` field, and 20% is retained by the platform.
+## Adventures and the story engines
 
-## Image Rendering & Style Presets
+### Three Cloud Run services
 
-Each scene may reference a single image by filename. At runtime, the frontend loads the next scene as an HTML site and applies CSS filters to the image based on the scene's declared style preset. The scene text is displayed. Buttons will be rendered for each choice, and the player can click checkboxes and radio buttons for extra interactivity. There will be an escape button in the corner of the screen, backpack, character sheet and numbers of story dependent stats like health, sanity, and gold. The exact layout and design of the UI is still being iterated on, but the core functionality will be in place for Beta 1.0.
+The two story engines exist for one reason: story code must never run where the game's credentials are. Details are in ARCHITECTURE.md, "The three services" and "Engines".
+
+| Service | Runs | Story code |
+|---|---|---|
+| `serverless-wudlands` | the website, the editor's files, login and the FastAPI backend. It holds the database and the bucket, and decides every step of an adventure | **never** |
+| `engine-live` | the real SugarCube 2.37.3, one click at a time, for live stories | reviewed stories |
+| `engine-test` | the same engine for submitted stories, for test runs by authors and reviewers; capped at one instance, answers 429 when busy | unreviewed stories |
+
+- **Nothing to steal:** the engines run under a service account with no roles, and have no database, bucket or secrets.
+- **No way out:** their outgoing traffic goes into a private network with no route to the internet, a deny-all firewall and no name lookups.
+- **Only the main service calls them,** and it picks the engine by where the story came from, never from anything the browser sends.
+- **A fresh worker for every click** on both engines, so a story can only damage its own click.
+
+Both engines are one image, built from the submodule's `engine/`. Deploy and network setup are in SETUP.md, "Story engines".
+
+### The engine
+
+The engine is real SugarCube in Node with jsdom, so players get exactly what the author tested in the editor. `POST /start` begins a story, `POST /step` applies a click and `POST /move` sends the story to a scene the server picks (`Retreat`, `LastResort`, a check's outcome). Each call brings the story, the saved state (a few hundred bytes) and fresh character data (`$char`, `$lead`). It returns the cleaned scene, the new state, the ending if one was reached, and the Legend changes. Nothing is kept between calls except built story pages. Each click has 2 seconds and a memory cap. Its design is in APP_INTEGRATION_HEADLESS.md, "The engine (Node.js + jsdom)"; its tests run with `cd twinejs-integrated/engine && npm test`.
+
+### The control layer (planned)
+
+The engine only calculates; `serverless-wudlands` decides (ARCHITECTURE.md, "`serverless-wudlands` is the control layer"). For each click it:
+
+1. checks the session, the step counter `seq` and that the choice is offered;
+2. sends the snapshot, the state, the characters and the click to the right engine;
+3. distrusts the answer: the next scene must be one the choice can lead to (the step graph), Legend changes must stay within the rules and the story's points, and the HTML is cleaned again;
+4. applies what only Python may do: skill checks, injuries and other consequences. Story code changes nothing but Legend.
+
+`LastResort` is reached only when the engine fails, and gives the run back. `Retreat` opens only through the platform's Run away button.
+
+### Sessions and runs
+
+- **One document per running adventure:** `adventure_sessions` holds the party, the pinned snapshot, the scene, the saved state and `seq`. Its status goes `starting → active → ending → done`, then it is deleted, leaving a record in `adventure_log`.
+- **Every step is a conditional update on `seq`,** so two requests can't both apply one step. `recover_adventures` finishes or undoes a request that died halfway, the next time the player lists or starts adventures.
+- **One adventure at a time:** a character is in at most one, linked through `availability.adventure` (`{sessionId, storyId, title}`, on the character and its `player_characters` entry, so the soul slots can group heroes by session). Adventures, crafting and foraging exclude each other.
+- **The records:**
+  - `adventure_log` (`_id` = session id) keeps the members, the outcome (`finished` or `aborted`), the ending scene and the trail.
+  - A finished run also writes, per member, `story_history` (`_id` = `address:characterId:storyId`, one document per hero and story, so the character document doesn't grow): `finishedAt` (what follow-up stories will read) and the last `ending` (`{ending: success|failure, ran, died, at}`). The ending is the ending scene's `$isEnding` from the step graph (`adventures._ending_of`); running away is always a failure; `died` means dead when released; `LastResort` keeps none.
+  - It also adds to `stats.adventureFinished`. Clicking Run away instead adds to `stats.adventureRunAway` for every member at once (`_count_run_away`, once per member, conditional on `availability.adventure.ranAway`), and such a run never counts as finished.
+  - Camp storage is discarded.
+- **The step graph** (`backend/twine_graph.py`, saved in the snapshot): every way on that the story check reads in a scene (links, picture links, buttons, `<<goto>>`, random jumps), plus `Retreat` from main-story scenes that don't switch Run away off, and `LastResort` from anywhere.
+- **Runs per story** (`story_plays`) follow the story's `$meta_access`:
+  - free stories need no counter; trial stories start with 1 run, paid stories with 0, and a purchase adds 3;
+  - starting takes a run (at 0, HTTP 402);
+  - a finished ending, success or failure, keeps it spent, while `LastResort` or a failed start gives it back;
+  - taking and returning are keyed on the session id, so a retry never charges or refunds twice.
+
+## Revenue and the blockchain (planned)
+
+When a player pays for a story, 80% goes to the wallet address of the story's author and 20% to the platform. The platform targets Polkadot. No separate Ethereum address is collected: a payment on an Ethereum-compatible network would go to the address the author's wallet makes from the same recovery phrase (Nova Wallet, Talisman and SubWallet show it), confirmed with the author first. The server can't work that address out from the Polkadot one, and Polkadot Hub's mapped contract address is a different one that only works there.
+
+Revenue and player progress will be copied from Firestore to the ledger from time to time. Firestore stays the place for fast queries.
+
+## Tests
+
+- **Backend:** `source .venv/bin/activate && python -m pytest tests -q`. The tests run against the database in `.env` (today the beta database), so give test characters distinct slot numbers within one test, and never run two copies of the same test file at once: they share test players. A full run takes about 40 minutes.
+- **Race tests** use real parallel requests (the `warm_pool` fixture in `tests/conftest.py`).
+- **Live tests** read Subscan, Hydration and IPFS, and skip without the keys in `.env`.
+- **Key format:** `node --test scripts/make-key.test.mjs`.
+- **Engine:** `cd twinejs-integrated/engine && npm test`.
+- **Editor:** the submodule's Jest tests, `cd twinejs-integrated && npx jest` (its `npm test` starts Jest's watch mode). `import.meta` stays in modules that Jest mocks (`src/util/base-url.ts`, `src/util/i18n.ts`, mocked in `src/setupTests.ts`).
+- **Before a push:** `npm run lint` and `npm run type-check`. `npm run build` ends with `scripts/next-build/check-chunks.mjs`, which fails when a production script doesn't parse.
 
 ## Tools
 
-The Wudlands ecosystem is built with open and creative tools. Here's what powers the platform:
-
-### Story Creation
-**[Twine](https://twinery.org/)** — the free, open-source tool for crafting interactive, nonlinear stories. Write your branching adventures visually, see the full map of your narrative, and playtest before submitting. Available on [Linux, macOS, and Windows via Snap](https://snapcraft.io/twinejs).
-
-### Crafting System Design
-**[draw.io](https://www.drawio.com/)** — visual recipe and crafting system design. Export as XML for data interchange, or render as JPG with padding for landing page previews. A straightforward way to map out material flows and profession chains.
-
-### Content Generation
-**[ChatGPT](https://platform.openai.com/chat)** — text generation via OpenAI's platform. Use GPT-4.1 or higher on a prepaid, per-request basis (no subscription required).
-
-**[DALL-E 3 / Image Generation](https://platform.openai.com/playground/images)** — AI-generated images with transparency support. Request beautiful, detailed fantasy artwork without commissioning external artists. Use model `gpt-image-2-5-sunburst` with transparency enabled for seamless integration.
-
-### Version Control & Deployment
-**[GitHub](https://github.com/)** — app version tracking and collaborative development. Every release is tagged and pushed.
-
-**[Google Cloud Run](https://cloud.google.com/run)** — serverless deployment. Scales horizontally to handle concurrent player sessions without the overhead of traditional infrastructure.
-
-### Wallet Integration
-**[Polkadot SDK](https://polkadot.js.org/)** — blockchain wallet connection. Players authenticate and transact directly from their wallets. The platform ships with Polkadot support; an Ethereum address, if ever needed, is the one the same recovery phrase makes (see Blockchain & Revenue Share).
+- **[Twine](https://twinery.org/):** the free, open-source tool writers use for branching stories, built into the site as our editor.
+- **[draw.io](https://www.drawio.com/):** the crafting diagrams ([crafting-agent.md](../public/craft/crafting-agent.md)).
+- **AI tools for text and pictures:** [ChatGPT](https://platform.openai.com/chat) for text, and [OpenAI's image generation](https://platform.openai.com/playground/images) with transparency for pictures, both pay per request.
+- **[GitHub](https://github.com/)** for version control, **[Google Cloud Run](https://cloud.google.com/run)** for hosting, **[Firestore](https://cloud.google.com/firestore)** for data.
+- **[Polkadot.js](https://polkadot.js.org/)** and the wallets built on it for login, and later payments.

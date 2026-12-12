@@ -5,10 +5,8 @@ python -m pytest tests/test_hydration_rpc.py -v -s
 (-s for log output)
 
 Verifies Hydration can be read over its own public RPC, bypassing Subscan
-entirely - the counterpart to test_subscan_connection.py, and the reason it
-exists: Subscan's Hydration endpoint (https://hydration.api.subscan.io)
-currently 404s, which silently zeroes the Hydration half of every balance
-lookup in backend/balances.py.
+entirely: Subscan's Hydration endpoint (https://hydration.api.subscan.io)
+404s, so backend/balances.py reads Hydration through backend.hydration_rpc.
 
 These are live network tests. Endpoints go down, so a single unreachable
 node is not a failure - the suite only fails if *no* node answers, or if a

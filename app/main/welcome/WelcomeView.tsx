@@ -91,12 +91,6 @@ export function WelcomeView() {
   // The grid loads when it is first shown and then stays, hidden behind the map:
   // its look-ups (balances, NFTs) and its unlock animation shouldn't run again.
   const [slotsShown, setSlotsShown] = useState(false);
-  // The player's own shared resource vault (pooled across all characters in
-  // previous versions) is now per-character. These states are kept for the
-  // SoulCreation wizard which doesn't have a character context yet; vault
-  // data for CharacterPreview is read directly from viewingCharacter.vault.
-  const [playerResourceBalances] = useState<Record<string, number>>({});
-  const [playerTools] = useState<Record<string, number>>({});
   // Which tab CharacterPreview should open on - only meaningful alongside
   // viewingCharacter, set when restoring from a ?character=&tab= URL below.
   const [viewingTab, setViewingTab] = useState<TabKey>("stats");
@@ -256,8 +250,6 @@ export function WelcomeView() {
     return (
       <SoulCreation
         slotNumber={creatingSlot}
-        playerTools={playerTools}
-        playerResourceBalances={playerResourceBalances}
         onExit={() => {
           setCreatingSlot(null);
           refreshPreviews();

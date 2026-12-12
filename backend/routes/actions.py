@@ -1,14 +1,15 @@
 """What a character does: foraging, eating, crafting, equipping.
 """
 
-from fastapi import APIRouter, HTTPException, Depends
-from pydantic import BaseModel, Field
 from typing import List, Optional
-from backend import food, foraging
-from backend.equipment import equip_item, equip_item_from_pool, unequip_item
-from backend.crafting import finish_craft, CraftRefused, start_craft
-from backend.players import get_player
 
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from backend import food, foraging
+from backend.crafting import CraftRefused, finish_craft, start_craft
+from backend.equipment import equip_item, equip_item_from_pool, unequip_item
+from backend.players import get_player
 from backend.routes.deps import get_current_address
 from backend.routes.models import PlayerDataResponse
 
@@ -140,27 +141,25 @@ async def finish_craft_route(character_id: str, address: str = Depends(get_curre
 
 
 class EquipItemRequest(BaseModel):
-    """Which body slot(s) to equip an item instance into."""
+    """Which body slot(s) to equip an item into."""
 
     slots: List[str] = Field(..., description="One slot for an ordinary item, or both for a twoHanded item")
-    amount: Optional[int] = Field(None, description="For stackable balance items: how many to equip (default 1)")
-    location: Optional[str] = Field(None, description="Source bucket for balance equips: home, backpack, saddlepack, cart")
+    amount: Optional[int] = Field(None, ge=1, description="Units of a stacking balance item to equip (default 1)")
+    location: Optional[str] = Field(None, description="For units of a balance: the bag, home or camp to take them from first")
 
 
-@router.post("/me/characters/{character_id}/items/{instance_id}/equip")
+@router.post("/me/characters/{character_id}/items/{instance_id}/equip", response_model=PlayerDataResponse)
 async def equip_item_route(
     character_id: str, instance_id: str, payload: EquipItemRequest, address: str = Depends(get_current_address)
 ):
-    """Equip one of a character's own item instances into `slots` - also doubles as the reslot action for an already-equipped instance (e.g. swap hands, move a dagger to its Girdle slot)."""
+    """Equip one of a character's own items into `slots` - also moves a worn one to other slots (swap hands, a dagger to the Girdle)."""
     try:
-        result = await equip_item(address, character_id, instance_id, payload.slots, amount=payload.amount, from_location=payload.location)
+        player = await equip_item(address, character_id, instance_id, payload.slots, amount=payload.amount, from_location=payload.location)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-
-    if result is None:
-        raise HTTPException(status_code=404, detail="No matching instance on that character, or slot(s) occupied")
-
-    return {"ok": True}
+    if player is None:
+        raise HTTPException(status_code=404, detail="No such item on that character")
+    return player.to_dict()
 
 
 @router.post(
@@ -176,40 +175,26 @@ async def equip_item_from_pool_route(
         raise HTTPException(status_code=400, detail=str(exc))
 
     if player is None:
-        raise HTTPException(status_code=404, detail="No matching instance in the shared vault, or slot(s) occupied")
-
+        raise HTTPException(status_code=404, detail="No such item in the shared vault")
     return player.to_dict()
 
 
 class UnequipItemRequest(BaseModel):
-    """Optional explicit move destination - omit for the automatic in-adventure-driven vault/home choice."""
+    """Where a worn item goes."""
 
-    destination: Optional[str] = Field(
-        None,
-        description='"backpack" or "saddlepack" to skip the automatic vault/home choice and stay on this character',
-    )
-    amount: Optional[int] = Field(None, description="For stackable balance items: how many to unequip (default all)")
+    destination: str = Field(..., description='"backpack", "saddlepack", "cart", "home" or "camp"')
+    amount: Optional[int] = Field(None, ge=1, description="Units of a worn stack to take off (default all)")
 
 
-@router.post("/me/characters/{character_id}/items/{instance_id}/unequip")
+@router.post("/me/characters/{character_id}/items/{instance_id}/unequip", response_model=PlayerDataResponse)
 async def unequip_item_route(
-    character_id: str,
-    instance_id: str,
-    payload: Optional[UnequipItemRequest] = None,
-    address: str = Depends(get_current_address),
+    character_id: str, instance_id: str, payload: UnequipItemRequest, address: str = Depends(get_current_address)
 ):
-    """
-    Unequip one of a character's item instances. With no body (or an
-    empty one), the destination is automatic - home while the character
-    is in_adventure, the shared vault otherwise (see unequip_item). Pass
-    {"destination": "backpack"} or {"destination": "saddlepack"} to send
-    it straight to one of this character's own carry locations instead.
-    """
+    """Take a worn item off into a bag, home or camp (backend.equipment.unequip_item)."""
     try:
-        result = await unequip_item(address, character_id, instance_id, payload.destination if payload else None, amount=payload.amount if payload else None)
+        player = await unequip_item(address, character_id, instance_id, payload.destination, amount=payload.amount)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    if result is None:
-        raise HTTPException(status_code=404, detail="No matching equipped instance on that character")
-
-    return {"ok": True}
+    if player is None:
+        raise HTTPException(status_code=404, detail="No such worn item on that character")
+    return player.to_dict()

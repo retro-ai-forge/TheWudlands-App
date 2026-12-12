@@ -41,7 +41,7 @@ type Offer = {
  * when there's no portrait (or the character is gone). */
 function SellerFace({ seller, active }: { seller: NonNullable<Offer["seller"]>; active: boolean }) {
   const [failed, setFailed] = useState(false);
-  const url = seller.portraitUrl && seller.portraitUrl !== "empty" && !failed ? seller.portraitUrl : null;
+  const url = seller.portraitUrl && !failed ? seller.portraitUrl : null;
   return (
     <span className={`${market.face} ${active ? market.faceActive : ""}`} title={seller.name}>
       {url ? (

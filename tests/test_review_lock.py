@@ -29,11 +29,6 @@ def test_first_submission_is_never_locked():
     assert _review_window_closed(None, NOW) is False
 
 
-def test_entry_without_a_timestamp_is_not_locked():
-    assert _review_window_closed({"status": "submitted"}, NOW) is False
-    assert _review_window_closed(_review(8, lastUpdate="garbage", submittedAt=None), NOW) is False
-
-
 def test_only_submitted_entries_are_locked():
     # The window only concerns waiting entries; later statuses are _submit_refusal's.
     assert _review_window_closed(_review(30, status="approved"), NOW) is False

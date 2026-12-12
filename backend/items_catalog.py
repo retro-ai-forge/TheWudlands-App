@@ -51,15 +51,12 @@ class ItemFamily:
     size_class: str
     stack_size: int
     needs_item_definition: bool
-    # Valid ways to equip one instance of this family, each an alternative
-    # full set of slots it must occupy at once - e.g. a dagger's
-    # (("Left Hand",), ("Right Hand",), ("Girdle",)) (pick any one slot) vs
-    # a greatsword's (("Left Hand", "Right Hand"),) (must occupy both
-    # together) vs a portable crafting station's (("Left Hand", "Right
-    # Hand"), ("Mount",)) (both hands, OR just a mount). The single source
-    # of truth for equip_item's validation - item-inventory-properties.
-    # json's own "equipSlots" is already this list-of-groups shape.
+    # The ways to wear one: each group is a full set of slots taken at once -
+    # a dagger's (("Left Hand",), ("Right Hand",), ("Girdle",)) is any one of
+    # three, a greatsword's (("Left Hand", "Right Hand"),) both hands.
     equip_slots: tuple[tuple[str, ...], ...]
+    # May go into a backpack or saddlepack (the cart takes a ladder too);
+    # bags, mounts and companions go into no bag (players._bag_refusal).
     backpackable: bool
     armor_class: Optional[int]
     icon: str
@@ -104,23 +101,18 @@ def slot_cost_for_family(family_id: str) -> int:
     return SLOT_COST_BY_SIZE_CLASS.get(size_class, 1)
 
 
-def _load_backpack_capacity() -> dict[str, int]:
-    data = json.loads(_BACKPACK_TIERS_PATH.read_text())
-    return {row["id"]: row["capacitySlots"] for row in data if row.get("familyId") == "backpack"}
+def _load_capacity(path: Path, family_id: str) -> dict[str, int]:
+    data = json.loads(path.read_text())
+    return {row["id"]: row["capacitySlots"] for row in data if row.get("familyId") == family_id}
 
 
-# Per-tier backpack slot bonus (e.g. "backpack_4" -> 20), keyed by concrete
-# id rather than family - capacitySlots is a tiered value, not a flat
-# family-level one, so it needs its own lookup separate from ITEM_FAMILIES_BY_ID.
-BACKPACK_CAPACITY_BY_ID: dict[str, int] = _load_backpack_capacity()
-
-
-def _load_saddlepack_capacity() -> dict[str, int]:
-    data = json.loads(_MOUNT_ITEMS_PATH.read_text())
-    return {row["id"]: row["capacitySlots"] for row in data if row.get("familyId") == "saddlepack"}
-
-
-SADDLEPACK_CAPACITY_BY_ID: dict[str, int] = _load_saddlepack_capacity()
+# Each bag's slots by its tier (e.g. "backpack_4" -> 20), keyed by concrete id:
+# capacitySlots is a tiered value, not a family-level one.
+BAG_CAPACITY_BY_ID: dict[str, dict[str, int]] = {
+    "backpack": _load_capacity(_BACKPACK_TIERS_PATH, "backpack"),
+    "saddlepack": _load_capacity(_MOUNT_ITEMS_PATH, "saddlepack"),
+    "cart": _load_capacity(_MOUNT_ITEMS_PATH, "cart"),
+}
 
 
 def _load_mount_carry_capacity() -> dict[str, int]:
@@ -132,13 +124,6 @@ MOUNT_CARRY_CAPACITY_BY_ID: dict[str, int] = _load_mount_carry_capacity()
 
 _MOUNT_FAMILIES = frozenset({"steed_mount", "beast_mount", "exotic_mount", "aquatic_mount"})
 
-
-def _load_cart_capacity() -> dict[str, int]:
-    data = json.loads(_MOUNT_ITEMS_PATH.read_text())
-    return {row["id"]: row["capacitySlots"] for row in data if row.get("familyId") == "cart"}
-
-
-CART_CAPACITY_BY_ID: dict[str, int] = _load_cart_capacity()
 
 _GATHERING_BONUSES_PATH = _DATA_DIR / "gathering-bonuses-raw-material.json"
 
@@ -343,194 +328,28 @@ def resolve_item_balance_stack(item_id: str) -> tuple[int, int]:
     return stack_size, slot_cost_for_family(item_id)
 
 
-def backpack_slots_used(character: dict) -> int:
-    """
-    Total backpack slots currently occupied on one character — sums
-    items[] where location=="backpack" plus all itemBalances.backpack
-    entries (ceil(qty/stack_size) per id).
-    """
-    total = 0
+def bag_slots_used(character: dict, bag: str) -> int:
+    """The slots taken in the character's `bag` (backpack, saddlepack or cart):
+    its instances plus whole stacks of every balance it holds."""
     gear = character.get("gear", {})
-
-    for instance in gear.get("items", []):
-        if instance.get("location") == "backpack":
-            total += slot_cost_for_item(instance["itemId"], instance["familyId"])
-
-    for item_id, qty in gear.get("itemBalances", {}).get("backpack", {}).items():
+    total = sum(
+        slot_cost_for_item(i["itemId"], i["familyId"]) for i in gear.get("items", []) if i.get("location") == bag
+    )
+    for item_id, qty in (gear.get("itemBalances", {}).get(bag) or {}).items():
         stack_size, slot_cost = resolve_item_balance_stack(item_id)
         total += math.ceil(qty / stack_size) * slot_cost
-
     return total
 
 
-def has_backpack_equipped(character: dict) -> bool:
-    """Whether this character's own "backpack" family is currently
-    equipped (location:"body") - a physical backpack worn right now, as
-    opposed to just carried or sitting in the pool. Checked by familyId,
-    not by "Back"/"Side" appearing in slotRef: several OTHER families
-    (bolt_girdle, quiver, ladder) also list "Side" as one of their own
-    alternative equip_slots groups, so an equipped bolt_girdle sitting in
-    "Side" is not a backpack and must not satisfy this check."""
-    return any(
-        instance.get("location") == "body" and instance.get("familyId") == "backpack"
-        for instance in character.get("gear", {}).get("items", [])
+def bag_capacity(character: dict, bag: str) -> int:
+    """The worn `bag`'s slots (by its tier), 0 without one worn: a bag taken
+    off empties into home or camp, so only a worn one carries anything."""
+    capacity = BAG_CAPACITY_BY_ID[bag]
+    return max(
+        (capacity.get(i["itemId"], 0) for i in character.get("gear", {}).get("items", [])
+         if i.get("location") == "body" and i.get("familyId") == bag),
+        default=0,
     )
-
-
-def has_backpack_available(character: dict) -> bool:
-    """Whether this character has a "backpack"-family instance to actually
-    pack things into - either worn (location:"body", same as
-    has_backpack_equipped) OR sitting unequipped at home (location:"home").
-    A home-located backpack still holds its own gear.itemBalances.backpack/
-    gear.items location:"backpack" storage bucket (unequip_item's "home"
-    destination deliberately never cascades that away - see its own
-    docstring), so it should count as available to add more into, not just
-    the one currently on the character's back. Used wherever "can this
-    character stash something in a backpack right now" is the actual
-    question (backpack_capacity, unequip_item's "backpack" destination) -
-    has_backpack_equipped itself stays literal (only "body") for callers
-    that specifically mean "is one physically worn" (e.g. the
-    check_in_item_instance cascade, which cares whether some OTHER worn
-    backpack's storage is still in active use)."""
-    return any(
-        instance.get("location") in ("body", "home", "camp") and instance.get("familyId") == "backpack"
-        for instance in character.get("gear", {}).get("items", [])
-    )
-
-
-def has_saddlepack_equipped(character: dict) -> bool:
-    """Whether this character's own "saddlepack" family is currently
-    equipped into the mount's own Mbagpack slot (location:"body") - the
-    mount-side counterpart to has_backpack_equipped. Checked by familyId
-    for the same reason has_backpack_equipped is - "Mbagpack" happens to be
-    exclusive to the "saddlepack" family today, but checking the family
-    directly doesn't depend on that staying true."""
-    return any(
-        instance.get("location") == "body" and instance.get("familyId") == "saddlepack"
-        for instance in character.get("gear", {}).get("items", [])
-    )
-
-
-def has_saddlepack_available(character: dict) -> bool:
-    """The saddlepack counterpart to has_backpack_available - whether this
-    character has a "saddlepack"-family instance worn on the mount's own
-    Mbagpack slot (location:"body", same value backpack itself uses - see
-    has_saddlepack_equipped) OR sitting unequipped at home (location:
-    "home"). Used for the same "only one at a time" enforcement
-    equip_item/equip_item_from_pool apply to "backpack" - has_saddlepack_
-    equipped itself stays literal (only "body"/worn) for callers that
-    specifically mean that."""
-    return any(
-        instance.get("location") in ("body", "home", "camp") and instance.get("familyId") == "saddlepack"
-        for instance in character.get("gear", {}).get("items", [])
-    )
-
-
-def backpack_capacity(character: dict) -> int:
-    """
-    Total backpack slot ceiling - 0 when no backpack is available,
-    otherwise purely the tier capacity from the best equipped/home-stored
-    backpack (fixed per tier, no character-stat base).
-    """
-    if not has_backpack_available(character):
-        return 0
-
-    cap = 0
-    for instance in character.get("gear", {}).get("items", []):
-        if instance.get("location") in ("body", "home", "camp") and instance.get("familyId") == "backpack":
-            cap = max(cap, BACKPACK_CAPACITY_BY_ID.get(instance["itemId"], 0))
-
-    return cap
-
-
-def saddlepack_slots_used(character: dict) -> int:
-    """
-    Total saddlepack slots currently occupied — mirrors backpack_slots_used
-    but for location:"saddlepack".
-    """
-    total = 0
-    gear = character.get("gear", {})
-
-    for instance in gear.get("items", []):
-        if instance.get("location") == "saddlepack":
-            total += slot_cost_for_item(instance["itemId"], instance["familyId"])
-
-    for item_id, qty in gear.get("itemBalances", {}).get("saddlepack", {}).items():
-        stack_size, slot_cost = resolve_item_balance_stack(item_id)
-        total += math.ceil(qty / stack_size) * slot_cost
-
-    return total
-
-
-def saddlepack_capacity(character: dict) -> int:
-    """
-    Total saddlepack slot ceiling - 0 when no saddlepack is available,
-    otherwise purely the tier bonus from the best equipped/home-stored
-    saddlepack (no character-stat base, unlike backpack).
-    """
-    if not has_saddlepack_available(character):
-        return 0
-
-    bonus = 0
-    for instance in character.get("gear", {}).get("items", []):
-        if instance.get("location") in ("body", "home", "camp") and instance.get("familyId") == "saddlepack":
-            bonus = max(bonus, SADDLEPACK_CAPACITY_BY_ID.get(instance["itemId"], 0))
-
-    return bonus
-
-
-def cart_slots_used(character: dict) -> int:
-    """
-    Total cart slots currently occupied — mirrors backpack_slots_used
-    but for location:"cart".
-    """
-    total = 0
-    gear = character.get("gear", {})
-
-    for instance in gear.get("items", []):
-        if instance.get("location") == "cart":
-            total += slot_cost_for_item(instance["itemId"], instance["familyId"])
-
-    for item_id, qty in gear.get("itemBalances", {}).get("cart", {}).items():
-        stack_size, slot_cost = resolve_item_balance_stack(item_id)
-        total += math.ceil(qty / stack_size) * slot_cost
-
-    return total
-
-
-def has_cart_equipped(character: dict) -> bool:
-    """Whether this character has a cart-family instance currently worn
-    (location:"body") on the mount's Hitch slot."""
-    return any(
-        instance.get("location") == "body" and instance.get("familyId") == "cart"
-        for instance in character.get("gear", {}).get("items", [])
-    )
-
-
-def has_cart_available(character: dict) -> bool:
-    """Whether this character has a cart-family instance equipped on the
-    mount's Hitch slot (location:"body") or sitting at home (location:
-    "home"). Same one-at-a-time pattern as backpack/saddlepack."""
-    return any(
-        instance.get("location") in ("body", "home", "camp") and instance.get("familyId") == "cart"
-        for instance in character.get("gear", {}).get("items", [])
-    )
-
-
-def cart_capacity(character: dict) -> int:
-    """
-    Total cart slot ceiling - 0 when no cart is available, otherwise
-    purely the tier bonus from the best equipped/home-stored cart.
-    """
-    if not has_cart_available(character):
-        return 0
-
-    bonus = 0
-    for instance in character.get("gear", {}).get("items", []):
-        if instance.get("location") in ("body", "home", "camp") and instance.get("familyId") == "cart":
-            bonus = max(bonus, CART_CAPACITY_BY_ID.get(instance["itemId"], 0))
-
-    return bonus
 
 
 ENCUMBERED_THRESHOLD = 1.3

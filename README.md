@@ -1,14 +1,8 @@
 # The Wudlands
 
-An old-school round-based Fighting Fantasy-style adventure game inspired by UltraQuest, Lone Wolf Saga, EverQuest, Dungeon Crawl Classic, books from Steve Jackson, Ian Livingstone, and the GAVUN WUD meme, built as a browser-based fantasy RPG with scene-driven gameplay, pixel-art, ascii-art, narrative-driven adventures, and onchain character progression. The game is built using a modular, plugin-based architecture that allows for easy extension and modification.
+The Wudlands brings writers and players together in a dark fantasy world. Writers make branching stories in the editor built into the site; players create characters, craft their gear and send them on adventures whose stories change them for good. It runs in the browser at [thewudlands.eu](https://thewudlands.eu/), inspired by the Fighting Fantasy gamebooks of Steve Jackson and Ian Livingstone, Lone Wolf, UltraQuest, EverQuest, Dungeon Crawl Classics and the GAVUN WUD meme.
 
-Visit [The Wudlands](https://thewudlands.eu/) to explore the game.
-
----
-
-## Call for Contributors
-
-The Wudlands is built by the community, for the community. We're actively recruiting contributors across multiple disciplines to help bring this dark fantasy world to life. Whether you're a writer, artist, developer, or designer, there are roles that match your skills and passion.
+**Where it stands:** character creation, crafting, storage, the trade market, the story editor with its check and review, the writing quests and the sky of souls are built. Next come the engine that runs adventures for every player, payments, and progress copied to the Polkadot ledger.
 
 ---
 
@@ -16,9 +10,9 @@ The Wudlands is built by the community, for the community. We're actively recrui
 
 ![The World Eternal](/public/images/theworld/the-world-eternal.jpg)
 
-Create your character, choose a class and profession, gear up with crafted weapons and armor, tame companions and mounts, and venture into branching adventures where your choices shape the story. Ten soul-creation slots await — the first is free, the rest are unlocked by what your wallet holds.
+Create a character from race, birthsign and up to three professions, craft weapons, armour and tools (heroes need each other's workshops), trade by barter, and send your heroes into stories where every choice counts and there is no way back. Ten soul slots await: the first is free, the others open by what your wallet holds. Start with a free login and no wallet at all, and take your heroes to a wallet when you are ready.
 
-**[Read the full Player's Guide &rarr;](docs/PLAYERS.md)** ⚠️ *Contains progression and crafting tables*
+**[Read the Player's Guide &rarr;](docs/PLAYERS.md)** ⚠️ *Contains progression and crafting tables*
 
 ---
 
@@ -26,9 +20,9 @@ Create your character, choose a class and profession, gear up with crafted weapo
 
 ![The Wudlands Engine](/public/images/create/wudland-engine.jpg)
 
-Write branching adventures using [Twine](https://snapcraft.io/twinejs) — a free, visual tool for interactive fiction. You create the scenes, choices, and branching paths; the engine handles loading, validation, rendering, and player sessions. No coding required. Adventures earn 80% of the entry fee revenue, paid directly to your wallet.
+Write branching adventures in [Twine](https://twinery.org/), built into the site: scenes, choices, pictures and endings, no coding required. Twenty-three quests teach the editor step by step, each earning a star for your heroes' sky. A story that passes the check and the review goes live for every player, and its writer gets 80% of what players pay for it (payments are coming).
 
-**[Read the full Storyteller's Guide &rarr;](docs/STORYTELLERS.md)**
+**[Read the Storyteller's Guide &rarr;](docs/STORYTELLERS.md)** · [The story rules](docs/STORY-RULES.md)
 
 ---
 
@@ -36,8 +30,12 @@ Write branching adventures using [Twine](https://snapcraft.io/twinejs) — a fre
 
 ![Engine Architecture](/public/images/dev-section/engine.jpg)
 
-A Next.js frontend and FastAPI backend power the addon engine — a stateless, per-request scene walker that runs multiple player sessions concurrently. The codebase covers session management, scene graph traversal, crafting systems, blockchain wallet integration, and addon validation.
+A Next.js site and a FastAPI backend on Google Firestore, with the real SugarCube story format running in engines of their own, so story code never runs where the game's data is. Polkadot wallets log in by signature, and a free key login made in the browser brings newcomers from web2 to web3; revenue and player progress will be copied to the Polkadot ledger.
 
-**[Read the full Developer's Guide &rarr;](docs/DEVELOPERS.md)** · [Setup instructions](SETUP.md)
+**[Read the Developer's Guide &rarr;](docs/DEVELOPERS.md)** · [Setup](SETUP.md) · [Architecture](ARCHITECTURE.md)
 
+---
 
+## Call for Contributors
+
+The Wudlands is built by the community, for the community: writers, artists, developers and designers are welcome. The quests on the [Create page](https://thewudlands.eu/create) are the way in.

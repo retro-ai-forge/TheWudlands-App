@@ -186,27 +186,6 @@ export function CraftingView({
   const onTheRoad = inAdventure && !character.availability.resting;
   const remainingSeconds = useCraftCountdown(character.crafting.activeCraft?.readyAt);
 
-  const transfer = async (
-    kind: "itemBalances" | "resources" | "tools",
-    id: string,
-    amount: number
-  ): Promise<boolean> => {
-    try {
-      const res = await fetch(`/api/auth/me/characters/${character.id}/${kind}/${id}/check-in`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount }),
-      });
-      if (!res.ok) return false;
-      const data: RawPlayerData = await res.json();
-      onPlayerDataUpdated?.(data);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
   const knownBlueprints = useMemo(() => character.blueprints ?? [], [character.blueprints]);
 
   // Stacked stock: the active storage plus the carried bags.
@@ -398,7 +377,6 @@ export function CraftingView({
                     sortByTier
                     fixedIcon="🔧"
                     balances={staged}
-                    onTransfer={remainingSeconds === null ? (id, amount) => transfer("itemBalances", id, amount) : undefined}
                     textColor="#7eb8ff"
                   />
                 )}
@@ -421,7 +399,6 @@ export function CraftingView({
                   balances={stagedMaterials}
                   emptyLabel="No materials used."
                   tierInfo={resourceTierInfo}
-                  onTransfer={remainingSeconds === null ? (id, amount) => transfer("itemBalances", id, amount) : undefined}
                 />
                 {remainingSeconds !== null && character.crafting.activeCraft && (
                   <>

@@ -43,7 +43,7 @@ def subscan_test_address() -> str:
 async def warm_pool(mongodb_uri):
     """Open enough pooled connections for truly parallel requests. The driver
     opens two connections at a time, and Firestore's wrong findAndModify
-    answers (CLAUDE.md, "Firestore note") only show once the requests really
+    answers (docs/DEVELOPERS.md, "Database") only show once the requests really
     run side by side - a cold pool runs a race almost one by one."""
     from backend.db import get_database
 

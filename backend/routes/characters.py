@@ -9,10 +9,8 @@ import asyncio
 import logging
 from pymongo.errors import PyMongoError
 from backend.character import AttributeStats, Character, PortraitArea, ProfStats
-from backend.db import get_database, run_in_transaction
-from backend import character_creation, character_names, foraging, market
+from backend import character_creation, character_names, market
 from backend.players import (
-    _insert_character,
     get_character_home,
     get_character_camp,
     get_player_vault,
@@ -20,25 +18,19 @@ from backend.players import (
     get_character_previews,
     get_single_character,
     get_player,
-    grant_home_starter_kit,
+    save_new_character,
     set_in_adventure,
     set_prime_profession,
     set_resting,
     update_character_portrait,
 )
-from backend import items_catalog
-from backend.resources_catalog import resolve_trapping_options
-from backend.craft_catalog import resolve_blueprint_trapping_options
 from backend.soul_slots import (
     SOUL_SLOTS,
     STAR_SLOT_NUMBERS,
     TOKEN_SLOT_NUMBERS,
-    get_stored_slots,
     has_claimed_starter_kit,
-    mark_starter_kit_claimed,
     resolve_fast_slots,
     resolve_star_slots,
-    unlocked_slot_numbers,
 )
 
 from backend.routes.deps import get_current_address
@@ -155,104 +147,13 @@ def _to_portrait_area(model: PortraitAreaResponse) -> PortraitArea:
     return PortraitArea(x=model.x, y=model.y, width=model.width, height=model.height, aspect_ratio=model.aspectRatio)
 
 
-@router.post("/me/characters", response_model=PlayerDataResponse)
-async def create_character(
-    payload: CreateCharacterRequest, address: str = Depends(get_current_address)
-):
-    """
-    Save a character built by the Soul Creation wizard and grant its
-    starting resource kit.
-
-    Called from the wizard's last ("Trappings") page - this is the
-    only place a character is ever persisted; the soul slot the player
-    clicked to enter the wizard travels with it as slotNumber.
-    """
-    # Names reach stories, messages and other players: letters only, see
-    # backend/character_names.py - each name, and both together as
-    # "first surname". Stored in their normalised form.
-    try:
-        first_name, last_name = character_names.clean_full_name(payload.firstName, payload.lastName)
-    except character_names.InvalidName as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-    # What the wizard can hand out, checked again - see backend/character_creation.py:
-    # the age range and how many points Body and Soul hold at that age, the
-    # gender, race and birthsign, and the professions (how many the age allows).
-    try:
-        character_creation.check_attributes(payload.age_month, payload.attr.model_dump())
-        character_creation.check_choices(
-            payload.age_month, payload.gender, payload.raceGroup, payload.race, payload.birthsign,
-            [payload.profession1, payload.profession2, payload.profession3],
-        )
-    except character_creation.InvalidCharacter as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-    try:
-        trappings = resolve_trapping_options([payload.profession1, payload.profession2, payload.profession3])
-        blueprint_trappings = resolve_blueprint_trapping_options(
-            [payload.profession1, payload.profession2, payload.profession3]
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-    eligible_item_ids = {item.id for item in trappings.items}
-    spent_by_tier: Dict[int, int] = {}
-    for resource_id, amount in payload.selectedResources.items():
-        if amount <= 0:
-            raise HTTPException(status_code=400, detail=f"Invalid amount for {resource_id}")
-        if resource_id not in eligible_item_ids:
-            raise HTTPException(
-                status_code=400, detail=f"{resource_id} is not available for the chosen professions"
-            )
-        tier = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID[resource_id].tier
-        spent_by_tier[tier] = spent_by_tier.get(tier, 0) + amount
-    for tier, spent in spent_by_tier.items():
-        if spent > trappings.tier_pools[tier]:
-            raise HTTPException(status_code=400, detail=f"Tier {tier} selection exceeds the allotted pool")
-
-    # Greedily match each pick against the pool it's eligible for, consuming
-    # that pool's count - a blueprint id is never eligible for more than one
-    # pool (each pool is one tier), so match order doesn't matter.
-    if len(set(payload.selectedBlueprints)) != len(payload.selectedBlueprints):
-        raise HTTPException(status_code=400, detail="The same blueprint can only be picked once")
-    allowed_picks = sum(pool.rule.count for pool in blueprint_trappings.pools)
-    if len(payload.selectedBlueprints) > allowed_picks:
-        raise HTTPException(
-            status_code=400, detail=f"Only {allowed_picks} starting blueprint(s) can be picked"
-        )
-    remaining_by_pool = {i: pool.rule.count for i, pool in enumerate(blueprint_trappings.pools)}
-    eligible_ids_by_pool = {i: {item.id for item in pool.items} for i, pool in enumerate(blueprint_trappings.pools)}
-    for blueprint_id in payload.selectedBlueprints:
-        matched_pool = next(
-            (i for i in remaining_by_pool if blueprint_id in eligible_ids_by_pool[i] and remaining_by_pool[i] > 0),
-            None,
-        )
-        if matched_pool is None:
-            raise HTTPException(
-                status_code=400, detail=f"{blueprint_id} is not available for the chosen professions"
-            )
-        remaining_by_pool[matched_pool] -= 1
-
-    # First filled slot becomes the starting prime, whether that's slot 1,
-    # 2, or 3 - the Trappings step always fills profession1 first in
-    # practice (see SoulCreation.tsx's own age-gating for slots 2/3), but
-    # this doesn't assume that ordering server-side, just "whichever slot
-    # actually has something". "none" only if literally none of the three
-    # were chosen.
-    prime_profession = next(
-        (
-            slot
-            for slot, profession in (
-                ("prof1", payload.profession1),
-                ("prof2", payload.profession2),
-                ("prof3", payload.profession3),
-            )
-            if profession != "none"
-        ),
-        "none",
-    )
-
-    character = Character(
+def _new_character(payload: CreateCharacterRequest, first_name: str, last_name: str) -> Character:
+    """The Character the wizard's request describes. A chosen profession
+    starts at level 1, an empty slot ("none") at 0; the first chosen one is
+    the prime (character_creation.prime_profession)."""
+    professions = [payload.profession1, payload.profession2, payload.profession3]
+    attr = payload.attr
+    return Character(
         slot_number=payload.slotNumber,
         first_name=first_name,
         last_name=last_name,
@@ -264,91 +165,43 @@ async def create_character(
         birthsign=payload.birthsign,
         portrait_zoom=payload.portraitZoom,
         portrait_pan={"x": payload.portraitPan.x, "y": payload.portraitPan.y},
-        portrait_frame_area=(
-            _to_portrait_area(payload.portraitFrameArea) if payload.portraitFrameArea else None
-        ),
-        portrait_face_area=(
-            _to_portrait_area(payload.portraitFaceArea) if payload.portraitFaceArea else None
-        ),
-        # A selected profession starts at level 1, not ProfStats' default of
-        # 0 - "none" (an unfilled slot) stays at 0 since there's nothing to
-        # level. prime is set to prime_profession (see above) rather than
-        # left at ProfStats' own "none" default, so every fresh Soul has a
-        # real prime from the start regardless of whether it ends up with
-        # one, two, or three professions - still player-changeable
-        # afterward on the Stats page (see backend.players.
-        # set_prime_profession), this is only the starting value.
+        portrait_frame_area=_to_portrait_area(payload.portraitFrameArea) if payload.portraitFrameArea else None,
+        portrait_face_area=_to_portrait_area(payload.portraitFaceArea) if payload.portraitFaceArea else None,
         profession=ProfStats(
-            profession_1=payload.profession1,
-            level_1=1 if payload.profession1 != "none" else 0,
-            profession_2=payload.profession2,
-            level_2=1 if payload.profession2 != "none" else 0,
-            profession_3=payload.profession3,
-            level_3=1 if payload.profession3 != "none" else 0,
-            prime=prime_profession,
+            profession_1=professions[0], level_1=int(professions[0] != "none"),
+            profession_2=professions[1], level_2=int(professions[1] != "none"),
+            profession_3=professions[2], level_3=int(professions[2] != "none"),
+            prime=character_creation.prime_profession(professions),
         ),
         attr=AttributeStats(
-            might=payload.attr.migh,
-            agility=payload.attr.agil,
-            endurance=payload.attr.endu,
-            precision=payload.attr.prec,
-            will=payload.attr.will,
-            insight=payload.attr.insi,
-            lore=payload.attr.lore,
-            presence=payload.attr.pres,
+            might=attr.migh, agility=attr.agil, endurance=attr.endu, precision=attr.prec,
+            will=attr.will, insight=attr.insi, lore=attr.lore, presence=attr.pres,
         ),
     )
 
-    async def create() -> Optional[bool]:
-        # One transaction (backend.db.run_in_transaction): the character, its
-        # blueprints, the starter kit and the slot's foraging pool are all
-        # created, or none is - no half-made character, and two requests
-        # can't both claim the slot's starter kit.
-        # The soul slot: one the wallet has unlocked, as the welcome grid shows
-        # it, and empty - read in here, so two requests can't both take it.
-        # Without this any slot number would mint a fresh starter kit and
-        # foraging pool.
-        pc = await get_database().player_characters.find_one({"address": address}, {"characters": 1})
-        problem = character_creation.slot_problem(
-            payload.slotNumber,
-            unlocked_slot_numbers(await get_stored_slots(address)),
-            [entry.get("slotNumber") for entry in (pc or {}).get("characters", [])],
+
+@router.post("/me/characters", response_model=PlayerDataResponse)
+async def create_character(
+    payload: CreateCharacterRequest, address: str = Depends(get_current_address)
+):
+    """Save a character built by the Soul Creation wizard, with its starting
+    materials and blueprints - the only place a character is created. Its
+    names, its choices and points and its trappings are checked again first
+    (backend/character_names.py, backend/character_creation.py): 400 with the
+    reason, before anything is saved."""
+    professions = [payload.profession1, payload.profession2, payload.profession3]
+    try:
+        first_name, last_name = character_names.clean_full_name(payload.firstName, payload.lastName)
+        character_creation.check_attributes(payload.age_month, payload.attr.model_dump())
+        character_creation.check_choices(
+            payload.age_month, payload.gender, payload.raceGroup, payload.race, payload.birthsign, professions,
         )
-        if problem:
-            raise HTTPException(status_code=400, detail=problem)
-        await _insert_character(address, character)
-
-        # Blueprints are soulbound to the character but live in their own
-        # collection (character_blueprints) rather than the character doc.
-        if payload.selectedBlueprints:
-            await get_database().character_blueprints.update_one(
-                {"address": address, "characterId": character.id},
-                {"$set": {"blueprints": list(payload.selectedBlueprints)}},
-                upsert=True,
-            )
-
-        # Each soul slot gets its starter kit exactly once, ever - tracked by
-        # slot number (not character id), so deleting this character and
-        # recreating one in the same slot can never re-claim it. Without this,
-        # a delete-and-recreate loop would mint resources for free. Blueprints
-        # aren't gated by this at all (see above, unconditional) - they're
-        # soulbound to whichever character is created, not a limited one-time
-        # slot bonus the way raw materials are.
-        # Raw materials go into the new character's home storage
-        # (character_homes) - not the player's shared vault.
-        if not await has_claimed_starter_kit(address, payload.slotNumber):
-            await grant_home_starter_kit(address, character.id, dict(payload.selectedResources))
-            await mark_starter_kit_claimed(address, payload.slotNumber)
-
-        # The slot's one-time foraging pool (see backend.foraging) - created only
-        # if this slot has never had one; a pool left by a deleted character is
-        # inherited instead.
-        await foraging.ensure_slot_pool(
-            address, payload.slotNumber, [payload.profession1, payload.profession2, payload.profession3]
-        )
-        return True
-
-    if await run_in_transaction(create) is None:
+        character_creation.check_trappings(professions, payload.selectedResources, payload.selectedBlueprints)
+        character = _new_character(payload, first_name, last_name)
+        saved = await save_new_character(address, character, payload.selectedResources, payload.selectedBlueprints)
+    except (character_names.InvalidName, character_creation.InvalidCharacter) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if saved is None:
         raise HTTPException(status_code=404, detail="No player record found for this address")
     return await _player_after_commit(address, character.id)
 

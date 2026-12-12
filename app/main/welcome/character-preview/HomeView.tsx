@@ -4,7 +4,7 @@ import { BACKPACK_ACTION_ICON, CART_ACTION_ICON, SADDLEPACK_ACTION_ICON, VAULT_A
 import { ChopBlockPopup } from "./inventory/ChopBlockPopup";
 import { HoldActionPopup } from "./inventory/HoldActionPopup";
 import { ItemGrid } from "./inventory/ItemGrid";
-import { computeBackpackContents, computeSaddlepackContents, computeCartContents, selectionWeight, stripStackSuffix } from "./inventory/containers";
+import { selectionWeight, stripStackSuffix } from "./inventory/containers";
 import { allFilterEmptyLabel, getKindIcon, getTierIndicator } from "./inventory/labels";
 import { postJson } from "./inventory/moves";
 import type { BlueprintTierInfo, RawPlayerData, ResourceTierInfo } from "./inventory/types";
@@ -32,12 +32,10 @@ const HIDDEN_FROM_ALL_KINDS = new Set(["tool", "raw_resource", "processed"]);
 // small button.
 const CAMPFIRE_AREA_PX = 175;
 
-/** Opened by clicking the home button on the Body tab - this character's
- * own gear.itemBalances.home (finished goods owned but not yet packed into
- * a backpack/saddlepack) plus any gear.items instances sitting at
- * location:"home" (e.g. dropped there by unequip_item mid-adventure),
- * styled like the Vault tab's item grid, with a campfire centerpiece
- * filling the lower part of the screen below it. */
+/** Opened by clicking the home button on the Body tab: what this character
+ * keeps at home (or at camp while resting on an adventure) - stacked items
+ * and item instances - styled like the Vault tab's item grid, with a
+ * campfire centerpiece filling the lower part of the screen below it. */
 export function HomeView({
   character,
   onPlayerDataUpdated,
@@ -84,7 +82,6 @@ export function HomeView({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [batchBusy, setBatchBusy] = useState(false);
   const [homeActionBusy, setHomeActionBusy] = useState(false);
-  const [confirmDestroy, setConfirmDestroy] = useState(false);
   const [showSalvagePopup, setShowSalvagePopup] = useState(false);
 
   const [homeKindFilter, setHomeKindFilter] = useState<string[]>([]);
@@ -156,24 +153,18 @@ export function HomeView({
     getResourceCatalog().then(setResourceTierInfo).catch(() => setResourceTierInfo({}));
   }, []);
 
-  // Checked by familyId, not by "Back"/"Side" in slotRef - see BodyTab.tsx's
-  // identical check for why (other families can occupy those slot names
-  // too). Also counts a home-located backpack, not just a worn one - see
-  // BodyTab's identical check for why.
+  // Worn bags only (a bag taken off empties into home or camp). Checked by
+  // familyId, not by slot: quiver, bolt girdle and ladder can sit in "Side" too.
   const hasBackpackEquipped = character.gear.items.some(
-    (instance) => (instance.location === "body" || instance.location === "home") && instance.familyId === "backpack"
+    (instance) => instance.location === "body" && instance.familyId === "backpack"
   );
   const hasSaddlepackEquipped = character.gear.items.some(
-    (instance) => (instance.location === "body" || instance.location === "home") && instance.familyId === "saddlepack"
+    (instance) => instance.location === "body" && instance.familyId === "saddlepack"
   );
 
-  // Home holds two different kinds of things, same split as the Vault
-  // tab's own combining logic (see VaultTab.tsx's playerItemsCombined):
-  // flat-count crafted goods (gear.itemBalances.home) and individually-
-  // tracked item instances sitting at location:"home" - e.g. whatever
-  // unequip_item just dropped here because this character is out on an
-  // adventure. Without folding the instances in too, anything unequipped
-  // mid-adventure would be correctly stored but never show up here.
+  // Home holds two kinds of things, the same split as the Vault tab's
+  // (VaultTab.tsx's playerItemsCombined): stacked items
+  // (gear.itemBalances.home / camp) and item instances at location "home" / "camp".
   const homeBalances = (storageType === "camp" ? character.gear.itemBalances.camp : character.gear.itemBalances.home) ?? EMPTY_HOME;
   const homeInstances = character.gear.items.filter((instance) => instance.location === storageType);
 
@@ -281,44 +272,6 @@ export function HomeView({
   // wind reads as much louder at the same volume, so it plays at half that.
   useAmbientLoop(hasHomeItems ? HOME_ITEMS_SOUND : HOME_EMPTY_SOUND, hasHomeItems ? 1.7 : 0.85);
 
-  // A family:"backpack" instance sitting unequipped in home (e.g. this
-  // character unequipped it here, still holding whatever was packed in it
-  // - see Character.gear's own docstring on why storage is character-
-  // level, not tied to a specific instance) can be opened the same way
-  // the worn one can on the Body tab - see ItemGrid's identical props.
-  const packedItems = {
-    tierInfo: mergedCatalogTierInfo,
-    resourceTierInfo,
-    ...computeBackpackContents(character),
-  };
-
-  const saddlepackPackedItems = {
-    tierInfo: mergedCatalogTierInfo,
-    resourceTierInfo,
-    ...computeSaddlepackContents(character),
-  };
-
-  const cartContents = computeCartContents(character);
-  const cartPackedItems = {
-    tierInfo: mergedCatalogTierInfo,
-    resourceTierInfo,
-    ...cartContents,
-  };
-
-  const hasCartItems =
-    cartContents.ids.length > 0 ||
-    Object.values(cartContents.resourceBalances).some((qty) => qty > 0);
-
-  const cartIconOverrides: Record<string, string> = {};
-  if (hasCartItems) {
-    for (const instance of homeInstances) {
-      if (instance.familyId === "cart") {
-        const icon = mergedCatalogTierInfo[instance.itemId]?.icon;
-        if (icon) cartIconOverrides[instance.itemId] = icon.replace("/cart_t", "/cart_filled_t");
-      }
-    }
-  }
-
   const selectionHasContainer = useMemo(() => {
     if (selectedIds.size === 0) return false;
     const blockedFamilies = new Set(["backpack", "saddlepack", "cart"]);
@@ -370,7 +323,7 @@ export function HomeView({
       setBatchBusy(false);
       exitSelectMode();
     },
-    [batchBusy, selectedIds, homeResourceBalances, homeInstanceLookupIds, homeCombined, mergedCatalogTierInfo, resourceTierInfo, character.id, onPlayerDataUpdated, exitSelectMode]
+    [batchBusy, selectedIds, homeResourceBalances, homeInstanceLookupIds, homeCombined, resourceTierInfo, character.id, storageType, onPlayerDataUpdated, exitSelectMode]
   );
 
   // The selected tiles as goods to offer - same key handling as
@@ -397,49 +350,6 @@ export function HomeView({
     exitSelectMode();
     onOpenMarket({ instanceIds, balances });
   }, [onOpenMarket, selectedIds, homeResourceBalances, resourceTierInfo, homeInstanceLookupIds, homeCombined, exitSelectMode]);
-
-  const batchDestroyHome = useCallback(async () => {
-    if (batchBusy || selectedIds.size === 0) return;
-    setBatchBusy(true);
-    let lastResult: RawPlayerData | null = null;
-    const instancesSeen = new Set<string>();
-    const balanceTotals = new Map<string, number>();
-    for (const raw of selectedIds) {
-      if (raw.startsWith("res:")) {
-        const resId = stripStackSuffix(raw.slice(4));
-        if (!resourceTierInfo[resId]) continue;
-        const qty = homeResourceBalances[resId] ?? 0;
-        if (qty > 0) balanceTotals.set(resId, (balanceTotals.get(resId) ?? 0) + qty);
-        continue;
-      }
-      const id = stripStackSuffix(raw);
-      const isInstance = homeInstanceLookupIds[id] !== undefined;
-      if (isInstance) {
-        instancesSeen.add(id);
-      } else {
-        // The grid shows a whole stack as ONE tile (skipItemStackSplit), so a
-        // marked tile means all of it, not just one stack-size's worth.
-        const itemsInTile = homeCombined[id] ?? 0;
-        if (itemsInTile > 0) balanceTotals.set(id, (balanceTotals.get(id) ?? 0) + itemsInTile);
-      }
-    }
-    for (const id of instancesSeen) {
-      const r = await postJson(
-        `/api/auth/me/characters/${character.id}/items/${id}/destroy-from-character`
-      );
-      if (r.ok) lastResult = r.data;
-    }
-    for (const [id, amount] of balanceTotals) {
-      const r = await postJson(
-        `/api/auth/me/characters/${character.id}/item-balances/${id}/destroy-from-character`,
-        { amount }
-      );
-      if (r.ok) lastResult = r.data;
-    }
-    if (lastResult) onPlayerDataUpdated?.(lastResult);
-    setBatchBusy(false);
-    exitSelectMode();
-  }, [batchBusy, selectedIds, homeInstanceLookupIds, homeCombined, homeResourceBalances, resourceTierInfo, character.id, onPlayerDataUpdated, exitSelectMode]);
 
   return (
     <div className={styles.panel} onContextMenu={(e) => e.preventDefault()}>
@@ -547,31 +457,6 @@ export function HomeView({
           </button>
         </div>
       )}
-      {confirmDestroy && (
-        <div className={styles.confirmDestroyOverlay} onClick={() => setConfirmDestroy(false)}>
-          <div className={styles.confirmDestroyCard} onClick={(e) => e.stopPropagation()}>
-            <p className={styles.confirmDestroyText}>
-              Destroy {selectedIds.size} selected?
-            </p>
-            <div className={styles.confirmDestroyButtons}>
-              <button
-                type="button"
-                className={styles.confirmDestroyCancel}
-                onClick={() => setConfirmDestroy(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={styles.confirmDestroyConfirm}
-                onClick={() => { setConfirmDestroy(false); batchDestroyHome(); }}
-              >
-                Destroy
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       {showSalvagePopup && (
         <ChopBlockPopup
           characterId={character.id}
@@ -668,9 +553,6 @@ export function HomeView({
               onPlayerDataUpdated={onPlayerDataUpdated}
               reserveBottomPx={CAMPFIRE_AREA_PX}
               hideScrollbar
-              packedItems={packedItems}
-              saddlepackPackedItems={saddlepackPackedItems}
-              cartPackedItems={cartPackedItems}
               backpackSlotsUsed={character.gear.backpackSlotsUsed}
               backpackCapacity={character.gear.backpackCapacity}
               saddlepackSlotsUsed={character.gear.saddlepackSlotsUsed}
@@ -696,7 +578,6 @@ export function HomeView({
                   : []),
               ]}
               storageType={storageType}
-              iconOverrides={Object.keys(cartIconOverrides).length > 0 ? cartIconOverrides : undefined}
               selectMode={selectMode}
               selectBusy={batchBusy}
               selectedIds={selectedIds}

@@ -102,7 +102,6 @@ from backend import item_condition  # noqa: E402
 def test_condition_levels_and_labels():
     assert [item_condition.label(q) for q in (4, 3, 2, 1)] == ["new", "used", "damaged", "broken"]
     assert item_condition.label(None) == "new"            # a stack has no condition
-    assert item_condition.level(180) == 4                 # an unmigrated point value counts as new
 
 
 def test_crafting_tool_chance_grows_with_the_batch_up_to_the_cap():

@@ -1,4 +1,4 @@
-"""The story check (backend/story_rules.py): docs/STORY-RULES.md applied to a
+"""The story check (backend/story_rules/): docs/STORY-RULES.md applied to a
 story's scenes without running anything.
 
 The rules document is the specification: every "Accepted" example in it must

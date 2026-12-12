@@ -119,14 +119,14 @@ async def waiting(address: str) -> dict:
 
 async def claim(address: str, key: str, character_id: str) -> dict:
     """One gift to one of the player's living heroes. Exactly one claim wins, also when two
-    arrive at once (a conditional write, checked on modified_count - see CLAUDE.md)."""
+    arrive at once (a conditional write, checked on modified_count - see docs/DEVELOPERS.md, "Database")."""
     db = get_database()
     if await key_accounts.has_no_wallet(address):
         raise GiftRefused(WALLET_NEEDED, 403)
     hero = await db.characters.find_one({"address": address, "id": character_id}, {"vitalStatus": 1})
     if hero is None:
         raise GiftRefused("No such hero", 404)
-    if not is_alive(hero.get("vitalStatus")):
+    if not is_alive(hero["vitalStatus"]):
         raise GiftRefused("A hero who has died can't take a gift", 400)
     now = _now()
     gone = GiftRefused("This gift was claimed already, or is gone", 409)

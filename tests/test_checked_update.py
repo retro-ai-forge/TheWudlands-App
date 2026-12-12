@@ -2,8 +2,8 @@
 find_one_and_update_checked (backend/db.py).
 
 On Firestore with MongoDB compatibility a plain find_one_and_update can hand a
-document back to callers whose write did not land (CLAUDE.md, "Firestore
-note"). These tests race real concurrent requests against the database
+document back to callers whose write did not land (docs/DEVELOPERS.md,
+"Database"). These tests race real concurrent requests against the database
 (MONGODB_URI) and check that the helper names exactly the writes that landed.
 """
 

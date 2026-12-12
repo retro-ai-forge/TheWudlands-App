@@ -12,10 +12,10 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from backend import adventures
-from backend.routes.reviews import _shelf_entry
 from backend.character import Character
 from backend.db import get_database
 from backend.players import add_character, delete_character, set_in_adventure
+from backend.routes.reviews import _shelf_entry
 from backend.twine_graph import build_story_graph, step_allowed
 
 ADDRESS = "5TestAdventurePlayer"
@@ -48,7 +48,7 @@ def test_graph_links_endings_and_outcomes():
     assert graph["links"]["Hall"] == ["Victory", "Start", "Vault"]
     assert "StoryInit" not in graph["links"]
     assert graph["endings"] == {"Victory": "finished", "Fled": "finished"}
-    assert graph["allowRunAway"] is True
+    assert graph["noRetreat"] == []
 
 
 def test_steps_follow_links_retreat_and_last_resort():
@@ -62,13 +62,6 @@ def test_steps_follow_links_retreat_and_last_resort():
     assert step_allowed(graph, "Vault", "Vault")  # a scene that links to itself
 
 
-def test_retreat_needs_allow_run_away():
-    passages = [dict(p) for p in PASSAGES]
-    passages[0]["text"] = passages[0]["text"].replace("to true", "to false")
-    graph = build_story_graph(passages, STORY_DATA)
-    assert not step_allowed(graph, "Hall", "Retreat")
-
-
 def test_scene_can_switch_off_run_away():
     passages = [dict(p) for p in PASSAGES]
     passages[2]["text"] += " <<set $meta_allowRunAway to false>>"  # Hall: an ambush
@@ -77,25 +70,8 @@ def test_scene_can_switch_off_run_away():
     assert graph["noRetreat"] == ["Hall"]
     assert not step_allowed(graph, "Hall", "Retreat")
     assert step_allowed(graph, "Vault", "Retreat")
-    assert step_allowed(graph, "Start", "Retreat")  # no own value: story default
+    assert step_allowed(graph, "Start", "Retreat")  # no own value: Run away offered
     assert step_allowed(graph, "Hall", "LastResort")  # the fault route stays
-
-
-def test_scene_can_switch_on_run_away():
-    passages = [dict(p) for p in PASSAGES]
-    passages[0]["text"] = passages[0]["text"].replace("to true", "to false")
-    passages[3]["text"] += " <<set $meta_allowRunAway to true>>"  # Vault only
-    graph = build_story_graph(passages, STORY_DATA)
-    assert step_allowed(graph, "Vault", "Retreat")
-    assert not step_allowed(graph, "Hall", "Retreat")
-
-
-def test_graph_saved_before_per_scene_run_away():
-    graph = build_story_graph(PASSAGES, STORY_DATA)
-    del graph["noRetreat"]
-    assert step_allowed(graph, "Hall", "Retreat")
-    graph["allowRunAway"] = False
-    assert not step_allowed(graph, "Hall", "Retreat")
 
 
 # ── Sessions (live DB) ──────────────────────────────────────────────────────

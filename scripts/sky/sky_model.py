@@ -1109,7 +1109,6 @@ def disc_run(disc):
     log = []
     lists = lambda: {r: list(m.values()) for r, m in made.items()}
     # 1. the centre's starter: at least as many stars per figure as today's (stories keep star numbers)
-    counts = [len(f['stars']) for f in FIGS if f['region'] == centre]
     today = {rg: [set0(rg)] for rg in outers}
     nP, nS = near_region(centre, *neighbours(centre, today))
     for k in range(300):

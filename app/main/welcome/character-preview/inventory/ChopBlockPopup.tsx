@@ -78,7 +78,6 @@ type ChopBlockRow = {
   tier: number;
   owned: number;
   materials: SalvageMaterial[];
-  preselected?: boolean;
   condition?: SalvageCondition;
 };
 

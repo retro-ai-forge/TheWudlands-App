@@ -5,11 +5,9 @@ export type QualityState = "new" | "used" | "damaged" | "broken";
 
 const CONDITION_BY_LEVEL: Record<number, QualityState> = { 4: "new", 3: "used", 2: "damaged", 1: "broken" };
 
-/** The condition of a stored quality level - null for a stack (no quality).
- * Anything above 4 (an old point value not yet migrated) counts as new. */
+/** The condition of a stored quality level (4..1) - null for a stack (no quality). */
 export function conditionOf(quality: number | null | undefined): QualityState | null {
-  if (quality == null) return null;
-  return CONDITION_BY_LEVEL[Math.max(1, Math.min(4, Math.round(quality)))];
+  return quality == null ? null : CONDITION_BY_LEVEL[quality];
 }
 
 export const CONDITION_LABEL: Record<QualityState, string> = {

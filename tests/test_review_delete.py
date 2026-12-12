@@ -114,16 +114,6 @@ async def test_an_approved_record_is_never_deleted_this_way(db):
     assert await _exists(db)
 
 
-async def test_an_entry_without_timestamps_can_be_deleted_by_its_author(db):
-    # Never locked (_review_window_closed), so still in its days of grace.
-    await _submission(db, days_ago=0, lastUpdate=None, submittedAt=None)
-    await db.twine_review.update_one(
-        {"address": AUTHOR, "storyId": STORY}, {"$unset": {"lastUpdate": "", "submittedAt": ""}}
-    )
-    await delete_twine_review(AUTHOR, STORY, address=AUTHOR)
-    assert not await _exists(db)
-
-
 async def test_a_resubmit_in_between_survives(db, monkeypatch):
     """The delete is conditional on the version read: if the author submits
     again between the read and the delete, the new version stays."""

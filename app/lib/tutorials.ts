@@ -1,4 +1,4 @@
-// The tutorials (backend/data/tutorials.json, checked by backend/tutorials.py):
+// The tutorials (backend/data/tutorials.json, checked by backend/tutorials/):
 // sets by difficulty hold tutorials done in order, each made of steps done in
 // order. Only a whole tutorial earns something: a star in the player's sky,
 // recorded like a story run under the id "tutorial-<id>".

@@ -4,7 +4,7 @@ backend/character_creation.py): what the Soul Creation wizard can hand out,
 checked again when a character is saved - the gender, race, birthsign and
 professions (how many the age allows), the age range and how many points Body
 and Soul hold at that age, and the soul slot. The wizard's own point formula
-(SoulCreation.tsx getCharAgeMonths/getBodySoul) is replayed here, so nothing
+(app/main/welcome/soul-creation/lifeTriangle.ts ageMonthsAt/bodySoulAt) is replayed here, so nothing
 it produces is ever refused. Pure functions plus the creation route's early
 refusals - no DB needed.
 """
@@ -261,13 +261,16 @@ def test_creation_refuses_what_the_wizard_cant_make_before_anything_is_saved(cha
 
 
 def test_creation_wizard_reads_the_same_rules():
-    wizard = (ROOT / "app" / "main" / "welcome" / "soul-creation" / "SoulCreation.tsx").read_text(encoding="utf-8")
+    folder = ROOT / "app" / "main" / "welcome" / "soul-creation"
+    wizard = (folder / "SoulCreation.tsx").read_text(encoding="utf-8")
+    triangle = (folder / "lifeTriangle.ts").read_text(encoding="utf-8")
     ages = (ROOT / "app" / "lib" / "ageScaling.ts").read_text(encoding="utf-8")
     assert 'from "@/backend/data/character-creation-rules.json"' in wizard
+    assert 'from "@/backend/data/character-creation-rules.json"' in triangle
     assert 'from "../../backend/data/character-creation-rules.json"' in ages
     for name in ("BODY_SOUL_RATIO_MAX", "BODY_SOUL_RATIO_MIN", "BODY_SOUL_SUM_AT_OLDEST",
                  "BODY_SOUL_SUM_PEAK", "BODY_SOUL_SUM_AT_YOUNGEST", "BODY_SOUL_SUM_PEAK_AGE_T"):
-        assert f"const {name}: number = creationRules." in wizard, name
+        assert f"const {name}: number = creationRules." in triangle, name
     for name in ("LIFE_ENERGY_MIN_AGE_MONTHS", "LIFE_ENERGY_MAX_AGE_MONTHS"):
         assert f"export const {name}: number = creationRules.ageMonths." in ages, name
     assert "creationRules.professions.secondFromMonths" in wizard

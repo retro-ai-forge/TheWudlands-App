@@ -360,8 +360,14 @@ meant to go live, the full checklist is:
 5. `public/data/blueprint-raw-materials.json` - the blueprint family's
    underlying raw-material types (fetched at runtime by the Soul Creation
    wizard to highlight relevant resources).
-6. Re-run `python3 public/craft/build-recipe-viewer.py` and check the
+6. `backend/data/profession-blueprints.json` - the trade that makes it
+   (`own`) and any that use it (`offered`), if step 2 applies: the backend
+   refuses to load a blueprint without an owner.
+7. Re-run `python3 public/craft/build-recipe-viewer.py` and check the
    output for the new family/recipe before calling it done.
+8. Re-run `python scripts/generate_crafting_tables.py`: the crafting tables
+   in `docs/PLAYERS.md` are made from the recipes and blueprints (`--check`
+   fails while they are out of date).
 
 A multi-tier family's *tier display names* (T1's humble name through T6's
 legendary one) are independent of its `familyId`/`id` - renaming the

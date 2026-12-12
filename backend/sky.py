@@ -122,27 +122,12 @@ def is_full(stories: dict, region: str, opening: int) -> bool:
     return all(len(taken.get(i, ())) == len(f["stars"]) for i, f in enumerate(figures_at(region, opening)))
 
 
-def open_full(stories: dict, levels: dict) -> list[str]:
-    """Every region whose large set is full opens (again, while full): `levels` changes;
-    the regions that opened. A new star that fills a set opens it at once; this catches
-    sets filled otherwise (stories moved from the sky before openings)."""
-    opened = []
-    for region in REGION_NAMES:
-        for _ in range(CYCLE * 4):
-            level = int(levels.get(region, 0))
-            if not is_full(stories, region, level):
-                break
-            levels[region] = level + 1
-            opened.append(region)
-    return opened
-
-
 def free_star(stories: dict, levels: dict, genres: Iterable[str]) -> Optional[tuple[str, int, int, int]]:
     """The star a new story takes, as (region, opening, figure, star): in the large set of
     its first known genre's region,
-    always - openings give every region endless room (a full large set opens first,
-    `open_full`). None for a story without a known genre (a story lists 1-5 curated
-    genres, so only bad data). In the set's open figure (the first that isn't full) it is
+    always - openings give every region endless room (the star that fills a large set
+    opens the region in the same write, `record`). None for a story without a known
+    genre (a story lists 1-5 curated genres, so only bad data). In the set's open figure (the first that isn't full) it is
     a free star with a line to one already taken, or the figure's first star if none is."""
     known = [_REGION_OF[g] for g in genres if g in _REGION_OF]
     for region in known[:1]:
@@ -217,15 +202,14 @@ def _prune_filled(filled: dict, levels: dict) -> tuple[dict, bool]:
 
 async def _access(db, story_id: str) -> Optional[str]:
     """How players get runs of a live story (`$meta_access`, read each time: a free story may
-    become trial or paid, never back): "free", "trial" or "paid" (none given counts as paid,
-    as `adventures._story_access`); None for a story that isn't live (tests, quests)."""
+    become trial or paid, never back): "free", "trial" or "paid", required by the submit
+    check; None for a story that isn't live (tests, quests)."""
     if story_id.startswith(TEST_PREFIX):
         return None
     live = await db.twine_live.find_one({"_id": story_id}, {"metadata.meta_access": 1})
     if live is None:
         return None
-    value = (live.get("metadata") or {}).get("meta_access")
-    return value if value in ("free", "trial", "paid") else "paid"
+    return live["metadata"]["meta_access"]
 
 
 async def _read(db, address: str) -> tuple[dict, list[dict], dict, dict]:
@@ -245,40 +229,17 @@ def _place(heroes: dict, characters: list[dict]) -> dict:
 
 
 @transactional
-async def _settle(address: str) -> tuple[dict, list[dict], dict, dict]:
-    """New heroes their places, full sets opened, grey stars deleted - written once."""
+async def _place_new_heroes(address: str) -> tuple[dict, list[dict], dict, dict]:
+    """New heroes their places, written once (read again inside the transaction, so
+    two first looks at the same time give each hero one place)."""
     db = get_database()
     heroes, characters, stories, doc = await _read(db, address)
     new = _place(heroes, characters)
-    levels = dict(doc.get("levels") or {})
-    opened = open_full(stories, levels)
-    stories, pruned, real = _prune(stories, levels)
-    filled, filled_pruned = _prune_filled(doc.get("filled") or {}, levels)
-    update = {f"heroes.{i}": hero for i, hero in new.items()}
-    if real:
-        update["hadReal"] = True
-    if pruned:
-        update["stories"] = stories
-    if filled_pruned:
-        update["filled"] = filled
-    if opened:
-        update["levels"] = levels
-    now = datetime.now(timezone.utc).isoformat()
-    update.update({f"opened.{region}": now for region in opened})
-    if update:
-        await db.player_skies.update_one({"_id": address}, {"$set": update}, upsert=True)
-    return {**heroes, **new}, characters, stories, {
-        **doc, "levels": levels, "opened": {**(doc.get("opened") or {}), **{r: now for r in opened}}, "filled": filled,
-    }
-
-
-def _unsettled(heroes: dict, characters: list[dict], stories: dict, doc: dict) -> bool:
-    """Anything to write before the sky can be shown: a new hero, a full set, a star or a
-    constellation's marker to delete."""
-    levels = doc.get("levels") or {}
-    return bool(_missing(heroes, characters)) \
-        or any(is_full(stories, r, int(levels.get(r, 0))) for r in REGION_NAMES) or _prune(stories, levels)[1] \
-        or _prune_filled(doc.get("filled") or {}, levels)[1]
+    if new:
+        await db.player_skies.update_one(
+            {"_id": address}, {"$set": {f"heroes.{i}": hero for i, hero in new.items()}}, upsert=True
+        )
+    return {**heroes, **new}, characters, stories, doc
 
 
 def _star(s: dict) -> dict:
@@ -294,8 +255,8 @@ async def get_sky(address: str) -> dict:
     earned a gift as {region, opening, figure, at, refilledAt, keyFull} (the map's popups;
     keyFull: none, the key account held its gifts already)."""
     heroes, characters, stories, doc = await _read(get_database(), address)
-    if _unsettled(heroes, characters, stories, doc):
-        heroes, characters, stories, doc = await _settle(address)
+    if _missing(heroes, characters):
+        heroes, characters, stories, doc = await _place_new_heroes(address)
     levels = {r: int((doc.get("levels") or {}).get(r, 0)) for r in REGION_NAMES}
 
     there = {c["id"]: c for c in characters}
@@ -303,7 +264,7 @@ async def get_sky(address: str) -> dict:
     for hero_id, hero in heroes.items():
         character = there.get(hero_id)
         if character is not None:
-            name, state = _name(character), "alive" if is_alive(character.get("vitalStatus")) else "dead"
+            name, state = _name(character), "alive" if is_alive(character["vitalStatus"]) else "dead"
         elif "goneAt" in hero:
             name, state = hero.get("name", ""), "gone"
         else:
@@ -318,7 +279,7 @@ async def get_sky(address: str) -> dict:
                 "id": story_id, "title": s["title"], **_star(s),
                 "last": s["last"]["heroes"], "heroes": {i: h["result"] for i, h in s["heroes"].items()},
             }
-            # None in a region that isn't there (renamed: stored skies keep region names - see CLAUDE.md).
+            # None in a region that isn't there (renamed: stored skies keep region names - ARCHITECTURE.md, "Changing the sky's data").
             for story_id, s in stories.items() if s.get("region") in levels
         ],
         "filled": [
@@ -356,8 +317,6 @@ async def record(
     stories = dict(doc.get("stories") or {})
     now = datetime.now(timezone.utc).isoformat()
     at = at or now
-    opened_before = open_full(stories, levels)  # a set filled another way opens before anything is placed
-    stories, _, real = _prune(stories, levels)
     heroes = doc.get("heroes") or {}
     story = stories.get(story_id)
     opened = None
@@ -396,15 +355,15 @@ async def record(
             filled[key] = {"at": now, **({"test": True} if test else {}), **({} if new_gift else {"keyFull": True})}
         elif not was_gold:
             filled[key] = {**filled[key], "refilledAt": now}
-    stories, _, now_grey = _prune(stories, levels)
+    stories, _, real_dropped = _prune(stories, levels)
     filled, _ = _prune_filled(filled, levels)
     update = {"stories": stories, "levels": levels, "filled": filled}
     if free_stars != (doc.get("freeStars") or {}):
         update["freeStars"] = free_stars
-    if real or now_grey:
+    if real_dropped:  # a real star went grey: Clear tests must keep the openings
         update["hadReal"] = True
-    for region in opened_before + ([opened] if opened else []):
-        update[f"opened.{region}"] = now
+    if opened:
+        update[f"opened.{opened}"] = now
     await db.player_skies.update_one({"_id": address}, {"$set": update}, upsert=True)
     if new_gift and key in filled:
         await gifts.add(address, key, *where, test=bool(filled[key].get("test")))

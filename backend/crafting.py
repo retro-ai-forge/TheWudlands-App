@@ -1,21 +1,21 @@
 """Crafting: recipes and blueprints, the tools and ingredients a craft takes from
 the active storage and the carried bags, auto-crafted intermediate steps,
-durations, crafting XP, and starting and finishing a craft (CLAUDE.md
-"Crafting storage", "Crafting tiers").
+durations, crafting XP, and starting and finishing a craft (docs/GAME-SYSTEMS.md,
+"Crafting").
 """
 
 import json
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
+
 from backend import condition, food, foraging, item_condition, items_catalog
 from backend.db import get_database
-from backend.resources_catalog import PROFESSION_RAW_FAMILIES
-
 from backend.players import (
     BUILD_PLAYER,
-    Player,
     STORAGE_COLLECTIONS,
+    Player,
     _add_pc_status,
     _in_transaction,
     _inc_storage_balances,
@@ -30,7 +30,7 @@ from backend.players import (
     _storage_filter,
     _update_pc_active_craft,
 )
-
+from backend.resources_catalog import PROFESSION_RAW_FAMILIES
 
 _RECIPES_PATH = Path(__file__).resolve().parent / "data" / "craft-recipes.json"
 
@@ -278,9 +278,10 @@ def _craft_chain_duration_seconds(steps: List[dict], character: dict) -> int:
 
 
 # Cumulative "Total XP" needed to REACH each level, 1-30 - index i (0-based)
-# holds level (i+1)'s threshold. Mirrors the README's "Class & Profession
-# Level Progression" table exactly; that table is the single source of
-# truth both here and there - update both together.
+# holds level (i+1)'s threshold. The one table of profession levels, hard-coded
+# here (decided 2026-12-12): docs/PLAYERS.md "Profession Levels" shows it and
+# app/lib/characterOptions.ts PROFESSION_LEVEL_XP copies it for the professions
+# dialog - tests/test_profession_levels.py checks both.
 _PROFESSION_LEVEL_TOTAL_XP = [
     0, 100, 220, 360, 540, 740, 1000, 1300, 1600, 2100,
     2600, 3200, 4000, 4800, 5900, 7200, 8700, 11000, 13000, 15000,
@@ -301,7 +302,7 @@ def _profession_level_for_xp(total_xp: int) -> int:
 def _profession_daily_xp_cap(level: int) -> int:
     """
     30% of the XP cost of advancing from `level` to `level + 1` (the
-    README table's own "Diff to previous" for the next level) - grinding
+    "Diff" of the next level in docs/PLAYERS.md's table) - grinding
     the same craft over and over, in any number of batches or one single
     large one, can't earn a profession more than this much XP in one UTC
     calendar day. Scales up as a profession advances (a level 20
@@ -740,6 +741,82 @@ async def start_craft(
     return result
 
 
+def _craft_refusal(character: dict, family_id: str, count: int) -> Optional[str]:
+    """Why the character can't start this craft now, or None: dead (only the
+    life state counts, the soulless may craft), busy crafting or foraging, on
+    the road, or a fresh dish that isn't one, or was eaten today."""
+    name = character.get("firstName") or "This character"
+    if condition.is_dead(character):
+        return f"{name}'s hands are cold and still. The dead work no bench and forge no steel."
+    active = (character.get("crafting") or {}).get("activeCraft")
+    if active:
+        ready = datetime.fromisoformat(active["readyAt"]) <= datetime.now(timezone.utc)
+        return "Collect the finished craft first." if ready else "Already crafting."
+    # A fresh dish is eaten the moment it's collected (backend.food): one at
+    # a time, and each dish once per character per day.
+    if food.is_fresh(family_id):
+        if count != 1:
+            return "A fresh dish is eaten right away - cook one at a time."
+        again = food.next_fresh_meal(character, family_id)
+        if again is not None:
+            return f"{name} has had this dish already today - again from {again:%Y-%m-%d %H:%M} UTC."
+    if _craft_storage_type(character) is None:
+        return "Out on a story - crafting only works at home or at a rest camp."
+    if foraging.forage_active(character):
+        return "Away foraging."
+    return None
+
+
+@dataclass
+class _Workshop:
+    """What a craft works from: the active storage (home, or camp while resting)
+    and the carried bags. `character` has its blueprints and the storage's items
+    beside its own, for finding tools (CRAFT_HELD_LOCATIONS)."""
+
+    storage: str
+    character: dict
+    storage_items: list
+    storage_balances: Dict[str, int]
+    carried: Dict[str, Dict[str, int]]
+
+    def stock(self) -> Dict[str, int]:
+        """Every stacked material at hand, storage and bags together."""
+        stock = dict(self.storage_balances)
+        for balances in self.carried.values():
+            for concrete_id, qty in balances.items():
+                stock[concrete_id] = stock.get(concrete_id, 0) + qty
+        return stock
+
+
+async def _workshop(db, address: str, character_id: str, character: dict) -> _Workshop:
+    storage = _craft_storage_type(character)
+    stored = await _storage_coll(db, storage).find_one(_storage_filter(address, character_id)) or {}
+    blueprints = await db.character_blueprints.find_one({"address": address, "characterId": character_id}) or {}
+    gear = character["gear"]
+    return _Workshop(
+        storage=storage,
+        character={
+            **character,
+            "blueprints": blueprints.get("blueprints", []),
+            "gear": {**gear, "items": [dict(i) for i in gear["items"] + stored.get("items", [])]},
+        },
+        storage_items=stored.get("items", []),
+        storage_balances=dict(stored.get("itemBalances", {})),
+        carried={bucket: dict(gear["itemBalances"].get(bucket) or {}) for bucket in CRAFT_CARRIED_BUCKETS},
+    )
+
+
+def _chain_xp(character: dict, steps: List[dict]) -> Dict[str, int]:
+    """Raw-material crafting XP for every step of the chain: an intermediate
+    earns what crafting it on its own would have (capped per day when paid,
+    _profession_xp_grant_set_ops)."""
+    grants: Dict[str, int] = {}
+    for step in steps:
+        for exp_key, amount in _crafting_xp_increments(character, step["familyId"], step["count"]).items():
+            grants[exp_key] = grants.get(exp_key, 0) + amount
+    return grants
+
+
 async def _start_craft(
     address: str, character_id: str, family_id: str, tier: int, count: int = 1
 ) -> Optional[Player]:
@@ -748,97 +825,40 @@ async def _start_craft(
     of `address`'s characters, one job at a time. _resolve_craft_chain plans the
     whole ingredient tree at once: what is owned is used first, a missing
     "processed" ingredient is made from raw by a step of its own. What the
-    steps use up moves from the active storage (home, or the camp while
-    resting - see _craft_storage_type), then from the carried backpack/
-    saddlepack/cart, into the character's crafting.itemBalances, and every
-    borrowed tool moves to location "crafting"; one timer runs for all the
-    steps together (_craft_chain_duration_seconds). Raw-material crafting XP is
-    paid now, for every step (_crafting_xp_increments); the assembly bonus when
-    the craft is collected (finish_craft).
+    steps use up moves from the active storage, then from the carried
+    backpack/saddlepack/cart (_Workshop), into the character's
+    crafting.itemBalances, and every borrowed tool moves to location
+    "crafting"; one timer runs for all the steps together
+    (_craft_chain_duration_seconds). Raw-material crafting XP is paid now, for
+    every step; the assembly bonus when the craft is collected (finish_craft).
 
     Raises ValueError for an unknown recipe or `count < 1`, and CraftRefused
-    when the character can't craft it now: dead, busy, on the road, or
-    something missing.
+    when the character can't craft it now (_craft_refusal) or something is
+    missing.
     """
     if count < 1:
         raise ValueError("count must be at least 1")
     _validate_recipe(family_id, tier)
-
     db = get_database()
     character = await db.characters.find_one({"address": address, "id": character_id})
     if character is None:
         raise CraftRefused("Character not found.")
-    name = character.get("firstName") or "This character"
+    refusal = _craft_refusal(character, family_id, count)
+    if refusal:
+        raise CraftRefused(refusal)
 
-    # The dead don't work - only the life state counts (soulless may craft).
-    if condition.is_dead(character):
-        raise CraftRefused(f"{name}'s hands are cold and still. The dead work no bench and forge no steel.")
-
-    active = character.get("crafting", {}).get("activeCraft")
-    if active:
-        ready = datetime.fromisoformat(active["readyAt"]) <= datetime.now(timezone.utc)
-        raise CraftRefused("Collect the finished craft first." if ready else "Already crafting.")
-
-    # A fresh dish is eaten the moment it's collected (backend.food): one at
-    # a time, and each dish once per character per day.
-    if food.is_fresh(family_id):
-        if count != 1:
-            raise CraftRefused("A fresh dish is eaten right away - cook one at a time.")
-        ready = food.next_fresh_meal(character, family_id)
-        if ready is not None:
-            raise CraftRefused(
-                f"{name} has had this dish already today - again from {ready:%Y-%m-%d %H:%M} UTC."
-            )
-
-    # Crafting works from the character's active storage: home when free,
-    # camp while resting on an adventure - not at all while on the road.
-    storage_type = _craft_storage_type(character)
-    if storage_type is None:
-        raise CraftRefused("Out on a story - crafting only works at home or at a rest camp.")
-
-    # Can't craft while away foraging (see backend.foraging).
-    if foraging.forage_active(character):
-        raise CraftRefused("Away foraging.")
-
-    # The storage's items join the character's own for finding tools
-    # (CRAFT_HELD_LOCATIONS); its stacked balances and what the character
-    # carries in backpack/saddlepack/cart are the stock.
-    storage_doc = await _storage_coll(db, storage_type).find_one(_storage_filter(address, character_id)) or {}
-    bp_doc = await db.character_blueprints.find_one({"address": address, "characterId": character_id}) or {}
-    storage_items = storage_doc.get("items", [])
-    working = {
-        **character,
-        "blueprints": bp_doc.get("blueprints", []),
-        "gear": {**character["gear"], "items": [dict(i) for i in character["gear"]["items"] + storage_items]},
-    }
-    storage_balances = dict(storage_doc.get("itemBalances", {}))
-    carried = {
-        bucket: dict(character["gear"]["itemBalances"].get(bucket) or {}) for bucket in CRAFT_CARRIED_BUCKETS
-    }
-    stock = dict(storage_balances)
-    for balances in carried.values():
-        for concrete_id, qty in balances.items():
-            stock[concrete_id] = stock.get(concrete_id, 0) + qty
-
-    chain = _resolve_craft_chain(family_id, tier, count, working, stock)
+    shop = await _workshop(db, address, character_id, character)
+    chain = _resolve_craft_chain(family_id, tier, count, shop.character, shop.stock())
     if chain is None:
         raise CraftRefused(
-            f"Missing ingredients, tool or blueprint for that - looked in {storage_type} storage"
+            f"Missing ingredients, tool or blueprint for that - looked in {shop.storage} storage"
             " and the carried backpack/saddlepack/cart."
         )
     steps, takes, borrowed = chain
-    split = _split_craft_take(takes, storage_balances, carried)
+    split = _split_craft_take(takes, shop.storage_balances, shop.carried)
     if split is None:
-        raise CraftRefused(f"Not enough materials in {storage_type} storage and the carried bags.")
+        raise CraftRefused(f"Not enough materials in {shop.storage} storage and the carried bags.")
     from_storage, from_carried = split
-
-    # Raw-material crafting XP for every step of the chain - an intermediate
-    # earns what crafting it on its own would have - capped per day
-    # (_profession_xp_grant_set_ops).
-    xp_grants: Dict[str, int] = {}
-    for step in steps:
-        for exp_key, amount in _crafting_xp_increments(character, step["familyId"], step["count"]).items():
-            xp_grants[exp_key] = xp_grants.get(exp_key, 0) + amount
 
     ready_at = datetime.now(timezone.utc) + timedelta(seconds=_craft_chain_duration_seconds(steps, character))
     top = steps[-1]
@@ -849,11 +869,8 @@ async def _start_craft(
         "readyAt": ready_at.isoformat(),
         "takes": top["takes"],
         "borrowedInstances": top["borrowedInstances"],
-        # The intermediate steps, run first when the craft is collected.
-        "chain": steps[:-1],
-        # Where the craft took from - and where its output and the tools
-        # borrowed from there go back (finish_craft).
-        "storage": storage_type,
+        "chain": steps[:-1],  # the intermediate steps, run first when the craft is collected
+        "storage": shop.storage,  # where the output and the tools borrowed from there go back
     }
 
     # Borrowed tools move to "crafting"; one from the storage joins gear.items.
@@ -862,29 +879,23 @@ async def _start_craft(
         {**i, "location": "crafting", "slotRef": []} if i["instanceId"] in borrowed_ids else i
         for i in character["gear"]["items"]
     ]
-    from_storage_items = [i for i in storage_items if i["instanceId"] in borrowed_ids]
+    from_storage_items = [i for i in shop.storage_items if i["instanceId"] in borrowed_ids]
     items += [{**i, "location": "crafting", "slotRef": []} for i in from_storage_items]
 
-    # One transaction (start_craft): the read above stays true until the
-    # write, or the write conflicts and the whole start runs again.
     set_ops: Dict = {
         "crafting.activeCraft": active_craft,
         "gear.items": items,
-        **_profession_xp_grant_set_ops(character, xp_grants),
+        **_profession_xp_grant_set_ops(character, _chain_xp(character, steps)),
     }
     for bucket, taken in from_carried.items():
-        left = {i: n - taken.get(i, 0) for i, n in carried[bucket].items()}
+        left = {i: n - taken.get(i, 0) for i, n in shop.carried[bucket].items()}
         set_ops[f"gear.itemBalances.{bucket}"] = {i: n for i, n in left.items() if n > 0}
     update: Dict = {"$set": set_ops}
     if takes:
         update["$inc"] = {f"crafting.itemBalances.{i}": n for i, n in takes.items()}
-    result = await db.characters.update_one(
-        {"address": address, "id": character_id, "crafting.activeCraft": None}, update
-    )
-    if result.modified_count == 0:
-        raise CraftRefused("Something changed while starting the craft - please try again.")
-    await _pull_storage_items(db, storage_type, address, character_id, [i["instanceId"] for i in from_storage_items])
-    await _inc_storage_balances(db, storage_type, address, character_id, {i: -n for i, n in from_storage.items()})
+    await db.characters.update_one({"address": address, "id": character_id}, update)
+    await _pull_storage_items(db, shop.storage, address, character_id, [i["instanceId"] for i in from_storage_items])
+    await _inc_storage_balances(db, shop.storage, address, character_id, {i: -n for i, n in from_storage.items()})
     await _add_pc_status(db, address, character_id, "crafting")
     await _set_pc_timer(db, address, character_id, "craftingReadyAt", ready_at.isoformat())
     await _update_pc_active_craft(db, address, character_id, active_craft)

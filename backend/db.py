@@ -299,7 +299,7 @@ async def _abort_quietly(session) -> None:
 # (and updatedExisting: true) - the winner's. Measured reliable instead: a
 # token the caller writes itself and finds in the returned document,
 # update_one's modified_count and delete_one's deleted_count; matched_count
-# is NOT reliable. See CLAUDE.md ("Firestore note").
+# is NOT reliable. See docs/DEVELOPERS.md, "Database".
 
 WRITE_TOKEN_FIELD = "_writeToken"
 
@@ -444,10 +444,3 @@ async def ensure_indexes() -> None:
     await db.market_offers.create_index("giveFamilies")
     await db.market_offers.create_index("giveTiers")
     await db.market_offers.create_index("askFamilies")
-
-    # Indexes no query uses any more (each costs a write on every insert):
-    # the shelf counts runs itself now (twine_shelf.plays), and nothing looks
-    # submissions up by submittedAt.
-    for collection, name in (("adventure_log", "storyId_1"), ("twine_review", "submittedAt_1")):
-        if name in await db[collection].index_information():
-            await db[collection].drop_index(name)

@@ -8,42 +8,42 @@
 - GET /api/auth/active-players/count - who is online
 """
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response, Depends
-from pydantic import BaseModel, Field
-from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, Optional
 import os
 import secrets
-import time
-from backend.auth import (
-    validate_auth_message,
-    create_session,
-    verify_session_token,
-    clear_session,
-    AuthenticationError,
-)
-from backend.active_players import count_online, remove_active_player
-from backend import key_accounts
-from backend.balances import log_login_balances
-from backend import roles
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, Optional
 
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+)
+from pydantic import BaseModel, Field
+
+from backend import key_accounts, roles
+from backend.active_players import count_online, remove_active_player
+from backend.auth import (
+    AuthenticationError,
+    MessageValidator,
+    clear_session,
+    create_session,
+    validate_auth_message,
+    verify_session_token,
+)
+from backend.balances import log_login_balances
 from backend.routes.deps import _mark_active_quietly, get_current_address
 
 router = APIRouter(prefix="/api/auth", tags=["authentication"])
 
 
-# Challenge cache for replay protection
-_challenge_cache: dict[str, float] = {}
-
-
-CHALLENGE_EXPIRY = 5 * 60  # 5 minutes
-
-
-# Must match MessageValidator.EXPECTED_DOMAIN in auth.py
-DOMAIN = "thewudlands.eu"
-
-
-SESSION_DURATION = "72 hours"  # Must match MessageValidator.EXPECTED_SESSION_DURATION
+# The challenge is not remembered here: verify checks the signed message's own
+# domain and 5-minute expiry, and that its nonce was never used (the `nonces`
+# collection), so any instance can verify what another one issued.
+DOMAIN = MessageValidator.EXPECTED_DOMAIN
+SESSION_DURATION = MessageValidator.EXPECTED_SESSION_DURATION
 
 
 # Request/Response Models
@@ -131,17 +131,7 @@ async def get_auth_challenge(payload: ChallengeRequest):
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid Polkadot address")
     
-    # Clean up expired challenges
-    now = time.time()
-    expired = [n for n, ts in _challenge_cache.items() if now - ts > CHALLENGE_EXPIRY]
-    for n in expired:
-        del _challenge_cache[n]
-    
-    # Generate unique nonce
     nonce = secrets.token_hex(16)
-
-    # Cache nonce for later verification
-    _challenge_cache[nonce] = now
 
     # Build the message in the exact format the verifier expects
     # (see MessageValidator in auth.py). Timestamps are timezone-aware UTC

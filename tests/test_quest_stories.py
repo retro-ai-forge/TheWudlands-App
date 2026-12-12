@@ -1,5 +1,5 @@
 """Practice stories: `<<set $meta_quest to true>>` in StoryInit (backend/submission.py
-_is_quest; docs/QUEST-AGENDA.md decision 4, built 2026-12-11).
+_is_quest; docs/QUESTS.md decision 4, built 2026-12-11).
 
 - The value is true or false, nothing else; missing = false.
 - A practice story is never its author's one free story, and doesn't block one.

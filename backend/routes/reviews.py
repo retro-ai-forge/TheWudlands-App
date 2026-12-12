@@ -2,24 +2,22 @@
 rejecting, and the Library's shelf of live stories.
 """
 
-from fastapi import APIRouter, HTTPException, Depends
-from pydantic import BaseModel, Field
+import json
 from datetime import datetime, timezone
 from typing import Optional
-import json
-from pymongo.errors import DuplicateKeyError
-from backend.db import get_database, run_in_transaction
-from backend import key_accounts
-from backend import story_rules
-from backend import twine_images, roles
 
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from pymongo.errors import DuplicateKeyError
+
+from backend import key_accounts, roles, story_rules, twine_images
+from backend.db import get_database, run_in_transaction
 from backend.routes.deps import get_current_address
 from backend.routes.stories import TwineStoryPayload
 from backend.submission import (
     _LIVE_STORY_LOCKED,
     _QUEST_VAR,
     _check_twine_syntax,
-    _count_playable_scenes,
     _is_quest,
     _played_story,
     _review_window_closed,
@@ -39,23 +37,24 @@ router = APIRouter(prefix="/api/auth", tags=["reviews"])
 async def submit_twine_story_for_review(
     story_id: str, address: str = Depends(get_current_address)
 ):
-    """Run syntax checks on a Twine story and store a snapshot in twine_review."""
+    """Check a story saved from the editor and freeze a copy for review
+    (twine_review), its images copied to the review stage. Refused for a key
+    account no wallet signed for, and while the story can't be submitted
+    (_submit_refusal) or its id is live; a story the check refuses comes back
+    with its problems."""
     if await key_accounts.has_no_wallet(address):
         raise HTTPException(status_code=403, detail=key_accounts.WALLET_NEEDED_SUBMIT)
     db = get_database()
-    doc = await db.twine_stories.find_one(
-        {"address": address, "storyId": story_id},
-    )
+    doc = await db.twine_stories.find_one({"address": address, "storyId": story_id})
     if not doc:
         raise HTTPException(status_code=404, detail="Story not found — save to cloud first")
 
-    # Checked before anything else - in particular before the image copy below,
-    # which would otherwise overwrite the frozen review images.
-    existing_review = await db.twine_review.find_one(
-        {"address": address, "storyId": story_id},
-        {"status": 1, "lastUpdate": 1, "submittedAt": 1},
+    # Before anything else - in particular before the image copy below, which
+    # would otherwise overwrite the frozen review images.
+    existing = await db.twine_review.find_one(
+        {"address": address, "storyId": story_id}, {"status": 1, "lastUpdate": 1, "submittedAt": 1}
     )
-    refusal = _submit_refusal(existing_review, datetime.now(timezone.utc))
+    refusal = _submit_refusal(existing, datetime.now(timezone.utc))
     # A live story id is taken for good, whatever became of its review entry.
     if not refusal and await db.twine_live.find_one({"_id": story_id}, {"_id": 1}):
         refusal = _LIVE_STORY_LOCKED
@@ -64,92 +63,47 @@ async def submit_twine_story_for_review(
 
     result = _check_twine_syntax(doc)
     errors = result["errors"]
-
-    # Text verification first. If the story text itself is invalid, reject now —
-    # before touching images.
+    # Stored without its editor-only test party: TestCharacters never reaches a played story.
+    passages = _without_test_characters(doc.get("passages", []))
+    if not errors:  # the text first: images are looked at only for a story that passes
+        errors.extend(await _story_store_problems(db, address, story_id, passages, twine_images.STAGE_CREATE))
     if errors:
-        return {
-            "ok": False,
-            "storyId": story_id,
-            "status": "rejected",
-            "errors": errors,
-            "warnings": _warning_lines(result),
-        }
+        return _refused(errors, result, storyId=story_id)
 
-    # Everything from here on works on the story without its editor-only test
-    # party: TestCharacters is never stored, so it never reaches a played story.
-    story_passages = _without_test_characters(doc.get("passages", []))
-
-    errors.extend(await _story_store_problems(
-        db, address, story_id, story_passages, twine_images.STAGE_CREATE
-    ))
-
-    if errors:
-        return {
-            "ok": False,
-            "storyId": story_id,
-            "status": "rejected",
-            "errors": errors,
-            "warnings": _warning_lines(result),
-        }
+    # The images first, so a storage failure never leaves a review entry without them.
+    try:
+        twine_images.copy_stage(address, story_id, twine_images.STAGE_CREATE, twine_images.STAGE_REVIEW)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Could not copy images for review: {exc}")
 
     now = datetime.now(timezone.utc).isoformat()
-
-    # Stamp the submitter's wallet into the story metadata (overwriting any
-    # existing value), so the review and serving pipelines know the owner and can
-    # resolve images under twine-images/{wallet}/.../{storyId}.
-    await db.twine_stories.update_one(
-        {"address": address, "storyId": story_id},
-        {"$set": {"storyData.wallet": address}},
-    )
-    # The submission keeps only the storyData fields the platform knows.
-    story_data = _stored_story_data(doc.get("storyData") or {}, address)
-
-    # Freeze a copy of the author's images into the review stage. Done before
-    # writing the review doc so a storage failure doesn't leave a review without
-    # its images.
-    try:
-        twine_images.copy_stage(
-            address, story_id, twine_images.STAGE_CREATE, twine_images.STAGE_REVIEW
-        )
-    except Exception as exc:
-        raise HTTPException(
-            status_code=502, detail=f"Could not copy images for review: {exc}"
-        )
-
-    # Copy the text: build and store the frozen review snapshot.
-    passages_list = story_passages
-
-    review_doc = {
+    await _store_review_entry(db, address, story_id, {
         "address": address,
         "storyId": story_id,
         "name": doc.get("name", ""),
         "ifid": doc.get("ifid", ""),
-        # lastUpdate is set to now on every submission, so it marks the last
-        # change to the review entry and anchors the 7-day review countdown -
-        # resubmitting restarts the timer.
+        # Every submit restarts the 7 days of grace (_review_window_closed).
         "lastUpdate": now,
-        "storyData": story_data,
-        "passages": passages_list,
-        "sizeBytes": doc.get("sizeBytes", 0),
         "submittedAt": now,
         "status": "submitted",
+        # The storyData fields the platform knows, and the owner's wallet: the
+        # review copy and the served images are found by it.
+        "storyData": _stored_story_data(doc.get("storyData") or {}, address),
+        "passages": passages,
+        "sizeBytes": doc.get("sizeBytes", 0),
         **_warning_fields(result),
-        # The test party, checked above: a field of its own, never a scene.
-        "testCharacters": result.get("testCharacters"),
-        **_snapshot_fields(doc, passages_list),
-    }
-
-    await _store_review_entry(db, address, story_id, review_doc)
-
+        "testCharacters": result.get("testCharacters"),  # the checked test party, never a scene
+        **_snapshot_fields(doc, passages),
+    })
     return {
-        "ok": True,
-        "storyId": story_id,
-        "status": "submitted",
-        "warnings": _warning_lines(result),
-        "held": result["held"],
-        "hasCode": result["hasCode"],
+        "ok": True, "storyId": story_id, "status": "submitted",
+        "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"],
     }
+
+
+def _refused(errors: list, result: dict, **ids) -> dict:
+    """The answer to a submit or a Save review the check refused."""
+    return {"ok": False, **ids, "status": "rejected", "errors": errors, "warnings": _warning_lines(result)}
 
 
 def _warning_fields(result: dict) -> dict:
@@ -211,18 +165,14 @@ async def _sweep_quest_submissions(db) -> int:
     swept = 0
     cursor = db.twine_review.find(
         {"status": "submitted", "quest": True},
-        {"address": 1, "storyId": 1, "status": 1, "lastUpdate": 1, "submittedAt": 1},
+        {"address": 1, "storyId": 1, "status": 1, "lastUpdate": 1},
     )
     async for entry in cursor:
         if not _review_window_closed(entry, now):
             continue
-        unchanged = {
-            field: entry[field] if field in entry else {"$exists": False}
-            for field in ("lastUpdate", "submittedAt")
-        }
         result = await db.twine_review.delete_one(
             {"address": entry["address"], "storyId": entry["storyId"], "status": "submitted", "quest": True,
-             **unchanged}
+             "lastUpdate": entry["lastUpdate"]}
         )
         if result.deleted_count:
             swept += 1
@@ -309,7 +259,7 @@ async def delete_twine_review(
     db = get_database()
     entry = await db.twine_review.find_one(
         {"address": owner, "storyId": story_id, "status": "submitted"},
-        {"lastUpdate": 1, "submittedAt": 1, "status": 1},
+        {"lastUpdate": 1, "status": 1},
     )
     if entry is None:
         raise HTTPException(status_code=404, detail="Review submission not found")
@@ -320,12 +270,8 @@ async def delete_twine_review(
         )
     # Conditional on what was read: a resubmit in between (new lastUpdate)
     # leaves the new version alone - the author decides again on it.
-    unchanged = {
-        field: entry[field] if field in entry else {"$exists": False}
-        for field in ("lastUpdate", "submittedAt")
-    }
     result = await db.twine_review.delete_one(
-        {"address": owner, "storyId": story_id, "status": "submitted", **unchanged}
+        {"address": owner, "storyId": story_id, "status": "submitted", "lastUpdate": entry["lastUpdate"]}
     )
     if result.deleted_count == 0:
         raise HTTPException(status_code=409, detail="The submission just changed - please try again")
@@ -369,44 +315,28 @@ async def reject_twine_review(
         raise HTTPException(status_code=400, detail="A reason is required")
 
     db = get_database()
+    key = {"address": owner, "storyId": story_id}
 
-    waiting = await db.twine_review.find_one(
-        {"address": owner, "storyId": story_id}, {"status": 1, "lastUpdate": 1, "submittedAt": 1}
-    )
-    if not waiting:
-        raise HTTPException(status_code=404, detail="Review submission not found")
-    refusal = _review_refusal(waiting, datetime.now(timezone.utc))
-    if refusal:
-        raise HTTPException(status_code=409, detail=refusal)
-
-    async def reject() -> Optional[bool]:
-        # One transaction: the submission leaves the queue and its rejection
-        # is recorded together - two reviewers rejecting at once record it
-        # once (the second finds nothing left to reject).
+    async def reject():
+        # One transaction: the submission leaves the queue and its rejection is
+        # recorded together - two reviewers rejecting at once record it once.
         review = await db.twine_review.find_one(
-            {"address": owner, "storyId": story_id},
-            {"name": 1, "metadata": 1, "sceneCount": 1, "passages": 1,
-             "status": 1, "lastUpdate": 1, "submittedAt": 1},
+            key, {"name": 1, "metadata": 1, "sceneCount": 1, "status": 1, "lastUpdate": 1}
         )
         if not review:
             return None
-        if _review_refusal(review, datetime.now(timezone.utc)):
-            return False  # changed since the check above
-        if (await db.twine_review.delete_one({"address": owner, "storyId": story_id})).deleted_count != 1:
-            return None
-
-        metadata = review.get("metadata") or {}
-        scene_count = review.get("sceneCount")
-        if scene_count is None:
-            scene_count = _count_playable_scenes(review.get("passages", []))
-
+        refusal = _review_refusal(review, datetime.now(timezone.utc))
+        if refusal:
+            return refusal
+        await db.twine_review.delete_one(key)
+        metadata = review["metadata"]
         await db.twine_rejected.insert_one({
             "address": owner,
             "storyId": story_id,
             "title": metadata.get("meta_title") or review.get("name") or "Untitled",
             "author": metadata.get("meta_author"),
             "tier": metadata.get("meta_adventureTier"),
-            "sceneCount": scene_count,
+            "sceneCount": review["sceneCount"],
             "reason": reason,
             "rejectedAt": datetime.now(timezone.utc).isoformat(),
             "rejectedBy": address,
@@ -416,8 +346,8 @@ async def reject_twine_review(
     outcome = await run_in_transaction(reject)
     if outcome is None:
         raise HTTPException(status_code=404, detail="Review submission not found")
-    if outcome is False:
-        raise HTTPException(status_code=409, detail="The submission changed meanwhile - please try again")
+    if outcome is not True:
+        raise HTTPException(status_code=409, detail=outcome)
 
     # Remove the submission's frozen review-stage images (images +
     # thumbnails under twine-images/{owner}/review/{storyId}/). The author's own
@@ -515,7 +445,7 @@ def _live_story_doc(review: dict, reviewer: str, now: str) -> dict:
         "sceneCount": review.get("sceneCount"),
         "tags": review.get("tags", []),
         "coverImage": review.get("coverImage"),
-        # Worked out from the text that goes live (older entries lack it).
+        # Worked out from the text that goes live, as the check reads it today.
         "legendPoints": story_rules.check_story(
             played.passages, review.get("storyData", {}), played.sources
         ).legend_points,
@@ -578,8 +508,7 @@ async def save_twine_review(
     if not errors:
         errors.extend(await _story_store_problems(db, owner, story_id, passages, twine_images.STAGE_REVIEW))
     if errors:
-        return {"ok": False, "owner": owner, "storyId": story_id, "status": "rejected",
-                "errors": errors, "warnings": _warning_lines(result)}
+        return _refused(errors, result, owner=owner, storyId=story_id)
 
     now = datetime.now(timezone.utc).isoformat()
     stored = {**doc, "passages": passages}
@@ -595,9 +524,7 @@ async def save_twine_review(
         "editedBy": address,
     }
     # Only the entry as read: still waiting, not resubmitted or approved meanwhile.
-    current = {**key, "status": "submitted"}
-    if review.get("lastUpdate"):
-        current["lastUpdate"] = review["lastUpdate"]
+    current = {**key, "status": "submitted", "lastUpdate": review["lastUpdate"]}
     saved = await db.twine_review.update_one(
         current, {"$set": edit, "$push": {"reviewEdits": {"by": address, "at": now}}}
     )
@@ -605,6 +532,44 @@ async def save_twine_review(
         raise HTTPException(status_code=409, detail="The submission changed meanwhile - please reload it")
     return {"ok": True, "owner": owner, "storyId": story_id, "status": "submitted",
             "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"]}
+
+
+def _approval_refusal(review: dict) -> Optional[str]:
+    """Why a waiting submission can't go live as stored, or None. A practice
+    story never does (also a real one whose author forgot the mark); what goes
+    live passes today's story check, also a submission made before a rule
+    existed (the reviewer fixes it and uses Save review); and it holds nothing
+    the check can't follow once live - JavaScript, or what the platform can't
+    play yet."""
+    if _is_quest(review.get("passages") or []):
+        return (
+            f"This is a practice story (${_QUEST_VAR} true in StoryInit): it never goes live. "
+            f"If it is meant as a real story, its author sets ${_QUEST_VAR} to false and submits it again."
+        )
+    check = _submission_check(review)
+    problems = check["errors"]
+    if problems:
+        more = f" (and {len(problems) - 1} more)" if len(problems) > 1 else ""
+        return (
+            f"This submission fails the story check: {problems[0]}{more}. "
+            "Open it in the editor, fix it and use Save review - or reject it if only "
+            "its author can fix it (the story's name)."
+        )
+    if check["held"]:
+        first = next(w for w in check["findings"] if w["kind"] in story_rules.HOLDING_KINDS)
+        return (
+            "This story waits until there are rules for what it uses - JavaScript or "
+            f"something the platform can't play yet: {story_rules.finding_text(first)}. "
+            "Leave it waiting, or fix it in the editor and use Save review."
+        )
+    return None
+
+
+_APPROVE_FAILED = {
+    "missing": (404, "Review submission not found"),
+    "taken": (409, _LIVE_ID_TAKEN),
+    "changed": (409, "The submission changed meanwhile - please try again"),
+}
 
 
 @router.post("/twine-reviews/{owner}/{story_id}/approve")
@@ -624,45 +589,17 @@ async def approve_twine_review(
         raise HTTPException(status_code=403, detail="Reviewer or admin only")
     db = get_database()
     key = {"address": owner, "storyId": story_id}
-
-    review = await db.twine_review.find_one(key, {"status": 1, "lastUpdate": 1, "submittedAt": 1})
+    review = await db.twine_review.find_one(
+        key, {"status": 1, "lastUpdate": 1, "submittedAt": 1, "editedAt": 1, "name": 1, "passages": 1, "storyData": 1}
+    )
     if not review:
         raise HTTPException(status_code=404, detail="Review submission not found")
     refusal = _review_refusal(review, datetime.now(timezone.utc))
+    if not refusal and await db.twine_live.find_one({"_id": story_id}, {"_id": 1}):
+        refusal = _LIVE_ID_TAKEN
+    refusal = refusal or _approval_refusal(review)
     if refusal:
         raise HTTPException(status_code=409, detail=refusal)
-    if await db.twine_live.find_one({"_id": story_id}, {"_id": 1}):
-        raise HTTPException(status_code=409, detail=_LIVE_ID_TAKEN)
-    # What goes live passes today's story check, also a submission made before
-    # it existed: the reviewer fixes it in the editor and uses Save review.
-    stored = await db.twine_review.find_one(key, {"name": 1, "passages": 1, "storyData": 1})
-    # A practice story never goes live - also one whose author forgot the mark in a real story.
-    if _is_quest((stored or {}).get("passages") or []):
-        raise HTTPException(
-            status_code=409,
-            detail=f"This is a practice story (${_QUEST_VAR} true in StoryInit): it never goes live. "
-            f"If it is meant as a real story, its author sets ${_QUEST_VAR} to false and submits it again.",
-        )
-    check = _submission_check(stored or {})
-    problems = check["errors"]
-    if problems:
-        more = f" (and {len(problems) - 1} more)" if len(problems) > 1 else ""
-        raise HTTPException(
-            status_code=409,
-            detail=f"This submission fails the story check: {problems[0]}{more}. "
-            "Open it in the editor, fix it and use Save review - or reject it if only "
-            "its author can fix it (the story's name).",
-        )
-    # A story with JavaScript, or something the platform can't play yet, waits
-    # until there are rules: the check can't follow what it does once live.
-    if check["held"]:
-        first = next(w for w in check["findings"] if w["kind"] in story_rules.HOLDING_KINDS)
-        raise HTTPException(
-            status_code=409,
-            detail="This story waits until there are rules for what it uses - JavaScript or "
-            f"something the platform can't play yet: {story_rules.finding_text(first)}. "
-            "Leave it waiting, or fix it in the editor and use Save review.",
-        )
 
     try:
         twine_images.copy_stage(owner, story_id, twine_images.STAGE_REVIEW, twine_images.STAGE_SERVED)
@@ -674,27 +611,23 @@ async def approve_twine_review(
         current = await db.twine_review.find_one(key)
         if not current:
             return "missing"
-        if _review_refusal(current, datetime.now(timezone.utc)):
+        # A Save review since the check above (editedAt) would go live unchecked.
+        if _review_refusal(current, datetime.now(timezone.utc)) or current.get("editedAt") != review.get("editedAt"):
             return "changed"
         if await db.twine_live.find_one({"_id": story_id}, {"_id": 1}):
             return "taken"
-        now = datetime.now(timezone.utc).isoformat()
-        live = _live_story_doc(current, address, now)
+        live = _live_story_doc(current, address, datetime.now(timezone.utc).isoformat())
         await db.twine_live.insert_one(live)
         await db.twine_shelf.insert_one(_shelf_entry(live))
         # The whole story moves: twine_review holds only stories waiting for
-        # review. Who approved it and when is on the live copy; twine_live
-        # also keeps its author from submitting that story id again.
-        moved = await db.twine_review.delete_one({**key, "status": "submitted"})
-        if moved.deleted_count != 1:
-            return None  # changed meanwhile: rolls the live copy back
+        # review; twine_live keeps its author from submitting that id again.
+        await db.twine_review.delete_one(key)
         return "approved"
 
     try:
         outcome = await run_in_transaction(approve)
     except DuplicateKeyError:
         outcome = "taken"
-
     if outcome != "approved":
         if outcome != "taken":
             # Nothing went live: drop the served copy again (best effort).
@@ -702,11 +635,8 @@ async def approve_twine_review(
                 twine_images.delete_stage(owner, twine_images.STAGE_SERVED, story_id)
             except Exception as exc:
                 print(f"[approve] served images not removed for {owner}/{story_id}: {type(exc).__name__}: {exc}")
-        if outcome == "missing":
-            raise HTTPException(status_code=404, detail="Review submission not found")
-        if outcome == "taken":
-            raise HTTPException(status_code=409, detail=_LIVE_ID_TAKEN)
-        raise HTTPException(status_code=409, detail="The submission changed meanwhile - please try again")
+        status, detail = _APPROVE_FAILED[outcome]
+        raise HTTPException(status_code=status, detail=detail)
 
     try:
         twine_images.delete_stage(owner, twine_images.STAGE_REVIEW, story_id)

@@ -18,9 +18,12 @@ request sent past the wizard can't create a character the wizard couldn't.
   wizard's total for that age including its rounding, so nothing the wizard
   produces is ever refused. Fewer points are allowed: they only make a
   character weaker.
+- Trappings (check_trappings): the starting materials and blueprints picked
+  on the wizard's last page - each offered for these professions, within its
+  tier's pool or its pool's count, each blueprint once.
 - Soul slot (slot_problem): one the wallet has unlocked, as the welcome grid
   shows it (soul_slots.unlocked_slot_numbers), and not already holding a
-  character - checked inside the route's transaction.
+  character - checked inside the creation transaction (players.save_new_character).
 
 The genders, races and birthsigns mirror app/lib/characterOptions.ts
 (tests/test_character_creation.py compares them).
@@ -33,7 +36,10 @@ import math
 from pathlib import Path
 from typing import Iterable, Mapping, Optional, Sequence
 
+from backend import items_catalog
+from backend.craft_catalog import resolve_blueprint_trapping_options
 from backend.professions_catalog import PROFESSION_CATEGORIES
+from backend.resources_catalog import resolve_trapping_options
 
 RULES = json.loads((Path(__file__).parent / "data" / "character-creation-rules.json").read_text(encoding="utf-8"))
 AGE_MIN_MONTHS: int = RULES["ageMonths"]["min"]
@@ -169,3 +175,51 @@ def slot_problem(slot_number: int, unlocked: Iterable[int], taken: Iterable[int]
     if slot_number in set(taken):
         return "This soul slot already holds a character"
     return None
+
+
+def prime_profession(professions: Sequence[str]) -> str:
+    """The prime a new character starts with: its first filled profession
+    slot ("prof1".."prof3"), "none" without any. Changeable later (players.set_prime_profession)."""
+    return next((f"prof{n}" for n, p in enumerate(professions, 1) if p != NO_PROFESSION), NO_PROFESSION)
+
+
+# ── Trappings ────────────────────────────────────────────────────────────────
+
+
+def check_trappings(professions: Sequence[str], resources: Mapping[str, int], blueprints: Sequence[str]) -> None:
+    """The starting materials (id -> amount) and blueprints picked on the
+    wizard's Trappings page: every material offered for these professions and
+    each tier's picks within its pool; every blueprint once, offered by a pool
+    with a pick left (each pool is one tier, so a blueprint is in one at most)."""
+    try:
+        trappings = resolve_trapping_options(list(professions))
+        blueprint_pools = resolve_blueprint_trapping_options(list(professions)).pools
+    except ValueError as exc:
+        raise InvalidCharacter(str(exc)) from exc
+    offered = {item.id for item in trappings.items}
+    spent_by_tier: dict[int, int] = {}
+    for resource_id, amount in resources.items():
+        if amount <= 0:
+            raise InvalidCharacter(f"Invalid amount for {resource_id}")
+        if resource_id not in offered:
+            raise InvalidCharacter(f"{resource_id} is not available for the chosen professions")
+        tier = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID[resource_id].tier
+        spent_by_tier[tier] = spent_by_tier.get(tier, 0) + amount
+    for tier, spent in spent_by_tier.items():
+        if spent > trappings.tier_pools[tier]:
+            raise InvalidCharacter(f"Tier {tier} selection exceeds the allotted pool")
+
+    if len(set(blueprints)) != len(blueprints):
+        raise InvalidCharacter("The same blueprint can only be picked once")
+    allowed = sum(pool.rule.count for pool in blueprint_pools)
+    if len(blueprints) > allowed:
+        raise InvalidCharacter(f"Only {allowed} starting blueprint(s) can be picked")
+    left = [pool.rule.count for pool in blueprint_pools]
+    for blueprint_id in blueprints:
+        pool = next(
+            (n for n, p in enumerate(blueprint_pools) if left[n] > 0 and any(item.id == blueprint_id for item in p.items)),
+            None,
+        )
+        if pool is None:
+            raise InvalidCharacter(f"{blueprint_id} is not available for the chosen professions")
+        left[pool] -= 1

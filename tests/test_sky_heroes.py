@@ -14,10 +14,10 @@ import pytest
 from fastapi import HTTPException
 
 from backend import roles, sky, story_genres
-from backend.routes import sky as sky_routes
 from backend.character import Character
 from backend.db import get_database
 from backend.players import add_character, delete_character, get_player
+from backend.routes import sky as sky_routes
 
 ADDRESS = "5TestSkyHeroes"
 COLLECTIONS = ("characters", "player_characters", "player_vaults", "character_homes", "character_camp",
@@ -327,19 +327,6 @@ async def test_a_middle_star_is_lived_again_a_grey_one_is_deleted_and_the_story_
     assert (again["region"], again["opening"]) == (region, 2) and again["heroes"] == {hero_id: "success"}
 
 
-async def test_grey_stars_are_deleted_when_the_sky_is_read(db):
-    hero_id = await _hero("Elara")
-    await sky.record(ADDRESS, "kept", "Kept", ["love"], {hero_id: "success"})
-    region = sky._REGION_OF["love"]
-    kept = (await db.player_skies.find_one({"_id": ADDRESS}))["stories"]["kept"]
-    grey = {**kept, "opening": -2}
-    await db.player_skies.update_one(
-        {"_id": ADDRESS}, {"$set": {"stories.grey": grey, "levels": {region: 0}}})
-    assert list(await _stories()) == ["kept"]
-    stored = (await db.player_skies.find_one({"_id": ADDRESS}))["stories"]
-    assert list(stored) == ["kept"]
-
-
 async def test_clearing_tests_keeps_the_openings_once_a_real_star_was_deleted(db, monkeypatch):
     hero_id = await _hero("Elara")
     region = sky._REGION_OF["love"]
@@ -371,23 +358,3 @@ async def test_clearing_the_test_stories_takes_their_openings_back(db, monkeypat
     assert look["levels"][region] == 1 and look["added"] == sum(len(f["stars"]) for f in sky.figures_at(region, 0))
     cleared = await sky_routes.clear_my_sky_tests(ADDRESS)
     assert cleared["stories"] == [] and all(v == 0 for v in cleared["levels"].values())
-
-
-async def test_a_full_set_stored_unopened_opens_when_read_and_its_next_story_stays_in_its_region(db):
-    """A large set full of stars while its region still stands at that opening (written some
-    other way than `record`) opens when read; the next story of its genre goes to the new
-    large set, not to another region."""
-    hero_id = await _hero("Elara")
-    region = "Guile, Wits & Reward"
-    stories = {
-        f"old{f}-{s}": {"title": f"Old {f} {s}", "region": region, "opening": 0, "figure": f, "star": s,
-                        "last": {"at": "2026-11-01", "heroes": {hero_id: "success"}}, "heroes": {hero_id: {"result": "success", "at": "2026-11-01"}}}
-        for f, figure in enumerate(sky.figures_at(region, 0)) for s in range(len(figure["stars"]))
-    }
-    await db.player_skies.update_one({"_id": ADDRESS}, {"$set": {"stories": stories}}, upsert=True)
-    look = await sky.get_sky(ADDRESS)
-    assert look["levels"][region] == 1 and region in look["opened"]
-    genre = next(g for g, r in sky._REGION_OF.items() if r == region)
-    assert await sky.record(ADDRESS, "new", "New", [genre], {hero_id: "alive"})
-    new = (await _stories())["new"]
-    assert (new["region"], new["opening"]) == (region, 1)

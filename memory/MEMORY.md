@@ -1,3 +1,3 @@
 # Memory Index
 
-- [Accordion Pattern](accordion-pattern.md) — GuideTable-style accordion used across storyteller, guide, and characters pages
+- [Fold-outs](accordion-pattern.md) — website folds use the shared fold.module.css; the game screens keep their accordion classes

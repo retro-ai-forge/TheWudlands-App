@@ -15,10 +15,8 @@ class AdventurePointerResponse(BaseModel):
 
 
 class CharacterAvailabilityResponse(BaseModel):
-    """Availability stats: name, ready timer, adventure flag"""
+    """Availability: on an adventure, and which; resting at a camp on it."""
 
-    name: str = Field(..., description="Display availability info")
-    timeRdy: str = Field(..., description="Timestamp (ISO 8601) when free or ready")
     inAdventure: bool = Field(
         False,
         description="Player-toggled - whether this character is currently out on an adventure, away from the shared vault. Changes where unequip_item sends a freed item.",
@@ -27,6 +25,8 @@ class CharacterAvailabilityResponse(BaseModel):
         None,
         description="The running adventure this character is in, or null. Every party member of the same run carries the same sessionId; the frontend opens the run through it.",
     )
+    resting: bool = Field(False, description="Resting at a camp on the adventure: crafting works from the camp then")
+    restLocation: Optional[str] = Field(None, description="The camp's kind (cave, forest, prairie, ruin, dungeon)")
 
 
 class CharacterClassResponse(BaseModel):
@@ -104,11 +104,9 @@ class ItemInstanceResponse(BaseModel):
     location: str = Field(
         ...,
         description=(
-            "'backpack' | 'body' | 'soul' | 'pool' | 'crafting' | 'home' | 'saddlepack' | 'cart' - 'crafting' means "
-            "this instance is currently borrowed for an in-progress craft (see activeCraft.borrowedInstances) "
-            "and will return to wherever it came from once finish_craft releases it; 'home'/'saddlepack' mean "
-            "it's still this character's own, uncapped, not counted against backpack capacity (see "
-            "backend.equipment.unequip_item)"
+            "'body' | 'backpack' | 'saddlepack' | 'cart' | 'home' | 'camp' | 'pool' (the shared vault) | 'crafting' - "
+            "'crafting' means borrowed for a craft in progress (activeCraft.borrowedInstances), back where it came "
+            "from when finish_craft releases it"
         ),
     )
     slotRef: List[str] = Field(default_factory=list)
@@ -148,20 +146,12 @@ class CharacterGearResponse(BaseModel):
         description="Item instances this character holds - backpacked or equipped (see location/slotRef)",
     )
     itemBalances: GearBalancesResponse = Field(default_factory=GearBalancesResponse)
-    backpackSlotsUsed: int = Field(
-        0, description="Computed (backend.items_catalog.backpack_slots_used) - total backpack slots currently occupied"
-    )
-    backpackCapacity: int = Field(
-        0,
-        description=(
-            "Computed (backend.items_catalog.backpack_capacity) - this character's backpack slot ceiling, 0 with "
-            "nothing to carry it in"
-        ),
-    )
-    saddlepackSlotsUsed: int = Field(0, description="Total saddlepack slots currently occupied")
-    saddlepackCapacity: int = Field(0, description="Saddlepack slot ceiling, 0 with nothing equipped")
-    cartSlotsUsed: int = Field(0, description="Total cart slots currently occupied")
-    cartCapacity: int = Field(0, description="Cart slot ceiling, 0 with nothing equipped")
+    backpackSlotsUsed: int = Field(0, description="Backpack slots taken (backend.items_catalog.bag_slots_used)")
+    backpackCapacity: int = Field(0, description="The worn backpack's slots, 0 without one (bag_capacity)")
+    saddlepackSlotsUsed: int = Field(0, description="Saddlepack slots taken")
+    saddlepackCapacity: int = Field(0, description="The worn saddlepack's slots, 0 without one")
+    cartSlotsUsed: int = Field(0, description="Cart slots taken")
+    cartCapacity: int = Field(0, description="The worn cart's slots, 0 without one")
     carryWeightUsed: int = Field(0, description="Total weight the character is personally carrying (body + backpack contents)")
     carryWeightCapacity: int = Field(0, description="Max carry weight from attributes: 10 + (might + endurance) // 3")
     bodyGearWeight: int = Field(0, description="Weight of body-worn gear only (no backpack contents)")
@@ -219,9 +209,6 @@ class CharacterResponse(BaseModel):
         description="Blueprint ids this character has learned, chosen on the Trappings step - soulbound, never moves",
     )
     gear: CharacterGearResponse = Field(default_factory=CharacterGearResponse)
-    equippedLight: Optional[dict] = Field(
-        None, description="Which light source (if any) is currently lit and held - {family, tier, litAt, hand}"
-    )
     attrNow: Optional[CharacterAttributeResponse] = Field(
         None,
         description="Current attribute values: attr (the maximum) minus temporary losses (backend.condition)",

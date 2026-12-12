@@ -1,0 +1,149 @@
+# Game systems
+
+How the game's systems work as built, and where their code and numbers live. The numbers are in `backend/data/*.json`, so balance changes rarely need code. The player-facing explanation, with generated tables, is `docs/PLAYERS.md`. Adventures, the sky of souls, adventure weeks and the story-side Legend rules are in `ARCHITECTURE.md`; the code and database conventions in `docs/DEVELOPERS.md`.
+
+## Characters
+
+### Soul slots
+
+A player has 10 soul slots (`backend/soul_slots.py` `SOUL_SLOTS`), each holding at most one character (unique index on `characters` (address, slotNumber)). Slot 1 is free; the others open by what the wallet holds (WUD, DOT, NFTs, mining stars), looked up on Subscan and cached in `soul_slots` (rechecked now and then; `SLOT_LAYOUT_VERSION` resets a cache made for another slot layout). A new key account's address holds nothing, so it has only the free slot.
+
+### Creation
+
+`POST /me/characters` (`backend/routes/characters.py`) checks the wizard's answer with `backend/character_creation.py` (numbers and lists in `data/character-creation-rules.json`) and refuses with 400 and the reason:
+
+- **Choices** (`check_choices`): gender, race with its race group, birthsign; profession 1 required, slots filled in order, no two professions from one group, at most `professions_allowed(age_month)` (a second from 612 months = 51 human years, a third from 732 = 61).
+- **Points** (`check_attributes`): `age_month` 276-756 (23-63 human years), every attribute at least 1, Body and Soul at most 100 each, together at most `max_body_soul(age_month)`: the wizard's shared total for that age (90 at the oldest, 104 at 43, 33 at the youngest) plus its rounding, so nothing the wizard makes is refused. Fewer points are allowed.
+- **Trappings** (`check_trappings`): the starting raw materials and the one starting blueprint must come from the professions' options (`craft_catalog`).
+- **Name**: see below.
+
+Then `players.save_new_character` writes everything in one transaction: the slot must be unlocked and empty (`slot_problem`), then the character, its blueprints, the starter kit (once per slot ever, `has_claimed_starter_kit`) and the slot's foraging pool. The wizard (`app/main/welcome/soul-creation/SoulCreation.tsx`, its age-to-points geometry in `lifeTriangle.ts`) reads the same JSON; `tests/test_character_creation.py` compares its genders, races, birthsigns and formulas with the server's.
+
+### Names
+
+`backend/character_names.py`, rules in `data/character-name-rules.json`, mirrored for the form in `app/lib/characterNames.ts`. An allow-list: Latin letters only (accents and `extraLetters` such as ß, ø, æ), one space, hyphen or apostrophe between two letters, at most 24 characters per name; in the whole name at most two accents, one hyphen and one apostrophe; no reserved word (every SugarCube macro name, `area`, staff words; also with separators removed, "R un" = run; `wudlands` anywhere). Stored NFKC, curly apostrophes made plain, spaces collapsed. Names reach stories (`$char`), messages and other players, so nothing in them may read as markup or code. `clean_full_name` runs at creation, the only place a name is set (`tests/test_character_names.py`).
+
+### Life state and temporary loss
+
+`backend/condition.py`. `attr` holds the maximum; damage is `attrLost` (current = max - lost, never below 0) with `healFrom`, the healing clock. One point heals per 20 hours of uninterrupted free time (`HEALING_INTERVAL_MINUTES` shortens it locally), weighted by the points lost; the clock restarts after each loss and stops while foraging, crafting or adventuring. Heals are seeded by the clock, so reads work out the current state without writing (`condition.annotate`: `attrNow`, `nextHealAt`).
+
+A point aimed at an attribute at 0 goes to another in its group, then to the other group. `vitalStatus` is a list: the life state first (`alive`, `dead`), then conditions: all Body at 0 is `["dead"]`, all Soul at 0 adds `"soulless"`. Only the life state counts for physical actions (the dead can't forage, craft or adventure); soulless is meant to block soul actions such as magic. A drained group never heals. The leading tags of `player_characters` mirror it.
+
+### Deletion
+
+`players.delete_character`, one transaction: all gear (body, bags, home, mounts, companions) goes into the shared vault; blueprints, home, camp (temporary adventure loot, not salvaged) and the hero's `story_history` are deleted; the sky keeps the hero's name (`sky.remember`). Refused for a hero in a running adventure.
+
+## Items, storage and equipment
+
+### Items
+
+Two kinds (`backend/items_catalog.py`, families in `data/item-inventory-properties.json`):
+
+- **Stacks**: an item id and a count (`itemBalances`), for everything without its own condition (raw materials, food, ammo, chalk).
+- **Instances**: one document each (`items`, with `instanceId`, `itemId`, `familyId`, `location`, `slotRef`, `quality`), for every family with `needsItemDefinition`: weapons, armour, tools, stations, bags, mounts, companions, the ladder.
+
+**Condition** (`backend/item_condition.py`, chances in `data/item-conditions.json`): an instance's `quality` is 4 new, 3 used, 2 damaged, 1 broken, the same for every tier; below 1 it is gone. Broken works like new: it is the warning. Wear is a chance to drop one level, not points: foraging rolls once per trip per piece when the trip found anything (weapon 10%, item or charm 5%; a bow only when its ammo ran short), crafting once per craft for a borrowed tool or station (2% per item crafted, at most 50%), a night out for the tent and bedroll in use (5%). Stacks have no condition but may lose a unit per use (gathering stacks and the tinderbox 2% per trip). New items start at 4; lost equipment found while foraging at 1. Mounts and companions show it as Health: Good, Tired, Exhausted, Dying. Salvage takes 0 / -10 / -25 / -50% by condition. On screen: a green, yellow or red corner on the tile, a broken item also glows red from its edges, and popups say "Condition: ...".
+
+### Where things are
+
+| Place | Stored in | Holds |
+|---|---|---|
+| Vault | `player_vaults`, one per player | stacks and instances shared by all heroes; lazy-loaded (`GET /me/vault`) |
+| Home | `character_homes`, one per hero | used while the hero is free |
+| Camp | `character_camp`, one per hero | used while the hero rests on an adventure; lost when the adventure ends |
+| Body, backpack, saddlepack, cart | the `characters` doc (`gear.items`, `gear.itemBalances.<bag>`) | what the hero wears and carries |
+
+`_build_player` joins home into the character's gear while the hero is free, camp while it rests on an adventure.
+
+### What reaches what
+
+The transfer rules (`players._TRANSFER_RULES`, checked by `_check_reach`):
+
+- **Home** trades with the vault, the bags and the body, only off an adventure. **Camp** trades with the bags and the body, only while resting on one; never with home or the vault.
+- **The vault** trades only with home, and equips straight onto the body, off an adventure. Never with camp or a bag; the body never puts anything into it.
+- **Bags and body** trade with each other at any time.
+
+### Bags
+
+- **Only a worn bag carries anything** (`items_catalog.bag_capacity`): its slots come from its tier; one of each bag is worn at a time. Taking a bag off empties it into home or camp.
+- **Room:** an instance takes its size class's slots (`data/item-size-classes.json`, an item may override its family's); a stack takes whole stacks of its stack size (`resolve_item_balance_stack`), so 41 wood is two slots (`players._added_slots`, `_check_container_capacity_slots`).
+- **What goes in** (`players._bag_refusal`): bags, mounts and companions go into no bag, only home or camp. A backpack or saddlepack takes what is `backpackable`; the cart also takes a ladder. Every move checks it, so the item popup's buttons and the server agree.
+
+### Moves
+
+`backend/storage.py`, routes generated per pair in `backend/routes/storage.py`:
+
+- **One thing:** `move_item` / `move_balance` between home or camp and a bag, or bag to bag (`/items/{id}/{source}-to-{target}`, `/item-balances/{id}/{source}-to-{target}`); vault and home both ways (`vault-to-home`, `to-vault`).
+- **Several:** a bulk move from home or camp into one bag (as much as fits, the rest stays) or from home into the vault (`bulk_move_storage`); from the vault into home (`bulk_move_vault`).
+- **Pack all** (`move_all_storage_to_bags`): what home or camp holds - only what the grid shows - goes into the worn bags, the cart first, then the saddlepack, then the backpack, as far as it fits.
+- **Burn all** (`destroy_all_storage`) destroys what the grid shows; the vault's Destroy removes one thing there.
+
+### Equipment
+
+`backend/equipment.py`. An item goes onto the body from a bag, home, camp or the vault, as far as the transfer rules reach:
+
+- The slots must be exactly one of the family's slot groups (a dagger: one hand or the girdle; a greatsword: both hands). The slots of an animal's own gear (bridle, saddle, barding, saddlepack, hitch; charm, rune) need the mount or companion worn.
+- A family is worn once; a taken slot refuses. Units of a stack become one instance on the body (a stack with a quantity when the family stacks, up to its stack size) and go back to a stack when taken off.
+- **Unequip names its destination:** a bag (room permitting) or home or camp. A bag, mount or companion goes only home or to camp, with what it holds or carries.
+
+### Salvage
+
+`recycling.py` and `storage.salvage_home`: the chopping block salvages selected instances and stacks in home or camp; what they give back goes there. The yield is a share of the recipe's raw materials: profession skill for that raw family, the best station the hero has (home or camp included), a worn hunter's charm, minus the condition penalty. A damaged or broken item with a big enough recipe still gives at least 1 of its most common raw per item (`salvageMinimum`). The preview (`preview_home_salvage`) shows what each row gives.
+
+## Crafting
+
+`backend/crafting.py`; recipes in `data/craft-recipes.json`, blueprints in `data/profession-blueprints.json`. The page is the workbench right of the tent, at home and at a rest camp (`CraftingView.tsx`, which loads `public/craft/recipe-viewer.template.html`; rebuild the viewer with `python3 public/craft/build-recipe-viewer.py` after editing the template).
+
+- **Where from** (`_Workshop`): never the vault. The active storage (home when free, camp while resting, nothing on the road) and what the hero carries: stacks from storage first, then the backpack, saddlepack and cart; tools and stations from storage, body or bags. `activeCraft.storage` records which storage; the output, and tools borrowed from it, go back there (a camp craft that outlives its adventure returns home).
+- **Tiers:** crafting at tier T accepts any consumed ingredient of tier T or higher, exact tier first (`_ingredient_tier_ids`, `_take_across_tiers`; the viewer mirrors them as `tierIdsFrom` and `takeAcrossTiers` and shows owned as `exact +higher / needed`, higher in purple). The output is always tier T. Tools and stations craft only recipes at their own tier or below.
+- **The viewer** is loaded with `?filters=1` on the crafting page (All / Craftable / My blueprints); character creation leaves the filters out.
+- **Alternatives:** an ingredient may list options (torch: bone or wood, plus reed, hide or fiber); crafting takes the first one the hero has enough of, one option per slot and batch; salvage gives back the first.
+- **The chain** (`_resolve_craft_chain`): a missing processed ingredient is made from raw by a step of its own, if the hero holds every blueprint the chain needs (`_owns_blueprint_at_or_above`); one timer runs for all steps. Lacquer is the one processed material behind a blueprint (the dyer's), so a cooper's ebony or a tanner's chitin needs a dyer's lacquer.
+- **Refusals** (`_craft_refusal`): dead, already crafting or foraging, on the road, or a fresh dish (one at a time, once a day).
+- **XP:** raw-material crafting XP for every step when the craft starts, capped per day at 30% of what the profession's next level costs; the blueprint's assembly bonus when it is collected (`finish_craft`).
+- **Levels** 1-30 are one hard-coded table (`crafting._PROFESSION_LEVEL_TOTAL_XP`, decided 2026-12-12), shown in `docs/PLAYERS.md` and copied for the professions dialog (`PROFESSION_LEVEL_XP` in `app/lib/characterOptions.ts`); `tests/test_profession_levels.py` keeps the three equal.
+- **Blueprints:** every profession owns blueprints (`own`, its trade) and uses others (`offered`); a new hero picks one starting blueprint from the union at the tier of its profession count. Every blueprint has an owner (checked at load). Every armour piece has its own blueprint (`blueprint_<set>_head_armor`, `_chest_armor`, `_leg_armor`, 6 tiers each). Dead ends are intended: heroes need each other for stations (a sword needs kiln, furnace and anvil).
+- **Professions and raw materials** (`data/profession-raw-families.json`, `resources_catalog.PROFESSION_RAW_FAMILIES`): every profession works 3 raw families - what its soul slot forages, which raws earn it crafting XP, its salvage bonus, its starter kit - and every raw family belongs to at least one profession. Mirrored in `app/lib/characterOptions.ts` (`tests/test_profession_raw_families.py`).
+- **Tables:** the crafting tables in `docs/PLAYERS.md` are generated between `BEGIN/END generated` markers by `python scripts/generate_crafting_tables.py` (`--check` fails when they are out of date). Rules for the crafting diagram: `public/craft/crafting-agent.md`; balance: `docs/balance/raw-material-markets.md`.
+
+## Food
+
+`backend/food.py`, numbers in `data/food-rules.json`. Three kinds:
+
+- **Fresh** dishes (no blueprint; cooked fish, roast haunch, bangers for Body; fish skewer, chowder, stew for Soul) are eaten when the craft is collected (`freshHealPoints` 1 in the dish's group), never stored and never an ingredient. One at a time, each dish once per 24 hours (`meals.freshAt.<family>`), so at most 3 Body and 3 Soul points a day.
+- **Preserved** food (blueprint; jerky, smoked or pickled fish for Body; roasted nuts, fig cake for Soul) is eaten from home, camp or the bags (`POST /me/characters/{id}/eat`, `preservedHealPoints` 3 per unit; refused when the group has nothing to heal).
+- **Rations** (iron ration, fisherman's ration; built from several trades' preserved food) don't heal: carried on an adventure they are the member's provisions. When a real adventure ends, preserved food in the bags is used up and a ration with a 10% chance (`adventure_log.provisions`); provisions have no effect yet.
+
+Healing by eating goes through `condition.apply_heal`, so a drained group stays locked.
+
+## Foraging (to be removed soon)
+
+**Foraging will move into adventures** (`ARCHITECTURE.md` "Foraging in adventures"). Until then the foraging page stays; don't build on it. `backend/foraging.py`, rules in `data/foraging-rules.json`, names and sentences in `data/foraging-missions.json` and `data/foraging-messages.json`.
+
+- **Pools:** each soul slot gets one pool ever (`soul_slots.forage_pools.<slot>`), made at creation; it survives deletion, and the next hero there uses the families its professions cover. A site gives `floor(base * 0.5 ** (count / halfLife))` per trip (at least 1 while it holds anything), its half-life worked out from its size so it empties in about size / 4 trips, at most 18. Gear bonuses come on top of what leaves the site. Forget site drops what is left.
+- **A trip** lives on `characters.foraging.activeForage` (status `foraging`). Everything is rolled at the start and kept hidden (`activeForage.result`, `hide_pending_result`, `public_pc_entry`); collecting puts the finds into home and keeps `foraging.lastResult`. Whether a hero is still away is `foraging.forage_active`, never `readyAt`: a lost hero comes back later than planned.
+- **Light:** ore, crystal and clockwork need light and a tinderbox: 1 hour per unit the site gives, burned as whole units (lantern oil, then torches, then candles, lowest tier first); the best light sets a bonus. Units the light can't cover are dug as in the dark: 50% less, and one accident roll (minor, serious, hardcore; temporary Body points, can kill). Serious and hardcore accidents also leave the hero lost 1-7 days, one Soul point per day; the real return (`returnAt`) is never sent to the browser, and a lost hero's slot can't be opened (423).
+- **Nights:** weather rolled at the start (some only for certain materials, underground ones for ore and crystal); a tent and bedroll prevent the loss, one of them limits it to 1 point. A severe night may destroy the tent; any night may wear the tent and bedroll.
+- **Extras:** surprise raws (5% for 1-3 of a tier 1-3 raw, 1% for 1 of tier 4-6) and lost equipment (15%: a broken tier 1 tool) outside the pool.
+
+Foraging, crafting and adventures exclude each other.
+
+## Legend
+
+`backend/legend.py`, numbers in `data/legend-rules.json`. A hero's reputation: `legend: {name: 0-100}` on the character doc, 20 names in 10 pairs (`LEGEND_PAIRS`). Each pair is one scale, so only one side is above 0; all 20 are stored.
+
+- **Changes** go through `apply_change`: growth slows away from 0 (a point costs 1 raw point below 50, 2 from 50, 3 from 70, 4 from 90) while a step back toward 0 counts in full; one-step echoes into related names; written at once by `change_legend` (optimistic retry on `legendSeq`). Values are floats; levels use the whole part.
+- **Levels:** 0-9 none, 10-29 whispered, 30-49 known, 50-69 heralded, 70-89 storied, 90-100 legendary.
+- **Renown fades** 1 point per 7 days (`decayed` works it out on read from `legendUpdatedAt`); once Renown is 0 the fade grows Obscurity, which never fades.
+- **The platform's own points:** setting out on an adventure adds 1 Renown to each member, never past 25; standing to the end adds 1 Courage, running away 1 Cowardice. A free story gives each once per hero ever, trial and paid stories every run (`ARCHITECTURE.md` "Legend and story points", where the story-side rules are). Try runs touch no Legend, and nothing else calls `change_legend` yet: stories will, through the control layer.
+- **On the stats page** (`LegendBars.tsx`, words in `app/lib/legend.ts`, decided 2026-12-09): one standing word - Respected, Trusted, Honored, Celestial on the bright side, Rumored, Shadowed, Feared, Abyssal on the dark - needing both the points in all (both sides together: 30 / 120 / 450 / 800) and the stronger side's share of them (60 / 70 / 80 / 90%); under 30 points Unknown, else Grey. Paced for heroes played over years (at ~10 points an adventure, 26 a year: about 1.5 months, 5 months, 2 years, 5 years). No word means "bad". Dark deeds count toward a bright word too (wanted, corruption at work), and the infamous gain a little gold through Infamy's echo while Renown fades and Obscurity doesn't: both intended. Then one bar per pair, gold for the bright side, blood red for the dark; a tap shows the level and how far to the next.
+
+## Trade market
+
+`backend/market.py`, rules in `data/market-rules.json`, page `MarketView.tsx` (the home selection bar's market button). Barter between players, no currency, home only (camp loot must not leave; a key account needs a wallet to post or accept).
+
+- **An offer** (`market_offers`) gives goods taken out of the seller's home when posting, and asks one line: an item, a count and, for tracked items, a minimum condition. It can be paid with the asked tier or higher (exact tier first); the seller gets what was paid.
+- **Delivery** goes to the seller's hero's home; if that hero is gone, to the hero now in the same slot; with the slot empty, to the vault.
+- **Races:** open to taken, cancelled or expired is an `update_one` checked on `modified_count` inside the transaction, so racing buyers or cancel against accept give one winner (`tests/test_market.py`).
+- **Lifetime:** offers last 7 days; overdue ones are swept lazily on market requests and the seller's home read, which returns the goods. At most 10 offers per player, open or closed; a closed offer keeps its place until the seller deletes it. Nothing is deleted automatically (no TTL).
+- **Listing:** pages of rows that fit the screen (at most 20), cursors for up to 4 pages ahead; never other players' wallet addresses.

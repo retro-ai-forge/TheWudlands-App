@@ -11,8 +11,6 @@
 import type { PortraitArea } from "@/app/lib/portraitCrop";
 
 export interface CharacterAvailability {
-  name: string;
-  timeRdy: string;
   /** Whether this character is out on an adventure, away from home and the shared vault (the Stories tab's dev toggle sets it for now). */
   inAdventure: boolean;
   /** Whether this character is currently resting at a rest stop during an adventure. */
@@ -190,7 +188,6 @@ export interface SlotCharacterSummary {
     mountCarryWeightCapacity: number;
     mountGearWeight: number;
   };
-  equippedLight: { family: string; tier: number; litAt: string; hand: string } | null;
   /** Current attribute values: attr (the maximum) minus temporary losses. */
   attrNow?: CharacterAttributes;
   /** Temporary points lost per attribute, e.g. { endu: 2 } - one heals per 20h free. */
@@ -205,9 +202,6 @@ export interface SlotCharacterSummary {
   recentRuns?: RecentRun[];
   /** Your Legend reputation values, {name: 0-100} (backend/legend.py), e.g. { mercy: 12, cruelty: 0 }. */
   legend?: Record<string, number>;
-  pcStatus?: string[];
-  pcTags?: string[];
-  pcTimers?: Record<string, string>;
 }
 
 /** One foraging mission (backend/data/foraging-missions.json). */
@@ -297,7 +291,7 @@ export type ForageResult = {
   /** Gathering-gear bonus that applied, in percent. */
   gearPercent?: number;
   /** Gear used: condition levels lost this trip (0 or 1) and its condition after. */
-  gear?: { instanceId: string | null; name: string; kind: "weapon" | "item"; wear: number; destroyed: boolean; condition?: string }[];
+  gear?: { instanceId: string | null; name: string; kind: "weapon" | "item"; wear: number; destroyed: boolean; condition: string }[];
   /** Names of gear lost on this trip (dropped below broken, or a stacked piece used up). */
   broken?: string[];
   /** Arrows/bolts shot (item id -> amount) - one per unit found with a bow/crossbow. */

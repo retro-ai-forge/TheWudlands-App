@@ -52,7 +52,7 @@ DELETE_AFTER_DAYS_AWAY: int = RULES["deleteAfterDaysAway"]
 # A key account's gift of the sky (backend/gifts.py) is lost so many days after it was earned.
 KEEP_GIFT_DAYS_WITHOUT_WALLET: int = RULES["keepGiftDaysWithoutWallet"]
 GIFTS_WITHOUT_WALLET: int = RULES["giftsWithoutWallet"]
-# How many quest stars a key account may give its heroes (backend/tutorials.py claim_open_stars).
+# How many quest stars a key account may give its heroes (backend/tutorials claim_open_stars).
 QUEST_STARS_WITHOUT_WALLET: int = RULES["questStarsWithoutWallet"]
 
 QUOTA_REFUSED = "No new keys from here today. Try again tomorrow."

@@ -75,10 +75,15 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from backend import condition, food, foraging, legend, story_history
-from backend.character import is_alive, vital_status_list
+from backend.character import is_alive
 from backend.db import find_one_and_update_checked, get_database
 from backend.story_rules import ending_kind
-from backend.twine_graph import LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, step_allowed
+from backend.twine_graph import (
+    LAST_RESORT_PASSAGE,
+    RETREAT_PASSAGE,
+    build_story_graph,
+    step_allowed,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -100,9 +105,7 @@ SERVER_VARS = ("char", "lead")
 
 ACTIVE_STATUSES = ("starting", "active")
 
-# $meta_access values (validated on submit) and the runs each one starts with.
-# A story without the field (submitted before it was required) counts as paid.
-ACCESS_TYPES = ("free", "trial", "paid")
+# The runs a story starts with by its $meta_access (free / trial / paid, required on submit).
 INITIAL_RUNS = {"trial": 1, "paid": 0}
 RUNS_PER_PURCHASE = 3
 
@@ -135,8 +138,8 @@ _GRAPH_CACHE_SIZE = 256
 
 
 def _story_access(metadata: dict) -> str:
-    value = metadata.get("meta_access")
-    return value if value in ACCESS_TYPES else "paid"
+    """free / trial / paid: every live story has it (the submit check requires it)."""
+    return metadata["meta_access"]
 
 
 def _max_party(metadata: dict) -> int:
@@ -433,7 +436,7 @@ async def _count_run_away(db, session: dict) -> None:
         )
         if doc is not None:
             await _sync_pc(db, member["address"], member["characterId"], doc)
-            if is_alive(doc.get("vitalStatus")):
+            if is_alive(doc["vitalStatus"]):
                 await _run_legend(db, session, member["address"], member["characterId"], "end", legend.RUN_AWAY)
 
 
@@ -500,7 +503,7 @@ async def _release_character(
         if before is not None and story_id:
             await story_history.record_ending(
                 db, address, character_id, story_id, ended_at,
-                {"ending": ending, "ran": ran_away, "died": not is_alive(before.get("vitalStatus")), "at": ended_at}
+                {"ending": ending, "ran": ran_away, "died": not is_alive(before["vitalStatus"]), "at": ended_at}
                 if ending else None,
             )
     update: dict = {"$set": {
@@ -542,7 +545,7 @@ async def _release_character(
             )
         await condition.resume_healing(address, character_id, db)  # back and free: clock restarts
         if (session is not None and outcome == "finished" and not ran_away
-                and is_alive(doc.get("vitalStatus"))):
+                and is_alive(doc["vitalStatus"])):
             await _run_legend(db, session, address, character_id, "end", legend.RUN_STOOD)
     if not doc.get("availability", {}).get("inAdventure"):
         await db.character_camp.delete_one({"address": address, "characterId": character_id})
@@ -605,7 +608,7 @@ def _character_var(doc: dict, lead_id: str) -> dict:
         "race": doc.get("race"),
         "raceGroup": doc.get("raceGroup"),
         "birthsign": doc.get("birthsign"),
-        "vitalStatus": vital_status_list(doc.get("vitalStatus")),
+        "vitalStatus": doc["vitalStatus"],
         "attr": doc.get("attr", {}),
         "classes": doc.get("classes", {}),
         "lead": doc.get("id") == lead_id,
@@ -972,7 +975,7 @@ async def record_step(
     # marked in the same conditional write as the step, and counted for the
     # members right after it (_count_run_away). A way back to Retreat inside
     # the Retreat story comes from a Retreat scene, so it never counts again.
-    if to_passage == RETREAT_PASSAGE and from_passage in graph.get("mainScenes", []):
+    if to_passage == RETREAT_PASSAGE and from_passage in graph["mainScenes"]:
         changes["ranAway"] = True
     if outcome:
         changes.update({

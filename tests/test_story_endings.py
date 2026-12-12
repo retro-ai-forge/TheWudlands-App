@@ -95,9 +95,9 @@ def test_ending_kind(value, kind):
     "<<set $isEnding to true>>",
     "<<set $isEnding to false>>",
 ])
-def test_true_and_false_are_refused_with_the_new_form(text):
+def test_true_and_false_are_refused_with_the_accepted_values(text):
     errors = _errors({"Won": text})
-    assert any("true and false aren't used any more" in e and '"success"' in e for e in errors)
+    assert any('$isEnding is set to "success" or "failure"' in e for e in errors), errors
 
 
 @pytest.mark.parametrize("text", [
@@ -176,7 +176,7 @@ def test_a_failure_may_end_both_stories():
 @pytest.mark.parametrize("value", ["retreat", "retreat:fled_the_crypt"])
 def test_retreat_is_not_a_value(value):
     errors = _errors({"Retreat": f'<<set $isEnding to "{value}">>'})
-    assert any('"retreat" isn\'t an ending value - running away is a failure' in e for e in errors), errors
+    assert any("the Retreat story ends only in failures" in e for e in errors), errors
 
 
 def test_a_retreat_failure_is_listed_too():
@@ -268,8 +268,7 @@ def test_a_declared_ending_no_scene_sets_is_a_note():
     ('<<set $meta_endings to [success]>>', "lists each ending in quotes"),
     ('<<set $meta_endings to "success">>', "$meta_endings lists every success and failure ending"),
     ('<<set $meta_endings to ["success"]>><<set $meta_endings to ["failure"]>>', "set once"),
-    # the old form, ending -> teaser
-    ('<<set $meta_endings to {"success": "You made it."}>>', "$meta_endings is a list of your endings, without teasers"),
+    ('<<set $meta_endings to {"success": "You made it."}>>', "must list every success and failure ending in $meta_endings"),
 ])
 def test_bad_meta_endings_are_refused(endings, message):
     errors = _errors({}, endings=endings)
@@ -328,21 +327,16 @@ def test_graph_keeps_each_endings_values():
     assert graph["endingValues"] == {"Won": ["success"], "Lost": ["failure:lost"], "Retreat": ["failure"]}
 
 
-def test_an_old_ending_gets_only_the_helpful_message():
+def test_a_wrong_ending_value_gets_only_that_message():
     errors = _errors({"Won": "<<set $isEnding to true>>"})
-    assert any("true and false aren't used any more" in e for e in errors)
+    assert any('$isEnding is set to "success" or "failure"' in e for e in errors), errors
     assert not any("doesn't set $isEnding" in e or "has no ending" in e for e in errors), errors
 
 
-def test_a_sentence_after_the_ending_says_what_goes_where():
+def test_an_ending_the_check_cant_read_is_still_an_ending_scene():
     errors = _errors({"Won": '<<set $isEnding to "success:met_queen":"teaserqueen">>'})
-    assert any(
-        "an ending is only its name" in e
-        and '<<set $isEnding to "success:met_queen">>' in e
-        and '"success:met_queen" in the $meta_endings list' in e
-        for e in errors
-    ), errors
-    # It's still an ending scene: no "dead end without $isEnding" on top.
+    assert any("a colon isn't accepted here" in e for e in errors), errors
+    # No "dead end without $isEnding" on top.
     assert not any("doesn't set $isEnding" in e for e in errors), errors
 
 

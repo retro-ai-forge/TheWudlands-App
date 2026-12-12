@@ -1,535 +1,168 @@
 """Moving, destroying and salvaging items between the vault, a character's home or
-camp and the carried backpack, saddlepack and cart (backend.players).
+camp and the carried backpack, saddlepack and cart (backend.storage). What may
+move where is the transfer rules' call (backend.players._TRANSFER_RULES).
+
+The moves between home or camp and the bags, and between bags, are one route
+per pair, made from a table below:
+
+- `POST /me/characters/{character_id}/items/{instance_id}/{source}-to-{target}`
+- `POST /me/characters/{character_id}/item-balances/{item_id}/{source}-to-{target}` (body: amount)
+
+with source and target any two of home, camp, backpack, saddlepack, cart that
+aren't both home or camp (e.g. `home-to-backpack`, `cart-to-saddlepack`). The
+bulk actions exist once per storage: `/me/characters/{character_id}/{home|camp}/...`.
 """
 
-from fastapi import APIRouter, HTTPException, Depends
+from typing import Awaitable, Dict, List, Literal, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from typing import Dict, List, Literal, Optional
+
+from backend.players import CONTAINER_LOCATIONS, STORAGE_COLLECTIONS, Player
+from backend.routes.deps import get_current_address
+from backend.routes.models import PlayerDataResponse
 from backend.storage import (
+    bulk_move_storage,
+    bulk_move_vault,
     check_in_item_balance,
     check_in_item_instance,
     check_out_item_balance,
     check_out_item_instance,
-    destroy_character_item_balance,
-    destroy_character_item_instance,
+    destroy_all_storage,
     destroy_item_balance,
     destroy_item_instance,
     move_all_storage_to_bags,
+    move_balance,
+    move_item,
     preview_home_salvage,
     salvage_home,
-    bulk_move_vault,
-    move_storage_item_to_container,
-    move_container_item_to_storage,
-    move_container_item,
-    load_balance_from_storage,
-    unload_balance_to_storage,
-    move_container_balance,
-    bulk_move_storage,
-    destroy_all_storage,
 )
-
-from backend.routes.deps import get_current_address
-from backend.routes.models import PlayerDataResponse
 
 router = APIRouter(prefix="/api/auth", tags=["storage"])
 
+STORAGES = tuple(STORAGE_COLLECTIONS)  # home, camp
+
 
 class TransferAmountRequest(BaseModel):
-    """How much of a resource/tool to move between a character and the player's shared vault."""
+    """How much of a stacked item to act on."""
 
-    amount: int = Field(..., gt=0, description="Quantity to transfer - must be positive")
-
-
-class ItemBalanceLocationAmountRequest(BaseModel):
-    """How much of a character's own flat itemBalances row to act on, and
-    which of its two possible buckets (see ItemDetailPopup's own
-    `location` prop) to actually target - there's no instance to read the
-    real location off of the way an item instance's own row carries it."""
-
-    amount: int = Field(..., gt=0, description="Quantity to move - must be positive")
-    location: Literal["home", "camp", "backpack", "saddlepack", "cart"] = Field(
-        "home", description="Which of the character's own itemBalances buckets to act on"
-    )
+    amount: int = Field(..., gt=0, description="Quantity - must be positive")
 
 
-@router.post("/me/characters/{character_id}/tools/{tool_id}/check-in", response_model=PlayerDataResponse)
-async def check_in_tool_route(
-    character_id: str, tool_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    """Move `amount` of `tool_id` from one of the player's characters back into the shared vault."""
+async def _answer(flow: Awaitable[Optional[Player]], missing: str) -> dict:
+    """A storage flow's answer: the player, 400 with the reason it was refused,
+    404 (`missing`) when it found nothing to act on."""
     try:
-        player = await check_in_item_balance(address, character_id, tool_id, payload.amount)
+        player = await flow
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough on that character")
-
+        raise HTTPException(status_code=404, detail=missing)
     return player.to_dict()
 
 
-@router.post("/me/characters/{character_id}/items/{instance_id}/vault-to-home")
-async def check_out_item_instance_to_home_route(
-    character_id: str,
-    instance_id: str,
-    address: str = Depends(get_current_address),
-):
-    """Move one item instance from the player's shared pool into a character's home (no capacity limit)."""
-    try:
-        result = await check_out_item_instance(address, character_id, instance_id, "home")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if not result:
-        raise HTTPException(status_code=404, detail="No matching instance in the shared vault")
-    return {"ok": True}
+# --- vault <-> home ------------------------------------------------------------------
+
+
+@router.post("/me/characters/{character_id}/items/{instance_id}/vault-to-home", response_model=PlayerDataResponse)
+async def check_out_item_instance_route(character_id: str, instance_id: str, address: str = Depends(get_current_address)):
+    """Move one item instance from the player's shared vault into a character's home."""
+    return await _answer(check_out_item_instance(address, character_id, instance_id), "No such item in the shared vault")
 
 
 @router.post("/me/characters/{character_id}/items/{instance_id}/to-vault", response_model=PlayerDataResponse)
 async def check_in_item_instance_route(character_id: str, instance_id: str, address: str = Depends(get_current_address)):
-    """Move one item instance from a character's backpack/saddlepack/home back into the player's shared pool."""
-    player = await check_in_item_instance(address, character_id, instance_id)
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching instance on that character")
-
-    return player.to_dict()
+    """Move one item instance from a character's home into the player's shared vault."""
+    return await _answer(check_in_item_instance(address, character_id, instance_id), "No such item at home")
 
 
-@router.post("/me/characters/{character_id}/items/{instance_id}/home-to-backpack", response_model=PlayerDataResponse)
-async def move_home_item_to_backpack_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_storage_item_to_container(address, character_id, instance_id, "home", "backpack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching home instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/home-to-saddlepack", response_model=PlayerDataResponse)
-async def move_home_item_to_saddlepack_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_storage_item_to_container(address, character_id, instance_id, "home", "saddlepack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching home instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/backpack-to-home", response_model=PlayerDataResponse)
-async def move_backpack_item_to_home_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item_to_storage(address, character_id, instance_id, "backpack", "home")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching backpacked instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/backpack-to-saddlepack", response_model=PlayerDataResponse)
-async def move_backpack_item_to_saddlepack_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item(address, character_id, instance_id, "backpack", "saddlepack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching backpacked instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/saddlepack-to-backpack", response_model=PlayerDataResponse)
-async def move_saddlepack_item_to_backpack_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item(address, character_id, instance_id, "saddlepack", "backpack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching saddlepacked instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/saddlepack-to-home", response_model=PlayerDataResponse)
-async def move_saddlepack_item_to_home_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item_to_storage(address, character_id, instance_id, "saddlepack", "home")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching saddlepacked instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/cart-to-home", response_model=PlayerDataResponse)
-async def move_cart_item_to_home_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item_to_storage(address, character_id, instance_id, "cart", "home")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching cart instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/cart-to-backpack", response_model=PlayerDataResponse)
-async def move_cart_item_to_backpack_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item(address, character_id, instance_id, "cart", "backpack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching cart instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/cart-to-saddlepack", response_model=PlayerDataResponse)
-async def move_cart_item_to_saddlepack_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item(address, character_id, instance_id, "cart", "saddlepack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching cart instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/home-to-cart", response_model=PlayerDataResponse)
-async def move_home_item_to_cart_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    """Move one item instance from home into a character's cart."""
-    try:
-        player = await move_storage_item_to_container(address, character_id, instance_id, "home", "cart")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching home instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/backpack-to-cart", response_model=PlayerDataResponse)
-async def move_backpack_item_to_cart_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item(address, character_id, instance_id, "backpack", "cart")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching backpack instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/saddlepack-to-cart", response_model=PlayerDataResponse)
-async def move_saddlepack_item_to_cart_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item(address, character_id, instance_id, "saddlepack", "cart")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching saddlepack instance on that character")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/vault-to-home", response_model=PlayerDataResponse
-)
-async def check_out_item_balance_to_home_route(
+@router.post("/me/characters/{character_id}/item-balances/{item_id}/vault-to-home", response_model=PlayerDataResponse)
+async def check_out_item_balance_route(
     character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
 ):
-    """Move `amount` of `item_id` from the player's shared vault into this character's home (no capacity limit)."""
-    try:
-        player = await check_out_item_balance(address, character_id, item_id, payload.amount)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the shared vault")
-
-    return player.to_dict()
+    """Move `amount` of `item_id` from the player's shared vault into a character's home."""
+    return await _answer(
+        check_out_item_balance(address, character_id, item_id, payload.amount), "Not that many in the shared vault"
+    )
 
 
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/to-vault", response_model=PlayerDataResponse
-)
+@router.post("/me/characters/{character_id}/item-balances/{item_id}/to-vault", response_model=PlayerDataResponse)
 async def check_in_item_balance_route(
-    character_id: str,
-    item_id: str,
-    payload: ItemBalanceLocationAmountRequest,
-    address: str = Depends(get_current_address),
+    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
 ):
-    """Move `amount` of `item_id` from one of the player's characters (home or backpack) back into the shared vault."""
-    try:
-        player = await check_in_item_balance(
-            address, character_id, item_id, payload.amount, location=payload.location
+    """Move `amount` of `item_id` from a character's home into the player's shared vault."""
+    return await _answer(check_in_item_balance(address, character_id, item_id, payload.amount), "Not that many at home")
+
+
+class BulkMoveBalanceEntry(BaseModel):
+    id: str
+    amount: int = Field(..., gt=0)
+
+
+class BulkMoveVaultRequest(BaseModel):
+    destination: Literal["home"] = Field("home", description="Always home: the vault reaches only home")
+    instanceIds: List[str] = Field(default_factory=list)
+    balances: List[BulkMoveBalanceEntry] = Field(default_factory=list)
+
+
+@router.post("/me/characters/{character_id}/vault/bulk-move", response_model=PlayerDataResponse)
+async def bulk_move_vault_route(
+    character_id: str, payload: BulkMoveVaultRequest, address: str = Depends(get_current_address)
+):
+    """Move several things from the player's shared vault into a character's home at once."""
+    balances = [e.model_dump() for e in payload.balances]
+    return await _answer(bulk_move_vault(address, character_id, payload.instanceIds, balances), "Nothing moved")
+
+
+# --- home or camp <-> bags, bag <-> bag (one route per pair) -----------------------------
+
+
+def _add_move_routes(source: str, target: str) -> None:
+    async def item_route(character_id: str, instance_id: str, address: str = Depends(get_current_address)):
+        return await _answer(move_item(address, character_id, instance_id, source, target), f"No such item in the {source}")
+
+    async def balance_route(
+        character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
+    ):
+        return await _answer(
+            move_balance(address, character_id, item_id, payload.amount, source, target), f"Not that many in the {source}"
         )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
 
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough on that character")
-
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/home-to-backpack", response_model=PlayerDataResponse
-)
-async def load_item_balance_to_backpack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await load_balance_from_storage(address, character_id, item_id, payload.amount, "home", "backpack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in home")
-    return player.to_dict()
+    for kind, route in (("items/{instance_id}", item_route), ("item-balances/{item_id}", balance_route)):
+        route.__name__ = f"move_{kind.split('/')[0].replace('-', '_')}_{source}_to_{target}_route"
+        route.__doc__ = f"Move from the character's {source} to their {target}."
+        router.add_api_route(
+            f"/me/characters/{{character_id}}/{kind}/{source}-to-{target}", route,
+            methods=["POST"], response_model=PlayerDataResponse,
+        )
 
 
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/backpack-to-home", response_model=PlayerDataResponse
-)
-async def unload_item_balance_from_backpack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await unload_balance_to_storage(address, character_id, item_id, payload.amount, "backpack", "home")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the backpack")
-    return player.to_dict()
+for _source in (*STORAGES, *CONTAINER_LOCATIONS):
+    for _target in (*STORAGES, *CONTAINER_LOCATIONS):
+        if _source != _target and not (_source in STORAGES and _target in STORAGES):
+            _add_move_routes(_source, _target)
 
 
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/home-to-saddlepack", response_model=PlayerDataResponse
-)
-async def load_item_balance_to_saddlepack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await load_balance_from_storage(address, character_id, item_id, payload.amount, "home", "saddlepack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in home")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/saddlepack-to-home", response_model=PlayerDataResponse
-)
-async def unload_item_balance_from_saddlepack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await unload_balance_to_storage(address, character_id, item_id, payload.amount, "saddlepack", "home")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the saddlepack")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/backpack-to-saddlepack", response_model=PlayerDataResponse
-)
-async def move_item_balance_backpack_to_saddlepack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_balance(address, character_id, item_id, payload.amount, "backpack", "saddlepack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the backpack")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/saddlepack-to-backpack", response_model=PlayerDataResponse
-)
-async def move_item_balance_saddlepack_to_backpack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_balance(address, character_id, item_id, payload.amount, "saddlepack", "backpack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the saddlepack")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/home-to-cart", response_model=PlayerDataResponse
-)
-async def load_item_balance_to_cart_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await load_balance_from_storage(address, character_id, item_id, payload.amount, "home", "cart")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in home")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/backpack-to-cart", response_model=PlayerDataResponse
-)
-async def move_item_balance_backpack_to_cart_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_balance(address, character_id, item_id, payload.amount, "backpack", "cart")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the backpack")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/saddlepack-to-cart", response_model=PlayerDataResponse
-)
-async def move_item_balance_saddlepack_to_cart_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_balance(address, character_id, item_id, payload.amount, "saddlepack", "cart")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the saddlepack")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/cart-to-home", response_model=PlayerDataResponse
-)
-async def unload_item_balance_from_cart_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await unload_balance_to_storage(address, character_id, item_id, payload.amount, "cart", "home")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the cart")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/cart-to-backpack", response_model=PlayerDataResponse
-)
-async def move_item_balance_cart_to_backpack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_balance(address, character_id, item_id, payload.amount, "cart", "backpack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the cart")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/cart-to-saddlepack", response_model=PlayerDataResponse
-)
-async def move_item_balance_cart_to_saddlepack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_balance(address, character_id, item_id, payload.amount, "cart", "saddlepack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the cart")
-    return player.to_dict()
+# --- destroying --------------------------------------------------------------------------
 
 
 @router.post("/me/characters/{character_id}/items/{instance_id}/destroy", response_model=PlayerDataResponse)
 async def destroy_item_instance_route(character_id: str, instance_id: str, address: str = Depends(get_current_address)):
     """Permanently delete one item instance from the player's shared vault."""
-    player = await destroy_item_instance(address, character_id, instance_id)
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching instance in the shared vault")
-
-    return player.to_dict()
+    return await _answer(destroy_item_instance(address, character_id, instance_id), "No such item in the shared vault")
 
 
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/destroy", response_model=PlayerDataResponse
-)
+@router.post("/me/characters/{character_id}/item-balances/{item_id}/destroy", response_model=PlayerDataResponse)
 async def destroy_item_balance_route(
     character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
 ):
     """Permanently delete `amount` of `item_id` from the player's shared vault."""
-    try:
-        player = await destroy_item_balance(address, character_id, item_id, payload.amount)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough in the shared vault")
-
-    return player.to_dict()
+    return await _answer(
+        destroy_item_balance(address, character_id, item_id, payload.amount), "Not that many in the shared vault"
+    )
 
 
-@router.post(
-    "/me/characters/{character_id}/items/{instance_id}/destroy-from-character", response_model=PlayerDataResponse
-)
-async def destroy_character_item_instance_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    """Permanently delete one item instance from the character's own backpack/body."""
-    player = await destroy_character_item_instance(address, character_id, instance_id)
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching backpack/body instance on that character")
-
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/destroy-from-character", response_model=PlayerDataResponse
-)
-async def destroy_character_item_balance_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    """Permanently delete `amount` of `item_id` from the character's own itemBalances."""
-    try:
-        player = await destroy_character_item_balance(address, character_id, item_id, payload.amount)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching character, or not enough on that character")
-
-    return player.to_dict()
+# --- bulk actions on home or camp (one route each per storage) ------------------------------
 
 
 class StorageShownSelection(BaseModel):
@@ -547,48 +180,15 @@ def _shown(payload: Optional[StorageShownSelection]) -> dict:
     return {"instance_ids": payload.instanceIds, "balances": payload.balances}
 
 
-@router.post("/me/characters/{character_id}/home/burn-all", response_model=PlayerDataResponse)
-async def destroy_all_home_route(
-    character_id: str,
-    payload: Optional[StorageShownSelection] = None,
-    address: str = Depends(get_current_address),
-):
-    player = await destroy_all_storage(address, character_id, "home", **_shown(payload))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Nothing to burn")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/home/move-all-to-bags")
-async def move_all_home_to_bags_route(
-    character_id: str,
-    payload: Optional[StorageShownSelection] = None,
-    address: str = Depends(get_current_address),
-):
-    """Move home contents into bags (cart first, then saddlepack, then backpack)."""
-    try:
-        result = await move_all_storage_to_bags(address, character_id, "home", **_shown(payload))
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if result is None:
-        raise HTTPException(status_code=404, detail="Home is already empty")
-    return {"ok": True}
-
-
-class BulkMoveBalanceEntry(BaseModel):
-    id: str
-    amount: int = Field(..., gt=0)
-
-
-class BulkMoveHomeRequest(BaseModel):
-    destination: str = Field(..., description="backpack | saddlepack | vault")
+class BulkMoveStorageRequest(BaseModel):
+    destination: Literal["backpack", "saddlepack", "cart", "vault"]
     instanceIds: List[str] = Field(default_factory=list)
     balances: List[BulkMoveBalanceEntry] = Field(default_factory=list)
 
 
 class SalvageYieldResponse(BaseModel):
-    """The four components _yield_breakdown.total adds up to - so the
-    salvage popup can print each contributing line, not just the total."""
+    """The four parts of a salvage yield and their total, so the salvage
+    popup can print each line."""
 
     base: int
     skill: int
@@ -598,8 +198,7 @@ class SalvageYieldResponse(BaseModel):
 
 
 class SalvageRecoveredLineResponse(BaseModel):
-    """One line of a recovery breakdown, e.g. "1 iron bar" or the leftover
-    "2 iron ore"."""
+    """One line of what salvage hands back, e.g. "1 iron bar" or the leftover "2 iron ore"."""
 
     familyId: str
     id: str
@@ -610,9 +209,8 @@ class SalvageRecoveredLineResponse(BaseModel):
 
 
 class SalvageMaterialResponse(BaseModel):
-    """One raw material's full salvage line: its full recoverable-chain
-    total for one unit of the item, the yield% that applies to it, and the
-    denomination breakdown of what's actually handed back."""
+    """One raw material's salvage line: the units in one item's whole recipe
+    chain, the yield that applies and what is handed back."""
 
     rawFamilyId: str
     rawName: str
@@ -625,23 +223,15 @@ class SalvageMaterialResponse(BaseModel):
     )
 
 
-class SalvagePreviewResponse(BaseModel):
-    materials: List[SalvageMaterialResponse]
-    condition: str = "new"
-
-
-def _to_salvage_preview_response(recoveries) -> SalvagePreviewResponse:
-    return SalvagePreviewResponse(materials=[
+def _salvage_materials(recoveries) -> List[SalvageMaterialResponse]:
+    return [
         SalvageMaterialResponse(
             rawFamilyId=r.raw_family_id,
             rawName=r.raw_name,
             totalUnits=r.total_units,
             yieldBreakdown=SalvageYieldResponse(
-                base=r.yield_breakdown.base,
-                skill=r.yield_breakdown.skill,
-                tool=r.yield_breakdown.tool,
-                charm=r.yield_breakdown.charm,
-                total=r.yield_breakdown.total,
+                base=r.yield_breakdown.base, skill=r.yield_breakdown.skill, tool=r.yield_breakdown.tool,
+                charm=r.yield_breakdown.charm, total=r.yield_breakdown.total,
             ),
             recoveredUnits=r.recovered_units,
             minimumBonus=r.minimum_bonus,
@@ -654,16 +244,12 @@ def _to_salvage_preview_response(recoveries) -> SalvagePreviewResponse:
             ],
         )
         for r in recoveries
-    ])
+    ]
 
 
 class HomeSalvagePreviewRowResponse(BaseModel):
-    """One salvageable home item instance/itemBalance - what salvaging ALL
-    of it would hand back, "as if" (see preview_home_salvage), not yet
-    actually salvaged. `materials` is the exact same per-raw-family
-    breakdown (name, yield%, recovered/total units) a single item's own
-    salvage-preview popup shows, one row per raw family this thing's own
-    recipe chain touches."""
+    """One salvageable instance or stacked item in storage: what salvaging
+    all of it would hand back, per raw material, before anything is salvaged."""
 
     id: str
     kind: Literal["instance", "balance"]
@@ -671,7 +257,6 @@ class HomeSalvagePreviewRowResponse(BaseModel):
     tier: int
     owned: int
     materials: List[SalvageMaterialResponse]
-    preselected: bool = True
     condition: str = "new"
 
 
@@ -680,340 +265,65 @@ class HomeSalvagePreviewResponse(BaseModel):
 
 
 class SalvageHomeRequest(BaseModel):
-    selected: List[str] = Field(
-        ..., description="Ids (instanceId or item_id) of the preview rows to actually salvage"
-    )
+    selected: List[str] = Field(..., description="Ids (instanceId or item id) of the preview rows to salvage")
 
 
-@router.post("/me/characters/{character_id}/camp/bulk-move", response_model=PlayerDataResponse)
-async def bulk_move_camp_route(
-    character_id: str, payload: BulkMoveHomeRequest, address: str = Depends(get_current_address)
-):
-    if payload.destination not in ("backpack", "saddlepack", "cart"):
-        raise HTTPException(status_code=400, detail="destination must be backpack, saddlepack, or cart")
-    try:
-        player = await bulk_move_storage(
-            address, character_id, "camp", payload.destination,
-            payload.instanceIds,
-            [e.model_dump() for e in payload.balances],
+def _add_storage_routes(storage: str) -> None:
+    base = f"/me/characters/{{character_id}}/{storage}"
+
+    async def burn_all(
+        character_id: str, payload: Optional[StorageShownSelection] = None, address: str = Depends(get_current_address)
+    ):
+        return await _answer(destroy_all_storage(address, character_id, storage, **_shown(payload)), "Nothing to burn")
+
+    async def move_all_to_bags(
+        character_id: str, payload: Optional[StorageShownSelection] = None, address: str = Depends(get_current_address)
+    ):
+        return await _answer(
+            move_all_storage_to_bags(address, character_id, storage, **_shown(payload)), f"Nothing in the {storage}"
         )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Nothing moved")
-    return player.to_dict()
 
+    async def bulk_move(character_id: str, payload: BulkMoveStorageRequest, address: str = Depends(get_current_address)):
+        balances = [e.model_dump() for e in payload.balances]
+        return await _answer(
+            bulk_move_storage(address, character_id, storage, payload.destination, payload.instanceIds, balances),
+            "Nothing moved",
+        )
 
-@router.post("/me/characters/{character_id}/camp/burn-all", response_model=PlayerDataResponse)
-async def destroy_all_camp_route(
-    character_id: str,
-    payload: Optional[StorageShownSelection] = None,
-    address: str = Depends(get_current_address),
-):
-    player = await destroy_all_storage(address, character_id, "camp", **_shown(payload))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Nothing to burn")
-    return player.to_dict()
-
-
-@router.get("/me/characters/{character_id}/camp/salvage-preview", response_model=HomeSalvagePreviewResponse)
-async def preview_camp_salvage_route(
-    character_id: str,
-    selected: Optional[str] = None,
-    address: str = Depends(get_current_address),
-):
-    selected_ids = selected.split(",") if selected else None
-    rows = await preview_home_salvage(address, character_id, selected_ids=selected_ids, storage_type="camp")
-    if rows is None:
-        raise HTTPException(status_code=404, detail="No matching character")
-    return HomeSalvagePreviewResponse(
-        rows=[
+    async def salvage_preview(character_id: str, selected: Optional[str] = None, address: str = Depends(get_current_address)):
+        rows = await preview_home_salvage(
+            address, character_id, selected_ids=selected.split(",") if selected else None, storage_type=storage
+        )
+        if rows is None:
+            raise HTTPException(status_code=404, detail="No matching character")
+        return HomeSalvagePreviewResponse(rows=[
             HomeSalvagePreviewRowResponse(
-                id=row["id"],
-                kind=row["kind"],
-                name=row["name"],
-                tier=row["tier"],
-                owned=row["owned"],
-                materials=_to_salvage_preview_response(row["recoveries"]).materials,
-                preselected=row.get("preselected", True),
-                condition=row.get("condition", "new"),
+                id=row["id"], kind=row["kind"], name=row["name"], tier=row["tier"], owned=row["owned"],
+                materials=_salvage_materials(row["recoveries"]), condition=row["condition"],
             )
             for row in rows
-        ]
-    )
+        ])
 
-
-@router.post("/me/characters/{character_id}/camp/salvage-all", response_model=PlayerDataResponse)
-async def salvage_camp_route(
-    character_id: str, payload: SalvageHomeRequest, address: str = Depends(get_current_address)
-):
-    player = await salvage_home(address, character_id, payload.selected, storage_type="camp")
-    if player is None:
-        raise HTTPException(status_code=404, detail="Nothing selected salvaged")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/camp/move-all-to-bags")
-async def move_all_camp_to_bags_route(
-    character_id: str,
-    payload: Optional[StorageShownSelection] = None,
-    address: str = Depends(get_current_address),
-):
-    try:
-        result = await move_all_storage_to_bags(address, character_id, "camp", **_shown(payload))
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if result is None:
-        raise HTTPException(status_code=404, detail="Camp storage is already empty")
-    return {"ok": True}
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/camp-to-backpack", response_model=PlayerDataResponse)
-async def move_camp_item_to_backpack_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_storage_item_to_container(address, character_id, instance_id, "camp", "backpack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching camp instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/camp-to-saddlepack", response_model=PlayerDataResponse)
-async def move_camp_item_to_saddlepack_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_storage_item_to_container(address, character_id, instance_id, "camp", "saddlepack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching camp instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/camp-to-cart", response_model=PlayerDataResponse)
-async def move_camp_item_to_cart_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_storage_item_to_container(address, character_id, instance_id, "camp", "cart")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching camp instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/backpack-to-camp", response_model=PlayerDataResponse)
-async def move_backpack_item_to_camp_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item_to_storage(address, character_id, instance_id, "backpack", "camp")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching backpacked instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/saddlepack-to-camp", response_model=PlayerDataResponse)
-async def move_saddlepack_item_to_camp_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item_to_storage(address, character_id, instance_id, "saddlepack", "camp")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching saddlepacked instance on that character")
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/items/{instance_id}/cart-to-camp", response_model=PlayerDataResponse)
-async def move_cart_item_to_camp_route(
-    character_id: str, instance_id: str, address: str = Depends(get_current_address)
-):
-    try:
-        player = await move_container_item_to_storage(address, character_id, instance_id, "cart", "camp")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="No matching cart instance on that character")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/camp-to-backpack", response_model=PlayerDataResponse
-)
-async def move_camp_balance_to_backpack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await load_balance_from_storage(address, character_id, item_id, payload.amount, "camp", "backpack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Not found")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/backpack-to-camp", response_model=PlayerDataResponse
-)
-async def move_backpack_balance_to_camp_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await unload_balance_to_storage(address, character_id, item_id, payload.amount, "backpack", "camp")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Not found")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/camp-to-saddlepack", response_model=PlayerDataResponse
-)
-async def move_camp_balance_to_saddlepack_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await load_balance_from_storage(address, character_id, item_id, payload.amount, "camp", "saddlepack")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Not found")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/saddlepack-to-camp", response_model=PlayerDataResponse
-)
-async def move_saddlepack_balance_to_camp_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await unload_balance_to_storage(address, character_id, item_id, payload.amount, "saddlepack", "camp")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Not found")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/camp-to-cart", response_model=PlayerDataResponse
-)
-async def move_camp_balance_to_cart_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await load_balance_from_storage(address, character_id, item_id, payload.amount, "camp", "cart")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Not found")
-    return player.to_dict()
-
-
-@router.post(
-    "/me/characters/{character_id}/item-balances/{item_id}/cart-to-camp", response_model=PlayerDataResponse
-)
-async def move_cart_balance_to_camp_route(
-    character_id: str, item_id: str, payload: TransferAmountRequest, address: str = Depends(get_current_address)
-):
-    try:
-        player = await unload_balance_to_storage(address, character_id, item_id, payload.amount, "cart", "camp")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Not found")
-    return player.to_dict()
-
-
-@router.get("/me/characters/{character_id}/home/salvage-preview", response_model=HomeSalvagePreviewResponse)
-async def preview_home_salvage_route(
-    character_id: str,
-    selected: Optional[str] = None,
-    address: str = Depends(get_current_address),
-):
-    """What holding the chopping block down would salvage. When `selected` is a comma-separated list of IDs, only those items (plus contents of selected containers) are returned."""
-    selected_ids = selected.split(",") if selected else None
-    rows = await preview_home_salvage(address, character_id, selected_ids=selected_ids)
-    if rows is None:
-        raise HTTPException(status_code=404, detail="No matching character")
-
-    return HomeSalvagePreviewResponse(
-        rows=[
-            HomeSalvagePreviewRowResponse(
-                id=row["id"],
-                kind=row["kind"],
-                name=row["name"],
-                tier=row["tier"],
-                owned=row["owned"],
-                materials=_to_salvage_preview_response(row["recoveries"]).materials,
-                preselected=row.get("preselected", True),
-                condition=row.get("condition", "new"),
-            )
-            for row in rows
-        ]
-    )
-
-
-@router.post("/me/characters/{character_id}/home/salvage-all", response_model=PlayerDataResponse)
-async def salvage_home_route(
-    character_id: str, payload: SalvageHomeRequest, address: str = Depends(get_current_address)
-):
-    """Salvage every selected home item/itemBalance at once, crediting recovered materials straight into home."""
-    player = await salvage_home(address, character_id, payload.selected)
-    if player is None:
-        raise HTTPException(status_code=404, detail="Nothing selected salvaged")
-
-    return player.to_dict()
-
-
-@router.post("/me/characters/{character_id}/home/bulk-move", response_model=PlayerDataResponse)
-async def bulk_move_home_route(
-    character_id: str, payload: BulkMoveHomeRequest, address: str = Depends(get_current_address)
-):
-    if payload.destination not in ("backpack", "saddlepack", "cart", "vault"):
-        raise HTTPException(status_code=400, detail="destination must be backpack, saddlepack, cart, or vault")
-    try:
-        player = await bulk_move_storage(
-            address, character_id, "home", payload.destination,
-            payload.instanceIds,
-            [e.model_dump() for e in payload.balances],
+    async def salvage_all(character_id: str, payload: SalvageHomeRequest, address: str = Depends(get_current_address)):
+        return await _answer(
+            salvage_home(address, character_id, payload.selected, storage_type=storage), "Nothing selected salvaged"
         )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if player is None:
-        raise HTTPException(status_code=404, detail="Nothing moved")
-    return player.to_dict()
 
-
-class BulkMoveVaultRequest(BaseModel):
-    destination: str = Field(..., description="backpack | saddlepack")
-    instanceIds: List[str] = Field(default_factory=list)
-    balances: List[BulkMoveBalanceEntry] = Field(default_factory=list)
-
-
-@router.post("/me/characters/{character_id}/vault/bulk-move", response_model=PlayerDataResponse)
-async def bulk_move_vault_route(
-    character_id: str, payload: BulkMoveVaultRequest, address: str = Depends(get_current_address)
-):
-    """Move multiple items from vault to backpack, saddlepack, cart, or home in one call."""
-    if payload.destination not in ("backpack", "saddlepack", "cart", "home"):
-        raise HTTPException(status_code=400, detail="destination must be backpack, saddlepack, cart, or home")
-    player = await bulk_move_vault(
-        address, character_id, payload.destination,
-        payload.instanceIds,
-        [e.model_dump() for e in payload.balances],
+    routes = (
+        ("burn-all", burn_all, "POST", PlayerDataResponse, "Burn all: destroy what the {} holds (what the grid showed)."),
+        ("move-all-to-bags", move_all_to_bags, "POST", PlayerDataResponse,
+         "Pack all: move what the {} holds into the bags (cart, then saddlepack, then backpack) as far as it fits."),
+        ("bulk-move", bulk_move, "POST", PlayerDataResponse, "Move several things from the {} into one bag or the vault."),
+        ("salvage-preview", salvage_preview, "GET", HomeSalvagePreviewResponse,
+         "What salvaging would hand back - only the `selected` ids (comma-separated) and their contents when given."),
+        ("salvage-all", salvage_all, "POST", PlayerDataResponse,
+         "Salvage every selected row; what is recovered goes into the {}."),
     )
-    if player is None:
-        raise HTTPException(status_code=404, detail="Nothing moved")
-    return player.to_dict()
+    for path, route, method, model, doc in routes:
+        route.__name__ = f"{path.replace('-', '_')}_{storage}_route"
+        route.__doc__ = doc.format(storage)
+        router.add_api_route(f"{base}/{path}", route, methods=[method], response_model=model)
+
+
+for _storage in STORAGES:
+    _add_storage_routes(_storage)

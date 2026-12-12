@@ -40,7 +40,7 @@ async def _tutorial_attempt(address: str, tutorial_id: str, step_id: str, story_
 
 @router.get("/me/tutorials")
 async def get_my_tutorials(address: str = Depends(get_current_address)):
-    """The player's tutorial progress (backend/tutorials.py)."""
+    """The player's tutorial progress (the backend/tutorials package)."""
     return await tutorials.progress(address)
 
 

@@ -15,14 +15,16 @@ more than MAX_DEPTH deep, a scene that would grow past MAX_SCENE_CHARS.
 
 Each pasted scene keeps a SourceMap, so a finding inside pasted text names the
 line of the call in the writer's scene and the line inside the widget or
-included scene (story_rules._Scene.refuse)."""
+included scene (story_rules.scene._Scene.refuse)."""
 
 import re
 from dataclasses import dataclass, field
 from typing import Optional
 
 from backend import character_names, story_rules
-from backend.twine_graph import TEST_CHARACTERS_PASSAGE, _IMG_LINK_RE, _LINK_RE, _link_target
+from backend.story_rules.markup import _macro_arguments, _macro_end, _parse_link
+from backend.story_rules.vocabulary import _BLOCK_COMMENT, _HTML_COMMENT, _MACRO_NAME, _VERBATIM, _Refused
+from backend.twine_graph import _IMG_LINK_RE, _LINK_RE, TEST_CHARACTERS_PASSAGE, _link_target
 
 MAX_DEPTH = 3
 MAX_SCENE_CHARS = 64 * 1024
@@ -45,7 +47,7 @@ _SCAN = re.compile(r'<!--|/\*|/%|"""|<nowiki>|<<|\[\[|_args\b|\$args\b', re.IGNO
 # SugarCube's old name for a widget's arguments: pasted, it would be an
 # ordinary story variable, so a widget that uses it isn't pasted.
 _OLD_ARGS = "a widget's arguments are _args[0], _args[1]... ($args is SugarCube's old name for them)"
-_KEEP_AS_IS = (story_rules._HTML_COMMENT, story_rules._BLOCK_COMMENT, story_rules._VERBATIM)
+_KEEP_AS_IS = (_HTML_COMMENT, _BLOCK_COMMENT, _VERBATIM)
 
 
 class CantPaste(Exception):
@@ -181,13 +183,13 @@ class _Paster:
                 whole = False
                 self.findings.append((name, line, story_rules.UNSUPPORTED, problem))
             else:
-                wname = story_rules._macro_arguments(m.group(1))[0][1]
+                wname = _macro_arguments(m.group(1))[0][1]
                 self.widgets[wname] = _Widget(name, text, m.end(), close.start())
 
     def widget_problem(self, raw: str, text: str, start: int, end: int) -> Optional[str]:
         try:
-            args = story_rules._macro_arguments(raw)
-        except story_rules._Refused as ex:
+            args = _macro_arguments(raw)
+        except _Refused as ex:
             return str(ex)
         if any(a == ("word", "container") for a in args):
             return "container widgets (_contents) can't be pasted yet - write the text out"
@@ -209,8 +211,8 @@ class _Paster:
     def resolve(self, name: str, raw: str) -> tuple:
         """(origin key, Origin, text, start, end, args) a call stands for."""
         try:
-            args = story_rules._macro_arguments(raw)
-        except story_rules._Refused as ex:
+            args = _macro_arguments(raw)
+        except _Refused as ex:
             raise CantPaste(str(ex)) from None
         if name == "include":
             if len(args) != 1 or args[0][0] not in ("str", "link"):
@@ -251,8 +253,8 @@ class _Paster:
                 break
             j, token = m.start(), m.group(0)
             if token == "<<":
-                close = story_rules._macro_end(text, j + 2)
-                name_m = story_rules._MACRO_NAME.match(text, j + 2)
+                close = _macro_end(text, j + 2)
+                name_m = _MACRO_NAME.match(text, j + 2)
                 if close < 0 or close + 2 > end or not name_m or name_m.end() > close:
                     i = j + 2
                     continue
@@ -291,8 +293,8 @@ class _Paster:
                 continue
             if token == "[[":
                 try:
-                    _, link_end = story_rules._parse_link(text, j)
-                except story_rules._Refused:
+                    _, link_end = _parse_link(text, j)
+                except _Refused:
                     i = j + 2
                     continue
                 if args is not None and ("_args" in text[j:link_end] or "$args" in text[j:link_end]):

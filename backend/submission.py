@@ -6,11 +6,10 @@ review entry's fields.
 """
 
 from fastapi import HTTPException
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import List, Optional
 from pymongo.errors import DuplicateKeyError
 from backend.db import run_in_transaction
-from backend import story_genres
 import re as _re
 from backend.twine_graph import (
     ENDING_EXAMPLE,
@@ -84,7 +83,7 @@ _REQUIRED_GAME_VARS: List[str] = [
 ]
 
 
-# A practice story says so itself (decided 2026-12-11, docs/QUEST-AGENDA.md
+# A practice story says so itself (decided 2026-12-11, docs/QUESTS.md
 # decision 4): `<<set $meta_quest to true>>` in StoryInit, true or false only,
 # missing = false. Such a story is marked "Quest" in the Library, never goes
 # live (approve), isn't its author's one free story (_story_store_problems) and
@@ -147,10 +146,6 @@ _PRIVATE_META_FIELDS: List[str] = [
     "realName",
     "fallbackEthWallet",
 ]
-
-
-# Tags at least one passage must carry. Empty = not enforced yet.
-_REQUIRED_TAGS: List[str] = []
 
 
 # Twine's Story Stylesheet / Story JavaScript are stored as passages carrying
@@ -372,8 +367,8 @@ async def _other_free_story(db, address: str, story_id: str) -> Optional[dict]:
 
     Each author may have one free story ($meta_access 'free'). Resubmitting that
     same story is fine; a rejected story leaves the queue (twine_rejected), so it
-    doesn't count. Stories without $meta_access count as paid. A practice story
-    ($meta_quest true, `quest` on its entry) is never the free story.
+    doesn't count. A practice story ($meta_quest true, `quest` on its entry) is
+    never the free story.
     """
     cursor = db.twine_review.find(
         {
@@ -442,24 +437,6 @@ def _count_playable_scenes(passages: list) -> int:
             continue
         count += 1
     return count
-
-
-def _twine_tags(doc: dict) -> list:
-    """Twine's own story tags and scene tags, distinct and sorted - only to
-    point a story that still carries its genre there to $meta_genres, which
-    replaced them (since 2026-11-26). The engine's stylesheet/script tags are
-    left out.
-    """
-    tags: set = set()
-    story_level = (doc.get("storyData") or {}).get("tags") or doc.get("tags") or []
-    for t in story_level:
-        if t and t not in _NONPLAYABLE_TAGS:
-            tags.add(t)
-    for p in (doc.get("passages") or []):
-        for t in (p.get("tags") or []):
-            if t and t not in _NONPLAYABLE_TAGS:
-                tags.add(t)
-    return sorted(tags)
 
 
 _STORY_DATA_TEXT = ("storyFormat", "storyFormatVersion", "startPassage", "stylesheet", "script")
@@ -569,6 +546,16 @@ def _ending_declaration_problems(endings: dict, declared) -> tuple:
     return errors, notes
 
 
+class _Report:
+    """What the submit check found: `errors` refuse the submit, `notes` are plain
+    warnings, `findings` warnings with a weight (story_rules.finding)."""
+
+    def __init__(self) -> None:
+        self.errors: List[str] = []
+        self.notes: List[str] = []
+        self.findings: list = []
+
+
 def _check_twine_syntax(doc: dict) -> dict:
     """Run syntax checks on a saved Twine story document.
 
@@ -581,230 +568,231 @@ def _check_twine_syntax(doc: dict) -> dict:
     (docs/STORY-RULES.md "How the check decides"). `doc` carries the story's
     name: it is checked too (story_rules.story_name_problem).
     """
-    errors: List[str] = []
-    warnings: List[str] = []
     shape = _story_shape_problems(doc)
     if shape:
         return _check_result(shape, [])
-    story_data = doc.get("storyData", {})
+    story_data = doc.get("storyData") or {}
     start_passage = story_data.get("startPassage", "")
     # Widgets, <<include>>, PassageHeader and PassageFooter pasted in first
     # (backend/story_paste.py): the check reads the story as it is played.
     pasted = story_paste.paste_story(doc.get("passages", []), start_passage)
     passages = pasted.passages
-
+    report = _Report()
     # The platform's own SugarCube only: the editor and the engine run it, and
     # a story can't ask for any other format.
     format_problem = story_rules.format_error(story_data)
     if format_problem:
-        errors.append(format_problem)
-
+        report.errors.append(format_problem)
     if not passages:
-        errors.append("Story has no passages")
-        return _check_result(errors, [])
+        report.errors.append("Story has no passages")
+        return _check_result(report.errors, [])
 
-    passage_names = [p.get("name", "") for p in passages]
-    name_set = set(passage_names)
-    passage_ids = {p.get("id", "") for p in passages}
     by_name = {p.get("name", ""): p for p in passages}
-
-    # Duplicate passage names — links become ambiguous.
-    seen: set = set()
-    for n in passage_names:
-        if n in seen:
-            errors.append(f"Duplicate passage name '{n}' — names must be unique")
-        seen.add(n)
-
-    # Start passage must be set and resolve to a real passage.
-    if not start_passage:
-        errors.append("No start passage is set for the story")
-    elif start_passage not in passage_ids:
-        errors.append(f"Start passage ID '{start_passage}' does not match any passage")
-
-    # Required template passages. StoryInit is startup code; LastResort is the
-    # fault-recovery scene the engine routes to when a scene link is broken or
-    # missing, so the player can always exit gracefully; Retreat is the
-    # always-available voluntary-exit scene. (Retreat is an ordinary reachable
-    # scene, so the normal structural rules below also apply to it.)
-    for required in ("StoryInit", "LastResort", "Retreat"):
-        if required not in name_set:
-            errors.append(f"Missing required '{required}' passage")
-
-    # Required $variables must be initialised in StoryInit.
-    story_init = by_name.get("StoryInit")
-    if story_init and _REQUIRED_VARS:
-        init_text = story_init.get("text", "")
-        for var in _REQUIRED_VARS:
-            if not _re.search(rf"<<set\s+\${_re.escape(var)}\b", init_text):
-                errors.append(f"StoryInit must initialise ${var} (e.g. <<set ${var} to ...>>)")
-
-        # Bound the numeric metadata fields that carry a valid range. Only checked
-        # when the field is present (absence is already reported above) and parses
-        # as a whole number.
-        for var, (lo, hi) in _NUMERIC_META_RANGES.items():
-            value = _extract_set_value(init_text, var)
-            if value is None:
-                continue
-            if not isinstance(value, int) or isinstance(value, bool) or not (lo <= value <= hi):
-                errors.append(
-                    f"${var} must be a whole number from {lo} to {hi} (got {value!r})"
-                )
-
-        # Text metadata must be a quoted string ('...' or "..."). Unquoted,
-        # SugarCube evaluates the value as JavaScript: a bare word is an
-        # undefined variable and StoryInit fails when played ("trial is not
-        # defined"), even when the text itself would be valid.
-        unquoted: set = set()
-        for var in _QUOTED_META_FIELDS:
-            m = _re.search(
-                rf"<<set\s+\${_re.escape(var)}(?:\s+to\s+|\s*=(?!=)\s*)(.+?)>>", init_text, _re.DOTALL
-            )
-            if not m:
-                continue  # missing is reported above
-            raw = m.group(1).strip()
-            if not (len(raw) >= 2 and raw[0] in ("'", '"') and raw[-1] == raw[0]):
-                unquoted.add(var)
-                errors.append(
-                    f"${var} must be a quoted string, e.g. <<set ${var} to 'text'>> "
-                    f"or \"text\" (got {raw})"
-                )
-
-        for var, allowed in _ENUM_META_VALUES.items():
-            value = _extract_set_value(init_text, var)
-            if value is None or var in unquoted:
-                continue
-            if value not in allowed:
-                choices = ", ".join(f'"{a}"' for a in allowed)
-                errors.append(f"${var} must be one of {choices} (got {value!r})")
-
-        # Every adventure starts with the Run away button offered (decided
-        # 2026-11-25): StoryInit sets $meta_allowRunAway to true, and only to
-        # true. A scene may still switch it off (an ambush) and on again.
-        for raw in _re.findall(
-            rf"<<set\s+\${_re.escape(_RUN_AWAY_VAR)}\b\s*(.*?)>>", init_text, _re.DOTALL
-        ):
-            if not _re.fullmatch(r"(?:to\s+|=\s*)true", raw.strip()):
-                errors.append(
-                    f"StoryInit must set ${_RUN_AWAY_VAR} to true - every adventure starts with "
-                    f"the Run away button; a scene may switch it off later "
-                    f"(got <<set ${_RUN_AWAY_VAR} {raw.strip()}>>)"
-                )
-
-        # A practice story: true or false, nothing else (missing = false).
-        for raw in _re.findall(rf"<<set\s+\${_QUEST_VAR}\b\s*(.*?)>>", init_text, _re.DOTALL):
-            if not _re.fullmatch(r"(?:to\s+|=\s*)(?:true|false)", raw.strip()):
-                errors.append(
-                    f"${_QUEST_VAR} is true for a practice story and false (or left out) for a real one "
-                    f"(got <<set ${_QUEST_VAR} {raw.strip()}>>)"
-                )
-
-        # Free-text fields must hold some content: at least one non-whitespace
-        # character (a single letter or digit is fine; blank/space-only is not).
-        for var in _STRING_META_FIELDS:
-            value = _extract_set_value(init_text, var)
-            if value is None or var in unquoted:
-                continue
-            # A quoted string must have at least one non-whitespace character.
-            if not (isinstance(value, str) and value.strip()):
-                errors.append(
-                    f"${var} must be non-empty text (not only spaces) (got {value!r})"
-                )
-            elif var == "meta_title":
-                # The title players see: letters, digits, spaces and - ? ! & ', at most 80 characters.
-                problem = story_rules.story_title_problem(value)
-                if problem:
-                    errors.append(problem)
-
-    # Required tags must appear on at least one passage.
-    for tag in _REQUIRED_TAGS:
-        if not any(tag in (p.get("tags") or []) for p in passages):
-            errors.append(f"No passage carries the required tag '{tag}'")
+    init_text = (by_name.get("StoryInit") or {}).get("text", "")
+    report.errors += _passage_list_errors(passages, start_passage)
+    if "StoryInit" in by_name:
+        report.errors += _story_init_errors(init_text)
 
     # What each scene may contain (docs/STORY-RULES.md): an allow-list read
     # without running anything - SugarCube would run much of it as code. Also
     # the Story JavaScript: handed in, it makes the story wait. Run before the
     # structure rules, which need to know the scenes the check can't fully read.
-    story_data = doc.get("storyData") or {}
     rules = story_rules.check_story(passages, story_data, pasted.sources)
     for scene, line, kind, message in pasted.findings:
         if kind == story_rules.BLOCK:
-            errors.append(message)
+            report.errors.append(message)
             continue
         rules.warnings.append(story_rules.finding(f"Passage '{scene}'", line, kind, message))
         if kind in story_rules.HOLDING_KINDS:
             rules.waiting.add(scene)
 
     # The story's genres, so players can find it: $meta_genres in StoryInit,
-    # 1 to 5 from the genre list (backend/story_genres.py). Twine's story tags
-    # and scene tags are no longer read (since 2026-11-26); a list that is
+    # 1 to 5 from the genre list (backend/story_genres.py); a list that is
     # there but refused is reported by the story check itself.
     if rules.genres is None and not rules.genres_seen:
-        old_tags = [t for t in _twine_tags(doc) if story_genres.is_genre(t)]
-        init_text = (by_name.get("StoryInit") or {}).get("text", "")
-        hint = ""
-        if _re.search(r"\$meta_genre\b", init_text):
-            hint = " ($meta_genre needs an s: $meta_genres)"
-        elif old_tags:
-            hint = f" (Twine's story tags, such as '{old_tags[0]}', aren't read any more)"
-        errors.append(
+        hint = " ($meta_genre needs an s: $meta_genres)" if _re.search(r"\$meta_genre\b", init_text) else ""
+        report.errors.append(
             "StoryInit must list the story's genres, 1 to 5 from the Story Tags list in the "
             f"Library, like {story_rules.GENRES_EXAMPLE}" + hint
         )
-    findings: list = []  # warnings worked out here, besides rules.warnings
+
+    # The editor keeps the Story Stylesheet and Story JavaScript in storyData,
+    # not as passages (an imported .twee may still carry them as tagged
+    # passages, which the passage checks cover).
+    report.errors += _image_rule_errors(
+        list(passages) + [{"name": "Story Stylesheet", "text": story_data.get("stylesheet") or ""}],
+        report.findings,
+    )
     non_scenes = {
         p.get("name", "") for p in passages
         if p.get("name", "") in story_rules.REFUSED_PASSAGES
         or any(str(t).lower() in story_rules.NON_SCENE_TAGS for t in (p.get("tags") or []))
     }
+    graph = _StoryGraph(_scene_ways(passages, non_scenes, rules, report))
+    report.errors += _run_away_errors(rules, graph)
+    _check_structure(passages, start_passage, non_scenes, rules, graph, report)
+    report.errors += rules.errors
 
-    # The editor keeps the Story Stylesheet and Story JavaScript in storyData,
-    # not as passages (an imported .twee may still carry them as tagged
-    # passages, which the passage checks cover).
-    errors.extend(_image_rule_errors(
-        list(passages) + [{"name": "Story Stylesheet", "text": story_data.get("stylesheet") or ""}],
-        findings,
-    ))
+    # The test party: checked like real characters, then stored with the
+    # submission (testCharacters) instead of as a scene.
+    test_scene = by_name.get(TEST_CHARACTERS_PASSAGE)
+    party, party_errors = test_characters.read_party(
+        test_scene.get("text", "") if test_scene else None, _extract_set_value(init_text, "meta_maxCharNum")
+    )
+    report.errors += party_errors
 
-    # Build the link graph while validating each passage.
+    notes = [story_rules.finding("", None, story_rules.NOTE, w) for w in report.notes]
+    return _check_result(
+        report.errors, rules.warnings + report.findings + notes, has_code=rules.has_code,
+        testCharacters=party, legendPoints=rules.legend_points,
+    )
+
+
+def _passage_list_errors(passages: list, start_passage: str) -> List[str]:
+    """Unique scene names, a start passage that exists, the required scenes."""
+    errors: List[str] = []
+    names = [p.get("name", "") for p in passages]
+    # Duplicate passage names — links become ambiguous.
+    seen: set = set()
+    for n in names:
+        if n in seen:
+            errors.append(f"Duplicate passage name '{n}' — names must be unique")
+        seen.add(n)
+    if not start_passage:
+        errors.append("No start passage is set for the story")
+    elif start_passage not in {p.get("id", "") for p in passages}:
+        errors.append(f"Start passage ID '{start_passage}' does not match any passage")
+    # Required template passages. StoryInit is startup code; LastResort is the
+    # fault-recovery scene the engine routes to when a scene link is broken or
+    # missing, so the player can always exit gracefully; Retreat is the
+    # always-available voluntary-exit scene. (Retreat is an ordinary reachable
+    # scene, so the normal structural rules below also apply to it.)
+    for required in ("StoryInit", "LastResort", "Retreat"):
+        if required not in names:
+            errors.append(f"Missing required '{required}' passage")
+    return errors
+
+
+def _story_init_errors(init_text: str) -> List[str]:
+    """StoryInit's required values and the rules for each kind of them."""
+    errors: List[str] = []
+    for var in _REQUIRED_VARS:
+        if not _re.search(rf"<<set\s+\${_re.escape(var)}\b", init_text):
+            errors.append(f"StoryInit must initialise ${var} (e.g. <<set ${var} to ...>>)")
+
+    # Bound the numeric metadata fields that carry a valid range. Only checked
+    # when the field is present (absence is already reported above) and parses
+    # as a whole number.
+    for var, (lo, hi) in _NUMERIC_META_RANGES.items():
+        value = _extract_set_value(init_text, var)
+        if value is None:
+            continue
+        if not isinstance(value, int) or isinstance(value, bool) or not (lo <= value <= hi):
+            errors.append(
+                f"${var} must be a whole number from {lo} to {hi} (got {value!r})"
+            )
+
+    # Text metadata must be a quoted string ('...' or "..."). Unquoted,
+    # SugarCube evaluates the value as JavaScript: a bare word is an
+    # undefined variable and StoryInit fails when played ("trial is not
+    # defined"), even when the text itself would be valid.
+    unquoted: set = set()
+    for var in _QUOTED_META_FIELDS:
+        m = _re.search(
+            rf"<<set\s+\${_re.escape(var)}(?:\s+to\s+|\s*=(?!=)\s*)(.+?)>>", init_text, _re.DOTALL
+        )
+        if not m:
+            continue  # missing is reported above
+        raw = m.group(1).strip()
+        if not (len(raw) >= 2 and raw[0] in ("'", '"') and raw[-1] == raw[0]):
+            unquoted.add(var)
+            errors.append(
+                f"${var} must be a quoted string, e.g. <<set ${var} to 'text'>> "
+                f"or \"text\" (got {raw})"
+            )
+
+    for var, allowed in _ENUM_META_VALUES.items():
+        value = _extract_set_value(init_text, var)
+        if value is None or var in unquoted:
+            continue
+        if value not in allowed:
+            choices = ", ".join(f'"{a}"' for a in allowed)
+            errors.append(f"${var} must be one of {choices} (got {value!r})")
+
+    # Every adventure starts with the Run away button offered (decided
+    # 2026-11-25): StoryInit sets $meta_allowRunAway to true, and only to
+    # true. A scene may still switch it off (an ambush) and on again.
+    for raw in _re.findall(
+        rf"<<set\s+\${_re.escape(_RUN_AWAY_VAR)}\b\s*(.*?)>>", init_text, _re.DOTALL
+    ):
+        if not _re.fullmatch(r"(?:to\s+|=\s*)true", raw.strip()):
+            errors.append(
+                f"StoryInit must set ${_RUN_AWAY_VAR} to true - every adventure starts with "
+                f"the Run away button; a scene may switch it off later "
+                f"(got <<set ${_RUN_AWAY_VAR} {raw.strip()}>>)"
+            )
+
+    # A practice story: true or false, nothing else (missing = false).
+    for raw in _re.findall(rf"<<set\s+\${_QUEST_VAR}\b\s*(.*?)>>", init_text, _re.DOTALL):
+        if not _re.fullmatch(r"(?:to\s+|=\s*)(?:true|false)", raw.strip()):
+            errors.append(
+                f"${_QUEST_VAR} is true for a practice story and false (or left out) for a real one "
+                f"(got <<set ${_QUEST_VAR} {raw.strip()}>>)"
+            )
+
+    # Free-text fields must hold some content: at least one non-whitespace
+    # character (a single letter or digit is fine; blank/space-only is not).
+    for var in _STRING_META_FIELDS:
+        value = _extract_set_value(init_text, var)
+        if value is None or var in unquoted:
+            continue
+        if not (isinstance(value, str) and value.strip()):
+            errors.append(
+                f"${var} must be non-empty text (not only spaces) (got {value!r})"
+            )
+        elif var == "meta_title":
+            # The title players see: letters, digits, spaces and - ? ! & ', at most 80 characters.
+            problem = story_rules.story_title_problem(value)
+            if problem:
+                errors.append(problem)
+    return errors
+
+
+def _scene_ways(passages: list, non_scenes: set, rules, report: _Report) -> dict:
+    """Each scene's ways on (links, picture links, the ways commands write),
+    checking each scene's own rules on the way: a scene leads on or ends the
+    story, an ending is a dead end, StoryInit leads nowhere and holds at most
+    the cover. Returns {scene: [scenes it leads to]}."""
+    name_set = {p.get("name", "") for p in passages}
     outgoing: dict = {}
-
     for p in passages:
         name = p.get("name", "")
         text = p.get("text", "")
-        is_reserved = name in _RESERVED_PASSAGES
 
         # TestCharacters is data for the editor's Test, not a scene: it has no
         # links, needs no ending and is removed on submit. Nothing may lead to
         # it (checked below, for links and for quoted names in macros).
-        if name == TEST_CHARACTERS_PASSAGE:
-            outgoing[name] = []
-            continue
         # A refused or not-yet-played special scene or scene tag (widget,
         # script, stylesheet, media, PassageHeader...) isn't a scene: the story
         # rules report it once, without structural noise.
-        if name in non_scenes:
+        if name == TEST_CHARACTERS_PASSAGE or name in non_scenes:
             outgoing[name] = []
             continue
         if _QUOTED_TEST_CHARACTERS_RE.search(text):
-            errors.append(
+            report.errors.append(
                 f"Passage '{name}' leads to {TEST_CHARACTERS_PASSAGE} — it only holds the "
                 "test characters for the editor and is removed on submit, so no scene may lead to it"
             )
 
         # Validate hotspot geometry; the [[links]] inside are checked below.
-        _check_area_macros(name, text, errors, warnings)
+        _check_area_macros(name, text, report.errors, report.notes)
 
+        # Links, and image-link macros [img[src][passage]], which navigate like
+        # a link when clicked: the destination must exist and counts as an
+        # outgoing edge (the scene is not a dead end).
         targets = []
-        for body in _LINK_RE.findall(text):
-            target = _validate_link_target(name, _link_target(body), name_set, errors)
-            if target:
-                targets.append(target)
-
-        # Image-link macros [img[src][passage]] navigate like a link when
-        # clicked, so the destination must exist and counts as an outgoing edge
-        # (the scene is not a dead end).
-        for body in _IMG_LINK_RE.findall(text):
-            target = _validate_link_target(name, _link_target(body), name_set, errors)
+        for body in _LINK_RE.findall(text) + _IMG_LINK_RE.findall(text):
+            target = _validate_link_target(name, _link_target(body), name_set, report.errors)
             if target:
                 targets.append(target)
 
@@ -818,91 +806,77 @@ def _check_twine_syntax(doc: dict) -> dict:
 
         outgoing[name] = targets
 
-        # StoryInit is startup code: it must not navigate (nor end the story,
-        # which the story check refuses).
         if name == "StoryInit":
-            if targets:
-                errors.append("StoryInit must not have outgoing links")
-            # The story's cover, optional (since 2026-11-25): at most one
-            # uploaded image, shown with the title and description wherever the
-            # story is listed; without one the platform shows its own. Players
-            # never see StoryInit, so a second image there is a mistake. (That it
-            # was really uploaded is checked on submit, with every other [img[...]].)
-            covers = [
-                m.group(1).split("|")[-1].strip() for m in _IMG_MACRO_RE.finditer(text)
-            ]
-            if len(covers) > 1:
-                errors.append(
-                    "StoryInit holds at most one image, the story's cover, found "
-                    + ", ".join(f"'{c}'" for c in covers)
-                )
-            # A web address or other bad name is reported by _image_rule_errors.
+            report.errors += _story_init_scene_errors(text, targets)
             continue
-
         # LastResort is the fault-recovery scene. Its own rule (it sets
         # "lastresort") is checked with the endings below; it is exempt from the
         # normal ending/terminal rules so it isn't required to be a counted ending.
-        if name == "LastResort":
-            continue
-
         # Other reserved passages are exempt from the structural rules below.
-        if is_reserved:
+        if name == "LastResort" or name in _RESERVED_PASSAGES:
             continue
 
         if not text.strip():
-            warnings.append(f"Passage '{name}' is empty")
+            report.notes.append(f"Passage '{name}' is empty")
 
         # A terminal (link-less) node must declare itself an ending. In a scene
         # the check can't fully read, a way on may hide in what it can't read:
         # then a warning (the scene waits anyway).
         if not targets and name not in rules.ending_scenes:
             if name in rules.waiting:
-                findings.append(story_rules.finding(
+                report.findings.append(story_rules.finding(
                     f"Passage '{name}'", None, story_rules.UNSUPPORTED,
                     "has no way on the check can read and doesn't set $isEnding - "
                     "every scene leads on or ends the story",
                 ))
             else:
-                errors.append(
+                report.errors.append(
                     f"Passage '{name}' has no outgoing links and doesn't set $isEnding — "
                     f"all final nodes must be marked as endings, like {ENDING_EXAMPLE}"
                 )
 
         # An ending is terminal: a node that still routes onward cannot be one.
         if targets and name in rules.ending_scenes:
-            errors.append(
+            report.errors.append(
                 f"Passage '{name}' is marked as an ending but has outgoing links — "
                 "remove its <<set $isEnding>> (an ending scene must be a dead end)"
             )
+    return outgoing
 
-    # Run away is switched off only for single scenes (the user, 2026-12-10):
-    # the engine sets $meta_allowRunAway back to true as each scene starts,
-    # and no scene that switches it off leads to another that does (itself
-    # included), so even an endless ring lets a player leave by the next scene.
-    for name in sorted(rules.run_away_locked):
-        for target in outgoing.get(name, []):
-            if target in rules.run_away_locked:
-                where = "back to itself" if target == name else f"to '{target}', which switches it off too"
-                errors.append(
-                    f"Passage '{name}' switches Run away off and leads {where} - Run away is switched off "
-                    "only for single scenes, so the next scene always offers it again"
-                )
 
-    # --- Graph structure: Start story, Retreat story, isolated LastResort -----
-    #
-    # The playable content is two INDEPENDENT scene graphs: the main story rooted
-    # at the start passage, and the Retreat story rooted at "Retreat" (the
-    # voluntary-exit adventure the engine offers on every scene). They must not
-    # interconnect; each must be internally reachable and reach at least one
-    # ending. LastResort is a single isolated fault-recovery node.
+def _story_init_scene_errors(text: str, targets: list) -> List[str]:
+    """StoryInit is startup code: it must not navigate (nor end the story,
+    which the story check refuses)."""
+    errors: List[str] = []
+    if targets:
+        errors.append("StoryInit must not have outgoing links")
+    # The story's cover, optional (since 2026-11-25): at most one uploaded
+    # image, shown with the title and description wherever the story is listed;
+    # without one the platform shows its own. Players never see StoryInit, so a
+    # second image there is a mistake. (That it was really uploaded is checked
+    # on submit, with every other [img[...]]; a web address or other bad name is
+    # reported by _image_rule_errors.)
+    covers = [m.group(1).split("|")[-1].strip() for m in _IMG_MACRO_RE.finditer(text)]
+    if len(covers) > 1:
+        errors.append(
+            "StoryInit holds at most one image, the story's cover, found "
+            + ", ".join(f"'{c}'" for c in covers)
+        )
+    return errors
 
-    # Incoming edges, to police nodes that must have none.
-    incoming: dict = {}
-    for src, tgts in outgoing.items():
-        for tgt in tgts:
-            incoming.setdefault(tgt, set()).add(src)
 
-    def reachable_from(root: str) -> set:
+class _StoryGraph:
+    """The scenes and the ways between them: `outgoing` {scene: [scenes]},
+    `incoming` {scene: {scenes leading to it}}."""
+
+    def __init__(self, outgoing: dict) -> None:
+        self.outgoing = outgoing
+        self.incoming: dict = {}
+        for src, tgts in outgoing.items():
+            for tgt in tgts:
+                self.incoming.setdefault(tgt, set()).add(src)
+
+    def reachable_from(self, root: str) -> set:
         """Scenes reachable by following links from root (root included)."""
         seen: set = set()
         stack = [root]
@@ -911,78 +885,103 @@ def _check_twine_syntax(doc: dict) -> dict:
             if current in seen:
                 continue
             seen.add(current)
-            stack.extend(outgoing.get(current, []))
+            stack.extend(self.outgoing.get(current, []))
         return seen
 
-    def graph_has_ending(nodes: set) -> bool:
+    def has_ending(self, nodes: set, rules) -> bool:
         """True if any scene in the set is a dead end marked as an ending."""
-        return any(n in rules.ending_scenes and not outgoing.get(n) for n in nodes)
+        return any(n in rules.ending_scenes and not self.outgoing.get(n) for n in nodes)
 
+
+def _run_away_errors(rules, graph: _StoryGraph) -> List[str]:
+    """Run away is switched off only for single scenes (the user, 2026-12-10):
+    the engine sets $meta_allowRunAway back to true as each scene starts, and no
+    scene that switches it off leads to another that does (itself included), so
+    even an endless ring lets a player leave by the next scene."""
+    errors: List[str] = []
+    for name in sorted(rules.run_away_locked):
+        for target in graph.outgoing.get(name, []):
+            if target in rules.run_away_locked:
+                where = "back to itself" if target == name else f"to '{target}', which switches it off too"
+                errors.append(
+                    f"Passage '{name}' switches Run away off and leads {where} - Run away is switched off "
+                    "only for single scenes, so the next scene always offers it again"
+                )
+    return errors
+
+
+def _special_scene_errors(name_set: set, graph: _StoryGraph) -> List[str]:
+    """LastResort stands alone, and no scene leads to Retreat or TestCharacters."""
+    errors: List[str] = []
     # LastResort is standalone: it links nowhere and nothing links to it.
     if "LastResort" in name_set:
-        if outgoing.get("LastResort"):
+        if graph.outgoing.get("LastResort"):
             errors.append(
                 "LastResort must not have outgoing links — it is a standalone "
                 "fault-recovery scene"
             )
-        if incoming.get("LastResort"):
+        if graph.incoming.get("LastResort"):
             errors.append(
                 "Nothing may link to LastResort — the engine routes to it on a "
                 "fault; it is not a story destination"
             )
-
     # Retreat is opened only by the platform's Run away button (in the in-game
     # settings): no scene may lead to it, not even one of its own story, so
     # running away is always that one click and counted once
     # (adventures._count_run_away).
-    for src in sorted(incoming.get("Retreat", ())):
+    for src in sorted(graph.incoming.get("Retreat", ())):
         errors.append(
             f"Passage '{src}' leads to Retreat — only the Run away button opens it, "
             "so no scene may lead there"
         )
-
     # TestCharacters is editor-only test data: no scene may link to it.
-    for src in sorted(incoming.get(TEST_CHARACTERS_PASSAGE, ())):
+    for src in sorted(graph.incoming.get(TEST_CHARACTERS_PASSAGE, ())):
         errors.append(
             f"Passage '{src}' leads to {TEST_CHARACTERS_PASSAGE} — it only holds the "
             "test characters for the editor and is removed on submit, so no scene may lead to it"
         )
+    return errors
 
-    # (A scene in one graph linking into the other is caught by the independence
-    # check below, so links WITHIN a graph — including a scene looping back to
-    # its own Start or Retreat root — are fine.)
 
-    # Resolve the start passage's name.
-    start_name = ""
-    for p in passages:
-        if p.get("id", "") == start_passage:
-            start_name = p.get("name", "")
-            break
+def _check_structure(passages: list, start_passage: str, non_scenes: set, rules, graph: _StoryGraph,
+                     report: _Report) -> None:
+    """The two stories and their endings.
 
-    start_reachable = reachable_from(start_name) if start_name else set()
-    retreat_reachable = (
-        reachable_from("Retreat") if "Retreat" in name_set else set()
-    )
+    The playable content is two INDEPENDENT scene graphs: the main story rooted
+    at the start passage, and the Retreat story rooted at "Retreat" (the
+    voluntary-exit adventure the engine offers on every scene). They must not
+    interconnect; each must be internally reachable and reach at least one
+    ending. LastResort is a single isolated fault-recovery node. (A scene in one
+    graph linking into the other is caught by the independence check, so links
+    WITHIN a graph - including a scene looping back to its own Start or Retreat
+    root - are fine.)"""
+    names = [p.get("name", "") for p in passages]
+    name_set = set(names)
+    report.errors += _special_scene_errors(name_set, graph)
+
+    start_name = next((p.get("name", "") for p in passages if p.get("id", "") == start_passage), "")
+    start_reachable = graph.reachable_from(start_name) if start_name else set()
+    retreat_reachable = graph.reachable_from("Retreat") if "Retreat" in name_set else set()
 
     # Each story must reach at least one ending (a dead end that sets $isEnding).
     # Past a scene the check can't fully read it can't follow the story: then
     # a missing ending is a warning (the story waits anyway).
     def no_ending(reachable: set, message: str) -> None:
         if reachable & rules.waiting:
-            findings.append(story_rules.finding(
+            report.findings.append(story_rules.finding(
                 "Story", None, story_rules.UNSUPPORTED,
                 message + " (the check can't follow every way on, so it may be hidden there)",
             ))
         else:
-            errors.append(message)
+            report.errors.append(message)
 
-    if start_name and not graph_has_ending(start_reachable):
+    if start_name and not graph.has_ending(start_reachable, rules):
         no_ending(
             start_reachable,
             "The main story has no ending — at least one scene reachable from the "
             f"start passage must be a dead end that sets $isEnding, like {ENDING_EXAMPLE}",
         )
-    if "Retreat" in name_set and not graph_has_ending(retreat_reachable):
+    if "Retreat" in name_set and not graph.has_ending(retreat_reachable, rules):
         no_ending(
             retreat_reachable,
             "The Retreat story has no ending — at least one scene reachable from "
@@ -992,7 +991,7 @@ def _check_twine_syntax(doc: dict) -> dict:
     # The two stories must be completely independent — no scene in both graphs.
     overlap = sorted(start_reachable & retreat_reachable)
     if overlap:
-        errors.append(
+        report.errors.append(
             "The main story and the Retreat story must be independent graphs, but "
             "these scenes are reachable from both: "
             + ", ".join(f"'{n}'" for n in overlap)
@@ -1001,17 +1000,18 @@ def _check_twine_syntax(doc: dict) -> dict:
     # How each ending ends (docs/STORY-RULES.md "Endings"): LastResort, and
     # only LastResort, sets "lastresort"; the Retreat story ends only in
     # failures; the main story in "success" or "failure", at least one of them
-    # a success; and every success and failure is listed in $meta_endings. Scenes in both graphs are reported above.
-    errors.extend(_ending_placement_errors(rules.endings, retreat_reachable, set(overlap)))
+    # a success; and every success and failure is listed in $meta_endings.
+    # Scenes in both graphs are reported above.
+    report.errors += _ending_placement_errors(rules.endings, retreat_reachable, set(overlap))
     if "LastResort" in name_set:
         last = rules.endings.get("LastResort", [])
         if not last or any(v != story_rules.LASTRESORT for v in last):
-            errors.append(
+            report.errors.append(
                 f"LastResort must contain {LAST_RESORT_ENDING} — a fault must not count as a playthrough"
             )
     main_values = [
         v for n in start_reachable - set(overlap)
-        if n in rules.endings and not outgoing.get(n)
+        if n in rules.endings and not graph.outgoing.get(n)
         for v in rules.endings[n]
     ]
     if main_values and not any(story_rules.ending_kind(v) == story_rules.SUCCESS for v in main_values):
@@ -1021,43 +1021,20 @@ def _check_twine_syntax(doc: dict) -> dict:
             '"success" (a name may follow, like "success:dragon_slain")',
         )
     declared_errors, declared_notes = _ending_declaration_problems(rules.endings, rules.declared_endings)
-    errors.extend(declared_errors)
-    findings.extend(declared_notes)
+    report.errors += declared_errors
+    report.findings += declared_notes
 
     # Any playable scene reached by neither root is detached (advisory) - when
     # the check can follow every way on. Past a scene it can't fully read it
     # can't tell, and the story waits anyway.
-    followed = not ((start_reachable | retreat_reachable) & rules.waiting)
-    for name in passage_names:
-        if (
-            not followed
-            or name in _RESERVED_PASSAGES
-            or name in non_scenes
-            or name in ("LastResort", "Retreat", TEST_CHARACTERS_PASSAGE)
-            or name in start_reachable
-            or name in retreat_reachable
-        ):
+    if (start_reachable | retreat_reachable) & rules.waiting:
+        return
+    for name in names:
+        if (name in _RESERVED_PASSAGES or name in non_scenes
+                or name in ("LastResort", "Retreat", TEST_CHARACTERS_PASSAGE)
+                or name in start_reachable or name in retreat_reachable):
             continue
-        warnings.append(
-            f"Passage '{name}' is unreachable from the start passage or Retreat"
-        )
-
-    errors.extend(rules.errors)
-
-    # The test party: checked like real characters, then stored with the
-    # submission (testCharacters) instead of as a scene.
-    test_scene = by_name.get(TEST_CHARACTERS_PASSAGE)
-    max_chars = _extract_set_value((story_init or {}).get("text", ""), "meta_maxCharNum")
-    party, party_errors = test_characters.read_party(
-        test_scene.get("text", "") if test_scene else None, max_chars
-    )
-    errors.extend(party_errors)
-
-    notes = [story_rules.finding("", None, story_rules.NOTE, w) for w in warnings]
-    return _check_result(
-        errors, rules.warnings + findings + notes, has_code=rules.has_code,
-        testCharacters=party, legendPoints=rules.legend_points,
-    )
+        report.notes.append(f"Passage '{name}' is unreachable from the start passage or Retreat")
 
 
 def _played_story(passages: list, story_data: dict) -> story_paste.Pasted:
@@ -1104,20 +1081,11 @@ def _review_window_closed(review_doc: Optional[dict], now: datetime) -> bool:
 
     Until then the author may resubmit (which restarts the window). After it, the
     frozen snapshot waits for review and must not be overwritten. The window is
-    anchored on lastUpdate (refreshed on every submit).
+    anchored on lastUpdate (the server's time of every submit).
     """
     if not review_doc or review_doc.get("status") != "submitted":
         return False
-    anchor = review_doc.get("lastUpdate")
-    if not anchor:
-        return False
-    try:
-        started = datetime.fromisoformat(anchor)
-    except (TypeError, ValueError):
-        return False
-    if started.tzinfo is None:
-        started = started.replace(tzinfo=timezone.utc)
-    return now >= started + _REVIEW_WINDOW
+    return now >= datetime.fromisoformat(review_doc["lastUpdate"]) + _REVIEW_WINDOW
 
 
 # A story that passed review is live. Its author never resubmits it: changes go
@@ -1152,8 +1120,8 @@ async def _store_review_entry(db, address: str, story_id: str, review_doc: dict)
     live after the submit check (an approval at the very end of its 7 days)
     never gets a waiting entry again: 409. An approval running at the same
     moment conflicts on the entry, and the loser runs again and sees the other
-    side. A leftover `approved` record from before approvals moved the whole
-    story to twine_live still hits the unique (address, storyId) index: 409."""
+    side. An `approved` record (kept after Approve) hits the unique (address,
+    storyId) index: 409."""
 
     async def store() -> Optional[str]:
         if await db.twine_live.find_one({"_id": story_id}, {"_id": 1}):

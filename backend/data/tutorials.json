@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "The tutorials (backend/tutorials.py; the tutorial page reads this file too, app/create/tutorial).",
+    "The tutorials (the backend/tutorials package; the tutorial page reads this file too, app/create/tutorial).",
     "Sets by difficulty hold tutorials, done in order; a tutorial is made of steps, done in order.",
     "Only a whole tutorial earns something: a star in the player's sky, recorded like a story run",
     "(sky.record, story id 'tutorial-<id>', result success, title = starTitle, genre 'other' =",
