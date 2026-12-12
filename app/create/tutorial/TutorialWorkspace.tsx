@@ -621,7 +621,7 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
                 ) : (
                   !verified && (
                     <div className={styles.stepActions}>
-                      <p className={styles.stepHint}>Log in first, then press [Quest check] in the editor.</p>
+                      <p className={styles.stepHint}>Log in first, then press <span className={styles.btn}>Quest check</span> in the editor.</p>
                     </div>
                   )
                 )

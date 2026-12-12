@@ -198,22 +198,6 @@ async def test_the_last_step_earns_the_star_but_the_sky_gets_it_only_when_a_hero
     assert star["heroes"]["hero-a"]["result"] == "success"
 
 
-async def test_a_quest_star_placed_before_claiming_existed_is_removed_once(db):
-    import scripts.remove_unclaimed_quest_stars as migration
-
-    story = {"title": "Found the Way In", "region": "Uncharted", "opening": 0, "figure": 0, "star": 0,
-             "last": {"at": "2026-12-09T00:00:00+00:00", "heroes": {}}, "heroes": {}}
-    claimed = {**story, "star": 1, "heroes": {"hero-a": {"result": "success", "at": "2026-12-09T00:00:00+00:00"}}}
-    await db.player_skies.update_one({"_id": PLAYER}, {"$set": {"stories": {
-        tutorials.star_story_id(T1): story, tutorials.star_story_id(T2): claimed,
-    }}}, upsert=True)
-
-    assert await migration.remove_for(PLAYER) == [tutorials.star_story_id(T1)]
-    stories = (await db.player_skies.find_one({"_id": PLAYER}))["stories"]
-    assert list(stories) == [tutorials.star_story_id(T2)]  # a claimed one stays
-    assert await migration.remove_for(PLAYER) == []  # safe to run again
-
-
 async def test_tutorials_go_in_order(db):
     await _story(db, "s1", "Dark Cave")
 

@@ -15,6 +15,8 @@ const TEST_HERO = JSON.stringify(data.testHero, null, 2);
 // Quests 18-22 end with what a wallet opens (`walletNote`).
 
 const code = (text: string) => <span className={styles.code}>{text}</span>;
+// A button or menu item to press, in a small frame (styles.btn).
+const btn = (text: string) => <span className={styles.btn}>{text}</span>;
 
 const away = (href: string, text: string) => (
   <a className={styles.inlineLink} href={href} target="_blank" rel="noopener noreferrer">
@@ -24,7 +26,7 @@ const away = (href: string, text: string) => (
 
 const pressCheck = (
   <>
-    Press <strong>[Quest check]</strong>.
+    Press {btn("Quest check")}.
   </>
 );
 
@@ -56,12 +58,12 @@ export const READY: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               In the editor&apos;s library, select a story with a few scenes - the one from the last quest will do -
-              and click <strong>Story &gt; Duplicate</strong>.
+              and click <span className={styles.menu}>{btn("Story")} › {btn("Duplicate")}</span>.
             </p>
             <p className={styles.body}>
               The copy gets the same name with a number at the end, a new secret id and a new IFID: to the Wudlands
               it is another story. Its pictures are copied with it, so the copy can change them without touching the
-              old one. Open the copy and press <strong>[Quest check]</strong>.
+              old one. Open the copy and press {btn("Quest check")}.
             </p>
           </>
         ),
@@ -75,7 +77,7 @@ export const READY: Record<string, TutorialText> = {
             </p>
             <p className={styles.body}>
               That is how a live story gets better: you write the new version in a copy, submit it as a new story,
-              and the old one stays playable until it is replaced. Press <strong>[Quest check]</strong>.
+              and the old one stays playable until it is replaced. Press {btn("Quest check")}.
             </p>
           </>
         ),
@@ -85,12 +87,12 @@ export const READY: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               With many versions, names blur. In the library, select the old story and click{" "}
-              <strong>Story &gt; Tag</strong>: give it {code("v1")}. Give the copy {code("v2")}.
+              <span className={styles.menu}>{btn("Story")} › {btn("Tag")}</span>: give it {code("v1")}. Give the copy {code("v2")}.
             </p>
             <p className={styles.body}>
               These story tags are yours alone: they sort your library and never reach players. A story&apos;s
               genres are something else - {code("$meta_genres")} in StoryInit, which a later quest shows. Press{" "}
-              <strong>[Quest check]</strong>.
+              {btn("Quest check")}.
             </p>
           </>
         ),
@@ -99,9 +101,9 @@ export const READY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              In the library&apos;s <strong>View</strong> tab, click <strong>Show Tags</strong> and pick{" "}
-              {code("v2")}: only the new version is left. <strong>Library &gt; Story Tags</strong> gives each tag a
-              colour. Show all stories again, then press <strong>[Finish]</strong>.
+              In the library&apos;s {btn("View")} tab, click {btn("Show Tags")} and pick{" "}
+              {code("v2")}: only the new version is left. <span className={styles.menu}>{btn("Library")} › {btn("Story Tags")}</span> gives each tag a
+              colour. Show all stories again, then press {btn("Finish")}.
             </p>
           </>
         ),
@@ -122,7 +124,7 @@ export const READY: Record<string, TutorialText> = {
             <p className={styles.body}>
               Download the starter template from {away("/create/tools#level-1", "Creator Tools")} (the
               Handbook&apos;s first level): a {code(".twee")} file. In the editor&apos;s library click{" "}
-              <strong>Library &gt; Import</strong> and pick it. Rename the story to a name of your own, then open
+              <span className={styles.menu}>{btn("Library")} › {btn("Import")}</span> and pick it. Rename the story to a name of your own, then open
               it.
             </p>
             <p className={styles.body}>
@@ -325,7 +327,7 @@ export const READY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              Add a scene (<strong>+ New</strong>) and rename it <strong>TestCharacters</strong>. Copy this hero
+              Add a scene ({btn("+ New")}) and rename it <strong>TestCharacters</strong>. Copy this hero
               into it:
             </p>
             <CopyText text={TEST_HERO} label="Copy the hero" />
@@ -430,7 +432,7 @@ export const READY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              A widget is a command of your own. Add a scene, give it the tag {code("widget")} (<strong>+ Tag</strong>)
+              A widget is a command of your own. Add a scene, give it the tag {code("widget")} ({btn("+ Tag")})
               and define it there - the scene holds nothing else:
             </p>
             <p className={styles.body}>{code('<<widget "hurt">>You lose _args[0] torches.<</widget>>')}</p>
@@ -494,7 +496,7 @@ export const READY: Record<string, TutorialText> = {
     intro: (
       <>
         Set 4 starts with your first real submit, and a submit needs a wallet. On a free login, move your key into one
-        now: your heroes, stories and stars come along. With a wallet already, press Finish twice.
+        now: your heroes, stories and stars come along. With a wallet already, press {btn("Finish")} twice.
       </>
     ),
     steps: {
@@ -507,7 +509,7 @@ export const READY: Record<string, TutorialText> = {
               you made stays yours.
             </p>
             <p className={styles.body}>
-              Write the words down, put them into a wallet, then press <strong>[Finish]</strong>.
+              Write the words down, put them into a wallet, then press {btn("Finish")}.
             </p>
           </>
         ),
@@ -516,7 +518,7 @@ export const READY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              Log out (top right), log in with the wallet&apos;s account and press <strong>[Finish]</strong>.
+              Log out (top right), log in with the wallet&apos;s account and press {btn("Finish")}.
             </p>
             <p className={styles.body}>
               With a wallet you can submit, trade in the market and give the gifts of the sky to your heroes - a free

@@ -531,8 +531,25 @@
   margin-bottom: 0.7rem;
 }
 
-/* Button and menu names in a step ("+ New", "Library > Import") stay on one line. */
+/* Scene names in a step ("Dark Cave") stay on one line. */
 .stepNow strong {
+  white-space: nowrap;
+}
+
+/* A button or menu item to press: its name in a small frame, like a button, so it
+   reads as something to click and never as Twine's [[link]] code (in .code). */
+.btn {
+  color: var(--c-accent-hi);
+  font-weight: bold;
+  white-space: nowrap;
+  padding: 0 0.3em;
+  border: 1px solid var(--c-accent-lo);
+  border-radius: var(--r-box);
+  box-shadow: var(--glow);
+}
+
+/* A menu path, two framed names with › between, on one line. */
+.menu {
   white-space: nowrap;
 }
 

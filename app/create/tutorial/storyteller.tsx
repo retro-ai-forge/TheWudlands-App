@@ -6,6 +6,8 @@ import type { TutorialText } from "./easyPeasy";
 // titles and checks; `body` never repeats the step's title.
 
 const code = (text: string) => <span className={styles.code}>{text}</span>;
+// A button or menu item to press, in a small frame (styles.btn).
+const btn = (text: string) => <span className={styles.btn}>{text}</span>;
 
 const away = (href: string, text: string) => (
   <a className={styles.inlineLink} href={href} target="_blank" rel="noopener noreferrer">
@@ -24,7 +26,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               Any story of yours will do - the one from Merging is fine. Open it, double-click a scene and click{" "}
-              <strong>Images</strong> in its window: the story&apos;s Images list. Click <strong>Upload image</strong>{" "}
+              {btn("Images")} in its window: the story&apos;s Images list. Click {btn("Upload image")}{" "}
               and pick a picture from your computer (.jpg, .png or .webp).
             </p>
             <p className={styles.body}>
@@ -33,7 +35,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               {away("/create/tools?section=images", "Creator Tools")}. Every story has its own Images list: a picture
               uploaded here belongs to this story only.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -45,10 +47,10 @@ export const STORYTELLER: Record<string, TutorialText> = {
               {code("[img[yourpicture.webp]]")}. Open <strong>Start</strong> and paste it at the top, above the words.
             </p>
             <p className={styles.body}>
-              The scene window now shows the picture above the text. <strong>Build &gt; Test</strong> shows it as
+              The scene window now shows the picture above the text. <span className={styles.menu}>{btn("Build")} › {btn("Test")}</span> shows it as
               players see it: across the whole width, the words below.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -61,8 +63,8 @@ export const STORYTELLER: Record<string, TutorialText> = {
               the first words out.
             </p>
             <p className={styles.body}>
-              Open <strong>Start</strong>, click <strong>Size</strong> and choose <strong>Tall</strong> (the size new
-              scenes get), or <strong>Large</strong> for a bigger picture. Then press <strong>[Quest check]</strong>.
+              Open <strong>Start</strong>, click {btn("Size")} and choose {btn("Tall")} (the size new
+              scenes get), or {btn("Large")} for a bigger picture. Then press {btn("Quest check")}.
             </p>
           </>
         ),
@@ -72,7 +74,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               A picture can be a way on too. Add a scene called <strong>Gate</strong> with a sentence in it (
-              <strong>Passage &gt; + New</strong>, then Rename). In <strong>Start</strong> write the picture, then the
+              <span className={styles.menu}>{btn("Passage")} › {btn("+ New")}</span>, then Rename). In <strong>Start</strong> write the picture, then the
               scene it leads to in brackets of its own:
             </p>
             <p className={styles.body}>{code("[img[yourpicture.webp][Gate]]")}</p>
@@ -81,7 +83,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               {code("[[links]]")}: for a picture link it draws no arrow on the map and makes no scene, so keep track
               of it yourself. Test it - click the picture.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -102,7 +104,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               best; keep about 100 px free at the top and the bottom, where the time left and your wallet address
               stand.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -121,8 +123,8 @@ export const STORYTELLER: Record<string, TutorialText> = {
               clicking. Upload a new one if you like.
             </p>
             <p className={styles.body}>
-              Click <strong>Hotspot</strong> in Gate&apos;s window. Drag a box on the picture, then choose where it
-              leads: <strong>+ New scene…</strong> makes a scene for it. Click <strong>Edit scene</strong> beside the
+              Click {btn("Hotspot")} in Gate&apos;s window. Drag a box on the picture, then choose where it
+              leads: {btn("+ New scene…")} makes a scene for it. Click {btn("Edit scene")} beside the
               area, rename the new scene - Courtyard, say - and write a line into it.
             </p>
             <p className={styles.body}>
@@ -130,7 +132,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               top, width and height, as parts of the picture - 0.50 is halfway. So the area keeps its place at every
               screen size.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -144,7 +146,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
             <p className={styles.body}>
               Keep the boxes apart: where two overlap, a tap opens only one of them.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -153,10 +155,10 @@ export const STORYTELLER: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               Players see only the picture: the areas are invisible, but they can be clicked. To see them yourself,
-              switch on <strong>Debug</strong> in Gate&apos;s window and click <strong>Run here</strong>: each area
+              switch on {btn("Debug")} in Gate&apos;s window and click {btn("Run here")}: each area
               has a light outline. Click one.
             </p>
-            <p className={styles.body}>Switch Debug off again, then press <strong>[Finish]</strong>.</p>
+            <p className={styles.body}>Switch {btn("Debug")} off again, then press {btn("Finish")}.</p>
           </>
         ),
       },
@@ -170,7 +172,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
             </p>
             <p className={styles.body}>
               A finger is bigger than a mouse pointer: an area that is easy to click may be hard to tap. Make yours
-              big enough for a thumb, then press <strong>[Finish]</strong>.
+              big enough for a thumb, then press {btn("Finish")}.
             </p>
           </>
         ),
@@ -187,7 +189,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               Every scene starts with the platform&apos;s look: pictures across the whole width, the text 20 px in
-              from both edges. Make it your story&apos;s own: click <strong>Story &gt; Stylesheet</strong> and write
+              from both edges. Make it your story&apos;s own: click <span className={styles.menu}>{btn("Story")} › {btn("Stylesheet")}</span> and write
             </p>
             <p className={styles.body}>{code(".passage { color: #e8d9b0; font-family: Georgia, serif; }")}</p>
             <p className={styles.body}>
@@ -199,7 +201,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               {code("@font-face")} would load something from outside the story. Fonts every device has, such as
               Georgia or serif, always work.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -217,7 +219,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               Style your own classes, never the platform&apos;s parts of the page ({code(".wud-...")} and the like):
               the check refuses those.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -225,7 +227,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              <strong>Story &gt; Details</strong> counts your story: characters, words, scenes, links - and broken
+              <span className={styles.menu}>{btn("Story")} › {btn("Details")}</span> counts your story: characters, words, scenes, links - and broken
               links, which lead to a scene that doesn&apos;t exist. A broken link is a dead end for the player, and
               the story check refuses it.
             </p>
@@ -233,7 +235,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               If Details counts any, fix each: make the scene, point the link at one that exists, or remove it. The
               map draws a broken link as a short red line from the card&apos;s lower right corner, ending in a no-entry sign.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -241,16 +243,16 @@ export const STORYTELLER: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              <strong>Story &gt; Find and Replace</strong> searches every scene at once, and the map lights up the
-              scenes that match. Find a word you used, say a name: <strong>Replace In All Passages</strong> changes
-              it everywhere. With <strong>Include Passage Names</strong> it renames scenes too - careful, links are
+              <span className={styles.menu}>{btn("Story")} › {btn("Find and Replace")}</span> searches every scene at once, and the map lights up the
+              scenes that match. Find a word you used, say a name: {btn("Replace In All Passages")} changes
+              it everywhere. With {btn("Include Passage Names")} it renames scenes too - careful, links are
               text like any other.
             </p>
             <p className={styles.body}>
-              <strong>Story &gt; Passage Tags</strong> lists every tag of the story: rename one there and it changes
+              <span className={styles.menu}>{btn("Story")} › {btn("Passage Tags")}</span> lists every tag of the story: rename one there and it changes
               on every scene, or give it another colour.
             </p>
-            <p className={styles.body}>Try both, then press <strong>[Finish]</strong>.</p>
+            <p className={styles.body}>Try both, then press {btn("Finish")}.</p>
           </>
         ),
       },
@@ -258,13 +260,13 @@ export const STORYTELLER: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              <strong>Story &gt; JavaScript</strong> is for program code. In the Wudlands it stays empty: the server
+              <span className={styles.menu}>{btn("Story")} › {btn("JavaScript")}</span> is for program code. In the Wudlands it stays empty: the server
               plays your story, and it can&apos;t follow what JavaScript does - a story with JavaScript waits for a
               long review instead of going live. What the platform needs, such as {code("<<area>>")}, it adds
               itself.
             </p>
             <p className={styles.body}>
-              Open it and make sure it is empty - even a comment counts. Then press <strong>[Quest check]</strong>.
+              Open it and make sure it is empty - even a comment counts. Then press {btn("Quest check")}.
             </p>
           </>
         ),
@@ -288,7 +290,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               every device. Most players read on a phone: test it at phone width, as in Playtesting, before you go
               much smaller.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -305,7 +307,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               Test it: the text now touches the edges, and the pictures stay as wide as before. A picture with
               clickable areas always fills the whole width.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -322,7 +324,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
             <p className={styles.body}>
               A letter or a song can have its own class and sit further in than the rest - {code(".letter { padding: 0 48px; font-style: italic; }")}.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -339,7 +341,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
             </p>
             <p className={styles.body}>
               After a picture you need no empty line: a picture is a block of its own. Try line breaks, empty lines
-              and {code("<p>")} in a scene and test them, then press <strong>[Finish]</strong>.
+              and {code("<p>")} in a scene and test them, then press {btn("Finish")}.
             </p>
           </>
         ),
@@ -359,7 +361,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               {code("font-variant: small-caps")}, {code("letter-spacing: 0.1em")}, {code("text-shadow")}. Use one
               of them on {code(".passage")} or on a class of your own that a scene uses.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -385,7 +387,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               Write into <strong>Ford</strong> and <strong>Tower</strong> too. On the map the arrows cross: from
               each of the first two scenes to each of the next two. Lay them out in two rows so you can see it.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -405,7 +407,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
             <p className={styles.body}>
               {code('<<if $path is "forest">>Pine needles cling to your cloak.<<else>>Your legs ache from the climb.<</if>>')}
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -413,13 +415,13 @@ export const STORYTELLER: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              Switch on <strong>Debug</strong>, click <strong>Build &gt; Test</strong> and watch {code("$path")}{" "}
+              Switch on {btn("Debug")}, click <span className={styles.menu}>{btn("Build")} › {btn("Test")}</span> and watch {code("$path")}{" "}
               in the Debug Bar. Take all four journeys - forest to ford, forest to tower, hills to ford, hills to
               tower - and see each scene answer the way you came.
             </p>
             <p className={styles.body}>
               The next pair after this one makes eight journeys from six scenes, with no copy anywhere. Switch Debug
-              off again, then press <strong>[Finish]</strong>.
+              off again, then press {btn("Finish")}.
             </p>
           </>
         ),
@@ -443,10 +445,10 @@ export const STORYTELLER: Record<string, TutorialText> = {
               <strong>Stairs</strong>, {code("[[Go up|Hall]]")} in <strong>Cellar</strong>.
             </p>
             <p className={styles.body}>
-              On the map the arrows go round. Click <strong>Build &gt; Test</strong> and walk it: round and round,
+              On the map the arrows go round. Click <span className={styles.menu}>{btn("Build")} › {btn("Test")}</span> and walk it: round and round,
               the same three scenes every time.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -470,7 +472,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               Or count without a value: {code('visited("Hall")')} says how often Hall was shown, as in{" "}
               {code('<<if visited("Hall") gt 1>>')}.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -488,8 +490,8 @@ export const STORYTELLER: Record<string, TutorialText> = {
               running away counts as a failure.
             </p>
             <p className={styles.body}>
-              Switch on <strong>Debug</strong>, Test, and watch {code("$rounds")} go up in the Debug Bar each time
-              round. Switch Debug off again, then press <strong>[Finish]</strong>.
+              Switch on {btn("Debug")}, Test, and watch {code("$rounds")} go up in the Debug Bar each time
+              round. Switch {btn("Debug")} off again, then press {btn("Finish")}.
             </p>
           </>
         ),
@@ -518,7 +520,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               is made as the scene is shown, so the player reads how it went before choosing. On Wudlands a scene
               keeps its roll: shown again, it shows the same - no rolling again by reloading.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -532,11 +534,11 @@ export const STORYTELLER: Record<string, TutorialText> = {
               {code('<<button "Jump the gap">><<if random(1, 6) gte 4>><<goto "Far Side">><<else>><<goto "Fall">><</if>><</button>>')}
             </p>
             <p className={styles.body}>
-              Twine draws no arrow for a {code("<<goto>>")} and makes no scene for it. Click <strong>+ New</strong>{" "}
+              Twine draws no arrow for a {code("<<goto>>")} and makes no scene for it. Click {btn("+ New")}{" "}
               and rename the new scene to <strong>Far Side</strong>, then again for <strong>Fall</strong>, each with a
               line. Place them right beside Bridge, so the map still shows what belongs together.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -554,7 +556,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               <strong>Trap</strong> and <strong>Empty</strong> with + New and place them together. For many doors,{" "}
               {code('<<goto `"Door" + random(1, 5)`>>')} reaches Door1 to Door5.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -572,7 +574,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
             </p>
             <p className={styles.body}>
               The first time five rolls in six get past; the sixth time none does. Set {code("$danger")} only once,
-              in Start: set back to 0 where it is counted, it would never grow. Press <strong>[Quest check]</strong>.
+              in Start: set back to 0 where it is counted, it would never grow. Press {btn("Quest check")}.
             </p>
           </>
         ),
@@ -601,7 +603,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               word after the value is what it stores. Each sits inside its own {code("<label>")} with plain words as
               its text - the words players tap, and what comes back to the Wudlands as their pick.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -615,7 +617,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
               player can pick stands once in a scene - links, buttons, labels and options together - so no label
               may say what a link says.
             </p>
-            <p className={styles.body}>Press <strong>[Quest check]</strong>.</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -637,7 +639,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
             </p>
             <p className={styles.body}>
               Test it: the first option is picked until the player changes it. Press{" "}
-              <strong>[Quest check]</strong>.
+              {btn("Quest check")}.
             </p>
           </>
         ),
@@ -657,7 +659,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
             <p className={styles.body}>
               The values are stored the moment the player picks, so the next scene knows them. A radio group
               nobody picked from stays as it was - start {code("$path")} in Start if you need a default. Test it,
-              then press <strong>[Quest check]</strong>.
+              then press {btn("Quest check")}.
             </p>
           </>
         ),

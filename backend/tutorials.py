@@ -20,8 +20,7 @@ by claiming again after more quests): each is recorded in the player's sky then,
 like a story run (sky.record: story id 'tutorial-<id>', a success of that hero's,
 title its starTitle, genre 'other' = the Uncharted region), taking its star in the
 large set, and the quests are marked `claimedBy`/`claimedAt`. So a waiting quest
-star lights no figure and is never lost to a set turning grey. Stars placed before
-2026-12-11 with no hero: scripts/remove_unclaimed_quest_stars.py.
+star lights no figure and is never lost to a set turning grey.
 
 Progress: collection `tutorial_progress`, `_id` = address (and `address`, so
 the key account cleanup finds it), `{tutorials: {tutorialId: {steps: {stepId:
