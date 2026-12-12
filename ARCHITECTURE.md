@@ -361,8 +361,8 @@ A star map of the stories a player's heroes have lived. The same sky is shown tw
 
 **Changing the sky's data:**
 
-- **The star file** is made by `scripts/sky/generate_sky.py` (seeded; it reads `scripts/sky/sky-before-openings.json`, and `export_sky.py` writes the file). Change it there and rerun, or tune stars by hand and rerun `tests/test_sky.py`.
-- **Never remove or reorder:** once players have stars, never remove a figure, star or life place, nor change their order, because a story is stored by region, opening, figure and star number. Moving stars is fine if the tests pass.
+- **The star file** was made by `scripts/sky/generate_sky.py` (seeded; it reads `scripts/sky/sky-before-openings.json`). Since 2026-12-12 neither it nor `export_sky.py` writes the star file: they write `scripts/sky/sky-generated.json`, to compare. Tune stars in the star file by hand and rerun `tests/test_sky.py`.
+- **Never remove or reorder:** once players have stars, never remove a figure, star or life place, nor change their order, because a story is stored by region, opening, figure and star number. Moving stars is fine if the tests pass. **In the beta** (decided 2026-12-12) a new sky may replace the star file anyway, if every player's star map (`player_skies`) is deleted with the deploy that brings it: their stories would otherwise point at stars that have moved or are gone.
 - **Renaming a genre group** means renaming its region in every stored sky too: `player_skies` keeps regions by name (stories' `region`, the `levels` and `opened` keys). So a rename needs a migration, or its stars vanish (`get_sky` leaves out regions it doesn't know).
 
 **What is stored:** one document per player, `player_skies`: per story its star, the last run (session id, when it ended, result, members) and each hero's own last result, plus every hero's life star: birth sign and place, and once deleted the name and when (the part that is built; `_id` is the address, so no index is needed). The document's exact shape is in `backend/sky.py`'s opening comment. `GET /me/sky` gives a hero who has no place yet their place (`_place_new_heroes`, in a transaction, only when one is missing).

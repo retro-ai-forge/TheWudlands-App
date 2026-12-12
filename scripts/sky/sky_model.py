@@ -559,7 +559,6 @@ def ok_line(rg, S, i, j, life, others=None):
 
 
 def random_point(rg, rnd, j):
-    top = layout(j)[0][1]
     if inner(rg):
         while True:
             r = math.sqrt(rnd.uniform(R_IN ** 2, R_OUT ** 2))
@@ -952,7 +951,7 @@ def make_letter_set(rg, seed, others, j, nfig=3, start=None, nmin=None, small=Fa
                 S['ages'][a].pop()
         S['lines'] = [(x, y) for x, y in S['lines'] if x < n and y < n]
 
-    theta0 = S.get('free_from', rnd.uniform(0, 2 * math.pi))
+    rnd.uniform(0, 2 * math.pi)  # its angle is unused, but it is still drawn: the draws after it stay the same
     bump = 0
     for fig0 in range(first, first + nfig):
         fig = fig0 + bump

@@ -116,12 +116,12 @@ Never edit these by hand; rerun their script:
 - The recipe viewer: `python3 public/craft/build-recipe-viewer.py` after editing `public/craft/recipe-viewer.template.html`.
 - The traced picture paths (`affectionPaths.ts`, `app/guide/famePaths.ts`): `scripts/trace_picture_paths.py affection|fame`.
 
-The star file `backend/data/sky.json` comes from `scripts/sky/generate_sky.py` (written by `export_sky.py`); stars may also be tuned by hand, as long as `tests/test_sky.py` passes.
+The star file `backend/data/sky.json` was made by `scripts/sky/generate_sky.py`, which now writes only `scripts/sky/sky-generated.json`, to compare; stars may be tuned by hand, as long as `tests/test_sky.py` passes.
 
 ## Names and things that never change
 
 - Players see **quests** (the code, the page and its address say tutorial) and a **free login** (the code says key account; what they write down stays "your key").
-- Once players have data, never remove or reorder a sky figure, star or life place, never rename a quest's id, and never rename a genre group without migrating `player_skies`. A live story's id is locked for its author for good.
+- Once players have data, never remove or reorder a sky figure, star or life place (in the beta: only with every player's star map deleted, ARCHITECTURE.md "Changing the sky's data"), never rename a quest's id, and never rename a genre group without migrating `player_skies`. A live story's id is locked for its author for good.
 - The story check is an allow-list: a new rule comes with accepted and refused examples in `docs/STORY-RULES.md`, which `tests/test_story_rules.py` plays.
 
 ## Submodule: twinejs-integrated

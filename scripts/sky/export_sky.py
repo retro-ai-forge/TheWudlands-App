@@ -1,4 +1,6 @@
-"""Writes the generated sky (generate_sky.py) as backend/data/sky.json, version 2.
+"""Writes a generated sky (generate_sky.py) as scripts/sky/sky-generated.json, version 2, to
+compare with the star file the game reads, backend/data/sky.json. It never writes that one:
+players' star maps point into it (ARCHITECTURE.md "Changing the sky's data").
 
     python3 scripts/sky/export_sky.py scripts/sky/sky-designs.pkl
 
@@ -16,7 +18,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BEFORE = json.loads((HERE / "sky-before-openings.json").read_text(encoding="utf-8"))
-OUT = ROOT / "backend" / "data" / "sky.json"
+LIVE = ROOT / "backend" / "data" / "sky.json"  # the star file the game reads: never written here
+OUT = HERE / "sky-generated.json"
 SHRINK = {"outer": 0.5, "centre": 0.7}
 CYCLE = 5
 
@@ -51,6 +54,9 @@ def figures_of(S):
 
 
 def export(designs, out=OUT):
+    if Path(out).resolve() == LIVE.resolve():
+        sys.exit(f"Not writing {LIVE}: players' star maps point into it. Write the new sky elsewhere and "
+                 "compare; replacing the star file is a step of its own (ARCHITECTURE.md \"Changing the sky's data\").")
     regions = []
     for r in BEFORE["regions"]:
         sets = designs[r["group"]]
@@ -60,8 +66,8 @@ def export(designs, out=OUT):
     head = {
         "_comment": (
             "The sky of souls with openings (ARCHITECTURE.md 'The sky of souls'), version 2, made by "
-            "scripts/sky/generate_sky.py - change it there and run it again, or tune by hand and rerun "
-            "tests/test_sky.py. Two discs (0, 1); points are [x, y] on a disc of radius 1, y down, the top at "
+            "scripts/sky/generate_sky.py, which never writes it again (it writes scripts/sky/sky-generated.json, "
+            "to compare): tune stars here by hand and rerun tests/test_sky.py. Two discs (0, 1); points are [x, y] on a disc of radius 1, y down, the top at "
             "[0, -1]. Regions are the genre groups of story-genres.json: per disc one circle in the centre "
             "('from': null, radius (90 - core) / 90) and three curved ones round it, 120 degrees wide from "
             "longitude 'from' at the circle, turned by 'twist' degrees at the rim. Each region has 5 sets of "
@@ -73,7 +79,8 @@ def export(designs, out=OUT):
             "one; a birth sign is named by its id (characterOptions.ts). 'lifePlaces': where the life stars "
             "of the heroes born under a sign lie (backend/sky.py stores the number of the place); only add. "
             "Once players have stars, never remove a figure or a star and never change their order: a story "
-            "keeps 'region, opening, figure, star'. Moving stars is fine if the tests still pass."
+            "keeps 'region, opening, figure, star' (in the beta a new sky may replace this one if every player's "
+            "star map is deleted with it). Moving stars is fine if the tests still pass."
         ),
         "version": 2,
         "core": BEFORE["core"],

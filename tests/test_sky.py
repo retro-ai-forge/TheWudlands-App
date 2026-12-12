@@ -1,6 +1,6 @@
 """The star file (backend/data/sky.json, version 2; ARCHITECTURE.md "The sky of souls"):
 the rules its figures must keep at every size and every level, whatever is moved later
-(scripts/sky/generate_sky.py makes it; a hand-tuned star must still pass)."""
+(scripts/sky/generate_sky.py made it and never writes it again; a hand-tuned star must still pass)."""
 
 import json
 import math

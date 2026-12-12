@@ -1,7 +1,8 @@
 """The sky with openings (ARCHITECTURE.md "The sky of souls"): generates every region's five sets
-and writes backend/data/sky.json (export_sky.py). Seeded: the same run gives the same sky.
+and writes them to OUTDIR/sky-generated.json (export_sky.py), to compare with the star file
+backend/data/sky.json, which it never writes. Seeded: the same run gives the same sky.
 
-    python3 scripts/sky/generate_sky.py [OUTDIR]   (OUTDIR: where sky-designs.pkl goes, default scripts/sky)
+    python3 scripts/sky/generate_sky.py [OUTDIR]   (OUTDIR: where sky-designs.pkl and sky-generated.json go, default scripts/sky)
 
 Model 13: seeds spread evenly, then every set grows a star at a time in
 turns, each star placed with its line at the best place by one of its figures (checked at
@@ -678,4 +679,4 @@ if __name__ == '__main__':
             print('disc', disc, 'level', n, g.check_state(disc, n, designs), flush=True)
     (OUT / 'sky-designs.pkl').write_bytes(pickle.dumps(designs))
     import export_sky
-    export_sky.export(designs)
+    export_sky.export(designs, OUT / 'sky-generated.json')

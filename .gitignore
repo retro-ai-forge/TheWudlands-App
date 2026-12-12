@@ -155,8 +155,10 @@ next-env.d.ts
 # Generated: built Twine editor copied in by `npm run build:twine`
 /public/twine/
 
-# The sky generator's in-between file and its preview page (scripts/sky)
+# The sky generator's in-between files and its preview page (scripts/sky)
 scripts/sky/sky-designs.pkl
+scripts/sky/sky-generated.json
 scripts/sky/sky-preview.html
+scripts/sky/zoom-fit8-*.json
 scripts/sky/__pycache__/
 scripts/sky/zoom-fit*.json
