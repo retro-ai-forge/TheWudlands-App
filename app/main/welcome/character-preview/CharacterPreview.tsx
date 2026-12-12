@@ -294,7 +294,12 @@ export function CharacterPreview({
           portraitFaceArea: draft.portraitFaceArea,
         }),
       });
-      if (!res.ok) throw new Error("Failed to save portrait");
+      if (!res.ok) {
+        // 400 says why (a portrait that isn't an https address); anything else: try again.
+        const detail = res.status === 400 ? (await res.json().catch(() => null))?.detail : null;
+        setPortraitError(typeof detail === "string" ? detail : "Could not save the portrait. Please try again.");
+        return;
+      }
       setEditingPortrait(false);
       onPortraitSaved({
         ...character,

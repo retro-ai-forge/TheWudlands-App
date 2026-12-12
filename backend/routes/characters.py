@@ -59,7 +59,7 @@ class CreateCharacterRequest(BaseModel):
     profession3: str = Field("none", description="Profession 3")
     portraitUrl: str = Field("", description="Character's portrait image URL")
     birthsign: str = Field("", description="Character's chosen birth sign")
-    portraitZoom: float = Field(1.0, description="Zoom applied to the source portrait when framed")
+    portraitZoom: float = Field(1.0, allow_inf_nan=False, description="Zoom applied to the source portrait when framed")
     portraitPan: PortraitPan = Field(
         default_factory=lambda: PortraitPan(x=0, y=0), description="Pan applied to the source portrait when framed"
     )
@@ -85,7 +85,7 @@ class UpdatePortraitRequest(BaseModel):
     character preview page to re-frame an existing character's portrait)."""
 
     portraitUrl: str = Field("", description="Character's portrait image URL")
-    portraitZoom: float = Field(1.0, description="Zoom applied to the source portrait when framed")
+    portraitZoom: float = Field(1.0, allow_inf_nan=False, description="Zoom applied to the source portrait when framed")
     portraitPan: PortraitPan = Field(
         default_factory=lambda: PortraitPan(x=0, y=0), description="Pan applied to the source portrait when framed"
     )
@@ -147,7 +147,7 @@ def _to_portrait_area(model: PortraitAreaResponse) -> PortraitArea:
     return PortraitArea(x=model.x, y=model.y, width=model.width, height=model.height, aspect_ratio=model.aspectRatio)
 
 
-def _new_character(payload: CreateCharacterRequest, first_name: str, last_name: str) -> Character:
+def _new_character(payload: CreateCharacterRequest, first_name: str, last_name: str, portrait_url: str) -> Character:
     """The Character the wizard's request describes. A chosen profession
     starts at level 1, an empty slot ("none") at 0; the first chosen one is
     the prime (character_creation.prime_profession)."""
@@ -161,7 +161,7 @@ def _new_character(payload: CreateCharacterRequest, first_name: str, last_name: 
         gender=payload.gender,
         race_group=payload.raceGroup,
         race=payload.race,
-        portrait_url=payload.portraitUrl,
+        portrait_url=portrait_url,
         birthsign=payload.birthsign,
         portrait_zoom=payload.portraitZoom,
         portrait_pan={"x": payload.portraitPan.x, "y": payload.portraitPan.y},
@@ -197,7 +197,8 @@ async def create_character(
             payload.age_month, payload.gender, payload.raceGroup, payload.race, payload.birthsign, professions,
         )
         character_creation.check_trappings(professions, payload.selectedResources, payload.selectedBlueprints)
-        character = _new_character(payload, first_name, last_name)
+        portrait_url = character_creation.check_portrait(payload.portraitUrl)
+        character = _new_character(payload, first_name, last_name, portrait_url)
         saved = await save_new_character(address, character, payload.selectedResources, payload.selectedBlueprints)
     except (character_names.InvalidName, character_creation.InvalidCharacter) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -253,12 +254,17 @@ async def update_my_character_portrait(
     Re-frame an existing character's portrait. Called from the standalone
     portrait editor opened by clicking a character's portrait on the
     character preview page (as opposed to the Soul Creation wizard, which
-    sets these once at creation).
+    sets these once at creation). A portrait that isn't a web address: 400
+    with the reason (character_creation.check_portrait).
     """
+    try:
+        portrait_url = character_creation.check_portrait(payload.portraitUrl)
+    except character_creation.InvalidCharacter as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     result = await update_character_portrait(
         address,
         character_id,
-        portrait_url=payload.portraitUrl,
+        portrait_url=portrait_url,
         portrait_zoom=payload.portraitZoom,
         portrait_pan={"x": payload.portraitPan.x, "y": payload.portraitPan.y},
         portrait_frame_area=payload.portraitFrameArea.model_dump() if payload.portraitFrameArea else None,

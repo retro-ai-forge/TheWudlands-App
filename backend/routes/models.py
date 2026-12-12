@@ -70,24 +70,30 @@ class CharacterAttributeResponse(BaseModel):
 
 
 class PortraitPan(BaseModel):
-    """Pan offset (pixels, at 1x zoom) applied to the source portrait image."""
+    """Pan offset (pixels, at 1x zoom) applied to the source portrait image.
+    Finite numbers only, like PortraitAreaResponse."""
 
-    x: float = Field(..., description="Horizontal pan offset")
-    y: float = Field(..., description="Vertical pan offset")
+    x: float = Field(..., allow_inf_nan=False, description="Horizontal pan offset")
+    y: float = Field(..., allow_inf_nan=False, description="Vertical pan offset")
 
 
 class PortraitAreaResponse(BaseModel):
     """
     A crop rectangle expressed as fractions (0-1) of the source portrait
     image's natural width/height, portable across any render size.
+
+    Finite numbers only: Python's JSON reader takes NaN and Infinity in a
+    request, and a stored one fails every answer that carries it without a
+    response model (500; answers with one write null).
     """
 
-    x: float = Field(..., description="Left edge, as a fraction of the image width")
-    y: float = Field(..., description="Top edge, as a fraction of the image height")
-    width: float = Field(..., description="Width, as a fraction of the image width")
-    height: float = Field(..., description="Height, as a fraction of the image height")
+    x: float = Field(..., allow_inf_nan=False, description="Left edge, as a fraction of the image width")
+    y: float = Field(..., allow_inf_nan=False, description="Top edge, as a fraction of the image height")
+    width: float = Field(..., allow_inf_nan=False, description="Width, as a fraction of the image width")
+    height: float = Field(..., allow_inf_nan=False, description="Height, as a fraction of the image height")
     aspectRatio: float = Field(
         ...,
+        allow_inf_nan=False,
         description="The crop rectangle's true on-screen aspect ratio (width/height), captured "
         "directly from the editor's frame at save time - a display box should match this "
         "exactly rather than assuming a fixed shape or recomputing from x/y/width/height alone",

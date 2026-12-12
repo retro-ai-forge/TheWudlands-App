@@ -16,6 +16,7 @@ A player has 10 soul slots (`backend/soul_slots.py` `SOUL_SLOTS`), each holding 
 - **Points** (`check_attributes`): `age_month` 276-756 (23-63 human years), every attribute at least 1, Body and Soul at most 100 each, together at most `max_body_soul(age_month)`: the wizard's shared total for that age (90 at the oldest, 104 at 43, 33 at the youngest) plus its rounding, so nothing the wizard makes is refused. Fewer points are allowed.
 - **Trappings** (`check_trappings`): the starting raw materials and the one starting blueprint must come from the professions' options (`craft_catalog`).
 - **Name**: see below.
+- **Portrait** (`check_portrait`, also on the portrait editor's save, `PATCH /me/characters/{id}/portrait`): `""` for none or an https address, at most 2,048 characters without spaces. The server never fetches it, so whether it holds a picture only the browser finds out: wherever a portrait is shown, one that doesn't load shows as none (the soul slots show "?"). Zoom, pan and crop areas take finite numbers only (`routes/models.py`).
 
 Then `players.save_new_character` writes everything in one transaction: the slot must be unlocked and empty (`slot_problem`), then the character, its blueprints, the starter kit (once per slot ever, `has_claimed_starter_kit`) and the slot's foraging pool. The wizard (`app/main/welcome/soul-creation/SoulCreation.tsx`, its age-to-points geometry in `lifeTriangle.ts`) reads the same JSON; `tests/test_character_creation.py` compares its genders, races, birthsigns and formulas with the server's.
 

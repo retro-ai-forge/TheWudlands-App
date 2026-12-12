@@ -10,15 +10,22 @@ refusals - no DB needed.
 """
 
 import asyncio
+import json
 import math
 import re
 from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from backend import character_creation as creation
-from backend.routes.characters import CreateCharacterRequest, create_character
+from backend.routes.characters import (
+    CreateCharacterRequest,
+    UpdatePortraitRequest,
+    create_character,
+    update_my_character_portrait,
+)
 from backend.professions_catalog import PROFESSION_CATEGORIES
 from backend.soul_slots import ALL_SLOT_NUMBERS, FREE_SLOT_NUMBERS, SLOT_LAYOUT_VERSION, unlocked_slot_numbers
 
@@ -250,6 +257,7 @@ def _request(**changes) -> CreateCharacterRequest:
         ({"profession2": "dyer"}, "At this age a character can have 1 profession (got 2)"),
         ({"race": "dragon"}, "Choose one of the listed races"),
         ({"birthsign": ""}, "Choose one of the listed birth signs"),
+        ({"portraitUrl": "empty"}, "The portrait has to be"),
     ],
 )
 def test_creation_refuses_what_the_wizard_cant_make_before_anything_is_saved(changes, message):
@@ -277,3 +285,68 @@ def test_creation_wizard_reads_the_same_rules():
     assert "creationRules.professions.thirdFromMonths" in wizard
     # Only unlocked profession slots are sent, to the starter-kit lookup and on save.
     assert wizard.count("profession2: sentProfession2") == 2
+
+
+# ── The portrait ─────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize(
+    "url,stored",
+    [
+        ("", ""),
+        ("   ", ""),
+        (" https://example.com/hero.png ", "https://example.com/hero.png"),
+        ("https://example.com/art/hero.webp?size=2#face", "https://example.com/art/hero.webp?size=2#face"),
+        ("https://example.com/" + "a" * 2028, "https://example.com/" + "a" * 2028),  # 2,048 characters
+    ],
+)
+def test_a_portrait_is_none_or_an_https_address(url, stored):
+    assert creation.check_portrait(url) == stored
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "empty",
+        "hero.png",
+        "/images/character/hero.png",
+        "//example.com/hero.png",
+        "http://example.com/hero.png",
+        "data:image/png;base64,iVBORw0KGgo=",
+        "javascript:alert(1)",
+        "https://",
+        "https:///hero.png",
+        "https://[::1/hero.png",
+        "https://example.com/my hero.png",
+        "https://example.com/he\nro.png",
+        "https://example.com/\u200bhero.png",
+        "https://example.com/" + "a" * 2029,
+    ],
+)
+def test_a_portrait_that_could_never_load_as_a_picture_is_refused(url):
+    with pytest.raises(creation.InvalidCharacter):
+        creation.check_portrait(url)
+
+
+def test_the_portrait_editor_save_refuses_it_before_anything_is_saved():
+    payload = UpdatePortraitRequest(portraitUrl="javascript:alert(1)")
+    with pytest.raises(HTTPException) as refused:
+        asyncio.run(update_my_character_portrait("any-character", payload, address="test-wallet"))
+    assert refused.value.status_code == 400
+    assert refused.value.detail.startswith("The portrait has to be")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        '{"portraitZoom": NaN}',
+        '{"portraitPan": {"x": Infinity, "y": 0}}',
+        '{"portraitFaceArea": {"x": 0, "y": 0, "width": NaN, "height": 1, "aspectRatio": 1}}',
+        '{"portraitFrameArea": {"x": 0, "y": 0, "width": 1, "height": 1, "aspectRatio": -Infinity}}',
+    ],
+)
+def test_portrait_numbers_must_be_finite(body):
+    # FastAPI reads a request with json.loads, which takes NaN and Infinity.
+    with pytest.raises(ValidationError):
+        UpdatePortraitRequest.model_validate(json.loads(body))
+    with pytest.raises(ValidationError):
+        _request(**json.loads(body))

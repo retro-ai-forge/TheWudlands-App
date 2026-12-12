@@ -128,6 +128,9 @@ export function StatsTab({
   const [testRuns, setTestRuns] = useState<RecentRun[] | undefined>(undefined);
   const [runsTold, setRunsTold] = useState(false);
   const [weeksTold, setWeeksTold] = useState(false);
+  // A portrait that doesn't load (not a picture, or gone) shows as none.
+  const [failedPortrait, setFailedPortrait] = useState<string | null>(null);
+  const portraitUrl = character.portraitUrl !== failedPortrait ? character.portraitUrl : "";
   const closeSky = useCallback(() => setSkyOpen(false), []);
   // The professions, opened by the picture button beside the star map.
   const [professionsOpen, setProfessionsOpen] = useState(false);
@@ -197,14 +200,15 @@ export function StatsTab({
                 title="Edit portrait"
                 aria-label="Edit portrait"
               >
-                {character.portraitUrl ? (
+                {portraitUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={character.portraitUrl}
+                    src={portraitUrl}
                     alt={character.firstName}
                     style={character.portraitFaceArea
                       ? getPortraitCropImgStyle(character.portraitFaceArea)
                       : { width: "100%", height: "100%", objectFit: "cover" }}
+                    onError={() => setFailedPortrait(portraitUrl)}
                   />
                 ) : (
                   <span className={styles.noPortraitPlaceholder} aria-label="No portrait">

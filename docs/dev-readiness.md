@@ -7,7 +7,7 @@ What would help contributors ramp up faster and catch regressions earlier. From 
 ### 1. Tests - partly done
 
 - **Backend:** a pytest suite in `tests/` (about 1,560 tests). It runs against the database that `MONGODB_URI` in `.env` points to and writes test records there, so point it at a database you don't mind tests writing to.
-- **Editor:** the submodule has Twine's own Jest suite (`cd twinejs-integrated && npx jest`). 22 of its 1,828 tests fail (2026-12-12), all in five of Twine's own suites: the state loader, the Twee import, the new-passage button, the Proof route and the Electron loader. The Twee import tests expect Twine's old default scene size, while ours is Tall (100 x 200).
+- **Editor:** the submodule has Twine's own Jest suite (`cd twinejs-integrated && npx jest`), with our tests added: all 1,770 pass (2026-12-12; 23 skipped and 42 todo are Twine's own). `npm run lint` there runs its own ESLint 8 (`ESLINT_USE_FLAT_CONFIG=false`, or it would read the app's `eslint.config.mjs`). The Electron desktop app in it is Twine's and unused: only `build:web` is built.
 - **Website:** the Next.js app (`app/`) has no tests and no test runner.
 
 ### 2. No CI

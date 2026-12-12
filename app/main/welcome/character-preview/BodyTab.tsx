@@ -140,6 +140,10 @@ export function BodyTab({
   const [carryPopup, setCarryPopup] = useState<"body" | "mount" | null>(null);
 
   const [showSoul, setShowSoul] = useState(false);
+  // A portrait that doesn't load (not a picture, or gone) shows as none everywhere here.
+  const [failedPortrait, setFailedPortrait] = useState<string | null>(null);
+  const portraitUrl = character.portraitUrl !== failedPortrait ? character.portraitUrl : "";
+  const onPortraitError = () => setFailedPortrait(portraitUrl);
   const [litSlots, setLitSlots] = useState<Set<number>>(new Set());
   const toggleLit = (n: number) => setLitSlots((prev) => {
     const next = new Set(prev);
@@ -318,20 +322,22 @@ export function BodyTab({
                   style={frameAspectRatio ? { aspectRatio: frameAspectRatio } : undefined}
                   onClick={() => setShowSoul(true)}
                 >
-                  {character.portraitUrl ? (
+                  {portraitUrl ? (
                     character.portraitFrameArea ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={character.portraitUrl}
+                        src={portraitUrl}
                         alt={character.firstName}
                         style={getPortraitCropImgStyle(character.portraitFrameArea)}
+                        onError={onPortraitError}
                       />
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={character.portraitUrl}
+                        src={portraitUrl}
                         alt={character.firstName}
                         className={styles.frameImage}
+                        onError={onPortraitError}
                       />
                     )
                   ) : (
@@ -348,13 +354,14 @@ export function BodyTab({
                   onClick={() => setShowSoul(false)}
                 >
                   <div className={styles.chakraPortraitClip}>
-                    {character.portraitUrl && (
+                    {portraitUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={character.portraitUrl}
+                        src={portraitUrl}
                         alt=""
                         className={`${styles.frameImage} ${styles.chakraPortraitBg}`}
                         style={character.portraitFrameArea ? getPortraitCropImgStyle(character.portraitFrameArea) : undefined}
+                        onError={onPortraitError}
                       />
                     )}
                   </div>
@@ -441,15 +448,15 @@ export function BodyTab({
               );
               const mountIcon = mountInst ? catalog[mountInst.itemId]?.icon : null;
 
-              const usePortrait = !backpackIcon && character.portraitUrl;
-              const bodyIconSrc = backpackIcon ?? (usePortrait ? character.portraitUrl : "/images/character/char-preview-body.png");
+              const usePortrait = !backpackIcon && portraitUrl;
+              const bodyIconSrc = backpackIcon ?? (usePortrait ? portraitUrl : "/images/character/char-preview-body.png");
               const bodyImgClass = backpackIcon ? styles.carryIconImg : styles.carryIconImgDark;
 
               return (
                 <div className={styles.carryBarsWrap}>
                   <div className={usePortrait ? styles.carryIconFillPortrait : styles.carryIconFill} role="button" tabIndex={0} onClick={() => setCarryPopup("body")}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={bodyIconSrc} alt="" className={usePortrait ? styles.carryIconImgPortrait : bodyImgClass} />
+                    <img src={bodyIconSrc} alt="" className={usePortrait ? styles.carryIconImgPortrait : bodyImgClass} onError={usePortrait ? onPortraitError : undefined} />
                     <div className={styles.carryIconClip} style={{ height: `${bodyFillHeight}%` }}>
                       <div
                         className={styles.carryIconColor}
@@ -607,7 +614,7 @@ export function BodyTab({
             (i) => i.location === "body" && i.familyId === "backpack"
           );
           const bpInfo = bpInst ? catalog[bpInst.itemId] : null;
-          const iconSrc = bpInfo?.icon ?? (character.portraitUrl || "/images/character/char-preview-body.png");
+          const iconSrc = bpInfo?.icon ?? (portraitUrl || "/images/character/char-preview-body.png");
           const tier = bpInfo?.tier ?? 0;
           const statusClass = ratio > 1.3 ? styles.carryPopupStatusRed : ratio > 1 ? styles.carryPopupStatusYellow : styles.carryPopupStatusGreen;
           const statusText = ratio > 1.3
@@ -622,7 +629,7 @@ export function BodyTab({
                   <span className={styles.carryPopupTierBadge}>{getTierIndicator(tier)}</span>
                 )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={iconSrc} alt="" className={bpInfo ? styles.carryPopupImg : styles.carryPopupImgLarge} />
+                <img src={iconSrc} alt="" className={bpInfo ? styles.carryPopupImg : styles.carryPopupImgLarge} onError={!bpInfo?.icon && portraitUrl ? onPortraitError : undefined} />
                 <h3 className={styles.carryPopupTitle}>Carry Weight</h3>
                 <div className={styles.carryPopupRows}>
                   <div className={styles.carryPopupRow}>

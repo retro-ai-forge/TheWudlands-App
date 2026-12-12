@@ -24,6 +24,11 @@ request sent past the wizard can't create a character the wizard couldn't.
 - Soul slot (slot_problem): one the wallet has unlocked, as the welcome grid
   shows it (soul_slots.unlocked_slot_numbers), and not already holding a
   character - checked inside the creation transaction (players.save_new_character).
+- Portrait (check_portrait): "" for none, or an https address, at most 2,048
+  characters without spaces; anything else could never load as a picture on
+  the site. Checked again when the portrait editor saves. Whether the address
+  really holds a picture only the browser finds out: every place that shows
+  a portrait shows none when it doesn't load.
 
 The genders, races and birthsigns mirror app/lib/characterOptions.ts
 (tests/test_character_creation.py compares them).
@@ -35,6 +40,7 @@ import json
 import math
 from pathlib import Path
 from typing import Iterable, Mapping, Optional, Sequence
+from urllib.parse import urlsplit
 
 from backend import items_catalog
 from backend.craft_catalog import resolve_blueprint_trapping_options
@@ -223,3 +229,27 @@ def check_trappings(professions: Sequence[str], resources: Mapping[str, int], bl
         if pool is None:
             raise InvalidCharacter(f"{blueprint_id} is not available for the chosen professions")
         left[pool] -= 1
+
+
+# ── Portrait ─────────────────────────────────────────────────────────────────
+
+PORTRAIT_URL_MAX = 2048
+
+
+def check_portrait(url: str) -> str:
+    """The portrait's address, trimmed: "" (no portrait) or an https address.
+    A file name, "empty", a data: or javascript: address could never load as
+    a picture on the site, and an http one is blocked or upgraded by the
+    browser on an https page, so they are refused. The server never fetches
+    the address: that would let anyone make it call any address."""
+    url = url.strip()
+    if not url:
+        return ""
+    try:
+        parts = urlsplit(url)
+    except ValueError:  # e.g. an unclosed "[" in the host
+        parts = None
+    if (parts is None or parts.scheme != "https" or not parts.netloc
+            or len(url) > PORTRAIT_URL_MAX or not url.isprintable() or any(c.isspace() for c in url)):
+        raise InvalidCharacter("The portrait has to be a web address of a picture, starting with https://")
+    return url
