@@ -207,8 +207,10 @@ class Character:
     adventure: Optional[dict] = None
     # What the character did with each story (done, how it ended) is kept
     # apart, in story_history (backend.story_history).
-    adventure_finished: int = 0
-    adventure_run_away: int = 0
+    adventure_finished: int = 0  # runs stood to the end (the stats tab's Stood), replays too
+    adventure_run_away: int = 0  # runs fled (Ran), replays too
+    adventure_stories: int = 0  # different stories whose run ended, stood or ran (Adventures)
+    salvaged: int = 0  # pieces salvaged at home or camp (Salvaged)
     # Your Legend reputation values, {name: 0-100} (see backend.legend).
     # Kept apart from `stats`.
     legend: dict = field(default_factory=default_legend)
@@ -245,6 +247,8 @@ class Character:
             "stats": {
                 "adventureFinished": self.adventure_finished,
                 "adventureRunAway": self.adventure_run_away,
+                "adventureStories": self.adventure_stories,
+                "salvaged": self.salvaged,
             },
             "legend": self.legend,
             "legendUpdatedAt": self.legend_updated_at.isoformat(),

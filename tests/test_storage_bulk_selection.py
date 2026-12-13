@@ -199,6 +199,7 @@ async def test_salvage_at_home_leaves_the_worn_backpack_alone(mongodb_uri):
         assert doc["gear"]["itemBalances"]["backpack"] == {"plank_1": 2}
         home = await _home(db, character.id)
         assert home["itemBalances"].get("plank_1", 0) == 0
+        assert doc["stats"]["salvaged"] == 3  # every piece counts, the worn bag's none
     finally:
         await _purge_player(db)
 
@@ -224,5 +225,7 @@ async def test_a_backpack_lying_at_home_salvages_alone(mongodb_uri):
         assert home["items"] == []
         assert "plank_1" not in home["itemBalances"]
         assert home["itemBalances"]  # what they gave back
+        doc = await db.characters.find_one({"address": TEST_ADDRESS, "id": character.id})
+        assert doc["stats"]["salvaged"] == 4  # the bag and three planks
     finally:
         await _purge_player(db)

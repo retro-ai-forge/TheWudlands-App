@@ -228,8 +228,9 @@ class CharacterResponse(BaseModel):
         description="When the next point heals (ISO), or null - nothing to heal, a drained group, or out foraging/crafting/adventuring",
     )
     stats: Dict[str, int] = Field(
-        default_factory=lambda: {"adventureFinished": 0, "adventureRunAway": 0},
-        description="Cumulative adventure outcome counters: adventureFinished, adventureRunAway",
+        default_factory=lambda: {"adventureFinished": 0, "adventureRunAway": 0, "adventureStories": 0, "salvaged": 0},
+        description="Cumulative counters: adventureFinished (runs stood), adventureRunAway (runs fled), "
+        "adventureStories (different stories ended), salvaged (pieces salvaged)",
     )
     legend: Dict[str, float] = Field(
         default_factory=dict,

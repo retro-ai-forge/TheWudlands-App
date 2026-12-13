@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from backend import adventures
+from backend import adventures, story_history
 from backend.character import Character
 from backend.db import get_database
 from backend.players import add_character, delete_character, set_in_adventure
@@ -417,6 +417,35 @@ async def test_last_resort_aborts_without_counting(world):
     assert done["outcome"] == "aborted"
     stats = (await _char(db, ids[0]))["stats"]
     assert stats["adventureFinished"] == 0 and stats["adventureRunAway"] == 0
+    assert stats.get("adventureStories", 0) == 0
+
+
+async def test_adventures_counts_different_stories_stood_and_ran_every_run(world):
+    """The stats tab: Stood and Ran count every run, replays too; Adventures
+    (stats.adventureStories) counts the story once, whether its first run
+    stood or ran."""
+    db, ids = world
+    await _run_away((await _start([ids[0]]))["sessionId"])
+    await _finish((await _start([ids[0]]))["sessionId"])
+    await _finish((await _start([ids[0]]))["sessionId"])
+    stats = (await _char(db, ids[0]))["stats"]
+    assert (stats["adventureStories"], stats["adventureFinished"], stats["adventureRunAway"]) == (1, 2, 1)
+    assert (await _char(db, ids[1]))["stats"].get("adventureStories", 0) == 0  # not in those runs
+
+
+async def test_a_story_marked_but_not_yet_counted_is_counted_by_the_recovery(world):
+    """A release cut off between marking the story (story_history.firstRun)
+    and the hero's write still counts it once: the mark names the run."""
+    db, ids = world
+    sid = (await _start([ids[0]]))["sessionId"]
+    await db.adventure_sessions.update_one(
+        {"_id": sid}, {"$set": {"status": "ending", "outcome": "finished", "endingPassage": "Victory"}},
+    )
+    assert await story_history.counts_as_new_story(db, ADDRESS, ids[0], STORY_ID, sid)
+    await adventures.recover_adventures(ADDRESS)
+    await adventures.recover_adventures(ADDRESS)
+    stats = (await _char(db, ids[0]))["stats"]
+    assert stats["adventureStories"] == 1 and stats["adventureFinished"] == 1
 
 
 async def test_recovery_finishes_a_crashed_ending_once(world):
@@ -438,6 +467,7 @@ async def test_recovery_finishes_a_crashed_ending_once(world):
         doc = await _char(db, cid)
         assert doc["availability"]["adventure"] is None
         assert doc["stats"]["adventureFinished"] == 1  # counted exactly once each
+        assert doc["stats"]["adventureStories"] == 1
 
 
 async def test_recovery_rolls_back_a_stuck_start(world):

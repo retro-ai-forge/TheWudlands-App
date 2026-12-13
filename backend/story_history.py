@@ -9,6 +9,9 @@ hero plays.
                    # the story counts as done (follow-up stories, to come)
      ending,       # how that run ended: {ending: success|failure, ran, died, at}
      freeLegend,   # {start, end}: a free story's run Legend, once per hero
+     firstRun,     # the session of the hero's first run of it that ended (stood
+                   # or ran): the one that counts the story in the hero's
+                   # stats.adventureStories (counts_as_new_story)
      test}         # true for the admins' test and try runs ("test-..." ids)
 
 Every field but the keys may be missing. Written by adventures (a run's end,
@@ -64,6 +67,26 @@ async def mark_free_legend(db, address: str, character_id: str, story_id: str, m
         {"$set": {f"freeLegend.{moment}": at}},
     )
     return marked.modified_count == 1
+
+
+async def counts_as_new_story(db, address: str, character_id: str, story_id: str, session_id: str) -> bool:
+    """Whether this run (`session_id`) is the hero's first of the story to
+    end, stood or ran: the first such run marks the hero's doc, and the answer
+    stays true for that run on every retry, so a release cut off after the
+    mark still counts the story once (adventures._release_character adds it to
+    the hero's stats.adventureStories in its one conditional write)."""
+    key = _key(address, character_id, story_id)
+    try:
+        await db.story_history.update_one(
+            {"_id": key}, {"$setOnInsert": _keys(address, character_id, story_id)}, upsert=True
+        )
+    except DuplicateKeyError:
+        pass  # made by a request alongside this one
+    await db.story_history.update_one(
+        {"_id": key, "firstRun": {"$exists": False}}, {"$set": {"firstRun": session_id}}
+    )
+    doc = await db.story_history.find_one({"_id": key}, {"firstRun": 1})
+    return doc is not None and doc.get("firstRun") == session_id
 
 
 async def forget_character(db, address: str, character_id: str) -> None:

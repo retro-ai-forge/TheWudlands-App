@@ -506,7 +506,8 @@ async def preview_home_salvage(
 async def salvage_home(address: str, character_id: str, selected_ids: List[str], storage_type: str = "home") -> Optional[Player]:
     """Salvage the selected rows of preview_home_salvage at once (the chopping
     block, HomeView.tsx): they leave home or camp, and what they hand back goes
-    there. An id no longer there is skipped; None when nothing was salvaged."""
+    there. An id no longer there is skipped; None when nothing was salvaged.
+    The hero counts every piece salvaged (stats.salvaged, the stats tab)."""
     if not selected_ids:
         return None
     db = get_database()
@@ -524,4 +525,6 @@ async def salvage_home(address: str, character_id: str, selected_ids: List[str],
     kept = [i for i in stored.get("items", []) if i["instanceId"] not in gone]
     await _set_storage_items(db, storage_type, address, character_id, kept)
     await _set_storage_balances(db, storage_type, address, character_id, balances)
+    pieces = sum(1 if row["kind"] == "instance" else row["owned"] for row in rows)
+    await db.characters.update_one({"address": address, "id": character_id}, {"$inc": {"stats.salvaged": pieces}})
     return BUILD_PLAYER

@@ -476,7 +476,10 @@ async def _release_character(
     Counters: a run whose party chose Retreat (`ran_away`) was counted as
     run away the moment they clicked it (_count_run_away) and never counts as
     finished too - the stats tab's Stalwart/Craven bar adds the two up; any
-    other ending counts as finished. Every ending, the Retreat story's
+    other ending counts as finished. The first run of a story to end for the
+    hero, stood or ran, also counts the story in stats.adventureStories (the
+    tab's Adventures: different stories, never a replay),
+    marked on story_history first (counts_as_new_story) so it counts once. Every ending, the Retreat story's
     failures too, marks the story done for the hero and keeps how the hero
     ended it (the last time): story_history's `finishedAt` and `ending`
     {ending: success|failure, ran, died, at} - `died`: dead when released.
@@ -495,6 +498,7 @@ async def _release_character(
     food_unset: dict = {}
     ration_path: Optional[str] = None
     provisions: Optional[str] = None
+    new_story = False
     if outcome == "finished":
         before = await db.characters.find_one(
             {"address": address, "id": character_id, "availability.adventure.sessionId": session_id}
@@ -506,14 +510,20 @@ async def _release_character(
                 {"ending": ending, "ran": ran_away, "died": not is_alive(before["vitalStatus"]), "at": ended_at}
                 if ending else None,
             )
+            new_story = await story_history.counts_as_new_story(db, address, character_id, story_id, session_id)
     update: dict = {"$set": {
         "availability.inAdventure": False,
         "availability.adventure": None,
         "availability.resting": False,
         "availability.restLocation": None,
     }}
+    inc = {}
     if outcome == "finished" and not ran_away:
-        update["$inc"] = {"stats.adventureFinished": 1}
+        inc["stats.adventureFinished"] = 1
+    if new_story:
+        inc["stats.adventureStories"] = 1
+    if inc:
+        update["$inc"] = inc
     if food_unset:
         update["$unset"] = food_unset
 

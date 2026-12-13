@@ -30,6 +30,15 @@ Then `players.save_new_character` writes everything in one transaction: the slot
 
 A point aimed at an attribute at 0 goes to another in its group, then to the other group. `vitalStatus` is a list: the life state first (`alive`, `dead`), then conditions: all Body at 0 is `["dead"]`, all Soul at 0 adds `"soulless"`. Only the life state counts for physical actions (the dead can't forage, craft or adventure); soulless is meant to block soul actions such as magic. A drained group never heals. The leading tags of `player_characters` mirror it.
 
+### Deeds
+
+The stats tab's tiles (`StatsTab.tsx`), counted on the hero's `stats` (`backend/character.py`, decided 2026-12-13):
+
+- **Adventures** (`adventureStories`): the different stories whose run ended for the hero, stood or ran, never a replay. The first such run marks the hero's `story_history` doc with its session (`firstRun`, `story_history.counts_as_new_story`), and the release adds 1 only for that run, so a cut-off release counts it once (`adventures._release_character`).
+- **Stood** (`adventureFinished`) and **Ran** (`adventureRunAway`): every run, replays too. Ran counts at the click (ARCHITECTURE.md "Runs, endings and recovery"); `LastResort` counts neither. A run where every member fell counts as Stood and as one of the Adventures (decided 2026-12-13; the `fallen` ending is not built yet).
+- **Salvaged** (`salvaged`): every piece salvaged at home or camp, in the salvage's transaction (`storage.salvage_home`).
+- **Blueprints** and **Items** are read from the hero; Crafted, Slain and Deaths are not counted yet (0).
+
 ### Deletion
 
 `players.delete_character`, one transaction: all gear (body, bags, home, mounts, companions) goes into the shared vault; blueprints, home, camp (temporary adventure loot, not salvaged) and the hero's `story_history` are deleted; the sky keeps the hero's name (`sky.remember`). Refused for a hero in a running adventure.

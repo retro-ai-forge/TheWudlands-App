@@ -42,6 +42,9 @@ const ICON = {
   chest: <path d="M5 13h22v13H5zM5 13a6 6 0 0 1 6-6h10a6 6 0 0 1 6 6M14 16h4v4h-4zM5 18h9M18 18h9" />,
   blades: <path d="M6 6l16 16M26 6L10 22M19 25l6-6M7 19l6 6M5 27l3-3M27 27l-3-3" />,
   grave: <path d="M9 27V12a7 7 0 0 1 14 0v15M5 27h22M16 11v8M13 14h6" />,
+  shield: <path d="M16 4l10 4v7c0 7-4.5 11-10 13C10.5 26 6 22 6 15V8zM16 4v24M6 14h20" />,
+  flight: <path d="M4 10h10M3 16h12M4 22h10M18 8l8 8-8 8M15 16h11" />,
+  block: <path d="M5 21h22v6H5zM9 21v6M23 21v6M14 21l7-15M18 5l6 3-2 4-6-3z" />,
 };
 
 /** Too heavy to move above 130% of what the hero can carry (backend items_catalog);
@@ -166,9 +169,11 @@ export function StatsTab({
     : { word: "Light", className: sheet.light };
   const gaugeTop = Math.max(capacity, 1) * GAUGE_TOP;
 
+  // Stood and Ran count every run, replays too; Adventures the different stories.
   const stood = character.stats?.adventureFinished ?? 0;
   const ran = character.stats?.adventureRunAway ?? 0;
-  const adventures = stood + ran;
+  const adventures = character.stats?.adventureStories ?? 0;
+  const salvaged = character.stats?.salvaged ?? 0;
   const blueprints = character.blueprints?.length ?? 0;
   const weeksUsed = Math.min(WEEKS, Math.max(0, (testWeeks ?? character.weeksUsed ?? 0)));
   const weeksLeft = WEEKS - weeksUsed;
@@ -280,7 +285,10 @@ export function StatsTab({
             <h3 id="deeds-title" className={sheet.label}>Deeds</h3>
             <div className={sheet.deedTiles}>
               <Deed icon="map" n={adventures} label="Adventures" />
+              <Deed icon="shield" n={stood} label="Stood" />
+              <Deed icon="flight" n={ran} label="Ran" />
               <Deed icon="hammer" n={0} label="Crafted" />
+              <Deed icon="block" n={salvaged} label="Salvaged" />
               <Deed
                 icon="scroll"
                 n={blueprints}

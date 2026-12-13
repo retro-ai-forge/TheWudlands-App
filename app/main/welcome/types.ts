@@ -194,7 +194,9 @@ export interface SlotCharacterSummary {
   attrLost?: Partial<Record<keyof CharacterAttributes, number>>;
   /** When the next point heals (ISO), or null: nothing to heal, a drained group, or out foraging/crafting/adventuring. */
   nextHealAt?: string | null;
-  stats: { adventureFinished: number; adventureRunAway: number };
+  /** adventureFinished: runs stood, adventureRunAway: runs fled (replays too); adventureStories:
+   *  different stories whose run ended; salvaged: pieces salvaged (backend/character.py). */
+  stats: { adventureFinished: number; adventureRunAway: number; adventureStories: number; salvaged: number };
   /** Adventure weeks used in the hero's current year, of 52 (ARCHITECTURE.md "52 adventure weeks
    *  per character year"): so far only the admins' sky test buttons count them, one per Send. */
   weeksUsed?: number;
