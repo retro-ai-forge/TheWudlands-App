@@ -428,6 +428,16 @@ A star map of the stories a player's heroes have lived. The same sky is shown tw
 
 **Replacement:** the step takes `{seq, choice, picks}` (the choice and the picks by their labels, see "What the player receives") and the server works out the next scene; `GET …/story` is removed; variables from the browser are never accepted (`serverVars` becomes the character data sent to the engine); `backend/twine_graph.py` stays for the story check (endings, reachable scenes, `Retreat` kept apart) but no longer decides steps. The gate goes when this is in place.
 
+## Badges (planned, 2026-12-13)
+
+Achievements of the player, the soul, not of one hero, on the soul slot grid (`app/main/welcome/SoulSlotGrid.tsx`). Few, so they don't clutter:
+
+- **All shown from the start,** faint, so a player sees what can be earned; a click tells what it is for and how far the player has come. Lit once earned.
+- **One badge per kind, with a number on top** that grows instead of a new badge: stories played shows 1, then 5, 10, 15, 20 and on. Every badge picture has room for the number.
+- **Never taken back:** a badge keeps its highest step, even when what it counts goes down (a hero dies or is deleted) or a quest is added to a finished set.
+- **First ideas:** each quest set finished (every quest of the set claimed); the first story submitted; the first story live in the Library; the first star added to the sky; the first item ever crafted; stories entered (1, 5, 10, ...); runs stood to the end and runs fled, from the counts heroes already keep (`stats.adventureRunAway` and the finished runs); blueprints known by all heroes together; badges tied to a single story by name. More to brainstorm; the pictures are made by hand.
+- **Data (to decide when built):** one small document per player with each badge's step and when it was reached, written in the same transaction as what earns it (a claim, a submit, a craft), and read once for the grid, never counted over other collections. In `key_accounts.ACCOUNT_COLLECTIONS`. Beta players who already did these things get theirs from a one-time `scripts/migrate_...`.
+
 ## Engines
 
 - **Code and API:** the engine lives in `twinejs-integrated/engine/` (decided 2026-11-22), next to the editor code it reuses; its calls (`/start`, `/step`, `/move`), fields and answers are in the engine document, "The engine's API". Each frame keeps the engine version that saved its state.
