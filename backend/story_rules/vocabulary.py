@@ -361,12 +361,8 @@ class StoryCheck:
     `ending_scenes` every scene that sets $isEnding at all, also to a refused
     value (so it isn't called a dead end without one); `declared_endings`
     the $meta_endings list StoryInit declares, None when it declares none;
-    `genres` the $meta_genres list (None without one; `genres_seen` when
-    StoryInit sets it at all, also to something refused); `run_away_locked`
-    the scenes that switch Run away off ($meta_allowRunAway to false) and
-    `sets_run_away` those that set it at all; and `outlines` how each scene
-    read as one goes on (scene -> scene.ExitOutline: its ways on and endings
-    and the <<if>> branches they stand in)."""
+    and `genres` the $meta_genres list (None without one; `genres_seen` when
+    StoryInit sets it at all, also to something refused)."""
 
     errors: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
@@ -378,9 +374,6 @@ class StoryCheck:
     declared_endings: Optional[list] = None
     genres: Optional[list] = None
     genres_seen: bool = False
-    run_away_locked: set = field(default_factory=set)
-    sets_run_away: set = field(default_factory=set)
-    outlines: dict = field(default_factory=dict)
 
     @property
     def holds(self) -> bool:

@@ -486,9 +486,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
             <p className={styles.body}>
               Or never: an endless corridor, a curse, a night that always comes again can be the story itself. The
               story check doesn&apos;t look for a way out - a ring is yours to write. A player caught for good can always
-              leave by Run away - a scene may switch it off only for itself, never for two scenes in a row - and
-              running away counts as a failure. Only the Retreat story must always lead out: a player there has no
-              Run away left.
+              leave, but a story that traps its players may be taken from the shelf.
             </p>
             <p className={styles.body}>
               Switch on {btn("Debug")}, Test, and watch {code("$rounds")} go up in the Debug Bar each time

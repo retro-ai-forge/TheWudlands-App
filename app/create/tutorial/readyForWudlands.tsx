@@ -287,8 +287,7 @@ export const READY: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               <strong>Retreat</strong> is where the Run away button leads - from any scene that doesn&apos;t switch it off. No scene of
-              yours may link there. Running away is a failure, so every ending it reaches is one. It has no Run away
-              of its own: every scene of it always leads on to an ending, and none switches Run away off.
+              yours may link there. Running away is a failure, so every ending it reaches is one.
             </p>
             <p className={styles.body}>
               It can be a small story of its own. Give Retreat two ways on,{" "}

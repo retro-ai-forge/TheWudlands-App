@@ -25,7 +25,7 @@ Start from the starter story (Creator Tools, level 1 of the Handbook; import it 
 
 - **StoryInit** - the story's values (`$meta_title`, `$meta_genres`, `$meta_access`, `$meta_endings`, ...) and at most one picture, the cover. It only sets up values.
 - **The start scene** - where the story begins (Twine's start; `Start` in the template).
-- **Retreat** - where the platform's Run away button leads, from any scene of the main story unless that scene switches Run away off for itself (as a whole, never inside an `<<if>>`, and then it always shows a way on: story rules, "Run away"). No scene leads there, and its scenes end in failures: running away is a failure. It has no Run away of its own, so none of its scenes sets `$meta_allowRunAway`, and every one of them always leads on toward one of its endings, by a way no `<<if>>` can hide (story rules, "The Retreat story").
+- **Retreat** - where the platform's Run away button leads, from any scene of the main story unless that scene switches Run away off for itself (story rules, "Run away"). No scene leads there, and its scenes end in failures: running away is a failure.
 - **LastResort** - shown only when the engine fails. The player gets the run back and nothing counts.
 
 ### Scene Content
@@ -39,7 +39,7 @@ Start from the starter story (Creator Tools, level 1 of the Handbook; import it 
 
 ### Branching & Flow
 
-Any shape works: lines, trees, paths that meet again, loops, even a ring with no way out if that is your story (a player caught there still has Run away). Only the Retreat story must always lead out: a player there has no Run away left. A scene with no way on must be an ending.
+Any shape works: lines, trees, paths that meet again, loops, even a ring with no way out if that is your story (a player caught there can always leave by the platform's Break the thread, but a story that traps its players may be taken from the shelf). A scene with no way on must be an ending.
 
 ## Follow-up Stories (planned)
 

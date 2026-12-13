@@ -63,26 +63,23 @@ def _parse_link(s: str, i: int) -> tuple:
 
 
 def _parse_image(s: str, i: int) -> tuple:
-    """An [img[...]] starting at s[i]: (setter or None, the scene it leads to
-    or None, index after it). The source and the link target are checked by
-    backend.submission."""
+    """An [img[...]] starting at s[i]: (setter or None, index after it). The
+    source and the link target are checked by backend.submission."""
     pos = _IMAGE_OPEN.match(s, i).end()
     end = _component_end(s, pos, "image")
-    setter = target = None
+    setter = None
     parts = 0
     while s.startswith("][", end):
         parts += 1
         if parts > 2:
             raise _Refused("an image is written [img[file]] or [img[file][Scene]]")
         part_end = _component_end(s, end + 2, "image")
-        if parts == 1:
-            target = _link_parts(s[end + 2:part_end])[1]
-        else:
+        if parts == 2:
             setter = s[end + 2:part_end]
         end = part_end
     if not s.startswith("]]", end):
         raise _Refused("an image is written [img[file]] or [img[file][Scene]]")
-    return setter, target, end + 2
+    return setter, end + 2
 
 
 # ── Macro arguments ──────────────────────────────────────────────────────────

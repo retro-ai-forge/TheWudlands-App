@@ -79,8 +79,7 @@ You lose your way.
 <!-- Only the Run away button opens this scene: -->
 <!-- no scene may link here. It may lead on to -->
 <!-- more scenes; every ending of the Retreat -->
-<!-- story is a failure, and each of its scenes -->
-<!-- always shows a way on toward one. -->
+<!-- story is a failure. -->
 You turn back.
 <<set $isEnding to "failure:ran_away">>
 

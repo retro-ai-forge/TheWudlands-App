@@ -414,80 +414,9 @@ Every scene without links ends the story and sets `$isEnding` to how the run end
 
 ### Run away
 
-The platform's Run away button is offered in every scene of the main story, as `StoryInit` starts it with `$meta_allowRunAway` set to `true`. A scene may switch it off for itself with `<<set $meta_allowRunAway to false>>` in its own text (an ambush, a locked cell), never from a click; the next scene offers Run away again by itself. So that no player is held for good:
+The platform's Run away button leads into your `Retreat` story. It is offered in every scene of the main story, as `StoryInit` starts it with `$meta_allowRunAway` set to `true`, and never inside the Retreat story. A scene may switch it off for itself with `<<set $meta_allowRunAway to false>>` (an ambush, a locked cell); the next scene offers Run away again by itself. Any scene may switch it off, as many in a row as you like, and any story may loop with no way out (decided 2026-12-13): a player who feels stuck can always leave by the platform's Break the thread, which tells us what went wrong. A story that traps its players may be taken from the shelf.
 
-- Run away is switched off only for single scenes: a scene that switches it off may not lead to another that does, nor back to itself, so even a ring with no way out lets a player leave (decided 2026-12-10).
-- A scene switches it off as a whole: `$meta_allowRunAway` is set outside any `<<if>>` or `<<switch>>`. For an ambush that happens only sometimes, lead to a scene of its own that switches it off (decided 2026-12-12).
-- A scene that switches it off always shows a way on or ends the story, however its `<<if>>`s come out: a way on (or `$isEnding`) outside any `<<if>>`, or one in every branch of an `<<if>>` with an `<<else>>` (of a `<<switch>>` with a `<<default>>`) (decided 2026-12-12).
-- The Retreat story never sets it: Run away leads there (see "The Retreat story").
-
-```
-:: Road
-<<if $ambush>>[[Go on|Ambush]]<<else>>[[Go on|Home]]<</if>>
-
-:: Ambush
-Bandits block the road! <<set $meta_allowRunAway to false>>
-<<if $gold gt 5>>[[Pay them off|Home]]<<else>>[[Fight|Home]]<</if>>
-
-:: Home
-<<set $isEnding to "success">>
-```
-
-Not accepted:
-
-```
-<<if $ambush>><<set $meta_allowRunAway to false>><</if>>
-```
-
-Not accepted:
-
-```
-:: Road
-<<if $ambush>>[[Go on|Ambush]]<<else>>[[Go on|Home]]<</if>>
-
-:: Ambush
-Bandits block the road! <<set $meta_allowRunAway to false>>
-<<if $gold gt 5>>[[Pay them off|Home]]<</if>>
-
-:: Home
-<<set $isEnding to "success">>
-```
-
-### The Retreat story
-
-The Run away button leads into the `Retreat` story, so it has no Run away of its own, and the check makes sure it always gets a player out (decided 2026-12-12):
-
-- None of its scenes sets `$meta_allowRunAway`.
-- From every one of its scenes, a way on leads toward one of its endings that no `<<if>>` can hide: it stands outside any `<<if>>`, or there is one in every branch of an `<<if>>` with an `<<else>>` (of a `<<switch>>` with a `<<default>>`). Loops are fine as long as such a way leads out of them. A random jump counts when one of its scenes gets the player out; where else it may land must get the player out too.
-- An ending there ends in every branch: `$isEnding` is set outside the `<<if>>`, or in every branch of an `<<if>>` with an `<<else>>`.
-- The check names each scene where a player could be stuck, not the scenes before it.
-- The main story may be a ring with no way out: a player caught there still has Run away.
-
-```
-:: Retreat
-You run into the dark. [[Left|Maze]] [[Right|Fled]]
-
-:: Maze
-The walls all look the same. [[Go on|Maze]] [[Climb out|Fled]]
-
-:: Fled
-<<if $gold gt 5>>You buy a ride home.<<else>>You walk home.<</if>>
-<<set $isEnding to "failure">>
-```
-
-Not accepted:
-
-```
-:: Retreat
-You run into the dark. [[Left|Maze]] [[Right|Fled]]
-
-:: Maze
-The walls all look the same. [[Go on|Maze]]
-<<if $hasKey>>[[Unlock the gate|Fled]]<</if>>
-
-:: Fled
-<<set $isEnding to "failure">>
-```
+- The switch stands on its own in the scene's text, anywhere in it (the top is easiest to read), never inside an `<<if>>` or `<<switch>>` and never from a click. For an ambush that happens only sometimes, lead to a scene of its own that switches it off (decided 2026-12-12).
 
 ### Layout
 
@@ -593,9 +522,6 @@ What each one weighs is explained in "How the check decides".
 | `<<link "Claim the crown">><<set $isEnding to "success">><</link>>`, `[[Win\|Throne][$isEnding to "success"]]` | An ending is set when its scene is shown, never by a click | Refused | `<<set $isEnding to "success">>` in the ending scene's text |
 | `<<unset $isEnding>>`, `<<unset $meta_title>>` | The platform's values are never removed | Refused | - |
 | `<<if $ambush>><<set $meta_allowRunAway to false>><</if>>` | A scene switches Run away off as a whole | Refused | A scene of its own that switches it off, like `<<if $ambush>>[[Go on\|Ambush]]<<else>>[[Go on\|Road]]<</if>>` |
-| A scene that switches Run away off and shows its only way on inside an `<<if>>`, like `<<set $meta_allowRunAway to false>><<if $gold gt 5>>[[Pay them off\|Road]]<</if>>` | With no way on and no Run away, a player is stuck for good | Refused | A way on outside the `<<if>>`, or one in every branch of an `<<if>>` with an `<<else>>` |
-| `<<set $meta_allowRunAway to false>>` in the Retreat story | Run away leads there, so it has no Run away of its own | Refused | - |
-| A Retreat scene whose only way out is inside an `<<if>>`, like `<<if $hasKey>>[[Unlock the gate\|Fled]]<</if>>` | A player who ran away could be stuck for good | Refused | A way out outside the `<<if>>`, or one in every branch of an `<<if>>` with an `<<else>>` |
 | `<<set $follows to "x">>` | The platform sets it when a follow-up story starts | Refused | Only read it |
 | `<<if $gold = 5>>` | `=` sets the value instead of comparing it, so the condition is always true | Waits | `<<if $gold is 5>>` |
 | `<<set $a to 1; $b to 2>>`, `[[Go\|Cave][$a to 1; $b to 2]]` | Changes are separated with a comma | Waits | `<<set $a to 1, $b to 2>>` |

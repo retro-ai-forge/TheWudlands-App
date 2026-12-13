@@ -274,7 +274,7 @@ export default function Storyteller() {
             </tr>
             <tr>
               <td>Retreat</td>
-              <td><span className={styles.code}>Retreat</span> is the primary voluntary exit. It can be a single scene marked <span className={styles.code}>{`<<set $isEnding to "failure">>`}</span>, or a story of its own that branches into several scenes with several endings, each of them a failure (<span className={styles.code}>{`"failure"`}</span> or a named one): running away is a failure like any other. It needs at least one ending and stays separate from the main story. A player who ran away has no Run away left, so none of its scenes sets <span className={styles.code}>$meta_allowRunAway</span>, and every one of them always leads on toward one of its endings, by a way no <span className={styles.code}>{"<<if>>"}</span> can hide. Only the Run away button opens it: no scene may lead to it. Whether players can reach it is set by <span className={styles.code}>$meta_allowRunAway</span> (see Restricted).</td>
+              <td><span className={styles.code}>Retreat</span> is the primary voluntary exit. It can be a single scene marked <span className={styles.code}>{`<<set $isEnding to "failure">>`}</span>, or a story of its own that branches into several scenes with several endings, each of them a failure (<span className={styles.code}>{`"failure"`}</span> or a named one): running away is a failure like any other. It needs at least one ending and stays separate from the main story. Only the Run away button opens it: no scene may lead to it. Whether players can reach it is set by <span className={styles.code}>$meta_allowRunAway</span> (see Restricted).</td>
             </tr>
             <tr>
               <td>Combat Scenes</td>
@@ -282,7 +282,7 @@ export default function Storyteller() {
             </tr>
             <tr>
               <td>Restricted</td>
-              <td><span className={styles.code}>$meta_allowRunAway</span> controls the retreat button. It is required in <span className={styles.code}>StoryInit</span>, where <span className={styles.code}>$meta_allowRunAway: true</span> allows running away in every scene. A scene without a retreat sets <span className={styles.code}>{`<<set $meta_allowRunAway to false>>`}</span> in its own text, outside any <span className={styles.code}>{"<<if>>"}</span>, never from a click. That holds only for that scene: the next one offers Run away again by itself. Run away is switched off only for single scenes - such a scene may not lead to another that switches it off, nor back to itself. Where it is off, the scene always shows a way on or ends: one outside any <span className={styles.code}>{"<<if>>"}</span>, or one in every branch of an <span className={styles.code}>{"<<if>>"}</span> with an <span className={styles.code}>{"<<else>>"}</span>.</td>
+              <td><span className={styles.code}>$meta_allowRunAway</span> controls the retreat button. It is required in <span className={styles.code}>StoryInit</span>, where <span className={styles.code}>$meta_allowRunAway: true</span> allows running away in every scene. A scene without a retreat sets <span className={styles.code}>{`<<set $meta_allowRunAway to false>>`}</span> in its own text, outside any <span className={styles.code}>{"<<if>>"}</span>, never from a click. That holds only for that scene: the next one offers Run away again by itself. Any scene may switch it off; a player held there can always leave by Break the thread.</td>
             </tr>
             <tr>
               <td>Missing Scene Fallback</td>
@@ -372,7 +372,7 @@ export default function Storyteller() {
             A <span className={styles.code}>Retreat</span> can be a short story in itself but finally leads to a node with <span className={styles.code}>{`<<set $isEnding to "failure">>`}</span>; only the Run away button opens it, no scene may lead there.
             The <span className={styles.code}>LastResort</span> must be marked <span className={styles.code}>{`<<set $isEnding to "lastresort">>`}</span>.
             Every other scene must contain <span className={styles.code}>[[jumpTo]]</span> decisions.
-            A scene with <span className={styles.code}>{`<<set $meta_allowRunAway to false>>`}</span> has no retreat option, so it always shows a way on that no <span className={styles.code}>{"<<if>>"}</span> can hide.
+            A scene with <span className={styles.code}>{`<<set $meta_allowRunAway to false>>`}</span> has no retreat option.
           </p>
         </div>
         </details>

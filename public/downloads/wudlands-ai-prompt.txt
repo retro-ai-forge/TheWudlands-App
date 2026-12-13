@@ -40,7 +40,7 @@ THE HEROES
 SPECIAL SCENES AND ENDINGS
 - StoryInit only sets values. I keep its $meta_ values from the Wudlands starter template; add only your starting values and lists, and tell me which endings and genres to add.
 - A scene without a way on is an ending. It sets <<set $isEnding to "success">> or "failure", optionally named: "failure:captured". In its own text, never in a link or button. Every ending is listed in StoryInit's $meta_endings.
-- Every story has a Retreat scene (where the player's Run away button leads; nothing links to it; only failure endings) and LastResort, which sets <<set $isEnding to "lastresort">>. Retreat may lead on to more scenes; none of them sets $meta_allowRunAway, and each shows a way on toward an ending outside any <<if>> (or one in every branch of an <<if>> with an <<else>>).
+- Every story has a Retreat scene (where the player's Run away button leads; nothing links to it; only failure endings) and LastResort, which sets <<set $isEnding to "lastresort">>. Retreat may lead on to more scenes.
 
 PICTURES AND LAYOUT
 - Pictures only from the story's uploaded Images: [img[gate.webp]], a picture as a link: [img[gate.webp][Gate]], a clickable area on the scene's picture: <<area 0.10 0.20 0.30 0.40 [[Gate]]>>.

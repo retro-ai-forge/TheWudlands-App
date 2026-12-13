@@ -373,16 +373,15 @@ class _Expression:
                 if not (op == "to" and value.type == STR and ending_kind(value.literal)):
                     raise _Refused(_ENDING_VALUES, BLOCK)
                 self.scene.endings.append(value.literal)
-                self.scene.ending_paths.append(self.scene.branch_path())
             elif name == _SCENE_META_VARIABLE and not self.scene.is_init:
-                self.scene.sets_run_away = True  # never in the Retreat story (backend.submission)
-                # Run away is switched off for one whole scene at a time (the
-                # user, 2026-12-10): the engine sets it back to true as each
-                # scene starts, and the submit check refuses two such scenes in
-                # a row (backend.submission), so a player is never held past one
-                # scene. Never inside an <<if>> (the user, 2026-12-12): a scene
-                # switches it off or doesn't, and an ambush that only sometimes
-                # happens is a scene of its own.
+                # Run away is switched off for one whole scene at a time: the
+                # engine sets it back to true as each scene starts. Any scene
+                # may switch it off, as many in a row as the story likes (the
+                # user, 2026-12-13): a player held there always has Break the
+                # thread. It stands on its own in the scene's text, never by a
+                # click and never inside an <<if>> or <<switch>> (the user,
+                # 2026-12-12 and 2026-12-13), so reading the scene shows whether
+                # it offers Run away (twine_graph's step check reads it so).
                 if self.scene.in_setter or self.scene.in_action():
                     raise _Refused(
                         "Run away is switched off only for the scene that's shown - set $meta_allowRunAway in "
@@ -399,8 +398,6 @@ class _Expression:
                 if not (op == "to" and value.type == BOOL and value.literal is not None):
                     raise _Refused("$meta_allowRunAway is set to true or false, like <<set $meta_allowRunAway to false>>",
                                    BLOCK)
-                if value.literal is False:
-                    self.scene.locks_run_away = True
             elif name.startswith("meta_") and name != _SCENE_META_VARIABLE and not self.scene.is_init:
                 raise _Refused(f"${name} is set in StoryInit", BLOCK)
             elif name == ENDINGS_VARIABLE:
