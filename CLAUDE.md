@@ -64,7 +64,7 @@ cd twinejs-integrated && npx jest                        # the editor (its npm t
 | `docs/DEVELOPERS.md` | start here: status, code layout, database rules and collections, login and key accounts, a story's way from editor to live, the story check, adventures and engines, tests |
 | `ARCHITECTURE.md` | the services, the control layer and adventures (planned), the sky of souls and its gifts (built), adventure weeks, open decisions, the order of work |
 | `docs/GAME-SYSTEMS.md` | characters, items, storage and equipment, crafting, food, foraging, Legend, the market: as built, with their code and data files |
-| `docs/WEBSITE.md` | the website's look and each page's layout decisions |
+| `docs/WEBSITE.md` | the website's look and voice, and each page's layout decisions |
 | `docs/QUESTS.md` | the quests: how they work, decisions, what comes next |
 | `docs/STORY-RULES.md` | what a story may contain: the check's rules for writers, every example tested |
 | `docs/STORYTELLERS.md`, `docs/PLAYERS.md` | the guides for writers and for players |
@@ -100,6 +100,7 @@ A decision goes into the doc of its area, dated when it settles an open question
 ## Rules for the website
 
 - Dev isn't minified, so a script only the production build breaks shows up live only. `next.config.ts` runs `scripts/next-build/sr25519-null-byte-loader.cjs` on `@scure/sr25519` (the minifier made `` `proving\00` `` of its `` `proving${'\0'}0` ``, which no browser loads: key login failed everywhere, 2026-11-30), and `build`/`build:app` fail when `check-chunks.mjs` finds a script in `.next/static` that doesn't parse. The Dockerfile copies `scripts/next-build` for both.
+- **Voice:** texts players and writers read serve the goal (give an experience, own your progress, authors are dreamweavers of threads and tales, fatal decisions go into the eternal ledger) in a dark fantasy adventure voice wherever it doesn't hide what a rule means: the picture first, the plain fact and its exact numbers right after (`docs/WEBSITE.md` "The voice", with our words). Code, the story check's messages, legal pages and developer docs stay plain.
 - ESLint's `react/no-unescaped-entities` rule is enabled — escape raw apostrophes/quotes in JSX text (e.g. `'` → `&apos;`, `"` → `&quot;`).
 - **Colours, corners and glow** only from the variables at the top of `app/globals.css` (each colour has an `-rgb` triple for tints, `rgba(var(--c-accent-rgb), 0.3)`; not `color-mix`, which older iPhones lack). No new colours written directly in website CSS or inline styles; colours with a meaning (death and busy statuses, genres, the Library's review states) stay written in.
 - **The game screens** (`app/main/welcome`) keep their earlier look: `HomeClient` sets `html[data-view="game"]` while the game is open, and `globals.css` puts the earlier values back under it. A website-only change to a shared component goes under `:global(:root:not([data-view="game"]))`.

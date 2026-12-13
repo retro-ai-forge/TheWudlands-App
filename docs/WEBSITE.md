@@ -1,6 +1,6 @@
-# The website: look and pages
+# The website: look, voice and pages
 
-Decisions about how the website's pages look, page by page. The rules every page follows are short and in `CLAUDE.md`; this is the detail behind them. The game screens after login (`app/main/welcome`) keep their own, earlier look (see "The game view").
+Decisions about how the website's pages look and speak, page by page. The rules every page follows are short and in `CLAUDE.md`; this is the detail behind them. The game screens after login (`app/main/welcome`) keep their own, earlier look (see "The game view").
 
 ## The look
 
@@ -12,6 +12,43 @@ Decisions about how the website's pages look, page by page. The rules every page
 - **Embers from below** (`app/main/embers/Embers.tsx`): quiet sparks rise in the lower half of the eight sides pages and under the soul slots after login (only while Souls is shown, never under the star map), densest at the bottom, gone by the middle (`FADE_TOP` 0.5); about 25 on a phone, 50 on a computer (`FEW` / `MANY`), a quarter deep red (`--c-ember-core-rgb`, `--c-ember-rgb`, `--c-blood-hi-rgb`). One screen-sized canvas fixed to the screen draws only the part of the lower half that is on screen (a canvas half a long page tall would cost tens of MB); each spark is one pre-drawn glow stamped with additive blending; nothing runs off screen, in a hidden tab or with reduced motion. To stay behind the content without making the page a layer of its own (its lightboxes must stay above the header), `<Embers />` is the page's first element and adds `embersHost`, whose top-level blocks get `position: relative` (`:where(.embersHost > *)` in `globals.css`). On a phone the boxes fill nearly the whole width, so few sparks show.
 - **A large initial** may open a page's first paragraph: `initialParagraph` from `app/lib/initialFont.ts` on the `<p>` (CSS `::first-letter`, so the word stays whole for screen readers; IM Fell English, self-hosted in `app/fonts`; two lines tall on a phone, three from 900px). Used on the Guide, Origins, Create, the World page and Keep your heroes (the last 680px wide like the Guide, so three lines stand beside the initial). `bookFont` is only the font (`--font-initial`), for a line or a drawing in book type.
 - **Gems** like the front page plaque's: glints in `app/styles/gem.module.css` and `app/main/GemGlints.tsx`, each gem with its own cycle; `--c-gem-1..4`, night blue to blood red.
+
+## The voice
+
+What players and writers read serves the goal, in a dark fantasy adventure voice wherever it doesn't hide what a rule means (decided 2026-12-13):
+
+- **Give an experience:** the site is the first step onto the road, not a form to fill in.
+- **Own your progress:** what a player earns is theirs: heroes, Legend, stars, badges, the stories they write.
+- **Authors are dreamweavers:** they weave tales from threads, and players walk them.
+- **Decisions are fatal:** what matters goes into the eternal ledger and follows a hero from story to story.
+
+How to write it:
+
+- **The picture first, the plain fact right after**, both short: "Every adventure has a way out. It may cost you something to reach it." Numbers, prices and limits stay exact (30 days, 80%, three runs); a picture never replaces them.
+- **Speak to the player as you,** a wanderer on the road, in the present tense. Writers are storytellers and dreamweavers; their story is a tale.
+- **Concrete things, not abstractions:** torchlight, a gate, a thread, the shelf, the ledger; not "user", "content", "feature", "process" or "item management".
+- **The platform's actions are deeds:** Break the thread, Hold to unmake, cast into flames, taken from the shelf, written into the ledger, Keep your heroes.
+- **Costs are said plainly,** never softened or hidden in the picture: "Decisions are fatal, and no one always chooses right."
+- **Wry, dark humour** where a player waits (the loading lines: "The corridor knows what it did."), never in rules, money, death or the eternal ledger.
+- **One picture per sentence,** and less of it the more a text explains: buttons are short verbs, the story check's messages and the legal pages (`/gtc`) stay plain, the guides keep the picture to the opening line of each part.
+- **Badges and achievements** get names from the world, with the plain deed on the info under them: "Initiate of the Loom" (a quest set finished), "First Thread on the Shelf" (a first tale live), "Marked by the Sky" (a first star).
+
+Our words, plain on the left:
+
+| Plain | In the Wudlands |
+|---|---|
+| player | wanderer, you |
+| author | storyteller, dreamweaver |
+| story | tale, story (both fine) |
+| tutorial | quest |
+| published / approved | on the shelf, in the Library |
+| removed | taken from the shelf |
+| leave and report a problem | Break the thread |
+| blockchain record | the eternal ledger |
+| trial login, wallet | your key, Keep your heroes (a wallet stays a wallet) |
+| reputation | Legend: honored or feared |
+| achievement | badge, a mark on your soul |
+| waiting time after submitting | Days of Grace |
 
 ## Pages
 
