@@ -81,6 +81,8 @@ interface WalletContextValue {
 
 const WalletContext = createContext<WalletContextValue | null>(null);
 
+/** The quest page: logging in is a step of Quest 1, so a login there doesn't lead away. */
+const QUEST_PAGE = "/create/tutorial";
 const SIGN_IN_FAILED = "Could not sign in. Please try again.";
 
 export function WalletProvider({ children }: { children: ReactNode }) {
@@ -232,8 +234,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setKeyView(null);
       setNewKey(null);
       void loadKeyInfo(pair.address);
-      // "Enter the Wudlands": the game starts on the Play page.
-      if (pathname !== "/") router.push("/");
+      // "Enter the Wudlands": the game starts on the Play page. A player on a quest stays with it.
+      if (pathname !== "/" && pathname !== QUEST_PAGE) router.push("/");
       return true;
     } catch (e) {
       setKeyError(e instanceof SignInError && e.status === 429 ? e.message : SIGN_IN_FAILED);

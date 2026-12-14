@@ -557,10 +557,12 @@
   margin-top: 1rem;
 }
 
-/* Finish sits in the step box's lower right. */
+/* Finish sits in the step box's lower right ("Logged in" beside it on the login step). */
 .stepActionsEnd {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 0.9rem;
 }
 
 /* Whatever ends the step box (its last paragraph, the button, an answer) adds no gap
@@ -619,8 +621,12 @@
   margin-top: 1rem;
 }
 
+/* Three columns in a panel 300px wide: the table takes half the box's padding on
+   each side (still centred) and its first column wraps, or it runs past the box's
+   right edge. */
 .idTable {
-  width: 100%;
+  width: calc(100% + 1rem);
+  margin-inline: -0.5rem;
   font-size: 0.8rem;
 }
 
@@ -631,7 +637,11 @@
 
 .idTable th,
 .idTable td {
-  padding: 0.35rem 0.4rem;
+  padding: 0.35rem 0.3rem;
+}
+
+.idTable td:first-child {
+  white-space: normal;
 }
 
 .idTable th {

@@ -120,7 +120,7 @@ def _findings_answer(where: str, findings: list, ai: bool = True) -> list:
     if not ai:
         return [f"The story check found something in {where}:"] + shown
     return [f"The story check found something in {where}. Paste these lines back into the AI chat "
-            "and ask it to fix them:"] + shown
+            "and ask it to fix them, or fix them yourself:"] + shown
 
 
 def _with_scenes(doc: dict) -> dict:
@@ -163,6 +163,39 @@ def _reads(text: str, value: str) -> bool:
 START_SCENE = "Start"
 NO_WAY_BACK_TO_START = (f"{START_SCENE} is where the story begins - no link leads back to it. "
                         "Point the link at another scene.")
+# From this quest on, every step also checks the whole story for a way back to Start
+# (progress.attempt, 2026-12-15): Quest 4, Scene Window, and every one after it.
+NO_WAY_BACK_FROM = "scene-window"
+
+
+def _back_to_start(doc: dict) -> list:
+    """The scenes with a way to Start: [[links]], image links, buttons, <<goto>>.
+    Start's own link to itself counts too."""
+    back = []
+    for scene in doc.get("passages") or []:
+        name, text = scene.get("name", ""), scene.get("text") or ""
+        if START_SCENE in passage_links(text) + story_rules.macro_exits(name, text):
+            back.append(name)
+    return back
+
+
+def _no_start(doc: dict) -> list:
+    """A quest's story needs its Start, whatever else a step asks (from Quest 4 on every step
+    that reads a story, progress.attempt)."""
+    if _scene(doc, START_SCENE) is not None:
+        return []
+    return [f"No scene is called {START_SCENE} - every story begins there. Double-click your first scene, choose "
+            f"Rename and call it {START_SCENE}, with a capital S."]
+
+
+def _no_way_back(doc: dict) -> list:
+    back = _back_to_start(doc)
+    if not back:
+        return []
+    quoted = ", ".join(f'"{name}"' for name in back)
+    return [f"{quoted} lead{'s' if len(back) == 1 else ''} back to {START_SCENE}. {NO_WAY_BACK_TO_START}"]
+
+
 IMAGES_UNREADABLE = "The Images list couldn't be read just now - press Quest check again in a moment."
 
 

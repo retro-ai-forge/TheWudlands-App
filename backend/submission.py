@@ -661,6 +661,16 @@ def _passage_list_errors(passages: list, start_passage: str) -> List[str]:
         errors.append("No start passage is set for the story")
     elif start_passage not in {p.get("id", "") for p in passages}:
         errors.append(f"Start passage ID '{start_passage}' does not match any passage")
+    # Every story begins at the scene called Start (docs/STORY-RULES.md
+    # "Special scenes", 2026-12-17): the green rocket goes back there before a
+    # submit, whatever Start Story Here was used for while testing.
+    elif "Start" not in names:
+        errors.append("The story needs a scene called Start - every story begins there")
+    elif next(p.get("name", "") for p in passages if p.get("id", "") == start_passage) != "Start":
+        errors.append(
+            "The story must begin at Start: select the Start scene and click Passage › Start Story Here, "
+            "so the green rocket stands on it"
+        )
     # Required template passages. StoryInit is startup code; LastResort is the
     # fault-recovery scene the engine routes to when a scene link is broken or
     # missing, so the player can always exit gracefully; Retreat is the

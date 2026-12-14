@@ -149,7 +149,8 @@ function SecretIds({ seen, upTo }: { seen: Record<string, SeenStory>; upTo: numb
       <tbody>
         {rows.map(([label, story]) => (
           <tr key={label}>
-            <td>{label}</td>
+            {/* "Delete+" over "Import" in a narrow panel. */}
+            <td>{label === "Delete+Import" ? <>Delete+<wbr />Import</> : label}</td>
             <td>
               {/* Delete+Import: the new secret_id, the lesson's point, in red. */}
               {story ? <ShortId id={story.storyId} className={label === "Delete+Import" ? styles.newId : ""} /> : "-"}
@@ -208,6 +209,9 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
   const [progress, setProgress] = useState<TutorialProgress | null>(null);
   const [told, setTold] = useState<string[]>([]);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  /** How many answers have come: each one is scrolled into view, below a long step's text. */
+  const [answers, setAnswers] = useState(0);
+  const answerRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   /** The whole step list instead of the one-step window. */
   const [allSteps, setAllSteps] = useState(false);
@@ -234,6 +238,7 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
       setProgress(null);
       return;
     }
+    setAnswer(null); // "You're not logged in yet" no longer holds
     let live = true;
     loadProgress().then((p) => live && setProgress(p)).catch(() => undefined);
     return () => {
@@ -273,10 +278,11 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
   const done = useCallback(
     (tutorialId: string): Set<string> => {
       const steps = Object.keys(progress?.tutorials[tutorialId]?.steps ?? {});
-      const local = verified ? [] : told.filter((t) => t.startsWith(`${tutorialId}/`)).map((t) => t.split("/")[1]);
+      // Also right after a login, until they are sent: the step shown mustn't jump back meanwhile.
+      const local = told.filter((t) => t.startsWith(`${tutorialId}/`)).map((t) => t.split("/")[1]);
       return new Set([...steps, ...local]);
     },
-    [progress, told, verified],
+    [progress, told],
   );
 
   const finished = useCallback((tutorialId: string) => Boolean(progress?.tutorials[tutorialId]?.finishedAt), [progress]);
@@ -291,6 +297,7 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
   // one "Quest finished") and Next step / Next quest pulses until the player clicks it.
   const take = useCallback((attempt: StepAttempt) => {
     if (attempt.progress) setProgress(attempt.progress);
+    setAnswers((n) => n + 1);
     setAnswer((a) =>
       !attempt.passed
         ? { tutorial: attempt.tutorial, step: attempt.step, lines: attempt.problems }
@@ -300,21 +307,17 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
     );
   }, []);
 
-  // Once logged in: send what was done before (told steps), and the login
-  // step itself when it is next - "you've already got this one". Each step is
-  // tried once per visit, so a refusal can't start a loop.
+  useEffect(() => {
+    if (answers > 0) answerRef.current?.scrollIntoView({ block: "nearest" });
+  }, [answers]);
+
+  // Once logged in: send what was done before (told steps). The login step itself waits for
+  // its Finish like any other, or the page would move on alone. Each step is tried once per
+  // visit, so a refusal can't start a loop.
   const tried = useRef(new Set<string>());
   useEffect(() => {
     if (!verified || !progress || syncing.current) return;
     const pending = told.map((t) => t.split("/") as [string, string]);
-    for (const { tutorial } of ALL_TUTORIALS) {
-      const have = new Set([
-        ...Object.keys(progress.tutorials[tutorial.id]?.steps ?? {}),
-        ...pending.filter(([t]) => t === tutorial.id).map(([, s]) => s),
-      ]);
-      const next = tutorial.steps.find((s) => !have.has(s.id));
-      if (next?.check.kind === "login") pending.push([tutorial.id, next.id]);
-    }
     const fresh = pending.filter(([t, s]) => !tried.current.has(`${t}/${s}`));
     if (fresh.length === 0) {
       // All tried this visit already (a logout and login again): nothing left to send.
@@ -423,7 +426,10 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
     const tutorialId = current.tutorial.id;
     // Whatever comes back, this step stays shown.
     setStepAt((s) => ({ ...s, [tutorialId]: stepIndex }));
-    const show = (lines: string[]) => setAnswer({ tutorial: tutorialId, step: step.id, lines });
+    const show = (lines: string[]) => {
+      setAnswer({ tutorial: tutorialId, step: step.id, lines });
+      setAnswers((n) => n + 1);
+    };
     if (step.check.kind === "told") {
       // The page checks what it can: the editor is past its welcome card.
       const doc = frameRef.current?.contentDocument;
@@ -437,15 +443,12 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
         setTold(next);
         writeTold(next);
         setAnswer(null);
+        setAnswers((n) => n + 1);
         return;
       }
     }
     if (!verified) {
-      try {
-        await logIn();
-      } catch {
-        show(["The login didn't go through. Please try again."]);
-      }
+      show(["You're not logged in yet. Click Log in at the top right of this page, then press Finish again."]);
       return;
     }
     setBusy(true);
@@ -456,7 +459,7 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
     } finally {
       setBusy(false);
     }
-  }, [current, step, stepIndex, verified, told, logIn, take]);
+  }, [current, step, stepIndex, verified, told, take]);
 
   const resetQuest = useCallback(async () => {
     if (!current || !step) return;
@@ -533,10 +536,13 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
       : stepIndex === steps.length - 1 && finished(tutorial.id)
         ? `Quest finished - "${tutorial.starTitle}" is yours, for a hero to claim on their star map.`
         : doneHere.has(step.id)
-          ? verified
-            ? "Step done."
-            : "Step done - log in next to keep it."
+          ? index === 0 && stepIndex === 0
+            ? // The very first step of all: a newcomer is told where to go on.
+              <>Step done, continue with <span className={styles.btn}>Next Step</span> below</>
+            : "Step done."
           : null;
+    // Also while the steps done before the login are being sent: the next one is refused until then.
+    const checking = busy || (verified && told.length > 0);
     // The step shown is done and the next isn't yet: Next step calls (pulses).
     const stepDone = doneHere.has(step.id) && !doneHere.has(tutorial.steps[stepIndex + 1]?.id ?? "");
     content = (
@@ -614,8 +620,11 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
                 // text, so only a player still logged out gets a word here.
                 FINISH_KINDS.has(step.check.kind) ? (
                   <div className={`${styles.stepActions} ${styles.stepActionsEnd}`}>
-                    <button type="button" className={`${styles.stepButton} ${styles.stepButtonLit}`} onClick={finish} disabled={busy}>
-                      {busy ? "Checking…" : !verified && step.check.kind !== "told" ? "Log in" : "Finish"}
+                    {step.check.kind === "login" && verified && !doneHere.has(step.id) && (
+                      <p className={styles.stepHint} role="status">Logged in</p>
+                    )}
+                    <button type="button" className={`${styles.stepButton} ${styles.stepButtonLit}`} onClick={finish} disabled={checking}>
+                      {checking ? "Checking…" : "Finish"}
                     </button>
                   </div>
                 ) : (
@@ -627,12 +636,12 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
                 )
               )}
               {failed && (
-                <div className={`${styles.answer} ${styles.answerNo}`} role="status">
+                <div ref={answerRef} className={`${styles.answer} ${styles.answerNo}`} role="status">
                   {failed.lines.map((line) => <p key={line}>{line}</p>)}
                 </div>
               )}
               {doneNote && (
-                <div className={`${styles.answer} ${styles.answerOk}`} role="status">
+                <div ref={answerRef} className={`${styles.answer} ${styles.answerOk}`} role="status">
                   <p>{doneNote}</p>
                 </div>
               )}

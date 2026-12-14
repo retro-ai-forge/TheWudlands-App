@@ -89,7 +89,7 @@ Each genre has its own icon (`/icons/tag-<name>.png`), shown on the back of your
 
 Submitting needs a wallet login. The story check reads every scene and answers with the line and the reason:
 
-- **Refused:** anything that would run code where it may not, load from outside the story or break the platform's rules - missing `StoryInit`, `Retreat` or `LastResort`, a link to a scene that doesn't exist, a scene with no way on that isn't an ending, endings not listed in `$meta_endings`, a scene leading to `Retreat`.
+- **Refused:** anything that would run code where it may not, load from outside the story or break the platform's rules - missing `StoryInit`, `Retreat` or `LastResort`, a story that doesn't begin at `Start` (the green rocket on the Start scene), a link to a scene that doesn't exist, a scene with no way on that isn't an ending, endings not listed in `$meta_endings`, a scene leading to `Retreat`.
 - **Handed in, but waiting:** code and what the engine can't play yet. A reviewer has to change it before the story can go live.
 
 Each writer has at most one free story (`$meta_access` `"free"`). A practice story (`<<set $meta_quest to true>>`) is marked Quest in the Library and deleted after its 7 days instead of going to the reviewers.

@@ -118,6 +118,7 @@ The rules:
 - **Trust:** `keyAccount` is the client's word, so a client claiming to be a wallet only skips the quota and the cleanup.
 - **The screens:**
   - The wallet picker hands over to the key popup when it finds no wallet, and a saved key logs in at once.
+  - A login with a key leads to the Play page, except on the quest page, where the player stays (logging in is a step of Quest 1; 2026-12-14). A wallet login always stays on its page.
   - The header's Log in / Log out button shows "Free login", which opens Show my key / Log out. Logging out forgets the key on that device.
   - The key card (Save as picture, Print) carries the Telegram QR code (never the key) and the site's address.
   - After a hero is made, a key player is asked once per device whether they wrote the key down (`remindKeyAfterHero`).

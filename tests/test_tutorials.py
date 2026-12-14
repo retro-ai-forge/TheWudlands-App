@@ -10,14 +10,14 @@
   blocks the quest - opened (the editor's check from inside it), a scene
   called Start, Start linking on; Export & Import: the
   secret id before, after importing over it, after deleting and importing;
-  Finding Help: the AI's scene, Helper, holds a link or command and the
+  Finding Help: the AI's scene, Helper, is there (a link isn't needed) and the
   story check finds nothing in it, its findings handed back word for word;
-  then the same story imported over itself with 5 more accepted scenes,
-  the whole story linked from Start;
-  Scene Window: Start links to Cave with text, Signpost holds the five
+  then 5 accepted scenes with text besides Start, whatever the secret id,
+  all linked from Start, the scenes every real story needs left aside;
+  Scene Window: only Start and Cave, its link from Start cut, then linked again; Signpost holds the five
   link forms, Cave tagged in a colour
-  other than Twine's own, set to Small, renamed to Dark Cave with Start's
-  link following; Choices: Dark Cave leads to 3 scenes, every text once,
+  other than Twine's own, set to Small, every scene Small, a scene two scenes link
+  to renamed to Dark Cave with every link following; Choices: Dark Cave leads to 3 scenes, every text once,
   a button or link that sets a value; Playtesting: a value set in
   one scene is shown or tested in another, the rest told; The Story Map:
   Start, Dark Cave and Tunnel in a row, the start moved to Dark Cave, Ledge
@@ -167,6 +167,15 @@ async def test_the_scene_steps_read_any_story_with_a_name_of_its_own(db):
     await _story(db, "s1", "Dark Cave", [{"name": "Start", "text": "Nothing yet"}])
     await _earn("rename-scene", story_id="s1")
     assert "doesn't lead anywhere" in (await tutorials.attempt(PLAYER, T1, "add-scene"))["problems"][0]
+
+    # A sentence and a link, both: a bare link, or a link with only a macro beside it, isn't enough.
+    for bare in ("[[Next]]", "<<set $x to 1>> [[Go on|Next]]"):
+        await _story(db, "s1", "Dark Cave", [{"name": "Start", "text": bare}, {"name": "Next", "text": ""}])
+        problems = (await tutorials.attempt(PLAYER, T1, "add-scene"))["problems"]
+        assert len(problems) == 1 and "no sentence" in problems[0], bare
+    await _story(db, "s1", "Dark Cave", [{"name": "Start", "text": ""}])
+    both = (await tutorials.attempt(PLAYER, T1, "add-scene"))["problems"]
+    assert "no sentence" in both[0] and "doesn't lead anywhere" in both[1]
 
     await _story(db, "s1", "Dark Cave", [{"name": "Start", "text": "Go [[Next]]"}, {"name": "Next", "text": ""}])
     await _earn("add-scene", story_id="s1")
@@ -344,17 +353,19 @@ async def test_only_a_living_hero_of_the_player_claims(db):
 async def test_the_help_quest_takes_an_ai_scene_the_story_check_accepts(db):
     await _getting_around_done(db)
     await _finish_imports(db)
-    await _earn("twine-help", "sugarcube-docs", "people", tutorial=T3)
+    await _earn("twine-help", "sugarcube-docs", "people", "ai-chat", tutorial=T3)
 
     async def helper(text):
         await _story(db, "s3", "Dark Cave", [{"name": "Start", "text": "[[Next]]"}, {"name": "Next", "text": "Onward."},
                                              {"name": "Helper", "text": text}])
         return await tutorials.attempt(PLAYER, T3, "ask-ai", "s3")
 
+    await _story(db, "s3", "Dark Cave", [{"name": "start", "text": "[[Next]]"}, {"name": "Helper", "text": "He waits."}])
+    assert "No scene is called Start" in (await tutorials.attempt(PLAYER, T3, "ask-ai", "s3"))["problems"][0]
     await _story(db, "s3", "Dark Cave", [{"name": "Start", "text": "[[Next]]"}])
     assert "No scene is called Helper" in (await tutorials.attempt(PLAYER, T3, "ask-ai", "s3"))["problems"][0]
+    assert "Helper is still empty" in (await helper("  \n"))["problems"][0]
     assert "leave it out" in (await helper(":: Ferry\nThe ferryman waits. [[Pay|Boat]]"))["problems"][0]
-    assert "no link or command" in (await helper("The ferryman waits."))["problems"][0]
 
     # What the check finds comes back word for word, to hand back to the AI.
     refused = await helper('<<script>>alert(1)<</script>> <<textbox "$coin" "">> [[Pay|Boat]]')
@@ -368,19 +379,23 @@ async def test_the_help_quest_takes_an_ai_scene_the_story_check_accepts(db):
     many = await helper("\n".join(f"<<run x{i}>>" for i in range(9)))
     assert many["problems"][-1] == f"... and {9 - tutorial_common.SCENE_FINDINGS_SHOWN} more"
 
+    # No link or command needed: a scene of plain text earns the step.
+    plain = await helper("The ferryman waits.")
+    assert plain["credited"] and not plain["finished"], plain
+
     done = await helper('The ferryman holds out his hand.\n'
                         '<<if $lead.equipment.includes("rope")>>He eyes your rope.<</if>>\n'
                         '<<button [[Pay a coin|Boat]]>><<set $coins -= 1>><</button>>\n[[Swim|River]]')
-    assert done["credited"] and not done["finished"], done
+    assert done["passed"] and not done["finished"], done
 
-    # Many scenes at once: five of the AI's scenes imported over the same story, all linked from Start.
+    # Many scenes at once: five new scenes imported, then linked from Start.
     base = [{"name": "Start", "text": "[[Next]] [[Ask the helper|Helper]] [[Go to the river|Ferry]]"},
             {"name": "Next", "text": "Onward."},
             {"name": "Helper", "text": "[[Pay a coin|Boat]] [[Swim|River]]"}]
 
-    async def imported(*scenes, story_id="s3", start=base):
+    async def imported(*scenes, story_id="s3", start=base, step="import-scenes"):
         await _story(db, story_id, "Dark Cave", [*start, *scenes])
-        return await tutorials.attempt(PLAYER, T3, "import-scenes", story_id)
+        return await tutorials.attempt(PLAYER, T3, step, story_id)
 
     ferry = {"name": "Ferry", "text": "The ferryman waits. [[Pay a coin|Boat]] [[Swim|River]]"}
     boat = {"name": "Boat", "text": "The ferry rocks. [[Land|Shore]]"}
@@ -389,23 +404,50 @@ async def test_the_help_quest_takes_an_ai_scene_the_story_check_accepts(db):
     village = {"name": "Village", "text": '<<set $isEnding to "success">>You made it.'}
     five = [ferry, boat, river, shore, village]
 
-    some = await imported(ferry, boat, {"name": "River", "text": ""})
-    assert some["problems"][0].startswith("2 new scenes with text so far")
-    other = await imported(*five, story_id="s4")
-    assert "different secret id" in other["problems"][0]
+    # The first of the two steps: five scenes with text besides Start, whether Start leads to them or not.
+    # Next and Helper count too; any story of the player's will do.
+    unlinked = [{"name": "Start", "text": "[[Next]]"}, *base[1:]]
+    two = await imported(start=unlinked, step="five-scenes")
+    assert two["problems"][0] == "Found 2 scenes with text besides Start. Add 3 more with text inside."
+    assert two["problems"][-1] == "Start doesn't count."
+    four = await imported(ferry, boat, start=unlinked, step="five-scenes")
+    assert four["problems"][0] == "Found 4 scenes with text besides Start. Add 1 more with text inside."
+    there = await imported(ferry, boat, river, start=unlinked, step="five-scenes", story_id="s4")
+    assert there["credited"] and not there["finished"], there
+
+    some = await imported(ferry, {"name": "River", "text": ""})
+    assert some["problems"][0].startswith("Found 3 scenes with text besides Start. Add 2 more")
+    assert some["problems"][1] == ('The scene "River" is still empty. Double-click it and write at least a '
+                                   "sentence into it.")
+    many = await imported(ferry, {"name": "River", "text": ""}, {"name": "Cave", "text": " "})
+    assert many["problems"][1].startswith('The scenes "River" and "Cave" are still empty. Double-click each')
+    gone = await imported(*five, start=base[1:])
+    assert "No scene is called Start" in gone["problems"][0]
     twice = await imported(*five, {"name": "Start", "text": "Again [[Boat]]"})
     assert "Two scenes are called Start" in twice["problems"][0]
     bad = await imported(ferry, boat, {"name": "River", "text": "<<run swim()>> [[Climb out|Shore]]"}, shore, village)
     assert "Paste these lines back into the AI chat" in bad["problems"][0]
     assert any("<<run>>" in line for line in bad["problems"][1:])
-    back = await imported(ferry, boat, river, shore, {"name": "Village", "text": "[[Again|Start]]"})
-    assert "Village leads back to Start" in back["problems"][0]
-    lost = await imported(ferry, boat, river, {"name": "Shore", "text": "[[Walk on|Town]]"}, village)
-    assert '"Town"' in lost["problems"][0]
-    alone = await imported(*five, start=[{"name": "Start", "text": "[[Next]] [[Go to the river|Ferry]]"}, *base[1:]])
-    assert alone["problems"][0].startswith("Helper isn't linked into the story")
+    alone = await imported(*five, start=[{"name": "Start", "text": "[[Next]] [[Ask the helper|Helper]]"}, base[1],
+                                         {"name": "Helper", "text": "He waits."}])
+    assert alone["problems"][0] == "2 of your scenes can be reached from Start so far, and it takes 5."
+    assert alone["problems"][1].startswith("Not reached yet: Ferry, Boat, River, Shore, Village.")
 
-    finished = await imported(*five)
+    # What every real story needs is a later quest's: not counted, not checked, never to be linked.
+    platform = [{"name": "StoryInit", "text": '<<set $meta_endings to ["success"]>>'},
+                {"name": "Retreat", "text": "You turn back. [[Hide|Cellar]]"},
+                {"name": "Cellar", "text": '<<set $isEnding to "failure:fled">>Safe, and ashamed.'},
+                {"name": "LastResort", "text": '<<set $isEnding to "lastresort">>The road fades.'}]
+    few = await imported(ferry, *platform)
+    assert few["problems"][0].startswith("Found 3 scenes with text besides Start. Add 2 more")
+    assert few["problems"][-1] == "Start doesn't count, nor do StoryInit, Retreat and LastResort."
+
+    # Only that: five reached, through other scenes too (Start -> Ferry -> Boat -> Shore -> Village). Helper may stay
+    # apart, a link may lead to no scene (Quest 11's lesson) or back to Start (the full check's, Quest 22).
+    finished = await imported(ferry, boat, river, {"name": "Shore", "text": "[[Walk to town|Town]] [[Walk on|Village]]"},
+                              {"name": "Village", "text": "[[Again|Start]]"}, *platform,
+                              start=[{"name": "Start", "text": "[[Next]] [[Go to the river|Ferry]]"}, base[1],
+                                     {"name": "Helper", "text": "He waits."}])
     assert finished["credited"] and finished["finished"] and finished["star"], finished
 
 
@@ -430,12 +472,27 @@ async def test_the_scene_window_quest_reads_text_tag_size_and_rename(db):
                                               {"$set": {"storyData.tagColors": tag_colours}})
         return await tutorials.attempt(PLAYER, T4, step, "s1")
 
+    # Write and cut: only Start and Cave, Cave written, no link to it any more - it stays, unconnected.
+    lone = {"name": "Start", "text": "Nothing here."}
+    assert "rename your first scene to Start" in (await check("cut-link", {"name": "Untitled Passage"}))["problems"][0]
+    assert "No scene is called Cave" in (await check("cut-link", lone))["problems"][0]
+    linked = await check("cut-link", start, {"name": "Cave", "text": "It is cold."})
+    assert linked["problems"] == ["Start still links to Cave. Delete that link: its arrow goes, Cave stays."]
+    more = await check("cut-link", lone, {"name": "Next", "text": "[[Cave]]"}, {"name": "Cave", "text": "It is cold."},
+                       {"name": "Untitled Passage 1", "text": ""})
+    assert more["problems"] == ["This story should hold only Start and Cave. Delete \"Next\", \"Untitled Passage 1\": "
+                                "click each, then Passage > Delete."]
+    one = await check("cut-link", lone, {"name": "Cave", "text": "It is cold."}, {"name": "Next", "text": ""})
+    assert one["problems"][0].endswith('Delete "Next": click it, then Passage > Delete.')
+    hollow = await check("cut-link", start, {"name": "Cave", "text": " \n"})
+    assert hollow["problems"] == ["Cave has no text yet. Double-click it and write a sentence into it."]
+    assert (await check("cut-link", lone, {"name": "Cave", "text": "It is cold. [[Cave]]"}))["credited"]
+
+    # Link it again.
     no_link = await check("write-link", {"name": "Start", "text": "[[Next]]"})
     assert "doesn't link to Cave" in no_link["problems"][0]
-    empty = await check("write-link", start, {"name": "Cave", "text": ""})
-    assert "still empty" in empty["problems"][0]
     cave = {"name": "Cave", "text": "It is cold.", "width": 100, "height": 200}
-    assert (await check("write-link", start, cave))["credited"]
+    assert (await check("write-link", start, {**cave, "text": ""}))["credited"]  # only the link
 
     signpost = lambda text: {"name": "Signpost", "text": text}  # noqa: E731
     some = await check("link-forms", start, cave, signpost("[[Cave]]\n[[Enter the cave|Cave]]"))
@@ -443,11 +500,14 @@ async def test_the_scene_window_quest_reads_text_tag_size_and_rename(db):
     five = "\n".join(easy_peasy.LINK_FORMS.values())
     back = await check("link-forms", start, cave, signpost(five + "\n[[Home|Start]]"))
     assert back["problems"] == [tutorials.NO_WAY_BACK_TO_START]
-    lost = await check("link-forms", start, cave, signpost(five.replace("->Next", "->Road")))
-    assert '"Road"' in lost["problems"][0]
-    twice = await check("link-forms", start, cave, {"name": "Next", "text": ""}, signpost(five + "\n[[Cave]]"))
+    # Five forms, five scenes: the editor makes each as its link is typed.
+    made = [{"name": name, "text": ""} for name in ("Lake", "Ruins", "Shrine", "Meadow")]
+    lost = await check("link-forms", start, cave, *made, signpost(five.replace("->Ruins", "->Road")))
+    assert lost["problems"] == ['A link in Signpost leads to "Road", but there\'s no scene with that name. Type the link '
+                                "again and the editor makes the scene."]
+    twice = await check("link-forms", start, cave, *made, signpost(five + "\n[[Cave]]"))
     assert "twice" in twice["problems"][0]
-    assert (await check("link-forms", start, cave, {"name": "Next", "text": ""}, signpost(five)))["credited"]
+    assert (await check("link-forms", start, cave, *made, signpost(five)))["credited"]
 
     assert "no tag yet" in (await check("tag", start, cave))["problems"][0]
     tagged = {**cave, "tags": ["dark"]}
@@ -460,15 +520,45 @@ async def test_the_scene_window_quest_reads_text_tag_size_and_rename(db):
     tall = await check("size", start, tagged)
     assert tall["problems"] == ["Cave is Tall. Open it, click Size and choose Small."]
     small = {**tagged, "height": 100}
+    # From Quest 4 on, every step also refuses a way back to Start anywhere in the story.
+    home = await check("size", start, small, {"name": "Hall", "text": '<<button "Home" "Start">><</button>>'})
+    assert home["problems"] == ['"Hall" leads back to Start. ' + tutorials.NO_WAY_BACK_TO_START]
     assert (await check("size", start, small))["credited"]
 
-    assert "click Rename" in (await check("rename", start, small))["problems"][0]
+    # All made small: Start and three more, every one 100 x 100 (a scene without a size counts as Small).
+    few = await check("all-small", start, small)
+    assert few["problems"][0].startswith("1 scene besides Start so far, and it takes 3.")
+    sign, lake = {"name": "Signpost", "text": "", "height": 200}, {"name": "Lake", "text": "", "width": 200, "height": 200}
+    big = await check("all-small", start, small, sign, {"name": "Next", "text": ""}, lake)
+    assert big["problems"] == ['Not Small yet: "Signpost", "Lake". In the exported file change "size":"100,200" to '
+                               '"size":"100,100" at every scene - any other size to "100,100" too - save it and '
+                               "import it over your story."]
+    shrunk = [{**sign, "height": 100}, {"name": "Next", "text": ""}, {**lake, "width": 100, "height": 100}]
+    assert (await check("all-small", start, small, *shrunk))["credited"]
+
+    # Two arrows in: any scene two or more other scenes link to - a link to itself doesn't count.
+    sign = {"name": "Signpost", "text": "[[Cave]]"}
     renamed = {**small, "name": "Dark Cave"}
-    both = await check("rename", start, small, renamed)
-    assert "still a scene called Cave" in both["problems"][0]
-    lost = await check("rename", {"name": "Start", "text": "[[Next]]"}, renamed)
-    assert "doesn't link to Dark Cave" in lost["problems"][0]
-    done = await check("rename", {"name": "Start", "text": "[[Next]] [[Enter the cave|Dark Cave]]"}, renamed)
+    lone = await check("two-arrows", {"name": "Start", "text": "[[Left]] [[Right]]"}, {"name": "Left", "text": "[[Camp]]"},
+                       {"name": "Right", "text": "[[Right]]"}, {"name": "Camp", "text": ""})
+    assert lone["problems"] == ["No scene has 2 arrows leading into it yet (the most is 1). Type the same link, such as "
+                                "[[Cave]], into two different scenes."]
+    camp = await check("two-arrows", {"name": "Start", "text": "[[Left]] [[Right]]"}, {"name": "Left", "text": "[[Camp]]"},
+                       {"name": "Right", "text": "[[Go on|Camp]]"}, {"name": "Camp", "text": ""})
+    assert camp["credited"], camp
+
+    # Rename: a scene two or more scenes link to, now Dark Cave, no link left on its old name.
+    none = await check("rename", start, small, sign)
+    assert none["problems"] == ['No scene is called "Dark Cave" yet. Open a scene 2 or more arrows lead into, '
+                                "click Rename and call it Dark Cave."]
+    typed = await check("rename", {"name": "Start", "text": "[[Next]] [[Enter the cave|Dark Cave]]"}, renamed, sign,
+                        {"name": "Next", "text": ""})
+    assert typed["problems"][0].startswith('A link in Signpost leads to "Cave", but there\'s no scene with that name.')
+    one = await check("rename", {"name": "Start", "text": "[[Enter the cave|Dark Cave]]"}, renamed)
+    assert one["problems"] == ["1 scene links to Dark Cave so far, and it takes 2. Add a link to it in another scene: "
+                               "[[Dark Cave]]."]
+    done = await check("rename", {"name": "Start", "text": "[[Enter the cave|Dark Cave]] [[Signpost]]"}, renamed,
+                       {"name": "Signpost", "text": "[[Walk on->Dark Cave]]"})
     assert done["credited"] and done["finished"] and done["star"], done
 
 
@@ -519,33 +609,69 @@ async def test_a_link_setter_counts_as_a_click_that_sets(db):
     await _quests_done(db, T1, T2, T3, T4)
     await db.tutorial_progress.update_one({"_id": PLAYER}, {"$set": {
         f"tutorials.{T5}.steps.three-ways": "2026-12-10T10:00:00Z", f"tutorials.{T5}.steps.texts-once": "2026-12-10T10:00:00Z"}})
-    await _story(db, "s1", "Dark Cave", [{"name": "Dark Cave", "text": "[[Take the torch|Tunnel][$torch to true]] [[Back|Signpost]]"}])
+    await _story(db, "s1", "Dark Cave", [{"name": "Start", "text": "Go [[Dark Cave]]"},
+                                         {"name": "Dark Cave", "text": "[[Take the torch|Tunnel][$torch to true]] [[Back|Signpost]]"}])
 
     assert (await tutorials.attempt(PLAYER, T5, "button-sets", "s1"))["credited"]
 
 
 async def test_the_testing_quest_wants_a_value_set_in_one_scene_and_shown_in_another(db):
     await _quests_done(db, T1, T2, T3, T4, T5)
-    await _earn("test-play", tutorial=T6)
+    start = {"name": "Start", "text": "Go [[Dark Cave]]"}
+    await _story(db, "s1", "Dark Cave", [{"name": "Dark Cave", "text": "\n\nIt is dark."}])
+    nameless = await tutorials.attempt(PLAYER, T6, "test-play", "s1")
+    assert nameless["problems"][0].startswith("No scene is called Start"), nameless
+    await _story(db, "s1", "Dark Cave", [start, {"name": "Dark Cave", "text": " It is dark."}])
+    none = await tutorials.attempt(PLAYER, T6, "test-play", "s1")
+    assert none["problems"] == ["No scene starts with an empty line yet. Open the scene whose first line hides below "
+                                "the > sign, click at the very start of its text and press Enter."], none
+    # Only empty lines don't count: a scene needs text below them.
+    await _story(db, "s1", "Dark Cave", [start, {"name": "Dark Cave", "text": "\n\n \n"}])
+    assert not (await tutorials.attempt(PLAYER, T6, "test-play", "s1"))["credited"]
+    await _story(db, "s1", "Dark Cave", [start, {"name": "Dark Cave", "text": " \nIt is dark."}])
+    await _earn("test-play", tutorial=T6, story_id="s1")
+    # Show a value: Start, Dark Cave and Tunnel each hold their commands, in order, written just like that.
+    # Spaces and the words around them are free, other commands may stand between.
+    lit = {"name": "Start", "text": "<<set $torch to false>>\n[[Dark Cave]] [[Tunnel]]"}
     button = {"name": "Dark Cave", "text": "<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>>"}
+    tunnel = {"name": "Tunnel", "text": "<<if $torch>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>"}
 
     async def check(*scenes):
         await _story(db, "s1", "Dark Cave", list(scenes))
         return await tutorials.attempt(PLAYER, T6, "show-value", "s1")
 
-    assert "No scene sets a value" in (await check({"name": "Tunnel", "text": "Dark."}))["problems"][0]
-    unread = await check(button, {"name": "Tunnel", "text": "Dark."})
-    assert "$torch is set, but no other scene shows it" in unread["problems"][0]
-    # Setting it again elsewhere doesn't show it; the Legend is the platform's.
-    reset = await check(button, {"name": "Tunnel", "text": "<<set $torch to false>> <<if $lead.mercy gt 1>>x<</if>>"})
-    assert not reset["credited"]
-    refused = await check(button, {"name": "Tunnel", "text": "<<if $torch = true>>Light.<</if>>"})
-    assert not refused["credited"] and "= only sets a value" in refused["problems"][0]
-    done = await check(button, {"name": "Tunnel", "text": "<<if $torch>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>"})
+    unset = await check(start, button, tunnel)
+    assert unset["problems"] == ["Start needs <<set $torch to false>> - the parts in << >> just like that, any words "
+                                 "around them."]
+    both = await check(lit, {**button, "text": "<<button [[Take the torch|Tunnel]]>><</button>>"})
+    assert both["problems"][0].startswith("Dark Cave needs <<button [[Take the torch|Tunnel]]>>")
+    assert both["problems"][1] == "No scene is called Tunnel yet. Type [[Tunnel]] into Start and the editor makes it."
+    other = await check(lit, button, {**tunnel, "text": "<<if $torch is true>>Light.<<else>>Dark.<</if>>"})
+    assert other["problems"][0].startswith("Tunnel needs <<if $torch>>")
+    backwards = await check(lit, button, {**tunnel, "text": "<<else>>Dark.<<if $torch>>Light.<</if>>"})
+    assert backwards["problems"][0].startswith("Tunnel needs")
+    refused = await check(lit, button, {**tunnel, "text": tunnel["text"] + "<<run alert(1)>>"})
+    assert not refused["credited"] and "Story JavaScript" in refused["problems"][0], refused
+    done = await check({**lit, "text": "The cave mouth gapes. <<set  $torch to false >> [[Dark Cave]] [[Tunnel]]"},
+                       {**button, "text": "Something glints.\n<<button [[Take the torch|Tunnel]]>>\n<<set $torch to true>>"
+                                          "<</button>>"},
+                       {**tunnel, "text": "<<if $torch>>Light <<print $torch>> everywhere.<<else>>Black as pitch.<</if>>"})
     assert done["credited"], done
 
-    await _earn("debug-bar", "phone", "proof", tutorial=T6)
-    assert (await tutorials.progress(PLAYER))["tutorials"][T6]["finishedAt"]
+    # Step back: run in the browser, so the check reads only that the torch is still in the story.
+    await _story(db, "s1", "Dark Cave", [lit, button, {**tunnel, "text": "It is dark."}])
+    assert (await tutorials.attempt(PLAYER, T6, "step-back", "s1"))["problems"][0].startswith("Tunnel needs")
+    await _story(db, "s1", "Dark Cave", [lit, button, tunnel])
+    await _earn("step-back", "debug-bar", "phone", "proof", tutorial=T6, story_id="s1")
+    first = (await db.tutorial_progress.find_one({"_id": PLAYER}))["tutorials"][T6]
+    assert first["finishedAt"] and first["starAt"]
+
+    # A step added to the quest after it was finished: earned like any other, no second finish or star.
+    await db.tutorial_progress.update_one({"_id": PLAYER}, {"$unset": {f"tutorials.{T6}.steps.step-back": ""}})
+    later = await tutorials.attempt(PLAYER, T6, "step-back")
+    assert later["credited"] and not later.get("finished") and not later.get("star"), later
+    again = (await db.tutorial_progress.find_one({"_id": PLAYER}))["tutorials"][T6]
+    assert (again["finishedAt"], again["starAt"]) == (first["finishedAt"], first["starAt"])
 
 
 async def test_the_story_map_quest_reads_a_row_the_start_and_a_delete(db):
@@ -561,11 +687,18 @@ async def test_the_story_map_quest_reads_a_row_the_start_and_a_delete(db):
         return await tutorials.attempt(PLAYER, T7, step, "s1")
 
     cave = "[[Go deeper|Tunnel]] [[Climb the ledge|Ledge]]"
-    column = await check("row", scene("Start", 100, 100), scene("Dark Cave", 100, 250, cave), scene("Tunnel", 100, 400))
+    column = await check("row", scene("Start", 100, 100), scene("Dark Cave", 100, 250, cave), scene("Tunnel", 100, 400),
+                         scene("Ledge", 100, 550))
     assert "aren't in one row" in column["problems"][0]
-    covered = await check("row", scene("Start", 100, 100), scene("Dark Cave", 150, 110, cave), scene("Tunnel", 300, 100))
+    lost = await check("row", scene("Start", 100, 100), scene("Dark Cave", 250, 110, cave), scene("Tunnel", 400, 100))
+    assert lost["problems"] == ["No scene is called Ledge yet - the links in the step's first lines make it."]
+    covered = await check("row", scene("Start", 100, 100), scene("Dark Cave", 150, 110, cave), scene("Tunnel", 300, 100),
+                          scene("Ledge", 450, 100))
     assert "Dark Cave should stand right of Start" in covered["problems"][0]
-    row = [scene("Start", 100, 100), scene("Dark Cave", 250, 110, cave), scene("Tunnel", 400, 100), scene("Ledge", 250, 250)]
+    below = await check("row", scene("Start", 100, 100), scene("Dark Cave", 250, 110, cave), scene("Tunnel", 400, 100),
+                        scene("Ledge", 250, 250))
+    assert "aren't in one row" in below["problems"][0]
+    row = [scene("Start", 100, 100), scene("Dark Cave", 250, 110, cave), scene("Tunnel", 400, 100), scene("Ledge", 550, 100)]
     assert (await check("row", *row))["credited"]
     await _earn("go-to-zoom", "undo", tutorial=T7)
 
@@ -600,8 +733,12 @@ def test_quest_titles_fit_one_line_of_the_panel():
 
 async def test_the_merging_quest_wants_ways_that_meet_again_and_remember(db):
     await _quests_done(db, T1, T2, T3, T4, T5, T6, T7)
+    # A fresh story, checked from inside it: the editor sends its id, and it needs its Start.
+    assert "Double-click your story" in (await tutorials.attempt(PLAYER, T8, "fresh-story"))["problems"][0]
+    await _story(db, "s9", "The River", [{"name": "Untitled Passage", "text": ""}], when="2026-12-10T12:00:00Z")
+    assert (await tutorials.attempt(PLAYER, T8, "fresh-story", "s9"))["problems"][0].startswith("No scene is called Start")
     await _story(db, "s9", "The River", [{"name": "Start", "text": ""}], when="2026-12-10T12:00:00Z")
-    await _earn("fresh-story", tutorial=T8)
+    await _earn("fresh-story", tutorial=T8, story_id="s9")
     start = {"name": "Start", "text": "[[Take the bridge|Bridge]] [[Wade the river|River]] [[Take the ferry|Ferry]]"}
 
     def ways(camp="Camp", **sets):
@@ -628,7 +765,10 @@ async def test_the_merging_quest_wants_ways_that_meet_again_and_remember(db):
     asked = {"name": "Camp", "text": '<<if $way is "river">>Your boots are still wet.<<elseif $way is "ferry">>'
                                      'You paid the ferryman.<<else>>The bridge held.<</if>>'}
     assert (await check("remember-way", start, *ways(**sets), asked))["credited"]
-    await _earn("watch-it", tutorial=T8)
+    # Watch it work: run in the browser, so the check reads only that the ways still remember.
+    assert not (await check("watch-it", start, *ways(), camp))["credited"]
+    await check("remember-way", start, *ways(**sets), asked)
+    await _earn("watch-it", tutorial=T8, story_id="s9")
     assert (await tutorials.progress(PLAYER))["tutorials"][T8]["finishedAt"]
 
 
@@ -706,7 +846,8 @@ async def test_the_hotspot_quest_wants_areas_on_the_picture_and_apart(db, images
     yard, wall = {"name": "Courtyard", "text": "Cobbles."}, {"name": "Wall", "text": "Stones."}
 
     async def check(step, gate_text, *scenes):
-        await _story(db, "s9", "The River", [{"name": "Gate", "text": gate_text}, yard, wall, *scenes],
+        await _story(db, "s9", "The River", [{"name": "Start", "text": "The river."}, {"name": "Gate", "text": gate_text},
+                                             yard, wall, *scenes],
                      when="2026-12-10T12:00:00Z")
         return await tutorials.attempt(PLAYER, T10, step, "s9")
 
@@ -718,7 +859,7 @@ async def test_the_hotspot_quest_wants_areas_on_the_picture_and_apart(db, images
     assert "reaches past the picture" in past["problems"][0]
     nowhere = await check("first-area", pic + "<<area 0.10 0.20 0.30 0.40 [[Untitled Passage]]>>")
     assert "no scene with that name" in nowhere["problems"][0]
-    home = await check("first-area", pic + "<<area 0.10 0.20 0.30 0.40 [[Start]]>>", {"name": "Start", "text": "x"})
+    home = await check("first-area", pic + "<<area 0.10 0.20 0.30 0.40 [[Start]]>>")
     assert home["problems"] == [tutorials.NO_WAY_BACK_TO_START]
     one = pic + "<<area 0.10 0.20 0.30 0.40 [[Courtyard]]>>"
     assert (await check("first-area", one))["credited"]
@@ -929,7 +1070,7 @@ async def test_the_dice_quest_wants_rolls_in_text_and_clicks_a_jump_and_growing_
 
 
 async def test_the_list_quest_wants_radio_buttons_a_checkbox_lists_and_the_pick_read(db):
-    await _quests_done(db, *EASY_PEASY, *STORYTELLER[:-1], story="s9")
+    await _quests_done(db, *EASY_PEASY, *STORYTELLER[:STORYTELLER.index(T16)], story="s9")
     start = {"name": "Start", "text": "[[Walk on|Crossroads]]"}
     radios = '<label><<radiobutton "$path" "north">> North</label> <label><<radiobutton "$path" "south">> South</label>'
     box = '<label><<checkbox "$careful" false true>> Move carefully</label>'

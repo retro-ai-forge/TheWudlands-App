@@ -194,6 +194,25 @@ def test_missing_start_passage():
     assert any("start passage" in e.lower() for e in result["errors"])
 
 
+def test_a_story_begins_at_the_scene_called_start():
+    scenes = [
+        _p("0", "StoryInit", VALID_INIT),
+        _p("1", "Start", "Welcome [[Cave]]"),
+        _p("2", "Cave", "Dark. [[End]]"),
+        _p("3", "End", "The end. <<set $isEnding to 'success'>>"),
+        _p("4", "LastResort", "The tunnel collapses. <<set $isEnding to 'lastresort'>>"),
+    ]
+    assert _check_twine_syntax(_story(scenes))["errors"] == []
+    # The rocket left on another scene after testing from there.
+    moved = _check_twine_syntax(_story(scenes, start="2"))["errors"]
+    assert moved == ["The story must begin at Start: select the Start scene and click Passage › Start Story Here, "
+                     "so the green rocket stands on it"], moved
+    # No scene called Start at all: the first scene renamed.
+    renamed = [_p("1", "Gate", "Welcome [[Cave]]")] + [p for p in scenes if p["name"] != "Start"]
+    assert "The story needs a scene called Start - every story begins there" in \
+        _check_twine_syntax(_story(renamed))["errors"]
+
+
 def test_duplicate_names():
     result = _check_twine_syntax(
         _story(

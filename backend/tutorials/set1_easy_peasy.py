@@ -14,6 +14,7 @@ from backend.tutorials.common import (
     _findings_answer,
     _is_default_name,
     _newest_named_story,
+    _no_start,
     _reads,
     _scene,
     _sets_of,
@@ -73,7 +74,19 @@ async def _scene_named(address, state, check, story_id):
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 
+# Links ([[...]], a setter's [...] too) and macros (<<...>>): what's left is the scene's own words.
+_LINKS_AND_MACROS = re.compile(r"\[\[.*?\]\]\]?|<<.*?>>", re.S)
+_LETTER = re.compile(r"[^\W\d_]")
+
+
+def _has_words(text: str) -> bool:
+    """The scene says something besides its links and macros: at least one letter."""
+    return bool(_LETTER.search(_LINKS_AND_MACROS.sub(" ", text)))
+
+
 async def _links_from(address, state, check, story_id):
+    """Scene `scene` has a sentence of its own and a link to a scene that exists
+    (Quest 1, 2026-12-16: the sentence too)."""
     doc, problems = await _tutorial_story(address, state, story_id)
     if problems:
         return problems, None, {}
@@ -82,9 +95,16 @@ async def _links_from(address, state, check, story_id):
     if scene is None:
         return [f"No scene is called {name} - rename your first scene back to {name}."], _story_view(doc), {}
     names = {p.get("name") for p in doc.get("passages") or []}
-    targets = [t for t in passage_links(scene.get("text", "")) if t != name]
+    text = scene.get("text") or ""
+    targets = [t for t in passage_links(text) if t != name]
+    missing = []
+    if not _has_words(text):
+        missing.append(f"{name} has no sentence of your story yet. Write one before the link, such as: "
+                       "You wake in a dark cave.")
     if not targets:
-        return [f"{name} doesn't lead anywhere yet. Type a link such as [[Next]] into it."], _story_view(doc), {}
+        missing.append(f"{name} doesn't lead anywhere yet. Type a link such as [[Next]] into it.")
+    if missing:
+        return missing, _story_view(doc), {}
     if not any(t in names for t in targets):
         return [f"{name} links to \"{targets[0]}\", but there's no scene with that name. "
                 "Type the link again and the editor makes the scene."], _story_view(doc), {}
@@ -92,25 +112,28 @@ async def _links_from(address, state, check, story_id):
 
 
 async def _scene_accepted(address, state, check, story_id):
-    """The scene holds something the story check reads (a link or a command)
-    and the check finds nothing in it - not even a note: the help quest's AI
-    scene. The findings come back word for word, so the player can hand them
-    back to the AI."""
+    """Start is there, the scene has text and the story check finds nothing in
+    it - not even a note: the help quest's Helper, the writer's or an AI's. It
+    needs no link or command of its own. The findings come back word for word,
+    so the player can hand them back to the AI."""
     doc, problems = await _tutorial_story(address, state, story_id)
     if problems:
         return problems, None, {}
+    problems = _no_start(doc)
+    if problems:
+        return problems, _story_view(doc), {}
     name = check["scene"]
     scene = _scene(doc, name)
     if scene is None:
-        return [f"No scene is called {name} yet. Add one (Passage > + New, then Rename) and paste "
-                "the AI's scene into it."], _story_view(doc), {}
+        return [f"No scene is called {name} yet. Add one (Passage > + New, then Rename) and write "
+                "it yourself or paste the AI's scene into it."], _story_view(doc), {}
     text = (scene.get("text") or "").strip()
+    if not text:
+        return [f"{name} is still empty. Double-click it and write at least a sentence into the field that says "
+                "\"Enter the body text of your passage here\" - or paste the AI's scene there."], _story_view(doc), {}
     if text.startswith("::"):
-        return [f"{name} starts with the AI's \":: \" line. That line is only the scene's name: "
+        return [f"{name} starts with a \":: \" line. That line is only the scene's name: "
                 "leave it out and paste the text below it."], _story_view(doc), {}
-    if "<<" not in text and "[[" not in text:
-        return [f"{name} has no link or command yet. Paste a scene the AI wrote into it - "
-                "one with at least a [[link]] or a <<command>>."], _story_view(doc), {}
     findings = story_rules.check_scene(name, text)
     if findings:
         return _findings_answer(name, findings), _story_view(doc), {}
@@ -118,63 +141,92 @@ async def _scene_accepted(address, state, check, story_id):
 
 
 async def _imported_scenes(address, state, check, story_id):
-    """The quest's story imported over itself from an edited Twee file: the
-    same secret id, at least `count` new scenes with text since step `after`
-    saw it (its `seen` scene names), no name twice, and the story check finds
-    nothing in the new scenes."""
-    own = state.get("story")
-    doc = await _story(address, story_id)
-    if doc is None:
-        return [OPEN_IN_EDITOR], None, {}
-    if own and doc["storyId"] != own:
-        return ["This story has a different secret id than the one with your Helper scene. Import the file "
-                "over that story itself: tick it in the import (it will be replaced)."], _story_view(doc), {}
+    """Scenes brought in with an edited Twee file: besides Start at least `count`
+    with text (Helper and the player's older ones count too, 2026-12-15), no
+    name twice, with `linked` `count` of them reached from Start, and the story check
+    finds nothing in them. Any story of the player's will do: the secret id is
+    Quest 2's lesson.
+    The scenes every real story needs (_set_aside) neither count nor are
+    checked: Quests 18 and 19 teach them."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    problems = _no_start(doc)
+    if problems:
+        return problems, _story_view(doc), {}
     passages = doc.get("passages") or []
     names = [p.get("name", "") for p in passages]
     twice = sorted({n for n in names if names.count(n) > 1})
     if twice:
         return [f"Two scenes are called {twice[0]}. The AI may have written a scene with a name your story "
                 "already has: rename one of them in the file and import it again."], _story_view(doc), {}
-    before = set(((state.get("seen") or {}).get(check["after"]) or {}).get("scenes") or [])
-    new = [p for p in passages if p.get("name") not in before and (p.get("text") or "").strip()]
+    aside = _set_aside(passages, check.get("linked"))
+    added = [p for p in passages if p.get("name") != START_SCENE and p.get("name") not in aside]
+    new = [p for p in added if (p.get("text") or "").strip()]
     wanted = check.get("count", 2)
     if len(new) < wanted:
-        return [f"{len(new)} new scene{'' if len(new) == 1 else 's'} with text so far - paste at least "
-                f"{wanted} of the AI's scenes at the end of the exported file, each with its :: line, and "
-                "import it over your story."], _story_view(doc), {}
+        empty = [p.get("name", "") for p in added if not (p.get("text") or "").strip()]
+        answer = [f"Found {len(new)} scene{'' if len(new) == 1 else 's'} with text besides {START_SCENE}. "
+                  f"Add {wanted - len(new)} more with text inside."]
+        if empty:
+            shown = [f'"{name}"' for name in empty[:SCENE_FINDINGS_SHOWN]]  # a name may run into the next word
+            if len(empty) > SCENE_FINDINGS_SHOWN:
+                shown.append(f"{len(empty) - SCENE_FINDINGS_SHOWN} more")
+            names = shown[0] if len(shown) == 1 else f"{', '.join(shown[:-1])} and {shown[-1]}"
+            answer.append(f"The scene {names} is still empty. Double-click it and write at least a sentence into it."
+                          if len(empty) == 1 else
+                          f"The scenes {names} are still empty. Double-click each and write at least a sentence "
+                          "into it.")
+        answer.append(f"{START_SCENE} doesn't count"
+                      + (", nor do StoryInit, Retreat and LastResort." if aside else "."))
+        return answer, _story_view(doc), {}
     findings = [f for p in new for f in story_rules.check_scene(p.get("name", ""), p.get("text") or "")]
     if findings:
         return _findings_answer("the new scenes", findings), _story_view(doc), {}
     if check.get("linked"):
-        problems = _linked_problems(passages, check["linked"])
+        problems = _linked_problems(passages, check["linked"], [p.get("name", "") for p in new], wanted)
         if problems:
             return problems, _story_view(doc), {}
     return [], _with_scenes(doc), {"story": doc["storyId"]}
 
 
-def _linked_problems(passages: list, start: str) -> list:
-    """The whole story linked: every way on leads to a scene that exists and
-    never back to `start`, and every scene can be reached from `start`."""
-    texts = {p.get("name", ""): p.get("text") or "" for p in passages}
-    ways = {name: _ways_on(name, text) for name, text in texts.items()}
-    for name, targets in ways.items():
-        if start in targets:
-            return [f"{name} leads back to {start}. {start} is where the story begins - no link leads back to it."]
-        lost = [t for t in targets if t not in texts]
-        if lost:
-            return [f"{name} leads to \"{lost[0]}\", but there's no scene with that name. Rename the scene it "
-                    "should reach, or change the link."]
+def _reached_from(start: str, ways: dict) -> set:
+    """Every scene a player can come to from `start`, `start` too."""
     reached, todo = {start}, [start]
     while todo:
         for target in ways.get(todo.pop(), []):
             if target not in reached:
                 reached.add(target)
                 todo.append(target)
-    alone = [name for name in texts if name not in reached and name not in ("StoryInit", "TestCharacters")]
-    if alone:
-        return [f"{alone[0]} isn't linked into the story: no way leads to it from {start}. Link to it from a scene "
-                f"that is, such as {start}."]
-    return []
+    return reached
+
+
+# The scenes no way from Start leads to: the platform or the editor reads them.
+_PLATFORM_SCENES = ("StoryInit", "TestCharacters", "Retreat", "LastResort")
+
+
+def _set_aside(passages: list, start: Optional[str]) -> set:
+    """The platform's scenes in the story and those only Retreat leads to: an AI
+    that knows Wudlands may write them along."""
+    ways = {p.get("name", ""): _ways_on(p.get("name", ""), p.get("text") or "") for p in passages}
+    only_retreat = _reached_from("Retreat", ways) - _reached_from(start, ways) if start else set()
+    return {name for name in ways if name in _PLATFORM_SCENES or name in only_retreat}
+
+
+def _linked_problems(passages: list, start: str, new: list, wanted: int) -> list:
+    """At least `wanted` of the `new` scenes can be reached from `start`, through
+    any scenes (2026-12-15: only that). Others may stay apart; a link back to
+    `start` is the full check's (Quest 22), a link to no scene Quest 11's."""
+    ways = {p.get("name", ""): _ways_on(p.get("name", ""), p.get("text") or "") for p in passages}
+    reached = _reached_from(start, ways)
+    linked = [name for name in new if name in reached]
+    if len(linked) >= wanted:
+        return []
+    apart = [name for name in new if name not in reached]
+    more = f" and {len(apart) - SCENE_FINDINGS_SHOWN} more" if len(apart) > SCENE_FINDINGS_SHOWN else ""
+    return [f"{len(linked)} of your scenes can be reached from {start} so far, and it takes {wanted}.",
+            f"Not reached yet: {', '.join(apart[:SCENE_FINDINGS_SHOWN])}{more}. Link to them from {start} or from "
+            "any scene a player reaches from there."]
 
 
 def _links_to(doc: dict, source: str, target: str) -> bool:
@@ -182,8 +234,37 @@ def _links_to(doc: dict, source: str, target: str) -> bool:
     return scene is not None and target in passage_links(scene.get("text", ""))
 
 
-async def _scene_text(address, state, check, story_id):
-    """A scene `scene` with text of its own that scene `from` links to: written and linked."""
+async def _scene_apart(address, state, check, story_id):
+    """Only scenes `from` and `scene` in the story, `scene` with text, and no link to
+    it: its link deleted from `from`, the scene stays, unconnected (Quest 4,
+    2026-12-15)."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    name, source = check["scene"], check["from"]
+    if _scene(doc, source) is None:
+        return [f"No scene is called {source} - rename your first scene to {source}."], _story_view(doc), {}
+    if _scene(doc, name) is None:
+        return [f"No scene is called {name}. Type a link such as [[Enter the cave|{name}]] into {source}, and the "
+                f"editor makes it. Write a sentence into {name} before you delete the link: Twine deletes a still "
+                "empty scene along with its link."], _story_view(doc), {}
+    passages = doc.get("passages") or []
+    others = [p.get("name") for p in passages if p.get("name") not in (source, name)]
+    if others:
+        quoted = ", ".join(f'"{other}"' for other in others)  # a name may run into the next word
+        return [f"This story should hold only {source} and {name}. Delete {quoted}: click "
+                f"{'it' if len(others) == 1 else 'each'}, then Passage > Delete."], _story_view(doc), {}
+    if not (_scene(doc, name).get("text") or "").strip():
+        return [f"{name} has no text yet. Double-click it and write a sentence into it."], _story_view(doc), {}
+    if name in passage_links(_scene(doc, source).get("text", "")):
+        return [f"{source} still links to {name}. Delete that link: its arrow goes, {name} stays."], \
+            _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _linked_to(address, state, check, story_id):
+    """Scene `from` links to scene `scene` again (Quest 4, after Write and Cut). Only
+    the link: the scene's text was the step before's (2026-12-15)."""
     doc, problems = await _tutorial_story(address, state, story_id)
     if problems:
         return problems, None, {}
@@ -191,14 +272,11 @@ async def _scene_text(address, state, check, story_id):
     if _scene(doc, source) is None:
         return [f"No scene is called {source} - rename your first scene back to {source}."], _story_view(doc), {}
     if not _links_to(doc, source, name):
-        return [f"{source} doesn't link to {name} yet. Type a link such as [[Go on|{name}]] into {source}."], \
+        return [f"{source} doesn't link to {name} yet. Type the link [[Enter the cave|{name}]] into {source} again."], \
             _story_view(doc), {}
-    scene = _scene(doc, name)
-    if scene is None:
+    if _scene(doc, name) is None:
         return [f"{source} links to {name}, but there's no scene with that name. Type the link again "
                 "and the editor makes the scene."], _story_view(doc), {}
-    if not (scene.get("text") or "").strip():
-        return [f"{name} is still empty. Double-click it and write a sentence into it."], _story_view(doc), {}
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 
@@ -255,23 +333,74 @@ async def _scene_size(address, state, check, story_id):
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 
-async def _renamed(address, state, check, story_id):
-    """Scene `from` renamed to `to`, and `linkedFrom`'s link followed it."""
+async def _all_small(address, state, check, story_id):
+    """Every scene Small (100 x 100), Start and at least `others` more: the
+    exported file edited and imported over the story (Quest 4, 2026-12-15). Set by
+    hand with Size it passes too - only the result can be read."""
     doc, problems = await _tutorial_story(address, state, story_id)
     if problems:
         return problems, None, {}
-    old, new, source = check["from"], check["to"], check["linkedFrom"]
-    if _scene(doc, new) is None:
-        if _scene(doc, old) is not None:
-            return [f"Open {old}, click Rename and call it {new}."], _story_view(doc), {}
-        return [f"No scene is called {new} - rename the scene you made in the first step to {new}."], \
+    passages = doc.get("passages") or []
+    if _scene(doc, START_SCENE) is None:
+        return [f"No scene is called {START_SCENE} - rename your first scene back to {START_SCENE}."], \
             _story_view(doc), {}
-    if _scene(doc, old) is not None:
-        return [f"There's still a scene called {old} beside {new}. Rename the scene instead of making a new one: "
-                f"delete {new}, open {old} and click Rename."], _story_view(doc), {}
-    if not _links_to(doc, source, new):
-        return [f"{source} doesn't link to {new}. Renaming with Rename changes the links to it too - "
-                f"type the link [[{new}]] into {source} if yours got lost."], _story_view(doc), {}
+    others = len(passages) - 1
+    if others < check["others"]:
+        return [f"{others} scene{'' if others == 1 else 's'} besides {START_SCENE} so far, and it takes "
+                f"{check['others']}. Use a story with at least {START_SCENE} and {check['others']} other scenes."], _story_view(doc), {}
+    big = [p.get("name") for p in passages if (round(p.get("width") or 100), round(p.get("height") or 100)) != (100, 100)]
+    if big:
+        quoted = ", ".join(f'"{name}"' for name in big)
+        return [f"Not Small yet: {quoted}. In the exported file change \"size\":\"100,200\" to \"size\":\"100,100\" "
+                "at every scene - any other size to \"100,100\" too - save it and import it over your story."], \
+            _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _linked_into(address, state, check, story_id):
+    """Some scene, any one, has `into` or more other scenes linking to it: two arrows lead
+    into it for Rename, the step after (Quest 4, 2026-12-17)."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    wanted = check["into"]
+    passages = doc.get("passages") or []
+    names = {p.get("name") for p in passages}
+    into = {name: 0 for name in names}
+    for p in passages:
+        for target in set(passage_links(p.get("text", ""))) - {p.get("name")}:
+            if target in into:
+                into[target] += 1
+    best = max(into.values(), default=0)
+    if best < wanted:
+        return [f"No scene has {wanted} arrows leading into it yet (the most is {best}). Type the same link, "
+                "such as [[Cave]], into two different scenes."], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
+
+
+async def _renamed(address, state, check, story_id):
+    """A scene `into` or more scenes link to, renamed to `to`, every link to it
+    followed (Quest 4, 2026-12-15). The old name isn't known: a link left on it
+    shows as one to no scene."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    new, wanted = check["to"], check["into"]
+    if _scene(doc, new) is None:
+        return [f"No scene is called \"{new}\" yet. Open a scene {wanted} or more arrows lead into, click Rename "
+                f"and call it {new}."], _story_view(doc), {}
+    passages = doc.get("passages") or []
+    names = {p.get("name") for p in passages}
+    for scene in passages:
+        lost = [t for t in passage_links(scene.get("text", "")) if t not in names]
+        if lost:
+            return [f"A link in {scene.get('name')} leads to \"{lost[0]}\", but there's no scene with that name. "
+                    "Rename changes every link to a scene; a name typed into a link by hand doesn't follow."], \
+                _story_view(doc), {}
+    into = [p.get("name") for p in passages if p.get("name") != new and _links_to(doc, p.get("name"), new)]
+    if len(into) < wanted:
+        return [f"{len(into)} scene{'' if len(into) == 1 else 's'} link{'s' if len(into) == 1 else ''} to {new} so "
+                f"far, and it takes {wanted}. Add a link to it in another scene: [[{new}]]."], _story_view(doc), {}
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 
@@ -342,29 +471,65 @@ async def _scene_clean(address, state, check, story_id):
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 
-async def _value_shown(address, state, check, story_id):
-    """A story value set in one scene (a <<set>> or a link setter) is shown or
-    tested in another, and the story check finds nothing in either."""
+async def _blank_top(address, state, check, story_id):
+    """A scene with text starts with `lines` or more empty lines (Quest 6, 2026-12-15): in Test
+    and Run here a first line sits below SugarCube's > sign. The engine keeps them as a gap."""
     doc, problems = await _tutorial_story(address, state, story_id)
     if problems:
         return problems, None, {}
-    passages = [p for p in doc.get("passages") or [] if p.get("name") not in ("StoryInit", "TestCharacters")]
-    set_in = {p["name"]: _sets_of(p.get("text") or "") for p in passages}
-    pairs = [(a, b, v) for a, values in set_in.items() for v in sorted(values)
-             for b in passages if b["name"] != a and _reads(b.get("text") or "", v)]
-    if not pairs:
-        if not any(set_in.values()):
-            return ["No scene sets a value yet - the button from Choices does: "
-                    "<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>>."], _story_view(doc), {}
-        value = sorted(next(v for v in set_in.values() if v))[0]
-        return [f"${value} is set, but no other scene shows it yet. Write into the scene it leads to: "
-                f"<<if ${value}>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>"], _story_view(doc), {}
-    for a, b, value in pairs:
-        texts = {p["name"]: p.get("text") or "" for p in passages}
-        findings = story_rules.check_scene(a, texts[a]) + story_rules.check_scene(b["name"], texts[b["name"]])
-        if not findings:
+    wanted = check["lines"]
+    for scene in doc.get("passages") or []:
+        if scene.get("name") in ("StoryInit", "TestCharacters"):
+            continue
+        lines = (scene.get("text") or "").split("\n")
+        empty = next((i for i, line in enumerate(lines) if line.strip()), None)
+        if empty is not None and empty >= wanted:
             return [], _story_view(doc), {"story": doc["storyId"]}
-    return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    blank = "an empty line" if wanted == 1 else f"{wanted} empty lines"
+    enter = "Enter" if wanted == 1 else f"Enter {wanted} times"
+    return [f"No scene starts with {blank} yet. Open the scene whose first line hides below the > sign, "
+            f"click at the very start of its text and press {enter}."], _story_view(doc), {}
+
+
+# A command: everything from << to the next >>.
+_COMMAND = re.compile(r"<<.*?>>", re.S)
+
+
+def _commands(text: str) -> list:
+    """A scene's commands in order, each without its << >> and with its spaces evened out:
+    the words around them don't count."""
+    return [re.sub(r"\s+", " ", c[2:-2]).strip() for c in _COMMAND.findall(text)]
+
+
+def _holds(found: list, wanted: list) -> bool:
+    """Every command of `wanted` is in `found`, in that order; others may stand between."""
+    rest = iter(found)
+    return all(any(command == w for command in rest) for w in wanted)
+
+
+async def _scene_commands(address, state, check, story_id):
+    """Each scene of `scenes` holds the commands of its example, in that order and written
+    just like that (spaces aside); the words around them are the writer's own, other
+    commands may stand between, and the story check finds nothing in those scenes
+    (Quest 6's torch, 2026-12-17)."""
+    doc, problems = await _tutorial_story(address, state, story_id)
+    if problems:
+        return problems, None, {}
+    examples = check["scenes"]
+    answer = []
+    for name, example in examples.items():
+        scene = _scene(doc, name)
+        if scene is None:
+            answer.append(f"No scene is called {name} - rename your first scene to {name}." if name == START_SCENE else
+                          f"No scene is called {name} yet. Type [[{name}]] into {START_SCENE} and the editor makes it.")
+        elif not _holds(_commands(scene.get("text") or ""), _commands(example)):
+            answer.append(f"{name} needs {example} - the parts in << >> just like that, any words around them.")
+    if answer:
+        return answer, _story_view(doc), {}
+    findings = [f for name in examples for f in story_rules.check_scene(name, _scene(doc, name).get("text") or "")]
+    if findings:
+        return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
+    return [], _story_view(doc), {"story": doc["storyId"]}
 
 
 # How far apart the tops of scenes in one row may be (the map's grid is 25).
@@ -381,7 +546,7 @@ async def _in_row(address, state, check, story_id):
     found = [_scene(doc, n) for n in names]
     missing = [n for n, p in zip(names, found) if p is None]
     if missing:
-        return [f"No scene is called {missing[0]} - it's one of the scenes from the quests before."], \
+        return [f"No scene is called {missing[0]} yet - the links in the step's first lines make it."], \
             _story_view(doc), {}
     tops = [float(p.get("top") or 0) for p in found]
     row = " - ".join(names)
@@ -437,10 +602,10 @@ async def _deleted(address, state, check, story_id):
 # The five ways to write a link (docs/STORY-RULES.md "Links and images"), by name and example.
 LINK_FORMS = {
     "plain": "[[Cave]]",
-    "pipe": "[[Enter the cave|Cave]]",
-    "arrow": "[[Walk on->Next]]",
-    "back-arrow": "[[Next<-Keep going]]",
-    "setter": "[[Rest a while|Next][$rested to true]]",
+    "pipe": "[[Go swimming|Lake]]",
+    "arrow": "[[Walk on->Ruins]]",
+    "back-arrow": "[[Shrine<-Keep going]]",
+    "setter": "[[Rest a while|Meadow][$rested to true]]",
 }
 _LINK = re.compile(r"\[\[([^\]]*)\](\[[^\]]*\])?\]")
 
@@ -480,8 +645,8 @@ async def _link_forms(address, state, check, story_id):
         return [NO_WAY_BACK_TO_START], _story_view(doc), {}
     lost = [t for t in passage_links(text) if t not in names]
     if lost:
-        return [f"A link in {name} leads to \"{lost[0]}\", but there's no scene with that name. Point it at "
-                "Next or Cave."], _story_view(doc), {}
+        return [f"A link in {name} leads to \"{lost[0]}\", but there's no scene with that name. Type the "
+                "link again and the editor makes the scene."], _story_view(doc), {}
     findings = story_rules.check_scene(name, text)
     if findings:
         return findings[:SCENE_FINDINGS_SHOWN], _story_view(doc), {}
@@ -607,15 +772,19 @@ CHECKS = {
     "linksFrom": _links_from,
     "sceneAccepted": _scene_accepted,
     "importedScenes": _imported_scenes,
-    "sceneText": _scene_text,
+    "sceneApart": _scene_apart,
+    "linkedTo": _linked_to,
     "linkForms": _link_forms,
     "sceneTagged": _scene_tagged,
     "sceneSize": _scene_size,
+    "allSmall": _all_small,
+    "linkedInto": _linked_into,
     "renamed": _renamed,
     "fanOut": _fan_out,
     "sceneClean": _scene_clean,
     "clickSets": _click_sets,
-    "valueShown": _value_shown,
+    "blankTop": _blank_top,
+    "sceneCommands": _scene_commands,
     "inRow": _in_row,
     "startAt": _start_at,
     "deleted": _deleted,

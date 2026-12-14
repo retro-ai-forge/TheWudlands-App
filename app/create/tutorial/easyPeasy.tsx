@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { TELEGRAM_URL } from "../../main/Footer";
 import AiPromptCopy from "./AiPromptCopy";
+import CopyText from "./CopyText";
 import styles from "./page.module.css";
 
 // The words of the Easy Peasy tutorials, per tutorial and step id
@@ -28,6 +29,15 @@ const away = (href: string, text: string) => (
   </a>
 );
 
+// Step 1 of Quests 4-17: each quest starts a story of its own (2026-12-15); `more` adds what the quest needs in it.
+export const freshStory = (more?: ReactNode) => (
+  <p className={styles.body}>
+    A fresh story for this quest: in the editor choose{" "}
+    <span className={styles.menu}>{btn("Back")} › {btn("Story")} › {btn("+ New")}</span> and give it a name of your own. It opens
+    with a single scene: double-click it, click {btn("Rename")} and call it {code("Start")}.{more ? <> {more}</> : null}
+  </p>
+);
+
 export const EASY_PEASY: Record<string, TutorialText> = {
   "getting-around": {
     intro: (
@@ -45,8 +55,8 @@ export const EASY_PEASY: Record<string, TutorialText> = {
             <p className={styles.body}>
               Now you see the editor on the right, with its menu at the top: {btn("Story")} ·{" "}
               {btn("Library")} · {btn("Build")} · {btn("View")} · {btn("Twine")}.
-              Press {btn("Finish")} when you see it.
             </p>
+            <p className={styles.body}>Press {btn("Finish")} when you see it.</p>
           </>
         ),
       },
@@ -68,7 +78,8 @@ export const EASY_PEASY: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               In the editor&apos;s {btn("Story")} tab click {btn("+ New")} and give your story a name of
-              your own. You can change it later with {btn("Rename")}, here in the {btn("Story")} tab.
+              your own. You can change it later with{" "}
+              <span className={styles.menu}>{btn("Back")} › {btn("Rename")}</span>.
             </p>
             <p className={styles.body}>Saving to the cloud might take some time!</p>
             <p className={styles.body}>Press {btn("Finish")} in 15 seconds.</p>
@@ -79,8 +90,8 @@ export const EASY_PEASY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              Double-click your story in the editor&apos;s library (or select it and click {btn("Edit")}).
-              It opens on its map, with a single scene.
+              Your new story is open on its map, with a single scene. If it isn&apos;t, double-click it in the
+              editor&apos;s library (or select it and click {btn("Edit")}).
             </p>
             <p className={styles.body}>
               You should see a small green rocket connected to a box named &quot;Untitled Passage&quot;.
@@ -110,8 +121,9 @@ export const EASY_PEASY: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               Double-click the <strong>Start</strong> scene again. In the field that says &quot;Enter the body
-              text of your passage here&quot; type {code("[[Next]]")}. A second scene is created, and an arrow points
-              from <strong>Start</strong> to <strong>Next</strong>. Any name works in the brackets.
+              text of your passage here&quot; write a sentence of your story, then a link to the next scene:{" "}
+              {code("You wake in a dark cave. [[Next]]")}. A second scene is created, and an arrow points from{" "}
+              <strong>Start</strong> to <strong>Next</strong>. Any sentence works, and any name in the brackets.
             </p>
             <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
@@ -128,7 +140,7 @@ export const EASY_PEASY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              Open your story and choose <span className={styles.menu}>{btn("Build")} › {btn("Export As Twee")}</span>. Open the file in a text editor:
+              Click your story and choose <span className={styles.menu}>{btn("Build")} › {btn("Export As Twee")}</span>. Open the file in a text editor:
               on Windows right-click it, <span className={styles.menu}>{btn("Open with")} › {btn("Notepad")}</span>; on a Mac <span className={styles.menu}>{btn("Open With")} › {btn("TextEdit")}</span>; on Linux any text editor. Near the top, under {code(":: StoryData")}, you find{" "}
               {code("ifid")} - the id anyone can see.
             </p>
@@ -146,7 +158,7 @@ export const EASY_PEASY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              In the library choose <span className={styles.menu}>{btn("Library")} › {btn("Import")}</span>. Pick the exported .twee file. Twine asks
+              In the editor choose <span className={styles.menu}>{btn("Back")} › {btn("Library")} › {btn("Import")}</span>. Pick the exported .twee file. Twine asks
               &quot;Choose which stories to import:&quot; - tick your story (Twine warns that the story with the same
               name in your library will be replaced) and click {btn("Import Selected Files")}.
             </p>
@@ -161,8 +173,10 @@ export const EASY_PEASY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              In the library select the story and choose <span className={styles.menu}>{btn("Story")} › {btn("Delete")}</span>. Then import the file
-              once more, double-click the story to open it and press {btn("Quest check")}.
+              In the editor choose {btn("Back")}, click your story and choose{" "}
+              <span className={styles.menu}>{btn("Story")} › {btn("Delete")}</span>. Then import the file once more with{" "}
+              <span className={styles.menu}>{btn("Library")} › {btn("Import")}</span>, double-click the story to open it and
+              press {btn("Quest check")}.
             </p>
             <p className={styles.body}>
               Same name, same ifid - and a new secret id. It&apos;s a new story, and every file you uploaded for
@@ -243,9 +257,13 @@ export const EASY_PEASY: Record<string, TutorialText> = {
           </>
         ),
       },
-      "ask-ai": {
+      "ai-chat": {
         body: (
           <>
+            <p className={styles.body}>
+              Your story gets a new scene next: write it yourself or let an AI help. Writing it yourself? Then just
+              press {btn("Finish")}.
+            </p>
             <p className={styles.body}>
               AI chats know Twine, but mostly other story formats and full SugarCube. This text tells them what
               Wudlands accepts:
@@ -255,14 +273,25 @@ export const EASY_PEASY: Record<string, TutorialText> = {
               Paste it into any AI chat and replace its last line with the scene you want - say, a ferryman who
               wants a coin. The AI answers with scenes, each under a line starting with {code("::")}.
             </p>
+            <p className={styles.body}>Keep the chat open, then press {btn("Finish")}.</p>
+          </>
+        ),
+      },
+      "ask-ai": {
+        body: (
+          <>
             <p className={styles.body}>
-              In your story add a scene (<span className={styles.menu}>{btn("Passage")} › {btn("+ New")}</span>) and rename it {code("Helper")}. Copy
-              one of the AI&apos;s scenes into it - the lines under its {code("::")} line, not that line. Twine adds
-              an empty scene for each of its links; keep them or delete them.
+              Open the story with a double-click. In your story add a scene (<span className={styles.menu}>{btn("Passage")} › {btn("+ New")}</span>) and rename it {code("Helper")}.
             </p>
             <p className={styles.body}>
-              Press {btn("Quest check")}. If it lists problems, paste them back into the chat, ask the AI
-              to fix them, and try again.
+              Its text goes into the big field that says &quot;Enter the body text of your passage here&quot;. Write at
+              least a sentence yourself, or copy one of the AI&apos;s scenes into it - the lines under its{" "}
+              {code("::")} line, not that line. Twine adds an empty scene for each of its links; keep them or delete
+              them.
+            </p>
+            <p className={styles.body}>
+              Press {btn("Quest check")}. If it lists problems, fix them yourself or paste them back into the chat
+              for the AI to fix, and try again.
             </p>
             <div className={styles.tryIt}>
               <span className={styles.tryItLabel}>Remember</span>
@@ -274,32 +303,43 @@ export const EASY_PEASY: Record<string, TutorialText> = {
           </>
         ),
       },
+      "five-scenes": {
+        body: (
+          <>
+            <p className={styles.body}>
+              Now a whole small story at once: <strong>five scenes</strong>. Ask the AI for them in the same chat, or
+              write them yourself.
+            </p>
+            <p className={styles.body}>
+              Choose <span className={styles.menu}>{btn("Build")} › {btn("Export As Twee")}</span>, open the file in a
+              text editor and paste the five scenes at the end, each with its {code(":: Name")} line - none called{" "}
+              <strong>Start</strong>, your story has one. Save the file.
+            </p>
+            <p className={styles.body}>
+              Choose <span className={styles.menu}>{btn("Back")} › {btn("Library")} › {btn("Import")}</span>, pick the
+              file, tick your story and click {btn("Import Selected Files")}.
+            </p>
+            <p className={styles.body}>
+              Open the story and drag the new scenes apart: they land on top of each other, top left. Press{" "}
+              {btn("Quest check")}. If it lists anything, paste it back into the chat or fix it yourself.
+            </p>
+          </>
+        ),
+      },
       "import-scenes": {
         body: (
           <>
             <p className={styles.body}>
-              Now a whole small story at once. Ask the AI in the same chat for a short story of{" "}
-              <strong>five scenes</strong>, all linked, with an ending. Copying five scenes one by one is slow - a
-              story file takes them all together.
+              Next time, tell the AI to add coordinates to each scene, like{" "}
+              {code(':: Ferry {"position":"300,100"}')}, and they come in spread out.
             </p>
             <p className={styles.body}>
-              Open your story and choose <span className={styles.menu}>{btn("Build")} › {btn("Export As Twee")}</span>. Open the file in a text editor,
-              as in Export &amp; Import, and paste the AI&apos;s five scenes at the end, each with its{" "}
-              {code(":: Name")} line: in a Twee file that line starts a new scene.
+              Now connect your scenes with links, beginning with the <strong>Start</strong> scene: a link such as{" "}
+              {code("[[Onward|Ferry]]")} in <strong>Start</strong> leads to the first new scene, a link there to the
+              next. In the end a player can reach at least five of them from <strong>Start</strong>.
             </p>
             <p className={styles.body}>
-              Your story already has a <strong>Start</strong>. If the AI called its first scene {code("Start")}{" "}
-              too, rename it in the file, and add a link to it in your own <strong>Start</strong>. Every scene must
-              be reachable from <strong>Start</strong> - <strong>Helper</strong> too - and no link may lead back
-              to <strong>Start</strong>. Save the file.
-            </p>
-            <p className={styles.body}>
-              In the library choose <span className={styles.menu}>{btn("Library")} › {btn("Import")}</span>, pick the file, tick your story (it will be
-              replaced) and click {btn("Import Selected Files")}. Open the story: the new scenes sit on top
-              of each other in the map&apos;s top left corner - drag them apart.
-            </p>
-            <p className={styles.body}>
-              Press {btn("Quest check")}. As before, paste anything it lists back into the chat.
+              Press {btn("Quest check")}. If it lists anything, paste it back into the chat or fix it yourself.
             </p>
           </>
         ),
@@ -311,22 +351,33 @@ export const EASY_PEASY: Record<string, TutorialText> = {
       <>The scene window is where you write. Link, tag, size and rename - and keep a big map readable.</>
     ),
     steps: {
+      "cut-link": {
+        body: (
+          <>
+            {freshStory()}
+            <p className={styles.body}>
+              In <strong>Start</strong> add a link: {code("[[Enter the cave|Cave]]")}. The text before the{" "}
+              {code("|")} is what the player clicks, the name after it the scene it leads to. Twine makes the scene{" "}
+              <strong>Cave</strong> at once and draws an arrow to it. Double-click <strong>Cave</strong> and write a
+              sentence into it.
+            </p>
+            <p className={styles.body}>
+              Now delete the link in <strong>Start</strong>. Its arrow goes, and <strong>Cave</strong> stays on the
+              map, unconnected.
+            </p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
+          </>
+        ),
+      },
       "write-link": {
         body: (
           <>
             <p className={styles.body}>
-              Open your story and double-click <strong>Start</strong>. Add a link: {code("[[Enter the cave|Cave]]")}.
-              The text before the {code("|")} is what the player clicks, the name after it the scene it leads to.
-              Twine makes the scene <strong>Cave</strong> at once and draws an arrow to it.
+              Type the link into <strong>Start</strong> again: {code("[[Enter the cave|Cave]]")}. The arrow is back,
+              and <strong>Cave</strong> is part of the story again: a scene nothing links to is one no player ever
+              reaches.
             </p>
-            <p className={styles.body}>
-              Change your mind and delete the link, and Twine deletes the new scene again - as long as it is still
-              empty, without tags and at its first size. Once it holds anything, it stays.
-            </p>
-            <p className={styles.body}>
-              Double-click <strong>Cave</strong> and write a sentence into it. Then press{" "}
-              {btn("Quest check")}.
-            </p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -335,23 +386,25 @@ export const EASY_PEASY: Record<string, TutorialText> = {
           <>
             <p className={styles.body}>
               A link can be written five ways. Type {code("[[Signpost]]")} into <strong>Start</strong>, open the new
-              scene <strong>Signpost</strong> and write all five into it, each on its own line:
+              scene <strong>Signpost</strong> and write all five into it, each on its own line (or just copy and
+              paste all five):
             </p>
             <ul className={styles.body}>
               <li>
-                {code("[[Cave]]")} - the text is the scene&apos;s name.
+                {code("[[Cave]]")} - the text is the scene&apos;s name: the player reads it, and renaming the
+                scene changes it.
               </li>
               <li>
-                {code("[[Enter the cave|Cave]]")} - the text, then the scene.
+                {code("[[Go swimming|Lake]]")} - the text, then the scene.
               </li>
               <li>
-                {code("[[Walk on->Next]]")} - the same, the arrow pointing to the scene.
+                {code("[[Walk on->Ruins]]")} - the same, the arrow pointing to the scene.
               </li>
               <li>
-                {code("[[Next<-Keep going]]")} - the arrow the other way: the scene first.
+                {code("[[Shrine<-Keep going]]")} - the arrow the other way: the scene first.
               </li>
               <li>
-                {code("[[Rest a while|Next][$rested to true]]")} - a link that also sets a value when clicked
+                {code("[[Rest a while|Meadow][$rested to true]]")} - a link that also sets a value when clicked
                 (more in Choices).
               </li>
             </ul>
@@ -398,18 +451,61 @@ export const EASY_PEASY: Record<string, TutorialText> = {
           </>
         ),
       },
+      "all-small": {
+        body: (
+          <>
+            <p className={styles.body}>
+              One scene is one click. For every scene of a story at once, change its file. Use a story with at least{" "}
+              <strong>Start</strong> and 3 other scenes. Choose{" "}
+              <span className={styles.menu}>{btn("Build")} › {btn("Export As Twee")}</span> and open the file in a
+              text editor. Each scene begins with a line such as{" "}
+              {code(':: Cave [dark] {...,"size":"100,200"}')}: its last part is the scene&apos;s
+              size.
+            </p>
+            <p className={styles.body}>
+              At every scene change {code('"size":"100,200"')} to {code('"size":"100,100"')} - your text
+              editor&apos;s Replace All does them at once. Save the file.
+            </p>
+            <p className={styles.body}>
+              In the editor choose{" "}
+              <span className={styles.menu}>{btn("Back")} › {btn("Library")} › {btn("Import")}</span>, pick the file,
+              tick your story (it will be replaced) and click {btn("Import Selected Files")}. Open the story: every
+              scene is Small now. Press {btn("Quest check")}.
+            </p>
+          </>
+        ),
+      },
+      "two-arrows": {
+        body: (
+          <>
+            <p className={styles.body}>
+              Make two scenes and link both to a third one: now there should be two arrows pointing to it.
+            </p>
+            <p className={styles.body}>
+              For example type {code("[[Left]] [[Right]]")} into <strong>Start</strong>: the editor makes both scenes.
+              Open <strong>Left</strong> and type {code("[[Cave]]")}, then open <strong>Right</strong> and type{" "}
+              {code("[[Cave]]")} too. Any names work.
+            </p>
+            <p className={styles.body}>
+              Two arrows now lead into <strong>Cave</strong>. Press {btn("Quest check")}.
+            </p>
+          </>
+        ),
+      },
       rename: {
         body: (
           <>
             <p className={styles.body}>
-              In the window of <strong>Cave</strong> click {btn("Rename")} and call it{" "}
-              {code("Dark Cave")}. Every link to it changes with it: open <strong>Start</strong> and look - the
-              link now reads {code("[[Enter the cave|Dark Cave]]")}, and so do the links in{" "}
-              <strong>Signpost</strong>, whatever their form. Typing a new name into a link instead would
-              make a new, empty scene.
+              Double-click the scene the two arrows lead into, such as <strong>Cave</strong>. In its window click{" "}
+              {btn("Rename")} and call it {code("Dark Cave")}. Every link to it changes with it:
+              open the scenes the arrows come from and look - their links now lead to{" "}
+              <strong>Dark Cave</strong>, whatever their form.
             </p>
             <p className={styles.body}>
-              Several windows can be open at once: the scene you opened last in front, the others dimmed behind
+              Typing a new name into a link instead would make a new, empty scene.
+            </p>
+            <p className={styles.body}>
+              Several scene windows can be open at once, stacked: the scene you opened last in front, the others dimmed behind
               it. Click one of them to bring it forward. Press {btn("Quest check")}.
             </p>
           </>
@@ -425,6 +521,7 @@ export const EASY_PEASY: Record<string, TutorialText> = {
       "three-ways": {
         body: (
           <>
+            {freshStory(<>Write a sentence and {code("[[Dark Cave]]")} into it: Twine makes the scene.</>)}
             <p className={styles.body}>
               Open <strong>Dark Cave</strong> and give it three ways on, each to a scene of its own:
             </p>
@@ -471,10 +568,7 @@ export const EASY_PEASY: Record<string, TutorialText> = {
               {code("$torch")} is a story value: it keeps its value for the whole story. A shorter way to write the
               same: {code("[[Take the torch|Tunnel][$torch to true]]")}.
             </p>
-            <p className={styles.body}>
-              Test it: click {btn("Run here")} in the window of <strong>Dark Cave</strong> - the story
-              starts right there. Then press {btn("Quest check")}.
-            </p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -482,26 +576,32 @@ export const EASY_PEASY: Record<string, TutorialText> = {
   },
   testing: {
     intro: (
-      <>See your story the way a player will - and look behind the scenes while it runs.</>
+      <>See your story running - and look behind the scenes while it runs.</>
     ),
     steps: {
       "test-play": {
         body: (
           <>
-            <p className={styles.body}>Three ways to run your story, each in a tab of its own:</p>
+            {freshStory("Write a sentence into it.")}
+            <p className={styles.body}>Two ways to run your story, each in a tab of its own:</p>
             <ul className={styles.body}>
               <li>
-                <span className={styles.menu}>{btn("Build")} › {btn("Test")}</span> - from the start scene (the green rocket).
+                <span className={styles.menu}>{btn("Build")} › {btn("Test")}</span> - from the start scene (the
+                green rocket).
               </li>
               <li>
                 {btn("Run here")} in a scene&apos;s window - from that scene, to try one part quickly.
               </li>
-              <li>
-                <span className={styles.menu}>{btn("Build")} › {btn("Play")}</span> - from the start, exactly as a player sees it.
-              </li>
             </ul>
             <p className={styles.body}>
-              Try all three, then come back to this tab and press {btn("Finish")}.
+              We don&apos;t use <span className={styles.menu}>{btn("Build")} › {btn("Play")}</span>.
+            </p>
+            <p className={styles.body}>
+              Text or a link right at the top is hard to see, because it sits below the <strong>&gt;</strong> sign.
+              Add one or more empty lines at the top of the scene, before it, and try again.
+            </p>
+            <p className={styles.body}>
+              Try both, then come back to this tab and press {btn("Quest check")}.
             </p>
           </>
         ),
@@ -509,13 +609,42 @@ export const EASY_PEASY: Record<string, TutorialText> = {
       "show-value": {
         body: (
           <>
+            <p className={styles.body}>Open the <strong>Start</strong> scene and copy this text into it:</p>
+            <CopyText
+              text={"A cold wind breathes from the mountain. Two ways lead into the dark.\n<<set $torch to false>>\n[[Dark Cave]]\n[[Tunnel]]"}
+              label="Copy the text"
+            />
+            <p className={styles.body}>Twine makes both scenes. The story begins without a torch.</p>
             <p className={styles.body}>
-              In Choices the torch button set {code("$torch")}. Now let another scene use it. Open{" "}
-              <strong>Tunnel</strong> and write:
+              Open <strong>Dark Cave</strong> and give it the button that lights your torch:
+            </p>
+            <p className={styles.body}>{code("<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>>")}</p>
+            <p className={styles.body}>
+              Now let another scene use it. Open <strong>Tunnel</strong> and
+              write:
             </p>
             <p className={styles.body}>{code("<<if $torch>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>")}</p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
+          </>
+        ),
+      },
+      "step-back": {
+        body: (
+          <>
             <p className={styles.body}>
-              Run the story twice: once with the torch, once without. Then press {btn("Quest check")}.
+              Run the story twice from Start with{" "}
+              <span className={styles.menu}>{btn("Build")} › {btn("Test")}</span>: once through{" "}
+              <strong>Dark Cave</strong> with the torch, once straight to <strong>Tunnel</strong> without it.
+            </p>
+            <p className={styles.body}>
+              The faint <strong>&gt;</strong> sign top left is a button: click it.
+              SugarCube&apos;s side bar opens, and the arrows at its top step back and forth through this run. Go
+              back to <strong>Start</strong> and take the way straight to <strong>Tunnel</strong>: it is pitch dark
+              now, because going back forgot the torch. Click <strong>&lt;</strong> to close the bar.
+            </p>
+            <p className={styles.body}>
+              That&apos;s for you only: players can&apos;t go back. And going back runs a scene&apos;s commands
+              again, so a value may look different than it would in a real run. Press {btn("Quest check")}.
             </p>
           </>
         ),
@@ -524,24 +653,26 @@ export const EASY_PEASY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              Switch on {btn("Debug")} in a scene&apos;s window and click {btn("Run here")} in{" "}
-              <strong>Dark Cave</strong>. Bottom right, SugarCube&apos;s Debug Bar appears; click it open.
+              Open the <strong>Start</strong> scene, switch on {btn("Debug")} in its window and click{" "}
+              {btn("Run here")}. Bottom right, SugarCube&apos;s Debug Bar appears; click it open.
             </p>
             <ul className={styles.body}>
+              <li>
+                <strong>Watch all:</strong> show all active variables.
+              </li>
               <li>
                 <strong>Watch:</strong> add {code("$torch")}, click the torch button, and see the value change.
               </li>
               <li>
-                <strong>Turn:</strong> jump back to an earlier moment of this run.
+                <strong>Turn:</strong> jump back to any earlier moment of this run at once, where the arrows of
+                the step before go one at a time.
               </li>
               <li>
                 <strong>Passage</strong> and <strong>Play:</strong> jump to any scene at once.
               </li>
             </ul>
             <p className={styles.body}>
-              The arrows top left step back and forth too. That&apos;s for you only: players can&apos;t go back.
-              And going back runs a scene&apos;s commands again, so a value may look different than it would in a
-              real run. Switch Debug off again for a clean view, then press {btn("Finish")}.
+              Switch Debug off again for a clean view, then press {btn("Quest check")}.
             </p>
           </>
         ),
@@ -556,7 +687,7 @@ export const EASY_PEASY: Record<string, TutorialText> = {
             </p>
             <p className={styles.body}>
               Or drag the story&apos;s tab out of the browser into a window of its own and make it narrow.
-              Press {btn("Finish")}.
+              Press {btn("Quest check")}.
             </p>
           </>
         ),
@@ -568,7 +699,7 @@ export const EASY_PEASY: Record<string, TutorialText> = {
               <span className={styles.menu}>{btn("Build")} › {btn("Proof")}</span> shows every scene as plain text, one after another - the whole
               story to read through, print or check for typos, without clicking.
             </p>
-            <p className={styles.body}>Open it once, then press {btn("Finish")}.</p>
+            <p className={styles.body}>Open it once, then press {btn("Quest check")}.</p>
           </>
         ),
       },
@@ -582,15 +713,21 @@ export const EASY_PEASY: Record<string, TutorialText> = {
       row: {
         body: (
           <>
+            {freshStory(
+              <>
+                Write {code("[[Dark Cave]]")} into it, and into Dark Cave {code("[[Go deeper|Tunnel]]")}{" "}
+                {code("[[Climb the ledge|Ledge]]")}.
+              </>
+            )}
             <p className={styles.body}>
-              New scenes land below the scene that links to them, so a story grows downward. Lay the main road out
-              left to right instead: <strong>Start</strong>, <strong>Dark Cave</strong>, <strong>Tunnel</strong>{" "}
-              in one row.
+              New scenes land below the scene that links to them, so a story grows downward. Move all scenes into one
+              row and order them from left to right: <strong>Start</strong>, <strong>Dark Cave</strong>,{" "}
+              <strong>Tunnel</strong>, <strong>Ledge</strong>.
             </p>
             <p className={styles.body}>
               Move several scenes at once: click <strong>Dark Cave</strong>, then <strong>Ctrl</strong>-click (or{" "}
-              <strong>Shift</strong>-click) <strong>Tunnel</strong>, or drag a box around both on an empty part of
-              the map. Drag one of them, and both move. Put them right of <strong>Start</strong>, at its height.
+              <strong>Shift</strong>-click) <strong>Tunnel</strong> and <strong>Ledge</strong>, or drag a box around
+              all three on an empty part of the map. Drag one of them, and all three move. Put them right of <strong>Start</strong>, at its height.
             </p>
             <p className={styles.body}>Press {btn("Quest check")}.</p>
           </>
@@ -615,8 +752,9 @@ export const EASY_PEASY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              Moved a scene by mistake, deleted a link? The undo button top right takes your last step back, redo
-              brings it again. It remembers moves, renames, tags and deletes.
+              Moved a scene by mistake? The undo button top right takes the move back, redo brings it again.
+              What you type into a scene it leaves alone: there <strong>Ctrl+Z</strong> (<strong>Cmd+Z</strong> on a
+              Mac) takes your typing back, a deleted link too.
             </p>
             <p className={styles.body}>
               Drag a scene somewhere, undo, redo, and undo again. Then press {btn("Finish")}.
@@ -631,6 +769,10 @@ export const EASY_PEASY: Record<string, TutorialText> = {
               <span className={styles.menu}>{btn("Build")} › {btn("Test")}</span> starts at the scene with the green rocket. Select{" "}
               <strong>Dark Cave</strong> and click <span className={styles.menu}>{btn("Passage")} › {btn("Start Story Here")}</span>: the rocket moves,
               and every Test now starts there.
+            </p>
+            <p className={styles.body}>
+              A submitted story always begins at <strong>Start</strong>: the rocket must stand on the Start scene
+              before you submit, or the story check refuses it.
             </p>
             <p className={styles.body}>
               {btn("Run here")} is different: it starts from a scene once, and the rocket stays where it is.
@@ -664,11 +806,8 @@ export const EASY_PEASY: Record<string, TutorialText> = {
       "fresh-story": {
         body: (
           <>
-            <p className={styles.body}>
-              A clean map for this one. In the library click <span className={styles.menu}>{btn("Story")} › {btn("+ New")}</span> and give the new
-              story a name of its own. Open it and rename its first scene to {code("Start")}, as in The Editor.
-            </p>
-            <p className={styles.body}>Saving to the cloud takes a moment - press {btn("Finish")} in 15 seconds.</p>
+            {freshStory()}
+            <p className={styles.body}>Then press {btn("Quest check")} at the top of the editor.</p>
           </>
         ),
       },
@@ -716,7 +855,7 @@ export const EASY_PEASY: Record<string, TutorialText> = {
               the value changes, and <strong>Camp</strong> says something different each time.
             </p>
             <p className={styles.body}>
-              Switch Debug off again, then press {btn("Finish")}.
+              Switch Debug off again, then press {btn("Quest check")}.
             </p>
           </>
         ),

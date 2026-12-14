@@ -231,7 +231,8 @@
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 2 / 1;
+  /* The drawing's own box (VIEW_W / VIEW_H in TutorialConstellation.tsx). */
+  aspect-ratio: 250 / 106;
   /* Never taller than this, whatever the width: the figures stay centred and the night fills the sides. */
   max-height: 300px;
   border-radius: var(--r-box);

@@ -15,7 +15,7 @@ The quests bring new writers and contributors in by doing. Each quest is one tas
 
 ### Order and progress
 
-- **Order:** quests are numbered and done in order across the sets. A later quest can be read, greyed, with a note to do the quests in order. A quest has 3-6 steps, also done in order, shown one at a time.
+- **Order:** quests are numbered and done in order across the sets. A later quest can be read, greyed, with a note to do the quests in order. A quest has 3-6 steps (Quest 3 seven), also done in order, shown one at a time.
 - **Progress** is stored in `tutorial_progress` (`_id` = address). Reading is free; earning needs a login.
 - **One way in:** every step goes through `tutorials.attempt` (transactional), from the page's Finish buttons and from the editor's Quest check.
   - The browser names the step it shows, but that only picks which check runs.
@@ -24,7 +24,9 @@ The quests bring new writers and contributors in by doing. Each quest is one tas
 - **What a check reads:** the saved story the editor sends (any story whose name isn't Twine's default "Untitled Story", in any of the editor's languages), or else the story the quest worked on last.
   - `told` steps take the player's word. One done before logging in is kept in the browser and sent at login.
   - Set 3's checks report in the submit check's own words.
-- **The page never moves on by itself:** a passed step shows "Step done.", and Next step pulses until it is clicked.
+- **The page never moves on by itself:** a passed step shows "Step done." (the very first one "Step done, continue with Next Step below"), and Next step pulses until it is clicked.
+  - Finish is always active and checks when it is clicked; what is missing shows under it. It never logs in: that is the header's button.
+  - Quest 1's Log In step isn't earned by the login itself: back from it, the step shows "Logged in" beside Finish and waits for the click.
 
 ### Stars and the wallet line
 
@@ -41,7 +43,7 @@ The quests bring new writers and contributors in by doing. Each quest is one tas
 
 Above each quest is its constellation (`TutorialConstellation.tsx`): one figure per set, 30 stars in all (8, 8, then 11 for Sets 3 and 4, then 3 for Set 5).
 
-- **Drawn anew on every visit** (`skyOfThisVisit`, once per page load): the figures grow together from four seeds in the middle and wind around each other (`growSky`, its distances and tries as constants there), with no crossing lines and at most three lines at a star, over a stretch of the sky map's Milky Way.
+- **Drawn anew on every visit** (`skyOfThisVisit`, once per page load): the figures grow together from four seeds in the middle and wind around each other (`growSky`, its distances and tries as constants there), with no crossing lines, at most three lines at a star and now and then a longer line among the usual length, over a stretch of the sky map's Milky Way.
 - **Colours:**
   - gold: a finished quest;
   - hollow gold: a star already given to a hero;
@@ -54,15 +56,15 @@ Above each quest is its constellation (`TutorialConstellation.tsx`): one figure 
 - Quest titles are at most 15 characters, so "Quest N: title" fits one line of the panel.
 - A button to press is `btn("Skip")`, and a menu path is `btn("Build") › btn("Test")`. Scene names are bold, Twine code goes in `code(...)`.
 - Teach only forms the story check accepts ([STORY-RULES.md](STORY-RULES.md)); anything else appears only as a "don't".
-- No quest links back to `Start`: it is only where a story begins.
+- No quest links back to `Start`: it is only where a story begins. From Quest 4 on, every step that reads a story first wants a scene called `Start`, before its own problems, and once its own check passes refuses a way back to `Start` anywhere in the story ([[links]], image links, buttons, `<<goto>>`) (`progress.attempt`, 2026-12-15).
 
 **Tests:** `tests/test_tutorials.py`, `tests/test_tutorial_check.py` and `tests/test_tutorial_item_list.py`, plus the editor's `submit-review-banner.test.tsx`.
 
 ## Principles
 
-- **One task per quest:** 3-6 steps, 10-15 minutes. Tabs and buttons appear only where a quest needs them; there is no tab tour.
-- **A check reads only what its step teaches,** on the saved story. Every quest ends with something to try, in Test or Run here.
-- **One practice story** runs through Sets 1-2; Set 3 turns a story into a real one, from the starter template.
+- **One task per quest:** 3-6 steps, 10-15 minutes (Quest 3 has seven short ones: less text in each, 2026-12-14; Quest 4 seven too, with All Made Small, 2026-12-15). Tabs and buttons appear only where a quest needs them; there is no tab tour.
+- **A check reads only what its step teaches,** on the saved story. Every quest ends with something to try, in Test or Run here (Quest 5 leaves it to Quest 6, Playtesting, which teaches both, 2026-12-15).
+- **Practice stories:** Quests 1-3 share one. From Quest 4 to Quest 17 every quest starts a fresh one in its first step and builds there what it needs (2026-12-15, `freshStory` in `easyPeasy.tsx`; told, not checked: the checks read the open story). Quest 4's first step accepts only Start and Cave, with Cave written and unlinked, and names any other scene to delete. Quest 8's A Fresh Story is pressed from inside the new story, Quest check instead of Finish: a story of its own name with a Start (`openStory`, 2026-12-17). Its Watch It Work ends with Remember the Way's check, like Quest 6's last steps. Set 3 turns one story into a real one, from the starter template (Quests 18-22).
 
 ## The quests
 
@@ -72,10 +74,10 @@ Above each quest is its constellation (`TutorialConstellation.tsx`): one figure 
 |---|---|---|---|
 | 1 | The Editor | Twine · Log In · Your First Story · Open Your Story · Rename a Scene · Add a Scene | Found the Way In |
 | 2 | Export & Import | Export Your Story · Import Over It · Delete and Import | Subdued Imports |
-| 3 | Finding Help | Twine's Own Help · SugarCube's Docs · Ask People · Ask an AI · Many Scenes at Once | Asked the Oracle |
-| 4 | Scene Window | Write and Link · Five Ways to Write a Link · Tag a Scene · Small for Text · Rename | Shaped the Scenes |
+| 3 | Finding Help | Twine's Own Help · SugarCube's Docs · Ask People · Ask an AI · A Helper Scene · Many Scenes at Once · Link Them In | Asked the Oracle |
+| 4 | Scene Window | Write and Cut · Link It Again · Five Ways to Write a Link · Tag a Scene · Small for Text · All Made Small · Two Arrows In · Rename | Shaped the Scenes |
 | 5 | Choices | Three Ways On · Every Text Once · A Button That Sets a Value | Three Roads Taken |
-| 6 | Playtesting | Test, Play, Run Here · Show a Value · The Debug Bar · Phone Width · Read It All | Saw Through the Player's Eyes |
+| 6 | Playtesting | Test and Run Here · Show a Value · Step Back · The Debug Bar · Phone Width · Read It All | Saw Through the Player's Eyes |
 | 7 | The Story Map | Move a Group · Go To and Zoom · Undo and Redo · Start Story Here · Delete a Scene | Drew the Map |
 | 8 | Merging | A Fresh Story · Ways Meet Again · Remember the Way · Watch It Work | All Roads Met |
 
@@ -114,6 +116,8 @@ Above each quest is its constellation (`TutorialConstellation.tsx`): one figure 
    - It is never its author's one free story, and it never reaches the reviewers: it is deleted when its 7 days of grace end (`submission._is_quest`, `_sweep_quest_submissions`).
    - Submitting one still needs a wallet.
 5. **The help quest** (2026-12-10) gives a copyable opening text for AI chats (`public/downloads/wudlands-ai-prompt.txt`). Its example story passes the submit check (`tests/test_ai_prompt.py`), and no AI is named.
+   - Kept as one quest (2026-12-14): its scenes may come from an AI or the writer. Helper only needs some text that passes the story check; a link isn't needed.
+   - The five scenes take two steps: Many Scenes at Once counts at least five scenes with text besides Start (Helper and older ones count too, 2026-12-15), Link Them In that at least five of them can be reached from Start, by any way (only that: no check for broken links or links back to Start there). Both leave StoryInit, Retreat and what only Retreat leads to, and LastResort aside: an AI may write them along, and Quests 18 and 19 teach them.
 6. **No check for a loop without a way out** (2026-12-10): a ring can be the story itself. A player caught there leaves by Run away or, where a scene switched it off and in the Retreat story, by the platform's Break the thread (2026-12-13, ARCHITECTURE.md "Break the thread"), so no check looks at loops or at what follows a scene that switches Run away off, in the Retreat story neither.
 7. **The Handbook** moved as it was to the end of Creator Tools (`app/create/tools/Handbook.tsx`, 2026-12-10). Old `/create/tutorial#...` links are forwarded there (`handbookAnchors.ts`). Once every quest exists, Creator Tools gets reworked into reference cards the quests link to, without "Try it" boxes.
 8. **Build order:** Quests 1-23 first, since none needs the server engine. Set 4 needs only the templates; Set 5 waits for the engine (ARCHITECTURE.md, "Order of work").
@@ -169,6 +173,8 @@ Our editor is Twine 2.12.1, whose own reference ships in `twinejs-integrated/doc
 - **Only `[[...]]` draws a line on the story map,** also inside a button, link or `<<area>>`. `<<goto>>`, random jumps and `[img[x][Scene]]` draw none, so the scenes they reach must be placed by hand.
 - **Image maps found online** use HTML `<map>` with pixel coordinates, which is refused here. `<<area>>` places areas in shares of the picture. An area's text never reaches players (the engine reports a tap by a handle and drops `title` and `aria-label`), so no quest teaches naming areas.
 - **Players can't go back:** Test's arrows are a testing tool only, since an adventure only moves forward.
+- **Build › Play isn't taught:** it is Test without the Debug Bar. Quest 6 step 1 teaches Test and Run here, and its Quest check wants a scene that starts with one or more empty lines, so its first line no longer hides below SugarCube's `>` sign (`blankTop`, 2026-12-15). The engine keeps those lines, so players see them as a gap at the top.
+- **Quest 6 Show a Value checks the torch's commands as written:** Start, Dark Cave and Tunnel each hold the `<< >>` commands of the step's examples, in order and just like that (spaces aside; the words around them are the writer's own, other commands may stand between), so Start's `<<set $torch to false>>` alone can't pass it without the button (`sceneCommands`, 2026-12-17). Running both ways is Step Back's, the step after; Step Back, The Debug Bar, Phone Width and Read It All end with the same check, as the server can't see a run in the browser.
 - **Big stories:** the editor lags from about 300-500 scenes, mostly from the lines on the map. A story holds at most 512 KB with everything pasted in. Twine has no scene groups.
 - **What the server can check:** each scene's position, size and tags, the tag colours and the stylesheet are synced. Only browser-side things (F12, preferences, dragging a tab) stay "told".
 - **A real submit is a costly lesson:** each author has one free story, the Days of Grace are public, and submitting needs a wallet. Hence quests submit only from Set 4 on.

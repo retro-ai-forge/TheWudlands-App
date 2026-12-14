@@ -26,7 +26,7 @@ Every finding has one of three weights. Your story is checked as a whole, and yo
 
 | Weight | What happens | What it covers |
 |---|---|---|
-| **Refused** | The submit is refused until you fix it. | Only the worst cases: JavaScript or CSS in the wrong place (`<<script>>`, `<<run>>`, `<script>`, `on...` attributes, `javascript:`, `<style>`, scenes tagged `script` or `stylesheet` - JavaScript goes in the Story JavaScript, CSS in the Story Stylesheet); anything that loads or leads outside the story (web addresses, `url(`, `@import`, `<a>`, `<iframe>`, `href`, images that aren't in the story's Images list); SugarCube's system names (`Config`, `Engine`, `Save`, `UI`, `Dialog`, `eval`, `Function`, `.constructor`, `fetch` and the like, also in the Story JavaScript); the platform's parts of the page (`.wud-...`, `#ui-...`, see "Stylesheet"); and the platform's and the game's rules (the story's name, the special scenes and `$meta_` values, links to real scenes, endings, the genres, what a story may change on a character, the Legend limits, the test party). |
+| **Refused** | The submit is refused until you fix it. | Only the worst cases: JavaScript or CSS in the wrong place (`<<script>>`, `<<run>>`, `<script>`, `on...` attributes, `javascript:`, `<style>`, scenes tagged `script` or `stylesheet` - JavaScript goes in the Story JavaScript, CSS in the Story Stylesheet); anything that loads or leads outside the story (web addresses, `url(`, `@import`, `<a>`, `<iframe>`, `href`, images that aren't in the story's Images list); SugarCube's system names (`Config`, `Engine`, `Save`, `UI`, `Dialog`, `eval`, `Function`, `.constructor`, `fetch` and the like, also in the Story JavaScript); the platform's parts of the page (`.wud-...`, `#ui-...`, see "Stylesheet"); and the platform's and the game's rules (the story's name, the Start scene, the special scenes and `$meta_` values, links to real scenes, endings, the genres, what a story may change on a character, the Legend limits, the test party). |
 | **Waits** | Accepted, but the story can't go live until there are rules for it: expect a long review. | The Story JavaScript; anything the check can't read (forms and commands not in this document, code in a scene); and what the platform can't play yet (typing, timers, sound, changing a scene in place, a widget or `<<include>>` that can't be pasted in (see "Widgets and includes"), a scene that jumps on its own, SugarCube's special scenes other than `PassageHeader` and `PassageFooter`, the same choice text twice in a scene). |
 | **Note** | Accepted; the reviewer decides. | Harmless things outside the rules: a `style` attribute or `@@` style (style things in the Story Stylesheet instead), other HTML tags and attributes, comments written `/* */`, `<<unset>>`. |
 
@@ -154,6 +154,7 @@ To try a story with characters, add a scene called `TestCharacters` with up to 4
   {"firstName": "Grimjaw", "lastName": "Ironfoot", "race": "dwarf", "gender": "m", "birthsign": "grit_stitch_brand",
    "might": 18, "agility": 9, "endurance": 17, "precision": 10,
    "will": 11, "insight": 8, "lore": 6, "presence": 7,
+   "courage": 12, "honor": 8, "loyalty": 5,
    "class1": "none", "classLvl1": 0, "class2": "none", "classLvl2": 0,
    "prof1": "blacksmith", "profLvl1": 3, "prof2": "miner", "profLvl2": 2, "prof3": "none", "profLvl3": 0,
    "equipment": ["warhammer_1", "metal_head_armor_1", "metal_chest_armor_1", "metal_shield_1",
@@ -161,6 +162,7 @@ To try a story with characters, add a scene called `TestCharacters` with up to 4
   {"firstName": "Elara", "lastName": "Moonwhisper", "race": "elf", "gender": "f", "birthsign": "hearthfinder_sigil",
    "might": 6, "agility": 13, "endurance": 8, "precision": 11,
    "will": 14, "insight": 15, "lore": 20, "presence": 12,
+   "wildkin": 10, "mercy": 6, "obscurity": 4,
    "class1": "none", "classLvl1": 0, "class2": "none", "classLvl2": 0,
    "prof1": "alchemist", "profLvl1": 4, "prof2": "hunter", "profLvl2": 2, "prof3": "none", "profLvl3": 0,
    "equipment": ["bow_2", "arrow_1", "dagger_1", "leather_chest_armor_1",
@@ -491,6 +493,7 @@ The platform insets the text 20px from both edges, and pictures span the full wi
 
 ## Special scenes
 
+- Every story begins at the scene called `Start` (decided 2026-12-17). The editor's green rocket marks where the story begins: Passage › Start Story Here moves it, handy for testing from another scene, but a story is refused until the rocket stands on `Start` again. Refused too: a story without a scene called `Start`.
 - `StoryInit`, `Retreat` and `LastResort` are the only special scenes (see the submission rules for Retreat and LastResort), plus `TestCharacters`, the test party, which is stored apart from the scenes on submit (see "Test characters").
 - `StoryInit` only sets up values: `<<set>>`, `<<if>>` and `<<switch>>`, and at most one picture, the story's cover in the story list, like `[img[cover.webp]]`. The cover is optional; a story without one gets the platform's own, with its title and `[placeholder]` on it. Paint the title on your cover: the Library shows the picture alone, with only the time left at the top and your short wallet address at the bottom, both in the middle. Everything else is on the back. Upright pictures (3:4 or 2:3) fit best; keep the title out of the top and bottom 100 px of a 600 px wide picture.
 - Refused: scenes tagged `script` or `stylesheet`, in any letter case. SugarCube plays such a scene as an ordinary scene in a Twine 2 story, so whatever is hidden in it - code in a link's text that would pass as CSS - runs; JavaScript goes in the Story JavaScript, styles in the Story Stylesheet. Also media scenes (`Twine.image`, `Twine.audio`, `Twine.video`, `Twine.vtt`).

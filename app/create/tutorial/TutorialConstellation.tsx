@@ -53,22 +53,26 @@ type Sky = {
   field: { x: number; y: number; r: number; o: number }[];
 };
 
-/** The picture's box: 250 x 125, shown 2:1. */
+/** The picture's box (.night in the CSS shows it at the same 250 / 106). */
 const VIEW_W = 250;
-const VIEW_H = 125;
+const VIEW_H = 106;
 /** The figures, one per set (quests are done in order, so star n is quest n): Sets 1-3 are
  *  tutorials.json's (8, 8, 7), the third figure holds Set 4 too (4, a wallet needed), the
  *  small one Set 5 (3); both planned, docs/QUESTS.md. */
 const SIZES = [8, 8, 11, 3];
 /** Where stars may stand: clear of the edges (a gold star and its glow need room) and of a
  *  key player's counter in the upper right corner. */
-const ROOM = { left: 12, right: 238, top: 12, bottom: 113 };
+const ROOM = { left: 12, right: 238, top: 12, bottom: 94 };
 const COUNTER = { x: 212, y: 20 };
 /** The seeds' box around the middle, half its width and height. */
-const SEEDS = { x: 40, y: 18 };
+const SEEDS = { x: 40, y: 15 };
 /** How close two stars may come, and how far a new star lies from the one it grows from. */
-const APART = 21;
+const APART = 19;
 const NEAR = { min: 21, max: 28 };
+/** Now and then a longer line: this share of the new stars lies further out, where there is room. */
+const FAR = { min: 32, max: 44, share: 0.25 };
+/** How far a line stays from every star that isn't its own (a long one could pass right by: outside the current star's ring). */
+const CLEAR = 11;
 /** How strongly a new star seeks the other figures: per star of theirs within HUG_REACH. */
 const HUG = 3;
 const HUG_REACH = 34;
@@ -83,16 +87,24 @@ function crosses(p1: Point, p2: Point, p3: Point, p4: Point) {
   return side(p1, p2, p3) * side(p1, p2, p4) < 0 && side(p3, p4, p1) * side(p3, p4, p2) < 0;
 }
 
+/** How far a point lies from a line between two stars. */
+function offLine(p: Point, a: Point, b: Point) {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+  return dist(p, [a[0] + t * dx, a[1] + t * dy]);
+}
+
 const inRoom = ([x, y]: Point) =>
   x >= ROOM.left && x <= ROOM.right && y >= ROOM.top && y <= ROOM.bottom && !(x > COUNTER.x && y < COUNTER.y);
 
 /** The figures grown together (the user's design, 2026-12-11): four seed stars close together
  *  in the middle, then in turns each figure not yet full gets a new star near it - mostly
  *  near its newest, so it snakes - joined to its nearest star of the same figure (no line
- *  crossing, at most three lines at a star, every star APART). Of PLACES tried, the one
+ *  crossing or passing close by a star, at most three lines at a star, every star APART).
+ *  Most lines are about as long, now and then one is longer (FAR). Of PLACES tried, the one
  *  with most stars of the other figures around wins (HUG, a little chance mixed in), so
  *  the figures wind around each other instead of each taking its own corner. Null when a
- *  figure finds no room (about 1 try in 5 grows them all). */
+ *  figure finds no room (about 1 try in 20 grows them all, half a millisecond each). */
 function growSky(rand: () => number): Omit<Sky, "field"> | null {
   const figures: { stars: Point[]; lines: [Point, Point][] }[] = SIZES.map(() => ({ stars: [], lines: [] }));
   const all: Point[] = [];
@@ -112,22 +124,27 @@ function growSky(rand: () => number): Omit<Sky, "field"> | null {
       if (figure.stars.length >= SIZES[n]) continue;
       const others = figures.filter((_, m) => m !== n).flatMap((f) => f.stars);
       let best: { p: Point; to: Point; score: number } | null = null;
-      for (let tries = 0; tries < PLACES; tries++) {
-        const { stars } = figure;
-        const from =
-          tries < (PLACES * 2) / 3
-            ? stars[stars.length - 1 - Math.floor(rand() * Math.min(2, stars.length))]
-            : stars[Math.floor(rand() * stars.length)];
-        const angle = rand() * Math.PI * 2;
-        const length = NEAR.min + rand() * (NEAR.max - NEAR.min);
-        const p: Point = [from[0] + Math.cos(angle) * length, from[1] + Math.sin(angle) * length];
-        if (!inRoom(p) || all.some((q) => dist(p, q) < APART)) continue;
-        const to = stars.reduce((near, q) => (dist(q, p) < dist(near, p) ? q : near));
-        if (dist(to, p) > NEAR.max + 6) continue;
-        if (allLines.some(([u, v]) => u !== to && v !== to && crosses(u, v, to, p))) continue;
-        if (figure.lines.filter(([u, v]) => u === to || v === to).length >= 3) continue;
-        const score = HUG * others.filter((q) => dist(q, p) < HUG_REACH).length + rand() * 1.5;
-        if (!best || score > best.score) best = { p, to, score };
+      // A longer line that finds no room becomes one of the usual length.
+      for (const { min, max } of rand() < FAR.share ? [FAR, NEAR] : [NEAR]) {
+        if (best) break;
+        for (let tries = 0; tries < PLACES; tries++) {
+          const { stars } = figure;
+          const from =
+            tries < (PLACES * 2) / 3
+              ? stars[stars.length - 1 - Math.floor(rand() * Math.min(2, stars.length))]
+              : stars[Math.floor(rand() * stars.length)];
+          const angle = rand() * Math.PI * 2;
+          const length = min + rand() * (max - min);
+          const p: Point = [from[0] + Math.cos(angle) * length, from[1] + Math.sin(angle) * length];
+          if (!inRoom(p) || all.some((q) => dist(p, q) < APART)) continue;
+          const to = stars.reduce((near, q) => (dist(q, p) < dist(near, p) ? q : near));
+          if (dist(to, p) < min) continue;
+          if (allLines.some(([u, v]) => (u !== to && v !== to && crosses(u, v, to, p)) || offLine(p, u, v) < CLEAR)) continue;
+          if (all.some((q) => q !== to && offLine(q, to, p) < CLEAR)) continue;
+          if (figure.lines.filter(([u, v]) => u === to || v === to).length >= 3) continue;
+          const score = HUG * others.filter((q) => dist(q, p) < HUG_REACH).length + rand() * 1.5;
+          if (!best || score > best.score) best = { p, to, score };
+        }
       }
       if (!best) return null;
       figure.stars.push(best.p);
@@ -179,7 +196,7 @@ let thisVisit: Sky | null = null;
 function skyOfThisVisit(): Sky {
   if (!thisVisit) {
     let sky: Omit<Sky, "field"> | null = null;
-    for (let i = 0; i < 200 && !sky; i++) sky = growSky(Math.random);
+    for (let i = 0; i < 400 && !sky; i++) sky = growSky(Math.random);
     for (let seed = 1; !sky; seed++) sky = growSky(seeded(seed));
     const { stars, lines, figures } = sky;
     thisVisit = { stars, lines, figures, field: scatterField(Math.random, stars) };

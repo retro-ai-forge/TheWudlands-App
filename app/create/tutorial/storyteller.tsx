@@ -1,5 +1,5 @@
 import styles from "./page.module.css";
-import type { TutorialText } from "./easyPeasy";
+import { freshStory, type TutorialText } from "./easyPeasy";
 
 // The words of the Storyteller tutorials (Set 2, from Quest 9), per tutorial
 // and step id, as in easyPeasy.tsx: backend/data/tutorials.json holds the ids,
@@ -24,9 +24,9 @@ export const STORYTELLER: Record<string, TutorialText> = {
       upload: {
         body: (
           <>
+            {freshStory("Write a sentence into it.")}
             <p className={styles.body}>
-              Any story of yours will do - the one from Merging is fine. Open it, double-click a scene and click{" "}
-              {btn("Images")} in its window: the story&apos;s Images list. Click {btn("Upload image")}{" "}
+              Click {btn("Images")} in Start&apos;s window: the story&apos;s Images list. Click {btn("Upload image")}{" "}
               and pick a picture from your computer (.jpg, .png or .webp).
             </p>
             <p className={styles.body}>
@@ -118,9 +118,10 @@ export const STORYTELLER: Record<string, TutorialText> = {
       "first-area": {
         body: (
           <>
+            {freshStory(<>Write a sentence and {code("[[Gate]]")} into it: Twine makes the scene.</>)}
             <p className={styles.body}>
-              Open <strong>Gate</strong> from Quest 9 and put a picture at the top, on its own - one with places worth
-              clicking. Upload a new one if you like.
+              Open <strong>Gate</strong> and put a picture at the top, on its own - one with places worth clicking.
+              This story&apos;s Images list is still empty: upload it there first, as in Quest 9.
             </p>
             <p className={styles.body}>
               Click {btn("Hotspot")} in Gate&apos;s window. Drag a box on the picture, then choose where it
@@ -187,6 +188,7 @@ export const STORYTELLER: Record<string, TutorialText> = {
       "own-look": {
         body: (
           <>
+            {freshStory("Write a sentence into it.")}
             <p className={styles.body}>
               Every scene starts with the platform&apos;s look: pictures across the whole width, the text 20 px in
               from both edges. Make it your story&apos;s own: click <span className={styles.menu}>{btn("Story")} › {btn("Stylesheet")}</span> and write
@@ -281,8 +283,10 @@ export const STORYTELLER: Record<string, TutorialText> = {
       "font-size": {
         body: (
           <>
+            {freshStory("Write a few sentences into it.")}
             <p className={styles.body}>
-              In the Story Stylesheet give the scene a text size and some room between the lines:
+              Click <span className={styles.menu}>{btn("Story")} › {btn("Stylesheet")}</span> and give the scene a
+              text size and some room between the lines:
             </p>
             <p className={styles.body}>{code(".passage { font-size: 1.15em; line-height: 1.6; }")}</p>
             <p className={styles.body}>
@@ -375,8 +379,9 @@ export const STORYTELLER: Record<string, TutorialText> = {
       "two-pairs": {
         body: (
           <>
+            {freshStory()}
             <p className={styles.body}>
-              Any story will do - a fresh one keeps the map clear. Give <strong>Start</strong> two choices:
+              Give <strong>Start</strong> two choices:
             </p>
             <p className={styles.body}>{code("[[Take the forest path|Forest]] [[Climb the hills|Hills]]")}</p>
             <p className={styles.body}>
@@ -436,8 +441,9 @@ export const STORYTELLER: Record<string, TutorialText> = {
       ring: {
         body: (
           <>
+            {freshStory()}
             <p className={styles.body}>
-              A fresh story keeps the map clear. Give <strong>Start</strong> a way in:{" "}
+              Give <strong>Start</strong> a way in:{" "}
               {code("[[Enter the maze|Hall]]")}. Then make a ring of three scenes, each with a line of its own:
             </p>
             <p className={styles.body}>
@@ -505,8 +511,9 @@ export const STORYTELLER: Record<string, TutorialText> = {
       roll: {
         body: (
           <>
+            {freshStory()}
             <p className={styles.body}>
-              A fresh story will do. Give <strong>Start</strong> a way to <strong>Bridge</strong>, and write into
+              Give <strong>Start</strong> a way to <strong>Bridge</strong>, and write into
               Bridge, with a way on:
             </p>
             <p className={styles.body}>
@@ -588,8 +595,9 @@ export const STORYTELLER: Record<string, TutorialText> = {
       radio: {
         body: (
           <>
+            {freshStory()}
             <p className={styles.body}>
-              A fresh story will do. Give <strong>Start</strong> a way to <strong>Crossroads</strong>, and write
+              Give <strong>Start</strong> a way to <strong>Crossroads</strong>, and write
               into Crossroads:
             </p>
             <p className={styles.body}>

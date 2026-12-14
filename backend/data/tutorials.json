@@ -10,17 +10,21 @@
     "the tutorial's story, 'openStory' = the editor's Tutorial check from inside that story,",
     "'sceneNamed' / 'linksFrom' read the tutorial's story,",
     "'rememberStory' / 'sameStory' / 'reimported' are the import lesson's before and after,",
-    "'sceneAccepted' = a scene of the tutorial's story with a link or command in which the",
-    "story check (story_rules.check_scene) finds nothing; 'importedScenes' = the same story imported",
-    "over itself with at least 'count' new scenes with text since step 'after', all accepted likewise, and",
-    "with 'linked' the whole story linked from that scene (no broken link, none back to it, none alone);",
-    "'sceneText' = scene 'scene' has text and 'from' links to it; 'linkForms' = 'scene' holds a link of",
+    "'sceneAccepted' = Start and a scene of the tutorial's story with text are there, with or without a link, and the",
+    "story check (story_rules.check_scene) finds nothing in it; 'importedScenes' = Start is there and",
+    "besides it at least 'count' scenes with text, all accepted likewise, and",
+    "with 'linked' 'count' of them reachable from that scene by any way,",
+    "StoryInit, Retreat and what only it leads to, LastResort and TestCharacters left aside;",
+    "'sceneApart' = the story holds only scenes 'from' and 'scene', 'scene' has text, and 'from' doesn't link to it (any more);",
+    "'linkedTo' = 'from' links to scene 'scene' (its text isn't checked); 'linkForms' = 'scene' holds a link of",
     "each of the five forms (tutorials.LINK_FORMS) to scenes that exist; 'sceneTagged' = it has a tag in a",
-    "colour of the player's choosing; 'sceneSize' = it is 'width' x 'height'; 'renamed' = 'from' is now",
-    "'to' and 'linkedFrom' still links to it; 'fanOut' = 'scene' leads to 'count' different scenes;",
+    "colour of the player's choosing; 'sceneSize' = it is 'width' x 'height'; 'allSmall' = Start and 'others' more, every scene 100 x 100; 'renamed' = a scene",
+    "'into' or more scenes link to is now 'to', no link to a scene that's gone; 'fanOut' = 'scene' leads to 'count' different scenes;",
     "'sceneClean' = the story check finds nothing in 'scene' and it keeps 'ways' ways on; 'clickSets' =",
     "a button, link or link setter in 'scene' changes a value, and the check finds nothing in it;",
-    "'valueShown' = a value set in one scene is shown or tested in another, both accepted;",
+    "'blankTop' = a scene with text starts with 'lines' or more empty lines;",
+    "'sceneCommands' = each scene of 'scenes' holds the << >> commands of its example, in order and",
+    "written just like that (spaces aside; the words around them are free), all accepted;",
     "'inRow' = 'scenes' stand in one row, in that order; 'startAt' = the story starts at 'scene';",
     "'deleted' = 'scene' is gone, nothing leads to it, and the story starts at 'start';",
     "'mergeFrom' = 'from' offers 'count' choices that all lead on to one scene; 'mergeWithMemory' = the",
@@ -162,8 +166,10 @@
             { "id": "twine-help", "title": "Twine's Own Help", "check": { "kind": "told" } },
             { "id": "sugarcube-docs", "title": "SugarCube's Docs", "check": { "kind": "told" } },
             { "id": "people", "title": "Ask People", "check": { "kind": "told" } },
-            { "id": "ask-ai", "title": "Ask an AI", "check": { "kind": "sceneAccepted", "scene": "Helper" } },
-            { "id": "import-scenes", "title": "Many Scenes at Once", "check": { "kind": "importedScenes", "after": "ask-ai", "count": 5, "linked": "Start" } }
+            { "id": "ai-chat", "title": "Ask an AI", "check": { "kind": "told" } },
+            { "id": "ask-ai", "title": "A Helper Scene", "check": { "kind": "sceneAccepted", "scene": "Helper" } },
+            { "id": "five-scenes", "title": "Many Scenes at Once", "check": { "kind": "importedScenes", "count": 5 } },
+            { "id": "import-scenes", "title": "Link Them In", "check": { "kind": "importedScenes", "count": 5, "linked": "Start" } }
           ]
         },
         {
@@ -171,11 +177,14 @@
           "title": "Scene Window",
           "starTitle": "Shaped the Scenes",
           "steps": [
-            { "id": "write-link", "title": "Write and Link", "check": { "kind": "sceneText", "scene": "Cave", "from": "Start" } },
+            { "id": "cut-link", "title": "Write and Cut", "check": { "kind": "sceneApart", "scene": "Cave", "from": "Start" } },
+            { "id": "write-link", "title": "Link It Again", "check": { "kind": "linkedTo", "scene": "Cave", "from": "Start" } },
             { "id": "link-forms", "title": "Five Ways to Write a Link", "check": { "kind": "linkForms", "scene": "Signpost" } },
             { "id": "tag", "title": "Tag a Scene", "check": { "kind": "sceneTagged", "scene": "Cave" } },
             { "id": "size", "title": "Small for Text", "check": { "kind": "sceneSize", "scene": "Cave", "width": 100, "height": 100 } },
-            { "id": "rename", "title": "Rename", "check": { "kind": "renamed", "from": "Cave", "to": "Dark Cave", "linkedFrom": "Start" } }
+            { "id": "all-small", "title": "All Made Small", "check": { "kind": "allSmall", "others": 3 } },
+            { "id": "two-arrows", "title": "Two Arrows In", "check": { "kind": "linkedInto", "into": 2 } },
+            { "id": "rename", "title": "Rename", "check": { "kind": "renamed", "to": "Dark Cave", "into": 2 } }
           ]
         },
         {
@@ -193,11 +202,32 @@
           "title": "Playtesting",
           "starTitle": "Saw Through the Player's Eyes",
           "steps": [
-            { "id": "test-play", "title": "Test, Play, Run Here", "check": { "kind": "told" } },
-            { "id": "show-value", "title": "Show a Value", "check": { "kind": "valueShown" } },
-            { "id": "debug-bar", "title": "The Debug Bar", "check": { "kind": "told" } },
-            { "id": "phone", "title": "Phone Width", "check": { "kind": "told" } },
-            { "id": "proof", "title": "Read It All", "check": { "kind": "told" } }
+            { "id": "test-play", "title": "Test and Run Here", "check": { "kind": "blankTop", "lines": 1 } },
+            { "id": "show-value", "title": "Show a Value", "check": { "kind": "sceneCommands", "scenes": {
+              "Start": "<<set $torch to false>>",
+              "Dark Cave": "<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>>",
+              "Tunnel": "<<if $torch>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>"
+            } } },
+            { "id": "step-back", "title": "Step Back", "check": { "kind": "sceneCommands", "scenes": {
+              "Start": "<<set $torch to false>>",
+              "Dark Cave": "<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>>",
+              "Tunnel": "<<if $torch>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>"
+            } } },
+            { "id": "debug-bar", "title": "The Debug Bar", "check": { "kind": "sceneCommands", "scenes": {
+              "Start": "<<set $torch to false>>",
+              "Dark Cave": "<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>>",
+              "Tunnel": "<<if $torch>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>"
+            } } },
+            { "id": "phone", "title": "Phone Width", "check": { "kind": "sceneCommands", "scenes": {
+              "Start": "<<set $torch to false>>",
+              "Dark Cave": "<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>>",
+              "Tunnel": "<<if $torch>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>"
+            } } },
+            { "id": "proof", "title": "Read It All", "check": { "kind": "sceneCommands", "scenes": {
+              "Start": "<<set $torch to false>>",
+              "Dark Cave": "<<button [[Take the torch|Tunnel]]>><<set $torch to true>><</button>>",
+              "Tunnel": "<<if $torch>>Your torch lights the walls.<<else>>It is pitch dark.<</if>>"
+            } } }
           ]
         },
         {
@@ -205,7 +235,7 @@
           "title": "The Story Map",
           "starTitle": "Drew the Map",
           "steps": [
-            { "id": "row", "title": "Move a Group", "check": { "kind": "inRow", "scenes": ["Start", "Dark Cave", "Tunnel"] } },
+            { "id": "row", "title": "Move a Group", "check": { "kind": "inRow", "scenes": ["Start", "Dark Cave", "Tunnel", "Ledge"] } },
             { "id": "go-to-zoom", "title": "Go To and Zoom", "check": { "kind": "told" } },
             { "id": "undo", "title": "Undo and Redo", "check": { "kind": "told" } },
             { "id": "start-here", "title": "Start Story Here", "check": { "kind": "startAt", "scene": "Dark Cave" } },
@@ -217,10 +247,10 @@
           "title": "Merging",
           "starTitle": "All Roads Met",
           "steps": [
-            { "id": "fresh-story", "title": "A Fresh Story", "check": { "kind": "newStory" } },
+            { "id": "fresh-story", "title": "A Fresh Story", "check": { "kind": "openStory" } },
             { "id": "ways-meet", "title": "Ways Meet Again", "check": { "kind": "mergeFrom", "from": "Start", "count": 3 } },
             { "id": "remember-way", "title": "Remember the Way", "check": { "kind": "mergeWithMemory", "from": "Start", "count": 3 } },
-            { "id": "watch-it", "title": "Watch It Work", "check": { "kind": "told" } }
+            { "id": "watch-it", "title": "Watch It Work", "check": { "kind": "mergeWithMemory", "from": "Start", "count": 3 } }
           ]
         }
       ]

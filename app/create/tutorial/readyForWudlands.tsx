@@ -1,7 +1,7 @@
 import data from "../../../backend/data/tutorials.json";
 import CopyText from "./CopyText";
 import styles from "./page.module.css";
-import type { TutorialText } from "./easyPeasy";
+import { freshStory, type TutorialText } from "./easyPeasy";
 
 // Quest 20's hero to copy (tutorials.json "testHero": the check's messages give the same one).
 const TEST_HERO = JSON.stringify(data.testHero, null, 2);
@@ -56,9 +56,15 @@ export const READY: Record<string, TutorialText> = {
       duplicate: {
         body: (
           <>
+            {freshStory(
+              <>
+                Give it two ways on, each to a scene with a line of its own: {code("[[Go north|North]]")}{" "}
+                {code("[[Go south|South]]")}.
+              </>
+            )}
             <p className={styles.body}>
-              In the editor&apos;s library, select a story with a few scenes - the one from the last quest will do -
-              and click <span className={styles.menu}>{btn("Story")} › {btn("Duplicate")}</span>.
+              Then go back to the editor&apos;s library, select this story and click{" "}
+              <span className={styles.menu}>{btn("Story")} › {btn("Duplicate")}</span>.
             </p>
             <p className={styles.body}>
               The copy gets the same name with a number at the end, a new secret id and a new IFID: to the Wudlands

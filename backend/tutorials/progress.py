@@ -7,7 +7,9 @@ from backend import sky
 from backend.character import is_alive
 from backend.db import get_database, transactional
 from backend.tutorials import set1_easy_peasy, set2_paths_and_chance, set2_pictures_and_style, set3_ready_for_wudlands
-from backend.tutorials.common import _ORDER, _TUTORIALS, STORY_GENRES, _now, _step, _tutorial, star_story_id
+from backend.tutorials.common import (
+    _ORDER, _TUTORIALS, NO_WAY_BACK_FROM, START_SCENE, STORY_GENRES, _no_start, _no_way_back, _now, _step, _story, _tutorial, star_story_id,
+)
 from backend.tutorials.set3_ready_for_wudlands import WALLET_HOW, _key_only
 
 # Every check by its name in data/tutorials.json. Each: (address, the tutorial's
@@ -25,6 +27,10 @@ for _a_set, _one, _place in _TUTORIALS.values():
     for _s in _one["steps"]:
         if _s["check"]["kind"] not in CHECKS:
             raise ValueError(f"tutorials.json: unknown check {_s['check']['kind']!r} in {_one['id']}/{_s['id']}")
+
+
+# Quest 4 and every quest after it: no way back to Start anywhere in the story.
+_NO_WAY_BACK = {t["id"] for t in _ORDER[next(i for i, t in enumerate(_ORDER) if t["id"] == NO_WAY_BACK_FROM):]}
 
 
 # ── Progress ───────────────────────────────────────────────────────────────
@@ -99,6 +105,14 @@ async def attempt(address: str, tutorial_id: str, step_id: str, story_id: Option
             return result
 
     problems, story, keep = await CHECKS[step["check"]["kind"]](address, state, step["check"], story_id)
+    if story and tutorial_id in _NO_WAY_BACK:
+        # From Quest 4 on: a missing Start first (in the step's own words if it has them), then
+        # the step's own problems, then a way back to Start.
+        found = await _story(address, story["storyId"]) or {}
+        missing = _no_start(found)
+        if missing and not any(p.startswith(f"No scene is called {START_SCENE}") for p in problems):
+            problems = missing
+        problems = problems or _no_way_back(found)
     result.update(passed=not problems, problems=problems, story=story)
     if problems or done:
         result["progress"] = _public(doc)
@@ -111,7 +125,10 @@ async def attempt(address: str, tutorial_id: str, step_id: str, story_id: Option
         update[f"{base}.story"] = keep["story"]
     if story is not None:
         update[f"{base}.seen.{step_id}"] = story
-    finished = _next_open(tutorial, {"steps": {**(state.get("steps") or {}), step_id: now}}) is None
+    # Only the first time: a step added to a quest later (Quest 6's Step Back, 2026-12-16)
+    # is open again for those who finished it, and earning it gives no second star.
+    finished = not state.get("finishedAt") and \
+        _next_open(tutorial, {"steps": {**(state.get("steps") or {}), step_id: now}}) is None
     if finished:
         # The star is earned now but reaches the sky only when a hero claims it
         # (claim_open_stars), so a waiting one lights no figure and can't be lost to a grey set.
