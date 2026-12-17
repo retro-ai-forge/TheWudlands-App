@@ -258,7 +258,7 @@ The two story engines exist for one reason: story code must never run where the 
 - **Nothing to steal:** the engines run under a service account with no roles, and have no database, bucket or secrets.
 - **No way out:** their outgoing traffic goes into a private network with no route to the internet, a deny-all firewall and no name lookups.
 - **Only the main service calls them,** and it picks the engine by where the story came from, never from anything the browser sends.
-- **A fresh worker for every click** on both engines, so a story can only damage its own click.
+- **One worker per run** on both engines (a fresh worker per click until 2026-12-17), so a story can only spoil its own run, never another player's or another story's; kept workers are ended when idle or when they use CPU between clicks.
 
 Both engines are one image, built from the submodule's `engine/`. Deploy and network setup are in SETUP.md, "Story engines".
 

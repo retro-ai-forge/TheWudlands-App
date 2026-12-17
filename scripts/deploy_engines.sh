@@ -59,16 +59,20 @@ if ! $check_only; then
   docker push "$IMAGE"
   docker push "$IMAGE_BASE:latest"
 
-  # Both engines: a fresh worker for every click, nothing shared (decided
-  # 2026-12-06, ARCHITECTURE.md "Engines").
-  # --no-cpu-throttling: the next fresh worker starts between calls (measured
-  # 2026-11-22: with CPU only during requests a step took 1.3-1.9 s, near the
-  # 2 s limit). Billed while the instance is up; it still scales to zero.
+  # Both engines: one worker per run, kept between its clicks (decided
+  # 2026-12-17, ARCHITECTURE.md "Engines"; a fresh worker per click before).
+  # At most 20 kept, about 60 MB each when idle, hence 2 GiB. engine-live asks
+  # Cloud Run to send a run's next click to the same instance (session
+  # affinity; the backend keeps the cookie per run); a click that lands
+  # elsewhere gets a fresh worker. --no-cpu-throttling: spare workers start and
+  # kept ones are checked between calls (measured 2026-11-22: with CPU only
+  # during requests a step took 1.3-1.9 s). Billed while the instance is up; it
+  # still scales to zero.
   step "Deploy engine-test (unreviewed stories: one instance at most)"
   g run deploy engine-test --image "$IMAGE" --region "$REGION" \
     --service-account "$ENGINE_SA" \
     --no-allow-unauthenticated --min-instances 0 --max-instances 1 \
-    --cpu 1 --memory 1Gi --set-env-vars WORKER_MODE=single-use \
+    --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
     --no-cpu-throttling \
     "${LOAD_FLAGS[@]}" "${NETWORK_FLAGS[@]}"
 
@@ -76,8 +80,8 @@ if ! $check_only; then
   g run deploy engine-live --image "$IMAGE" --region "$REGION" \
     --service-account "$ENGINE_SA" \
     --no-allow-unauthenticated --min-instances 0 --max-instances 20 \
-    --cpu 1 --memory 1Gi --set-env-vars WORKER_MODE=single-use \
-    --no-cpu-throttling \
+    --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
+    --no-cpu-throttling --session-affinity \
     "${LOAD_FLAGS[@]}" "${NETWORK_FLAGS[@]}"
 
   step "Only the main service ($MAIN_SA) may call the engines"

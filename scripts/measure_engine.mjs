@@ -25,6 +25,7 @@
 // for a reading player, not the capacity.
 
 import {execFileSync} from 'node:child_process';
+import {randomBytes} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 
 const ENGINE_VERSION_FALLBACK = '1';
@@ -168,10 +169,12 @@ class Engine {
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /** One player: start, then click the first way on, `clicks` times, reading
- *  `pause` seconds (+-25%) before each click. */
+ *  `pause` seconds (+-25%) before each click. Every call names the player's
+ *  run, as the control layer does, so a per-run engine keeps its worker. */
 async function player(engine, clicks, record, pause = 0) {
 	const party = {now: PARTY, leadId: 'm1'};
-	let answer = await engine.call('start', {party});
+	const run = randomBytes(12).toString('base64url');
+	let answer = await engine.call('start', {party, run});
 	record('start', answer);
 	if (answer.json?.status !== 'ok') return;
 	let state = answer.json.state;
@@ -184,7 +187,8 @@ async function player(engine, clicks, record, pause = 0) {
 			answer = await engine.call('step', {
 				frame: {state, engineVersion: version},
 				party: {now: PARTY, shown: PARTY, leadId: 'm1'},
-				choice: {label}
+				choice: {label},
+				run
 			});
 			record('step', answer);
 			// Turned away by Cloud Run (429) or not answered: wait a moment, try again.
@@ -276,11 +280,16 @@ async function main() {
 		const raw = gcloud(opts, 'logging', 'read', filter, '--format=json', '--limit=10000', '--order=asc');
 		const lines = JSON.parse(raw || '[]')
 			.filter(e => e.jsonPayload && Number.isFinite(e.jsonPayload.ms))
-			.map(e => ({at: new Date(e.timestamp), ms: e.jsonPayload.ms}));
-		console.log(`${pad('players', 8)}${pad('lines', 7)}${pad('engine p50', 12)}${pad('p90', 8)}max   (the engine's time, from taking the call to answering)`);
+			.map(e => ({at: new Date(e.timestamp), ms: e.jsonPayload.ms, play: e.jsonPayload.play, worker: e.jsonPayload.worker}));
+		console.log(`${pad('players', 8)}${pad('lines', 7)}${pad('engine p50', 12)}${pad('p90', 8)}${pad('max', 8)}${pad('click p50', 11)}kept   ` +
+			'(the engine\'s time from taking the call to answering; the click itself; calls a kept worker played)');
 		for (const r of results) {
-			const ms = lines.filter(l => l.at >= r.startedAt && l.at <= r.endedAt).map(l => l.ms).sort((a, b) => a - b);
-			console.log(`${pad(r.level, 8)}${pad(ms.length, 7)}${pad(sec(quantile(ms, 0.5)), 12)}${pad(sec(quantile(ms, 0.9)), 8)}${sec(ms.at(-1))}`);
+			const inLevel = lines.filter(l => l.at >= r.startedAt && l.at <= r.endedAt);
+			const ms = inLevel.map(l => l.ms).sort((a, b) => a - b);
+			const play = inLevel.map(l => l.play).filter(Number.isFinite).sort((a, b) => a - b);
+			const kept = inLevel.filter(l => l.worker === 'kept').length;
+			console.log(`${pad(r.level, 8)}${pad(ms.length, 7)}${pad(sec(quantile(ms, 0.5)), 12)}${pad(sec(quantile(ms, 0.9)), 8)}${pad(sec(ms.at(-1)), 8)}` +
+				`${pad(play.length ? sec(quantile(play, 0.5)) : '-', 11)}${play.length ? kept + '/' + inLevel.length : '-'}`);
 		}
 	}
 

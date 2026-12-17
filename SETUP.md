@@ -635,17 +635,18 @@ docker build --platform=linux/amd64 -f engine/Dockerfile -t $IMAGE .
 docker push $IMAGE
 cd ..
 
-# Both engines give every click a fresh worker, nothing shared (decided 2026-12-06,
-# ARCHITECTURE.md "Engines").
+# Both engines keep one worker per run, kept between its clicks (decided
+# 2026-12-17, ARCHITECTURE.md "Engines"): at most 20 kept, about 60 MB each, hence 2 GiB.
+# engine-live: session affinity, so a run's next click reaches the same instance.
 # Unreviewed stories: never more than one instance
 gcloud run deploy engine-test --image $IMAGE --region $REGION \
   --service-account engine-sa@$PROJECT.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min-instances 0 --max-instances 1 \
-  --cpu 1 --memory 1Gi --set-env-vars WORKER_MODE=single-use \
+  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
   --no-cpu-throttling --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine \
   --vpc-egress all-traffic
-# --no-cpu-throttling: the next fresh worker starts between calls; without it a
+# --no-cpu-throttling: spare workers start and kept ones are checked between calls; without it a
 # step took 1.3-1.9 s (measured 2026-11-22), near the 2 s time limit. Billed while
 # the instance is up; it still scales to zero.
 # --concurrency 4 --timeout 30 (both engines): an instance runs one click per vCPU
@@ -657,8 +658,8 @@ gcloud run deploy engine-test --image $IMAGE --region $REGION \
 gcloud run deploy engine-live --image $IMAGE --region $REGION \
   --service-account engine-sa@$PROJECT.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min-instances 0 --max-instances 20 \
-  --cpu 1 --memory 1Gi --set-env-vars WORKER_MODE=single-use \
-  --no-cpu-throttling --concurrency 4 --timeout 30 \
+  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
+  --no-cpu-throttling --session-affinity --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine \
   --vpc-egress all-traffic
 ```

@@ -29,7 +29,7 @@ How Twine and SugarCube behave inside (what SugarCube runs as code, the story ch
 | `engine-live` | SugarCube for one click at a time, for **live** stories (`twine_live`) played by players | Deployed 2026-11-22; not called by the backend yet |
 | `engine-test` | SugarCube for one click at a time, for **submitted** stories (`twine_review`) played by their author and by reviewers | Deployed 2026-11-22; not called by the backend yet |
 
-Both engines are the same image, tagged with the `twinejs-integrated` commit it was built from, and both give every click a fresh worker (decided 2026-12-06, see "Engines"). Only their instance limits differ (see "Settings"). They answer `/health` and pass the deploy checks, but no route in `serverless-wudlands` calls them yet: that is the control layer, steps 3 and 4 of "Order of work".
+Both engines are the same image, tagged with the `twinejs-integrated` commit it was built from, and both keep one worker per run (decided 2026-12-17, a fresh worker per click before; see "Engines"). Only their instance limits differ (see "Settings"). They answer `/health` and pass the deploy checks, but no route in `serverless-wudlands` calls them yet: that is the control layer, steps 3 and 4 of "Order of work".
 
 ## Rights
 
@@ -483,10 +483,11 @@ Achievements of the player, the soul, not of one hero, on the soul slot grid (`a
 - **Code and API:** the engine lives in `twinejs-integrated/engine/` (decided 2026-11-22), next to the editor code it reuses; its calls (`/start`, `/step`, `/move`), fields and answers are in the engine document, "The engine's API". Each frame keeps the engine version that saved its state.
 - **One click per call:** restore the frame's saved state, set `$char`/`$lead`, apply the picks, click the chosen element, return the scene and the new state. How that works inside SugarCube and jsdom is in the engine document.
 - **Story pages cached per snapshot ID** in the parent process, which never runs story code.
-- **A fresh worker for every click, on both engines** (`WORKER_MODE=single-use`; decided 2026-12-06, nothing shared any more): every click gets a clean worker, ended afterwards, so a story can only damage its own click - never another player's scene or variables, not even its own next click. One clean worker is kept started in advance (`spare`); the next one starts after each call, which is why both engines run with CPU always on. Workers are worker threads, each its own JavaScript world; the permission model holds in them too (engine document, "What story code could do in the engine"). Before, `engine-live` let one worker per vCPU play many clicks of reviewed stories, replaced after 300 calls; `pool.js` still has that `shared` mode, unused.
-- **Why it's worth it:** a fresh worker costs about 0.35 s of CPU per click more than a shared one (laptop), about 1 vCPU-second per click on Cloud Run (estimated, not yet measured under load). For a run of about 40 clicks that is $0.0008-0.0016 instead of $0.0003-0.0006: about $1 a month at 1,000 runs, about $10 at 4,500. The always-on instance costs the same either way (see "Settings").
-- **Proposed (2026-12-17): one worker per run** instead of one per click, for about four times the clicks per instance (measured: a warm worker's click about 150 ms on a laptop, a fresh worker's about 620 ms with its start; see "Capacity"). A story could then spoil only the rest of its own run, never another player's or another story's; not one worker per player, since a player's tales can be different stories. Needs: every click still restored from the state the backend sends (the worker's memory decides nothing); a worker idle for about 2 minutes ended, and one that uses CPU while its player reads ended at once (a harmful story could burn the instance's CPU between clicks); memory for the kept workers (about 88 MB each, so 2 GiB instances); the next click reaching the same instance (one instance on `engine-test`; Cloud Run session affinity on `engine-live`, the backend keeping the cookie per run), a click that lands elsewhere getting a fresh worker, slower but never wrong.
-- **Why two engines all the same:** a fresh worker is a thread in the same process as the other clicks of that moment, and Node treats neither worker threads nor its permission model as a defence against harmful code. The wall between Cloud Run services is the strong one, so unreviewed stories never run on the machines that serve players. And `engine-test` stays capped at one instance: a story that burns its 2 seconds on every click slows only the testers' queue and can't make `engine-live` start instances we pay for.
+- **One worker per run, on both engines** (`WORKER_MODE=per-run`, decided and built in the engine 2026-12-17; a fresh worker per click from 2026-12-06): the clicks of one story in one run share a worker, kept between them, so a story can spoil only the rest of its own run, never another player's or another story's. Not one worker per player: a player's tales can be different stories. The control layer names each story frame of a run with an opaque token (`run` in the engine's request, never a session id or anything about a player); the engine keys the worker by that token and the snapshot id, so a side story in the same run gets its own. Every click still restores the state the backend sends: the worker's memory decides nothing. A call without a token, or one that finds the run's worker busy, gets a fresh worker, ended afterwards. Workers are worker threads, each its own JavaScript world; the permission model holds in them too (engine document, "What story code could do in the engine"). `pool.js` keeps the `single-use` and `shared` modes, unused.
+- **Its guards:** a kept worker idle for 2 minutes is ended (`IDLE_MS`); one that uses CPU while its player reads is ended at once (more than 50 ms of activity in a one-second check; an idle kept worker measured 0.0%), since story code that got out of its page could otherwise burn the instance's CPU between clicks (tested with such a story); one after a call that didn't end well (`time_limit`, `story_error`, `too_large`) and after 300 calls; at most `KEPT_MAX` (20 on Cloud Run) are kept, the least recently used idle one ended first. A kept, idle worker holds about 60 MB (measured), so both engines run with 2 GiB. One spare fresh worker is kept started for new runs; it starts after each call, which is why both engines run with CPU always on.
+- **The same instance:** `engine-test` has one instance. `engine-live` runs with Cloud Run's session affinity; the backend keeps its cookie per run (with the control layer). A click that lands on another instance gets a fresh worker there: slower, never wrong.
+- **Why it's worth it** (measured 2026-12-17 on one laptop core): 5.4 clicks per second instead of 1.3, one player's click 0.15 s instead of 0.73 s, four players' 0.61 s instead of 2.97 s; kept workers played 103 of 109 calls. To measure on Cloud Run after the next deploy (`rav run gcp_engine_measure`).
+- **Why two engines all the same:** a worker is a thread in the same process as the other clicks of that moment, and Node treats neither worker threads nor its permission model as a defence against harmful code. The wall between Cloud Run services is the strong one, so unreviewed stories never run on the machines that serve players. And `engine-test` stays capped at one instance: a story that burns its 2 seconds on every click slows only the testers' queue and can't make `engine-live` start instances we pay for.
 - **Limits:** Node's permission model (no child processes, no files beyond its own), a time limit per click (2 seconds) and a memory limit.
 
 ## Settings
@@ -498,7 +499,7 @@ Achievements of the player, the soul, not of one hero, on the soul slot grid (`a
 gcloud run deploy engine-test --image <engine image> --region europe-west1 \
   --service-account engine-sa@thewudlands.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min-instances 0 --max-instances 1 \
-  --cpu 1 --memory 1Gi --set-env-vars WORKER_MODE=single-use --no-cpu-throttling \
+  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 --no-cpu-throttling \
   --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine --vpc-egress all-traffic
 
@@ -507,7 +508,7 @@ gcloud run deploy engine-test --image <engine image> --region europe-west1 \
 gcloud run deploy engine-live --image <engine image> --region europe-west1 \
   --service-account engine-sa@thewudlands.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min-instances 0 --max-instances 20 \
-  --cpu 1 --memory 1Gi --set-env-vars WORKER_MODE=single-use --no-cpu-throttling \
+  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 --no-cpu-throttling --session-affinity \
   --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine --vpc-egress all-traffic
 
@@ -531,7 +532,7 @@ Measured on a laptop on 2026-11-19 with the prototype, and again on 2026-11-22 w
 
 | | `engine-live` | `engine-test` |
 |---|---|---|
-| Workers | A fresh one per click | A fresh one per click |
+| Workers | One per run, kept between its clicks (from 2026-12-17; a fresh one per click before, which the measurements below were made with) | the same |
 | Memory per worker | about 88 MB, only during the click | about 88 MB, only during the click |
 | Time per click | 0.52 s on a laptop, fresh worker included; on Cloud Run about 1.6 s of the engine's time clicking flat out (measured on `engine-test`, fresh worker included), about 0.1 s more as the caller sees it | the same (measured) |
 | One instance | 1 vCPU, 1 GiB: about 0.6 clicks/s (measured on `engine-test`): about 3-4 reading players with clicks under a second, full at about 6 | 1 vCPU, 1 GiB: 0.6 clicks/s whatever the number of testers (measured), about 6 testers at the same moment; clicks are served one after another, so 8 testers clicking flat out each wait about 11 s, and Cloud Run turns some away (429) |
