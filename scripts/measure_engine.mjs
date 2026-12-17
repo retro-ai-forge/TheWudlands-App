@@ -168,34 +168,41 @@ class Engine {
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+/** A call, tried again up to twice when Cloud Run turned it away (429) or it
+ *  wasn't answered; every try is recorded. */
+async function patient(engine, call, body, record) {
+	let answer;
+	for (let tries = 0; tries < 3; tries++) {
+		answer = await engine.call(call, body);
+		record(call, answer);
+		if (!(answer.code === 429 || answer.code >= 500 || answer.code === 0)) break;
+		await sleep(1000);
+	}
+	return answer;
+}
+
 /** One player: start, then click the first way on, `clicks` times, reading
  *  `pause` seconds (+-25%) before each click. Every call names the player's
  *  run, as the control layer does, so a per-run engine keeps its worker. */
 async function player(engine, clicks, record, pause = 0) {
 	const party = {now: PARTY, leadId: 'm1'};
 	const run = randomBytes(12).toString('base64url');
-	let answer = await engine.call('start', {party, run});
-	record('start', answer);
+	// Reading players don't all begin at the same moment: their starts are
+	// spread over one reading pause.
+	if (pause > 0) await sleep(Math.random() * pause * 1000);
+	let answer = await patient(engine, 'start', {party, run}, record);
 	if (answer.json?.status !== 'ok') return;
 	let state = answer.json.state;
 	let version = answer.json.engineVersion || ENGINE_VERSION_FALLBACK;
 	let label = answer.json.choices?.[0]?.label;
 	for (let i = 0; i < clicks && label; i++) {
 		if (pause > 0) await sleep(pause * 1000 * (0.75 + Math.random() / 2));
-		let tries = 0;
-		do {
-			answer = await engine.call('step', {
-				frame: {state, engineVersion: version},
-				party: {now: PARTY, shown: PARTY, leadId: 'm1'},
-				choice: {label},
-				run
-			});
-			record('step', answer);
-			// Turned away by Cloud Run (429) or not answered: wait a moment, try again.
-			if (answer.code === 429 || answer.code >= 500 || answer.code === 0) {
-				await sleep(1000);
-			} else break;
-		} while (++tries < 3);
+		answer = await patient(engine, 'step', {
+			frame: {state, engineVersion: version},
+			party: {now: PARTY, shown: PARTY, leadId: 'm1'},
+			choice: {label},
+			run
+		}, record);
 		if (answer.json?.status !== 'ok') return;
 		state = answer.json.state;
 		version = answer.json.engineVersion || version;
@@ -241,6 +248,7 @@ async function main() {
 			player(engine, opts.clicks, (call, answer) => calls.push({call, ...answer}), opts.pause)));
 		const wall = performance.now() - t0;
 		const steps = calls.filter(c => c.call === 'step');
+		const startedOk = calls.filter(c => c.call === 'start' && c.code === 200 && c.json?.status === 'ok').length;
 		const ok = steps.filter(c => c.code === 200 && c.json?.status === 'ok').map(c => c.ms).sort((a, b) => a - b);
 		const turnedAway = steps.filter(c => c.code === 429).length;
 		const other = steps.length - ok.length - turnedAway;
@@ -250,15 +258,15 @@ async function main() {
 			const kind = c.code === 200 ? c.json?.status : `HTTP ${c.code || 'none'}`;
 			otherKinds[kind] = (otherKinds[kind] || 0) + 1;
 		}
-		results.push({level, startedAt, endedAt: new Date(), wall, ok, turnedAway, other, otherKinds});
+		results.push({level, startedAt, endedAt: new Date(), wall, ok, turnedAway, other, otherKinds, playing: startedOk});
 	}
 
-	console.log(`${pad('players', 8)}${pad('ok', 6)}${pad('429', 6)}${pad('other', 7)}${pad('clicks/s', 10)}${pad('p50', 8)}${pad('p90', 8)}${pad('p99', 8)}max`);
+	console.log(`${pad('players', 8)}${pad('played', 8)}${pad('ok', 6)}${pad('429', 6)}${pad('other', 7)}${pad('clicks/s', 10)}${pad('p50', 8)}${pad('p90', 8)}${pad('p99', 8)}max`);
 	for (const r of results) {
 		const perSecond = r.ok.length / (r.wall / 1000);
 		r.perSecond = perSecond;
 		console.log(
-			`${pad(r.level, 8)}${pad(r.ok.length, 6)}${pad(r.turnedAway, 6)}${pad(r.other, 7)}${pad(perSecond.toFixed(2), 10)}` +
+			`${pad(r.level, 8)}${pad(r.playing, 8)}${pad(r.ok.length, 6)}${pad(r.turnedAway, 6)}${pad(r.other, 7)}${pad(perSecond.toFixed(2), 10)}` +
 			`${pad(sec(quantile(r.ok, 0.5)), 8)}${pad(sec(quantile(r.ok, 0.9)), 8)}${pad(sec(quantile(r.ok, 0.99)), 8)}${sec(r.ok.at(-1))}`
 		);
 		if (Object.keys(r.otherKinds).length) console.log(`        other: ${JSON.stringify(r.otherKinds)}`);
