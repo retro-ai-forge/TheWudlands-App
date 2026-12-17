@@ -12,8 +12,8 @@ gift gives is not decided yet, so a claim only records who took it.
   expiresAt (datetime, or None): set only for a key account that no wallet has signed in
             for - after KEEP_GIFT_DAYS_WITHOUT_WALLET days the gift is lost; the first wallet
             sign-in sets it to None on the gifts still in time (key_accounts._login)
-  test:     true when a test story (sky.TEST_PREFIX) lit a star of the figure: the admins'
-            Clear tests takes it back
+  test:     true when a test story (sky.TEST_PREFIX) lit a star of the figure: scripts/reset_try_runs.py
+            takes it back (test stories are no longer made)
   claimedBy, claimedAt: null until a hero takes it
 
 A key account can't claim (a wallet first, like the market) and holds at most
@@ -144,7 +144,7 @@ async def claim(address: str, key: str, character_id: str) -> dict:
 
 
 async def forget_tests(address: str) -> None:
-    """The admins' Clear tests: the gifts test stories helped to earn go."""
+    """scripts/reset_try_runs.py: the gifts test stories helped to earn go."""
     await get_database().player_gifts.delete_many({"address": address, "test": True})
 
 

@@ -15,8 +15,9 @@ openings the sky is the start again. Large and middle stars can still be lived a
 (their colour follows the last run). A star whose set turns grey is deleted (decided
 2026-12-11: the grey figures are drawn without anyone's stars), so a story lived again
 after that takes a new star in the large set, like a new one. `record` is for the end
-of a run; until players can start adventures only an admin's test buttons call it
-(routes /me/sky/test).
+of a run (backend.adventures). Test stories (ids "test-...") came from the admins' test
+buttons and the try runs, both removed on 2026-12-17; `forget_test_runs` takes them back
+(scripts/reset_try_runs.py).
 
 `player_skies`, one document per player (`_id` = address):
   heroes:  {characterId: {birthsign, place, name?, goneAt?}}
@@ -394,7 +395,7 @@ async def forget_tests(address: str) -> None:
 
 
 async def forget_test_runs(address: str) -> None:
-    """Every test run of a player goes (the admins' Clear tests, scripts/reset_try_runs.py):
+    """Every test run of a player goes (scripts/reset_try_runs.py):
     the sky's test stories, their constellations and gifts (`forget_tests`), the test stories'
     endings (story_history) and on every hero the weeks used and the test run dots - only test
     runs write `weeksUsed` and `recentRuns` so far."""
@@ -407,26 +408,6 @@ async def forget_test_runs(address: str) -> None:
             await db.characters.update_one(
                 {"address": address, "id": doc["id"]}, {"$set": {"weeksUsed": 0, "recentRuns": runs}}
             )
-
-
-async def fill_tests(address: str, character_id: str, genre: str, result: Optional[str] = None) -> int:
-    """Admins: test stories take every free star of the large set of a genre's region, so it
-    opens - all with `result`, or a random one each. How many were added."""
-    doc = await get_database().player_skies.find_one({"_id": address}) or {}
-    region = _REGION_OF[genre]
-    opening = int((doc.get("levels") or {}).get(region, 0))
-    added = 0
-    while added < 60:
-        doc = await get_database().player_skies.find_one({"_id": address}) or {}
-        if int((doc.get("levels") or {}).get(region, 0)) != opening:
-            break
-        stamp = datetime.now(timezone.utc).strftime("%H%M%S%f")
-        story_id = f"{TEST_PREFIX}fill-{stamp}-{added}"
-        title = f"Test {region} {opening + 1}.{added + 1}"
-        if not await record(address, story_id, title, [genre], {character_id: result or random.choice(RESULTS)}):
-            break
-        added += 1
-    return added
 
 
 async def remember(db, address: str, character: dict) -> None:

@@ -420,15 +420,6 @@ async def _remove_pc_entry(db, address: str, character_id: str) -> None:
     )
 
 
-async def _update_pc_status(db, address: str, character_id: str, remove: str, add: str) -> None:
-    await db.player_characters.update_one(
-        {"address": address, "characters.characterId": character_id},
-        {"$pull": {"characters.$.status": remove}},
-    )
-    await db.player_characters.update_one(
-        {"address": address, "characters.characterId": character_id},
-        {"$addToSet": {"characters.$.status": add}},
-    )
 
 
 async def _add_pc_status(db, address: str, character_id: str, status: str) -> None:
@@ -474,21 +465,8 @@ async def _update_pc_portrait(
     )
 
 
-async def _update_pc_availability(db, address: str, character_id: str, in_adventure: bool) -> None:
-    await db.player_characters.update_one(
-        {"address": address, "characters.characterId": character_id},
-        {"$set": {"characters.$.availability.inAdventure": in_adventure}},
-    )
 
 
-async def _update_pc_resting(db, address: str, character_id: str, resting: bool, rest_location: Optional[str] = None) -> None:
-    await db.player_characters.update_one(
-        {"address": address, "characters.characterId": character_id},
-        {"$set": {
-            "characters.$.availability.resting": resting,
-            "characters.$.availability.restLocation": rest_location if resting else None,
-        }},
-    )
 
 
 async def _update_pc_active_craft(db, address: str, character_id: str, active_craft: Optional[dict]) -> None:
@@ -853,121 +831,3 @@ def _instance_tier(instance: dict) -> Optional[int]:
     tier requirement is being actively checked)."""
     entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(instance.get("itemId"))
     return entry.tier if entry else None
-
-
-@_in_transaction
-async def set_in_adventure(
-    address: str, character_id: str, in_adventure: bool, reason: str = "stop"
-) -> bool | None:
-    """
-    Lightweight toggle — flips Character.availability.inAdventure and
-    updates the player_characters status summary. Does NOT rebuild the
-    full Player (the vault and other heavy docs haven't changed); the
-    route returns ``{"ok": true}`` and the frontend patches its local
-    state.
-
-    Returns True on success, None if the address/character pair doesn't
-    match, raises ValueError if the character has a craft still running, or
-    is in a running adventure session (backend.adventures) - a session is
-    entered and left through the story, never by this toggle.
-    """
-    db = get_database()
-    character_doc = await db.characters.find_one(
-        {"address": address, "id": character_id}
-    )
-    if character_doc is None:
-        return None
-    if character_doc.get("availability", {}).get("adventure"):
-        raise ValueError("Character is in a running adventure - it ends through the story")
-    if in_adventure:
-        active = character_doc.get("crafting", {}).get("activeCraft")
-        if active and datetime.fromisoformat(active["readyAt"]) > datetime.now(timezone.utc):
-            raise ValueError("Character is still crafting")
-        if foraging.forage_active(character_doc):
-            raise ValueError("Character is out foraging")
-
-    update: dict = {"$set": {"availability.inAdventure": in_adventure}}
-    if not in_adventure:
-        update["$set"]["availability.resting"] = False
-        update["$set"]["availability.restLocation"] = None
-        if reason in ("stop", "run_away"):
-            counter = "stats.adventureFinished" if reason == "stop" else "stats.adventureRunAway"
-            update.setdefault("$inc", {})[counter] = 1
-
-    doc = await find_one_and_update_checked(
-        db.characters,
-        {"address": address, "id": character_id},
-        update,
-        return_document=ReturnDocument.AFTER,
-    )
-    if doc is None:
-        return None
-    if in_adventure:
-        await condition.pause_healing(address, character_id, db)
-        await asyncio.gather(
-            _update_pc_status(db, address, character_id, "free", "adventuring"),
-            _update_pc_availability(db, address, character_id, True),
-        )
-    else:
-        await condition.resume_healing(address, character_id, db)
-        await asyncio.gather(
-            _update_pc_status(db, address, character_id, "adventuring", "free"),
-            _remove_pc_status(db, address, character_id, "resting"),
-            _update_pc_availability(db, address, character_id, False),
-            _update_pc_resting(db, address, character_id, False),
-            db.character_camp.delete_one(
-                {"address": address, "characterId": character_id}
-            ),
-        )
-    return True
-
-
-@_in_transaction
-async def set_resting(
-    address: str, character_id: str, resting: bool, location: Optional[str] = None
-) -> bool | None:
-    """Toggle resting state for a character that is currently in adventure.
-
-    When starting rest, ensures a ``character_camp`` doc exists. When
-    stopping rest, clears the flag but
-    leaves the camp doc in place (items may still be there — the doc
-    is only deleted when the adventure itself ends).
-
-    Returns True on success, None if the character doesn't exist or
-    isn't in adventure.
-    """
-    db = get_database()
-    character_doc = await db.characters.find_one({"address": address, "id": character_id})
-    if character_doc is None:
-        return None
-    if not character_doc.get("availability", {}).get("inAdventure", False):
-        return None
-
-    set_fields: dict = {
-        "availability.resting": resting,
-        "availability.restLocation": location if resting else None,
-    }
-    await db.characters.update_one(
-        {"address": address, "id": character_id},
-        {"$set": set_fields},
-    )
-
-    pc_tasks = [_update_pc_resting(db, address, character_id, resting, location)]
-    if resting:
-        pc_tasks.append(_add_pc_status(db, address, character_id, "resting"))
-        pc_tasks.append(
-            db.character_camp.update_one(
-                {"address": address, "characterId": character_id},
-                {"$setOnInsert": {
-                    "address": address,
-                    "characterId": character_id,
-                    "items": [],
-                    "itemBalances": {},
-                }},
-                upsert=True,
-            )
-        )
-    else:
-        pc_tasks.append(_remove_pc_status(db, address, character_id, "resting"))
-    await asyncio.gather(*pc_tasks)
-    return True

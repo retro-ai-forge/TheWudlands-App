@@ -11,13 +11,11 @@ import asyncio
 import random
 
 import pytest
-from fastapi import HTTPException
 
-from backend import roles, sky, story_genres
+from backend import sky, story_genres, story_history
 from backend.character import Character
 from backend.db import get_database
 from backend.players import add_character, delete_character, get_player
-from backend.routes import sky as sky_routes
 
 ADDRESS = "5TestSkyHeroes"
 COLLECTIONS = ("characters", "player_characters", "player_vaults", "character_homes", "character_camp",
@@ -218,20 +216,26 @@ async def test_the_last_result_counts_for_all_and_for_each_hero(db):
     assert (await _stories())["s1"] == later
 
 
-async def test_a_test_run_keeps_how_the_hero_ended_it_until_the_tests_are_cleared(db, monkeypatch):
+async def test_the_reset_takes_a_test_runs_ending_weeks_and_run_dots_back(db):
+    """What the removed test buttons and try runs left (scripts/reset_try_runs.py)."""
     elara = await _hero("Elara")
     story = sky.TEST_PREFIX + "abc"
-    await sky_routes._record_test_run(ADDRESS, elara, story, "ran")
+    at = "2026-12-01T10:00:00+00:00"
+    db_ = get_database()
+    await sky.record(ADDRESS, story, "A test", ["travel"], {elara: "ran"}, at)
+    await story_history.record_ending(db_, ADDRESS, elara, story, at,
+                                      {"ending": "failure", "ran": True, "died": False, "at": at}, test=True)
+    real = {"result": "success", "at": at}
+    await db_.characters.update_one({"address": ADDRESS, "id": elara}, {"$set": {
+        "weeksUsed": 2, "recentRuns": [real, {"result": "ran", "at": at, "test": True}]}})
     history = {"address": ADDRESS, "characterId": elara, "storyId": story}
-    doc = await get_database().story_history.find_one(history)
-    assert {k: v for k, v in doc["ending"].items() if k != "at"} == {"ending": "failure", "ran": True, "died": False}
-    assert doc["test"] is True
+    assert (await db_.story_history.find_one(history))["test"] is True
 
-    async def admin(_):
-        return True
-    monkeypatch.setattr(roles, "is_admin", admin)
-    await sky_routes.clear_my_sky_tests(ADDRESS)
-    assert await get_database().story_history.find_one(history) is None
+    await sky.forget_test_runs(ADDRESS)
+    assert await db_.story_history.find_one(history) is None
+    assert story not in await _stories()
+    doc = await db_.characters.find_one({"address": ADDRESS, "id": elara})
+    assert doc["weeksUsed"] == 0 and doc["recentRuns"] == [real]
 
 
 async def test_running_away_is_its_own_result(db):
@@ -248,40 +252,6 @@ async def test_stories_at_the_same_moment_take_different_stars(db):
     await asyncio.gather(*(sky.record(ADDRESS, f"s{i}", f"S{i}", ["travel"], {hero_id: "success"}) for i in range(5)))
     stories = await _stories()
     assert len(stories) == 5 and len({(s["region"], s["opening"], s["figure"], s["star"]) for s in stories.values()}) == 5
-
-
-async def test_only_admins_add_and_clear_test_outcomes(db, monkeypatch):
-    hero_id = await _hero("Elara")
-    admin = False
-
-    async def is_admin(_address):
-        return admin
-
-    monkeypatch.setattr(roles, "is_admin", is_admin)
-    ask = sky_routes.SkyTestRequest(characterId=hero_id, storyId=" $The.Salt Bell ", genre="horror", result="success")
-    for call in (sky_routes.add_my_sky_test(ask, ADDRESS), sky_routes.clear_my_sky_tests(ADDRESS)):
-        with pytest.raises(HTTPException) as refused:
-            await call
-        assert refused.value.status_code == 403
-    assert await _stories() == {}
-
-    admin = True
-    [story] = (await sky_routes.add_my_sky_test(ask, ADDRESS))["stories"]
-    assert story["title"] == "$The.Salt Bell" and story["id"].startswith(sky.TEST_PREFIX)
-    assert story["heroes"] == {hero_id: "success"}
-
-    # The same id is the same star, whatever the genre says now; another id is another.
-    again = ask.model_copy(update={"storyId": "$the.salt bell", "genre": "love", "result": "died"})
-    [same] = (await sky_routes.add_my_sky_test(again, ADDRESS))["stories"]
-    assert same == {**story, "last": {hero_id: "died"}, "heroes": {hero_id: "died"}}
-    assert len((await sky_routes.add_my_sky_test(ask.model_copy(update={"storyId": "2"}), ADDRESS))["stories"]) == 2
-
-    await sky.record(ADDRESS, "real", "A real one", ["love"], {hero_id: "success"})
-    assert [s["id"] for s in (await sky_routes.clear_my_sky_tests(ADDRESS))["stories"]] == ["real"]
-    for wrong, status in (({"characterId": "nobody"}, 404), ({"genre": "pirates"}, 400), ({"storyId": "  "}, 400)):
-        with pytest.raises(HTTPException) as refused:
-            await sky_routes.add_my_sky_test(ask.model_copy(update=wrong), ADDRESS)
-        assert refused.value.status_code == status
 
 
 async def _fill(region_genre, hero_id, prefix):
@@ -327,7 +297,7 @@ async def test_a_middle_star_is_lived_again_a_grey_one_is_deleted_and_the_story_
     assert (again["region"], again["opening"]) == (region, 2) and again["heroes"] == {hero_id: "success"}
 
 
-async def test_clearing_tests_keeps_the_openings_once_a_real_star_was_deleted(db, monkeypatch):
+async def test_clearing_tests_keeps_the_openings_once_a_real_star_was_deleted(db):
     hero_id = await _hero("Elara")
     region = sky._REGION_OF["love"]
     await _fill("love", hero_id, "a")
@@ -346,15 +316,12 @@ async def test_a_star_in_a_region_that_isnt_there_is_left_out(db):
     assert "old" not in await _stories()
 
 
-async def test_clearing_the_test_stories_takes_their_openings_back(db, monkeypatch):
+async def test_clearing_the_test_stories_takes_their_openings_back(db):
     hero_id = await _hero("Elara")
-
-    async def is_admin(_address):
-        return True
-
-    monkeypatch.setattr(roles, "is_admin", is_admin)
     region = sky._REGION_OF["horror"]
-    look = await sky_routes.fill_my_sky_test(sky_routes.SkyFillRequest(characterId=hero_id, genre="horror"), ADDRESS)
-    assert look["levels"][region] == 1 and look["added"] == sum(len(f["stars"]) for f in sky.figures_at(region, 0))
-    cleared = await sky_routes.clear_my_sky_tests(ADDRESS)
+    added = await _fill("horror", hero_id, sky.TEST_PREFIX)
+    look = await sky.get_sky(ADDRESS)
+    assert look["levels"][region] == 1 and added == sum(len(f["stars"]) for f in sky.figures_at(region, 0))
+    await sky.forget_test_runs(ADDRESS)
+    cleared = await sky.get_sky(ADDRESS)
     assert cleared["stories"] == [] and all(v == 0 for v in cleared["levels"].values())

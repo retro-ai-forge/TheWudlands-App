@@ -1,6 +1,6 @@
 """
 Take back every test run, for every player: the Stories tab's try runs (open to all players
-for a while, backend/data/try-runs.json) and the admins' sky test buttons.
+for a while) and the admins' sky test buttons, both removed on 2026-12-17.
 
 Per player (sky.forget_test_runs): the sky's test stories (ids "test-..."), the constellations
 they helped to fill and those gifts, the free-story entries of test stories, and - with only
@@ -8,8 +8,9 @@ test stories in the sky - its openings; the test stories' endings (story_history
 the weeks used and the test run dots. Quest stars and anything else stay. Then any test gift
 left anywhere.
 
-Set "open" to false in backend/data/try-runs.json first (and deploy), or players keep adding
-runs while this runs. Safe to run again.
+Run it once the deploy that removed them is live, so nobody adds runs meanwhile. Safe to
+run again. Once it has run on every database, delete it together with the test handling in
+backend/sky.py, gifts.py and story_history.py.
 
 Usage:
     source .venv/bin/activate

@@ -14,7 +14,7 @@ import pytest
 from backend import adventures, story_history
 from backend.character import Character
 from backend.db import get_database
-from backend.players import add_character, delete_character, set_in_adventure
+from backend.players import add_character, delete_character
 from backend.routes.reviews import _shelf_entry
 from backend.twine_graph import build_story_graph, step_allowed
 
@@ -494,11 +494,9 @@ async def test_recovery_frees_characters_of_a_vanished_session(world):
     assert (await _pc_entry(db, ids[0]))["availability"]["adventure"] is None
 
 
-async def test_toggle_and_delete_refuse_characters_in_a_session(world):
+async def test_delete_refuses_characters_in_a_session(world):
     _, ids = world
     await _start([ids[0]])
-    with pytest.raises(ValueError):
-        await set_in_adventure(ADDRESS, ids[0], False)
     with pytest.raises(ValueError):
         await delete_character(ADDRESS, ids[0])
 

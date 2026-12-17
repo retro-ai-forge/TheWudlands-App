@@ -295,9 +295,8 @@ wallet address: `{"address": "<wallet>", "roles": ["reviewer", "admin"]}`.
 - `reviewer` - opens a submission in the editor once its 7 days of grace are
   over, saves fixes to it (Save review), approves or rejects it.
 - `admin` - everything a reviewer may, plus: deleting a waiting submission at
-  any time, managing any story's editor images, starting adventures (until the
-  control layer exists), and the sky's test buttons (and try runs while they
-  are closed to players). Admin implies reviewer.
+  any time, managing any story's editor images and starting adventures (until
+  the control layer exists). Admin implies reviewer.
 
 Owners can always manage their own story's images regardless of roles. Grant a
 role from the project venv:

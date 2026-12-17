@@ -16,7 +16,7 @@ from backend import condition, foraging, item_condition, items_catalog
 from backend.character import Character, ProfStats
 from backend.db import get_database
 from backend.professions_catalog import PROFESSION_CATEGORIES
-from backend.players import add_character, delete_character, get_single_character, set_in_adventure
+from backend.players import add_character, delete_character, get_single_character
 
 ADDRESS = "5TestForagingAddress"
 _COLLECTIONS = ("characters", "player_characters", "player_vaults", "character_homes",
@@ -204,14 +204,12 @@ async def test_forage_round_trip_credits_vault_and_drains_pool(db):
         await foraging.finish_forage(ADDRESS, cid)  # can't collect twice
 
 
-async def test_foraging_blocks_adventure_and_double_start(db):
+async def test_a_second_trip_is_refused_while_one_is_out(db):
     cid = await _make(1, "blacksmith")
     mission = (await foraging.get_foraging_state(ADDRESS, cid))["sites"][0]["mission"]["id"]
     await foraging.start_forage(ADDRESS, cid, mission)
     with pytest.raises(foraging.ForagingError):
         await foraging.start_forage(ADDRESS, cid, mission)
-    with pytest.raises(ValueError, match="foraging"):
-        await set_in_adventure(ADDRESS, cid, True)
 
 
 @pytest.mark.parametrize("stored", [["alive", "soulless"]])
@@ -1073,31 +1071,6 @@ async def test_a_worn_out_site_stays_open_while_it_holds_something(db):
     await _fast_forward(db, cid)
     out = await foraging.finish_forage(ADDRESS, cid)
     assert out["result"]["total"] == 1 and out["result"]["outcome"] != "depleted"
-
-
-async def test_forgetting_a_site_drops_what_it_holds_for_the_slot(db):
-    cid = await _make(1, "blacksmith")
-    slot = await db.soul_slots.find_one({"address": ADDRESS})
-    held = slot["forage_pools"]["1"]["families"]["ore"]["remaining"]
-    state = await foraging.forget_site(ADDRESS, cid, "ore")
-    assert "ore" not in {s["familyId"] for s in state["sites"]}
-    slot = await db.soul_slots.find_one({"address": ADDRESS})
-    ore = slot["forage_pools"]["1"]["families"]["ore"]
-    assert ore["remaining"] == 0 and ore["forgotten"] == held
-    with pytest.raises(foraging.ForagingError, match="already gone"):
-        await foraging.forget_site(ADDRESS, cid, "ore")
-    with pytest.raises(foraging.ForagingError):
-        await foraging.start_forage(ADDRESS, cid, "craftweapon_01")
-
-
-async def test_a_site_cannot_be_forgotten_while_out_there_or_if_not_ones_own(db):
-    cid = await _make(1, "blacksmith")
-    await foraging.start_forage(ADDRESS, cid, "craftweapon_01")
-    with pytest.raises(foraging.ForagingError, match="out at that site"):
-        await foraging.forget_site(ADDRESS, cid, "ore")
-    with pytest.raises(foraging.ForagingError) as exc:
-        await foraging.forget_site(ADDRESS, cid, "fish")
-    assert exc.value.status == 404
 
 
 async def test_the_trip_that_uses_up_the_tinderbox_stays_lit(db, monkeypatch):

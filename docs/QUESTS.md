@@ -2,7 +2,7 @@
 
 The quests bring new writers and contributors in by doing. Each quest is one task in the real editor, checked on the saved story, and it earns a star for a hero's sky. Players see "quests"; the code, the page and its address say "tutorial".
 
-**Built:** Quests 1-23, in three sets. **Next:** Set 4 (needs a wallet) and Set 5 (waits for features).
+**Built:** Quests 1-23, in three sets. **Next:** Set 4 (needs a wallet) and Set 5 (waits for features), once a real story runs in a test run on the server (decided 2026-12-17: test runs come first).
 
 ## How they work
 

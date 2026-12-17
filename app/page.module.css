@@ -188,18 +188,6 @@
   }
 }
 
-/* A small note about the latest update. */
-.news {
-  margin: 0.5rem 0 0;
-  font-size: 0.85rem;
-  text-align: center;
-  color: var(--c-text-2);
-}
-
-.news strong {
-  color: var(--c-accent);
-}
-
 /* Character preview matrix — placeholder slots until character art exists */
 .characterMatrix {
   width: 100%;
@@ -1111,34 +1099,6 @@
   font-size: 0.85rem;
   line-height: 1.8;
   color: var(--c-text);
-}
-
-/* "<name> hasn't come back - lost in the dark." above the soul slots, after
-   a character went missing on a foraging trip (WelcomeView). Same rust tone
-   as the foraging page's own lost hint. */
-.lostNotice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  max-width: 34rem;
-  margin: 0 auto 1rem;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid rgba(201, 122, 90, 0.5);
-  background: rgba(201, 122, 90, 0.1);
-  color: #c97a5a;
-  font-size: 0.85rem;
-  line-height: 1.4;
-}
-
-.lostNoticeClose {
-  flex: none;
-  background: none;
-  border: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  padding: 0 0.25rem;
 }
 
 /* The phosphor glow of the amber look on the Play page's labels and outline button. */

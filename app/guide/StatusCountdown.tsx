@@ -5,7 +5,7 @@ import styles from "./page.module.css";
 
 // A character's busy status with a live countdown, as the game shows it
 // (moved from the former The World page into the Guide's "Know the road").
-const DONE_WORD: Record<string, string> = { crafting: "ready", foraging: "back", travelling: "arrived", imprisoned: "released" };
+const DONE_WORD: Record<string, string> = { crafting: "ready", travelling: "arrived", imprisoned: "released" };
 
 export default function StatusCountdown({
   status,
@@ -21,13 +21,11 @@ export default function StatusCountdown({
     const timer = setInterval(() => setRemaining((prev) => (prev > 0 ? prev - 1 : 0)), 1000);
     return () => clearInterval(timer);
   }, []);
-  // When the timer runs out it says how it ended: a craft is "ready" and a
-  // foraging trip is "back" (the game's own words), a journey has "arrived",
-  // a prisoner is "released".
+  // When the timer runs out it says how it ended: a craft is "ready" (the
+  // game's own word), a journey has "arrived", a prisoner is "released".
   if (remaining === 0) return <span className={styles.statusReady}>{DONE_WORD[status] ?? "ready"}</span>;
   const statusClass =
     status === "crafting" ? styles.statusCrafting
-    : status === "foraging" ? styles.statusForaging
     : status === "travelling" ? styles.statusTravelling
     : styles.statusImprisoned;
   const days = Math.floor(remaining / 86400);

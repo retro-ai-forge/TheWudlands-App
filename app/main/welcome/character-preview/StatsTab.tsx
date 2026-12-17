@@ -112,9 +112,6 @@ export function StatsTab({
   const gender = GENDERS.find((g) => g.id === character.gender);
 
   const craftRemainingSeconds = useCraftCountdown(character.crafting.activeCraft?.readyAt);
-  // Out foraging (see ForagingSection) - counts down to the trip's return;
-  // 0 means back but not yet collected.
-  const forageRemainingSeconds = useCraftCountdown(character.foraging?.activeForage?.readyAt);
   // Temporary attribute losses (backend.condition): current vs maximum.
   const attrNow = character.attrNow ?? character.attr;
   const healSeconds = useCraftCountdown(character.nextHealAt);
@@ -123,12 +120,9 @@ export function StatsTab({
 
   const [blueprintTierInfo, setBlueprintTierInfo] = useState<BlueprintTierInfo>({});
   const [blueprintsOpen, setBlueprintsOpen] = useState(false);
-  // The Sky of Souls, opened by the small map beside the portrait; read again after a test outcome.
+  // The Sky of Souls, opened by the small map beside the portrait; read again after a claim.
   const [skyOpen, setSkyOpen] = useState(false);
   const [skyVersion, setSkyVersion] = useState(0);
-  // The admins' sky test buttons use weeks too: their answer shows at once.
-  const [testWeeks, setTestWeeks] = useState<number | undefined>(undefined);
-  const [testRuns, setTestRuns] = useState<RecentRun[] | undefined>(undefined);
   const [runsTold, setRunsTold] = useState(false);
   const [weeksTold, setWeeksTold] = useState(false);
   // A portrait that doesn't load (not a picture, or gone) shows as none.
@@ -152,10 +146,6 @@ export function StatsTab({
   // The ribbon across the portrait: ready, or what keeps the hero busy.
   const ribbon = craftRemainingSeconds
     ? { text: `Crafting · ${formatRemainingCompactLong(craftRemainingSeconds)}`, className: sheet.ribbonBusy }
-    : forageRemainingSeconds
-    ? { text: `Foraging · ${formatRemainingCompactLong(forageRemainingSeconds)}`, className: sheet.ribbonBusy }
-    : forageRemainingSeconds === 0
-    ? { text: "Back from foraging", className: sheet.ribbonReady }
     : inAdventure
     ? { text: "On the road", className: sheet.ribbonAway }
     : { text: "Ready", className: sheet.ribbonReady };
@@ -175,10 +165,10 @@ export function StatsTab({
   const adventures = character.stats?.adventureStories ?? 0;
   const salvaged = character.stats?.salvaged ?? 0;
   const blueprints = character.blueprints?.length ?? 0;
-  const weeksUsed = Math.min(WEEKS, Math.max(0, (testWeeks ?? character.weeksUsed ?? 0)));
+  const weeksUsed = Math.min(WEEKS, Math.max(0, (character.weeksUsed ?? 0)));
   const weeksLeft = WEEKS - weeksUsed;
   const resetDays = daysToNewYear(character.createdAt);
-  const runs = (testRuns ?? character.recentRuns ?? []).slice(-RECENT_RUNS);
+  const runs = (character.recentRuns ?? []).slice(-RECENT_RUNS);
   const ranRuns = runs.filter((r) => r.result === "ran").length;
   // Only running away counts against the hero: a death counts as standing (decided 2026-12-04).
   const lean = runs.length === 0 ? null : ranRuns * 2 > runs.length ? "craven" : "stalwart";
@@ -375,7 +365,7 @@ export function StatsTab({
             {character.nextHealAt && healSeconds !== null
               ? `Next point heals in ${formatRemainingCompactLong(healSeconds)}`
               : !character.nextHealAt && hasLoss && character.vitalStatus.length === 1 && character.vitalStatus[0] === "alive"
-              ? "Heals only while free (not foraging, crafting or adventuring)."
+              ? "Heals only while free (not crafting or adventuring)."
               : null}
           </VitalBars>
 
@@ -410,11 +400,7 @@ export function StatsTab({
         <SkyDialog
           hero={hero}
           version={skyVersion}
-          onTested={({ weeksUsed: weeks, recentRuns }) => {
-            setSkyVersion((v) => v + 1);
-            if (weeks !== undefined) setTestWeeks(weeks);
-            setTestRuns(recentRuns ?? (weeks === 0 ? (character.recentRuns ?? []).filter((r) => !r.test) : testRuns));
-          }}
+          onClaimed={() => setSkyVersion((v) => v + 1)}
           onClose={closeSky}
         />
       )}

@@ -13,25 +13,6 @@ import { CharacterPreview, type TabKey } from "./character-preview/CharacterPrev
 import type { SlotCharacterSummary, SlotCharacterPreview } from "./types";
 import Embers from "@/app/main/embers/Embers";
 
-/** The latest update, as a small note above the soul slots: change both with the next one. */
-const NEWS = { date: "2026-12-03", text: "Sky of Souls added" };
-
-/** "Today" on the day itself, then its date. */
-function newsDay(): string {
-  const day = new Date(`${NEWS.date}T12:00:00`);
-  if (day.toDateString() === new Date().toDateString()) return "Today";
-  return day.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-}
-
-/** Milliseconds until an ISO time plus a second's grace (so the server's
- * clock has passed it too), or null if it's already past or too far off
- * for setTimeout (about 24 days). */
-function msUntil(iso: string): number | null {
-  const ms = new Date(iso).getTime() - Date.now() + 1000;
-  if (!Number.isFinite(ms) || ms <= 0 || ms > 2_147_483_647) return null;
-  return ms;
-}
-
 // SoulSlotGrid reads localStorage (a wallet's cached slot unlocks) during
 // its very first render. Server-rendered HTML can never see that cache, so
 // letting this component go through SSR means the server always paints
@@ -79,9 +60,6 @@ export function WelcomeView() {
   const [creatingSlot, setCreatingSlot] = useState<number | null>(null);
   // The character whose preview is open; null means not viewing one.
   const [viewingCharacter, setViewingCharacter] = useState<SlotCharacterSummary | null>(null);
-  // Shown above the soul slots after a character went missing on a trip
-  // (the screen dropped back here, or its slot was clicked meanwhile).
-  const [lostNotice, setLostNotice] = useState<string | null>(null);
   // null while loading the roster for the first time.
   const [previews, setPreviews] = useState<SlotCharacterPreview[] | null>(null);
   // True while fetching a full character doc after a grid click.
@@ -152,55 +130,11 @@ export function WelcomeView() {
     window.scrollTo(0, 0);
   }, [showingGrid]);
 
-  // Lost in the dark (backend.foraging): the server only reveals it once the
-  // planned return has passed - before that a lost trip looks like any other.
-  // So at that moment ask again. While a character is open: if it didn't come
-  // back (/full answers 423), drop to the soul slots, which show it as lost.
-  const viewingId = viewingCharacter?.id;
-  const viewingReadyAt = viewingCharacter?.foraging?.activeForage?.readyAt;
-  const viewingName = viewingCharacter?.firstName || "Your character";
-  useEffect(() => {
-    if (!viewingId || !viewingReadyAt) return;
-    const wait = msUntil(viewingReadyAt);
-    if (wait === null) return;
-    const timer = setTimeout(async () => {
-      const res = await fetch(`/api/auth/me/characters/${viewingId}/full`, { credentials: "include" });
-      if (res.status === 423) {
-        setLostNotice(viewingName);
-        setViewingCharacter(null);
-        refreshPreviews();
-      } else if (res.ok) {
-        applyPlayerData({ characters: [await res.json()] });
-      }
-    }, wait);
-    return () => clearTimeout(timer);
-  }, [viewingId, viewingReadyAt, viewingName]);
-
-  // The same on the soul slots: reload them when the next trip is due, so a
-  // lost character shows as lost instead of "back".
-  const nextReadyAt = (previews ?? [])
-    .map((p) => p.timers?.foragingReadyAt)
-    .filter((t): t is string => !!t && msUntil(t) !== null)
-    .sort()[0];
-  useEffect(() => {
-    if (viewingCharacter !== null || !nextReadyAt) return;
-    const wait = msUntil(nextReadyAt);
-    if (wait === null) return;
-    const timer = setTimeout(refreshPreviews, wait);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nextReadyAt, viewingCharacter === null]);
-
   // Fetch one character's full data and open the preview.
-  const openCharacter = async (characterId: string, options?: { openCrafting?: boolean; openForaging?: boolean }) => {
-    setLostNotice(null);
+  const openCharacter = async (characterId: string, options?: { openCrafting?: boolean }) => {
     if (options?.openCrafting) {
       setViewingTab("vault");
       setViewingOpenCrafting(true);
-    } else if (options?.openForaging) {
-      // Foraging lives on the Stories tab (see ForagingSection).
-      setViewingTab("stories");
-      setViewingOpenCrafting(false);
     } else {
       setViewingTab("stats");
       setViewingOpenCrafting(false);
@@ -211,12 +145,6 @@ export function WelcomeView() {
       if (res.ok) {
         const data = await res.json();
         setViewingCharacter(data);
-      } else if (res.status === 423) {
-        // Lost in the dark since the grid loaded (backend.foraging): no
-        // looking in - refresh the grid so the slot shows it.
-        const preview = previews?.find((c) => c.characterId === characterId);
-        setLostNotice(preview?.name.split(" ")[0] || "Your character");
-        refreshPreviews();
       }
     } finally {
       setLoadingCharacter(false);
@@ -286,23 +214,7 @@ export function WelcomeView() {
           map, which has its own sky (app/main/embers/Embers.tsx). */}
       {showing === "slots" && <Embers />}
       <h1 className={h.visuallyHidden}>The Wudlands</h1>
-      <p className={styles.news}>
-        <strong>{newsDay()}:</strong> {NEWS.text}
-      </p>
 
-      {lostNotice && (
-        <div className={styles.lostNotice} role="status">
-          <span>{lostNotice} hasn&apos;t come back &ndash; lost in the dark.</span>
-          <button
-            type="button"
-            className={styles.lostNoticeClose}
-            aria-label="Dismiss"
-            onClick={() => setLostNotice(null)}
-          >
-            &#x2715;
-          </button>
-        </div>
-      )}
       {/* The headline is the switch: the open view's name large, the other small
           and dim beside it, then the game's sound for both. */}
       <div className={`${h.hero} ${h.heroSmall} ${styles.viewTabs}`}>

@@ -188,7 +188,7 @@ class Character:
         "items": [],
         "itemBalances": {"backpack": {}, "saddlepack": {}, "cart": {}},
     })
-    # Player-toggled (see backend.players.set_in_adventure) - whether this
+    # Set by backend.adventures while a run holds the character - whether this
     # character is currently out on an adventure, away from the player's
     # shared vault. Changes what unequip_item does with a freed item: while
     # True, it's dropped into this character's own gear.items location:

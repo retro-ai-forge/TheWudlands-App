@@ -126,17 +126,17 @@ The transfer rules (`players._TRANSFER_RULES`, checked by `_check_reach`):
 
 Healing by eating goes through `condition.apply_heal`, so a drained group stays locked.
 
-## Foraging (to be removed soon)
+## Foraging (rules only; moving into adventures)
 
-**Foraging will move into adventures** (`ARCHITECTURE.md` "Foraging in adventures"). Until then the foraging page stays; don't build on it. `backend/foraging.py`, rules in `data/foraging-rules.json`, names and sentences in `data/foraging-missions.json` and `data/foraging-messages.json`.
+**Foraging moves into adventures** (`ARCHITECTURE.md` "Foraging in adventures"): the foraging page and its routes were removed on 2026-12-17, so no player reaches it until a story's forage command calls these rules. They stay as built: `backend/foraging.py`, rules in `data/foraging-rules.json`, names and sentences in `data/foraging-missions.json` and `data/foraging-messages.json`, tested by `tests/test_foraging.py` through `start_forage`/`finish_forage`.
 
-- **Pools:** each soul slot gets one pool ever (`soul_slots.forage_pools.<slot>`), made at creation; it survives deletion, and the next hero there uses the families its professions cover. A site gives `floor(base * 0.5 ** (count / halfLife))` per trip (at least 1 while it holds anything), its half-life worked out from its size so it empties in about size / 4 trips, at most 18. Gear bonuses come on top of what leaves the site. Forget site drops what is left.
+- **Pools:** each soul slot gets one pool ever (`soul_slots.forage_pools.<slot>`), made at creation; it survives deletion, and the next hero there uses the families its professions cover. A site gives `floor(base * 0.5 ** (count / halfLife))` per trip (at least 1 while it holds anything), its half-life worked out from its size so it empties in about size / 4 trips, at most 18. Gear bonuses come on top of what leaves the site. A site forgotten on the former page stays empty (`forgotten`).
 - **A trip** lives on `characters.foraging.activeForage` (status `foraging`). Everything is rolled at the start and kept hidden (`activeForage.result`, `hide_pending_result`, `public_pc_entry`); collecting puts the finds into home and keeps `foraging.lastResult`. Whether a hero is still away is `foraging.forage_active`, never `readyAt`: a lost hero comes back later than planned.
-- **Light:** ore, crystal and clockwork need light and a tinderbox: 1 hour per unit the site gives, burned as whole units (lantern oil, then torches, then candles, lowest tier first); the best light sets a bonus. Units the light can't cover are dug as in the dark: 50% less, and one accident roll (minor, serious, hardcore; temporary Body points, can kill). Serious and hardcore accidents also leave the hero lost 1-7 days, one Soul point per day; the real return (`returnAt`) is never sent to the browser, and a lost hero's slot can't be opened (423).
+- **Light:** ore, crystal and clockwork need light and a tinderbox: 1 hour per unit the site gives, burned as whole units (lantern oil, then torches, then candles, lowest tier first); the best light sets a bonus. Units the light can't cover are dug as in the dark: 50% less, and one accident roll (minor, serious, hardcore; temporary Body points, can kill). Serious and hardcore accidents also leave the hero lost 1-7 days, one Soul point per day; the real return (`returnAt`) is never sent to the browser.
 - **Nights:** weather rolled at the start (some only for certain materials, underground ones for ore and crystal); a tent and bedroll prevent the loss, one of them limits it to 1 point. A severe night may destroy the tent; any night may wear the tent and bedroll.
 - **Extras:** surprise raws (5% for 1-3 of a tier 1-3 raw, 1% for 1 of tier 4-6) and lost equipment (15%: a broken tier 1 tool) outside the pool.
 
-Foraging, crafting and adventures exclude each other.
+Foraging, crafting and adventures exclude each other (`foraging.forage_active` is still checked).
 
 ## Legend
 

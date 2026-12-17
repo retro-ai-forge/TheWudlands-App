@@ -1,5 +1,5 @@
 """A player's characters: reading them, creating and deleting one, the portrait,
-the prime profession, the dev adventure and rest toggles, and the soul slots.
+the prime profession and the soul slots.
 """
 
 from fastapi import APIRouter, HTTPException, Depends
@@ -19,9 +19,7 @@ from backend.players import (
     get_single_character,
     get_player,
     save_new_character,
-    set_in_adventure,
     set_prime_profession,
-    set_resting,
     update_character_portrait,
 )
 from backend.soul_slots import (
@@ -113,9 +111,6 @@ async def get_my_character_full(character_id: str, address: str = Depends(get_cu
     char = await get_single_character(address, character_id)
     if char is None:
         raise HTTPException(status_code=404, detail="Character not found")
-    # Lost in the dark (backend.foraging): no looking in until back.
-    if ((char.get("foraging") or {}).get("activeForage") or {}).get("lost"):
-        raise HTTPException(status_code=423, detail=f"{char.get('firstName') or 'This character'} is lost")
     return char
 
 
@@ -300,48 +295,6 @@ async def update_my_character_prime_profession(
         raise HTTPException(status_code=404, detail="No player record found for this address")
 
     return player.to_dict()
-
-
-class SetInAdventureRequest(BaseModel):
-    """Whether this character currently counts as out on an adventure."""
-
-    inAdventure: bool = Field(..., description="True = away from the shared vault")
-    reason: str = Field("stop", description="Why the adventure ended: 'stop' or 'run_away'")
-
-
-@router.patch("/me/characters/{character_id}/in-adventure")
-async def update_my_character_in_adventure(
-    character_id: str, payload: SetInAdventureRequest, address: str = Depends(get_current_address)
-):
-    """
-    Toggles Character.inAdventure. Lightweight — only flips the flag and
-    the player_characters status summary; returns ``{"ok": true}`` so the
-    frontend can patch its local state without a full player rebuild.
-    """
-    try:
-        result = await set_in_adventure(address, character_id, payload.inAdventure, payload.reason)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if result is None:
-        raise HTTPException(status_code=404, detail="No player record found for this address")
-
-    return {"ok": True}
-
-
-class SetRestingRequest(BaseModel):
-    resting: bool = Field(..., description="True to start resting, False to stop")
-    location: Optional[str] = Field(None, description="Rest location type (cave, forest, prairie, ruin, dungeon)")
-
-
-@router.patch("/me/characters/{character_id}/resting")
-async def update_my_character_resting(
-    character_id: str, payload: SetRestingRequest, address: str = Depends(get_current_address)
-):
-    """Toggle resting state for a character currently in adventure."""
-    result = await set_resting(address, character_id, payload.resting, payload.location)
-    if result is None:
-        raise HTTPException(status_code=400, detail="Character not found or not in adventure")
-    return {"ok": True}
 
 
 @router.get("/me/soul-slots")

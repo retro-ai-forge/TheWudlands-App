@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi import HTTPException
 
-from backend import gifts, key_accounts, roles, sky
+from backend import gifts, key_accounts, sky
 from backend.routes import sky as sky_routes
 from backend.character import Character
 from backend.db import get_database
@@ -139,16 +139,13 @@ async def test_a_grey_set_drops_the_marker_never_the_gift(db):
     assert gifts.gift_id(ADDRESS, key) in {g["_id"] for g in await _gifts()}
 
 
-async def test_test_stories_earn_test_gifts_that_clear_tests_takes_back(db, monkeypatch):
+async def test_test_stories_earn_test_gifts_that_the_reset_takes_back(db):
     elara = await _hero("Elara")
     await _fill_first_figure(elara, prefix=sky.TEST_PREFIX)
     [gift] = await _gifts()
     assert gift["test"] is True
 
-    async def admin(_):
-        return True
-    monkeypatch.setattr(roles, "is_admin", admin)
-    await sky_routes.clear_my_sky_tests(ADDRESS)
+    await sky.forget_test_runs(ADDRESS)
     assert await _gifts() == [] and await _filled() == []
 
 
@@ -306,41 +303,12 @@ async def test_trial_and_paid_stories_take_a_new_star_after_grey(db):
     assert not (await db.player_skies.find_one({"_id": ADDRESS})).get("freeStars")
 
 
-# ── Try runs (the Stories tab, open to every player for a while) ────────────
-
-async def test_a_try_run_gives_a_real_star_a_week_and_a_run_dot_and_the_reset_takes_it_back(db, monkeypatch):
+async def test_the_reset_takes_a_free_test_storys_star_and_mark_back(db):
+    """A free try run's star and its one-star-ever mark go with scripts/reset_try_runs.py."""
     elara = await _hero("Elara")
-    monkeypatch.setattr(sky_routes, "TRY_RUNS_OPEN", True)
-    ask = sky_routes.TryRunRequest(characterId=elara, title="The Salt Bell", genre=GENRE, result="success", free=True)
-    look = await sky_routes.try_my_story(ask, ADDRESS)
-    [story] = look["stories"]
-    assert look["star"] is True and story["title"] == "The Salt Bell" and story["region"] == REGION
-    assert story["id"].startswith(sky.TEST_PREFIX) and story["heroes"] == {elara: "success"}
-    assert look["weeksUsed"] == 1 and look["recentRuns"][-1]["result"] == "success"
-    stored = await get_database().player_skies.find_one({"_id": ADDRESS})
-    assert story["id"] in stored["freeStars"]
-
-    # Its star gone: the free story never gives another, the run still counts.
-    await get_database().player_skies.update_one({"_id": ADDRESS}, {"$unset": {f"stories.{story['id']}": ""}})
-    again = await sky_routes.try_my_story(ask, ADDRESS)
-    assert again["star"] is False and again["stories"] == [] and again["weeksUsed"] == 2
-
+    story = sky.TEST_PREFIX + "free"
+    assert await sky.record(ADDRESS, story, "Free", [GENRE], {elara: "success"}, access="free")
+    assert story in (await db.player_skies.find_one({"_id": ADDRESS}))["freeStars"]
     await sky.forget_test_runs(ADDRESS)
-    stored = await get_database().player_skies.find_one({"_id": ADDRESS})
+    stored = await db.player_skies.find_one({"_id": ADDRESS})
     assert not stored.get("stories") and not stored.get("freeStars")
-    doc = await get_database().characters.find_one({"address": ADDRESS, "id": elara})
-    assert doc["weeksUsed"] == 0 and doc["recentRuns"] == []
-    assert await get_database().story_history.count_documents({"address": ADDRESS}) == 0
-
-
-async def test_closed_try_runs_are_for_admins_only(db, monkeypatch):
-    elara = await _hero("Elara")
-    monkeypatch.setattr(sky_routes, "TRY_RUNS_OPEN", False)
-
-    async def not_admin(_):
-        return False
-    monkeypatch.setattr(roles, "is_admin", not_admin)
-    ask = sky_routes.TryRunRequest(characterId=elara, title="Closed", genre=GENRE, result="ran")
-    with pytest.raises(HTTPException) as refused:
-        await sky_routes.try_my_story(ask, ADDRESS)
-    assert refused.value.status_code == 403

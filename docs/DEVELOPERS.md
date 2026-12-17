@@ -7,9 +7,10 @@ The Wudlands brings writers and players together. Writers make interactive stori
 ## Where the project stands
 
 - **Built:** the website, character creation, crafting, storage and the trade market, the story editor with its check and review, the quests that teach writing, and the sky of souls.
-- **Foraging (to be removed soon):** it moves into adventures (ARCHITECTURE.md, "Foraging in adventures"). Don't build on it.
+- **Foraging:** its page and routes were removed on 2026-12-17; the rules in `backend/foraging.py` wait for a story's forage command (ARCHITECTURE.md, "Foraging in adventures"). Don't build on the old trips.
+- **Test buttons and try runs:** removed on 2026-12-17, with the dev adventure toggle (ARCHITECTURE.md, "The sky of souls").
 - **Adventures:** the story engines run, but the control layer that will drive them is not built yet. Until it is, only admins can start an adventure (ARCHITECTURE.md, "Today's adventure API, and the gate").
-- **Blockchain:** not built yet. Firestore is the record and stays the place for fast queries; revenue and player progress will be copied to the Polkadot ledger from time to time. Today wallets are used for login and for the holdings that open soul slots.
+- **Blockchain:** not built yet. Firestore is the record and stays the place for fast queries; revenue and player progress will be copied to the Polkadot ledger from time to time. Today wallets are used for login and for the holdings that open soul slots. Story runs will be paid in DOT first (decided 2026-12-17, ARCHITECTURE.md "Open decisions").
 - **From web2 to web3:** a player starts with a free login (a key made in the browser, no wallet) and moves to a wallet for trading, submitting stories and, later, payments. The same 12 words import into any Polkadot wallet.
 
 ## The docs

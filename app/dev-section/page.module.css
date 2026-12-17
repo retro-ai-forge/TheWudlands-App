@@ -4,6 +4,20 @@
   padding: 0 1.5rem 4rem;
 }
 
+/* Good above, evil below (--bg-sides in globals.css), as the Guide and Create. */
+.sidesPage {
+  background: var(--bg-sides);
+}
+
+/* On a computer the site leaves 2rem above every page (.pageContent in
+   globals.css): the blue starts right under the header, not below a black strip. */
+@media (min-width: 750px) {
+  .sidesPage {
+    margin-top: -2rem;
+    padding-top: 2rem;
+  }
+}
+
 .guidelines {
   max-width: 860px;
   margin: 0 auto;
@@ -40,12 +54,35 @@
   }
 }
 
+/* ── Latest updates ────────────────────────────────── */
+.newsSection {
+  scroll-margin-top: 3.5rem;
+  margin: 2.5rem 0 0;
+}
+
+.newsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--c-text);
+}
+
+.newsDate {
+  color: var(--c-accent);
+  font-weight: bold;
+}
+
 /* ── Roadmap Timeline ──────────────────────────────── */
 .roadmapSection {
   scroll-margin-top: 3.5rem;
   margin: 3rem 0;
   padding: 1.5rem;
-  background: var(--bg-noble);
+  /* Good above, evil below inside the box too: night blue over the releases
+     that are out, the grey road in the middle, blood red over what lies ahead. */
+  background: linear-gradient(to bottom, var(--c-noble) 0%, var(--c-ash) 50%, var(--c-crimson) 100%);
   border: 1px solid var(--c-muted);
   border-left: 3px solid var(--c-accent);
   box-shadow:
@@ -69,7 +106,7 @@
   top: 0;
   bottom: 0;
   width: 3px;
-  background: linear-gradient(to bottom, var(--c-muted) 0%, var(--c-accent) 45%, var(--c-muted) 100%);
+  background: linear-gradient(to bottom, var(--c-noble-hi) 0%, var(--c-accent) 50%, var(--c-crimson-hi) 100%);
   transform: translateX(-50%);
   box-shadow:
     0 0 4px rgba(var(--c-accent-rgb), 0.3),
@@ -87,8 +124,9 @@
 
 .roadmapPhase {
   width: 45%;
-  /* The noble tone in each phase too: on a phone the phases fill the whole
-     roadmap and would hide its background. */
+  /* Each phase takes the tone of where it sits (noble high, ash in the
+     middle, crimson low; see the nth-child rules below): on a phone the
+     phases fill the whole roadmap and would hide its background. */
   background: var(--bg-noble);
   border: 1px solid var(--c-line);
   box-shadow:
@@ -98,6 +136,15 @@
   padding: 1.5rem;
   position: relative;
   transition: box-shadow 0.1s ease, border-color 0.2s ease;
+}
+
+.roadmapPhase:nth-child(2),
+.roadmapPhase:nth-child(3) {
+  background: var(--bg-ash);
+}
+
+.roadmapPhase:nth-child(4) {
+  background: var(--bg-crimson);
 }
 
 .roadmapPhase:hover {

@@ -208,7 +208,6 @@ export default function Guide() {
               <p className={styles.body}>
                 A hero is <span className={styles.statusFree}>ready now</span> or busy for a while:{" "}
                 <StatusCountdown status="crafting" initialSeconds={45} />,{" "}
-                <StatusCountdown status="foraging" initialSeconds={67} />,{" "}
                 <StatusCountdown status="travelling" initialSeconds={280} showDays />,{" "}
                 <StatusCountdown status="imprisoned" initialSeconds={576} showDays />. Busy heroes can&apos;t start
                 a story until the countdown ends.

@@ -4,14 +4,12 @@ import { GemGlints } from "../../GemGlints";
 import { SkyMap } from "../SkyMap";
 import { GiftClaim } from "./GiftClaim";
 import { QuestStarClaim } from "./QuestStarClaim";
-import { SkyTest } from "./SkyTest";
 import { useModal } from "./useModal";
-import type { RecentRun } from "../types";
 import styles from "./SkyDialog.module.css";
 
 // The Sky of Souls over the whole screen, opened by the small map beside a hero's
 // portrait - the only way to it from a hero's page. Its Close plaque, or Escape, closes
-// it; a click anywhere else stays with the map. Admins find their test buttons below it.
+// it; a click anywhere else stays with the map.
 
 /** One of Close's diamonds, as on the front page's gate plaque. */
 function Gem({ side }: { side: "left" | "right" }) {
@@ -23,10 +21,11 @@ function Gem({ side }: { side: "left" | "right" }) {
   );
 }
 
-export function SkyDialog({ hero, version, onTested, onClose }: {
+export function SkyDialog({ hero, version, onClaimed, onClose }: {
   hero: { id: string; birthsign: string; alive: boolean };
   version: number;
-  onTested: (hero: { weeksUsed?: number; recentRuns?: RecentRun[] }) => void;
+  /** After a quest star or a gift was claimed: the map is drawn again. */
+  onClaimed: () => void;
   onClose: () => void;
 }) {
   const box = useModal<HTMLDivElement>(onClose);
@@ -43,14 +42,10 @@ export function SkyDialog({ hero, version, onTested, onClose }: {
         </div>
       </SkyMap>
       {/* Quest stars waiting for a hero (the tutorial page): all of them to this one; a gift
-          of the sky (a filled constellation): one to this hero. The map is drawn again after,
-          as after a test. */}
+          of the sky (a filled constellation): one to this hero. The map is drawn again after. */}
       <div className={styles.cards}>
-        <QuestStarClaim heroId={hero.id} alive={hero.alive} onClaimed={() => onTested({})} />
-        <GiftClaim heroId={hero.id} alive={hero.alive} version={version} onClaimed={() => onTested({})} />
-      </div>
-      <div className={styles.tests}>
-        <SkyTest characterId={hero.id} onChange={onTested} />
+        <QuestStarClaim heroId={hero.id} alive={hero.alive} onClaimed={onClaimed} />
+        <GiftClaim heroId={hero.id} alive={hero.alive} version={version} onClaimed={onClaimed} />
       </div>
     </div>,
     document.body,

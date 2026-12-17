@@ -558,9 +558,9 @@ export default function Storyteller() {
               </div>
             </div>
             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
-              <img src="/images/create/feature-active.png" alt="Active" title="active" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
+              <img src="/images/create/feature-progress.png" alt="Progress" title="progress" style={{ height: "2rem", width: "auto", flexShrink: 0 }} />
               <div>
-                <strong>Foraging</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Between adventures, characters go out to gather raw materials for crafting. Each soul has its own foraging sites that slowly run dry,
+                <strong>Foraging</strong><br /><span style={{ fontSize: "0.9rem", color: "var(--c-text-3)" }}>Foraging moves into your stories: a scene that fits can send the party out to gather raw materials for crafting. Each soul draws from its own sites that slowly run dry,
                   and nights outside bring weather, worn gear, and sometimes a surprise find.</span>
               </div>
             </div>

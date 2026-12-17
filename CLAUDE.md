@@ -11,7 +11,7 @@ The Wudlands brings writers and players together. Writers make interactive stori
 
 - **Built:** the website, character creation, crafting, storage, the trade market, the story editor with its check and review, Quests 1-23 and the sky of souls.
 - **Not built yet:** the control layer that drives adventures (until then only admins can start one), payments and the blockchain. Firestore stays the record and the place for fast queries; revenue and player progress will be copied to the Polkadot ledger from time to time.
-- **Foraging is to be removed soon:** it moves into adventures. Don't build on it.
+- **Foraging moves into adventures:** its page and routes are gone (2026-12-17), its rules wait in `backend/foraging.py`. Don't build on the old trips.
 
 ## Tech Stack
 

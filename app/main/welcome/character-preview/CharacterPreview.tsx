@@ -9,7 +9,7 @@ import { PortraitEditor, type PortraitEditorValue } from "../PortraitEditor";
 import { BIRTHSIGNS } from "@/app/lib/characterOptions";
 import { StatsTab } from "./StatsTab";
 import { BodyTab } from "./BodyTab";
-import { StoriesTab, REST_LOCATIONS } from "./StoriesTab";
+import { StoriesTab } from "./StoriesTab";
 import { VaultTab } from "./VaultTab";
 import type { ItemInstance } from "../types";
 import type { RawPlayerData } from "./inventory/types";
@@ -125,8 +125,8 @@ export function CharacterPreview({
   const showMarket = marketSelection !== null && !inAdventure;
   // A full page shown in place of the tabs' content (crafting, market).
   const showPage = showCrafting || showMarket;
-  const [resting, setResting] = useState(character.availability.resting ?? false);
-  const [restLocation, setRestLocation] = useState<string>(character.availability.restLocation ?? REST_LOCATIONS[0]);
+  // Resting at a camp on an adventure: set by the adventure, never by this page.
+  const resting = !!character.availability.resting;
 
   // Lazy-loaded supplemental data — fetched on demand the first time the
   // relevant view is opened (null until then), and reloaded in place after
@@ -148,7 +148,6 @@ export function CharacterPreview({
       setActiveTab("stories");
     }
     if (!inAdventure) {
-      setResting(false);
       // The camp is gone once back home - forget it, don't reload it.
       dropCampData();
       if (activeTab === "home" || activeTab === "vault") {
@@ -487,14 +486,7 @@ export function CharacterPreview({
             </TabErrorBoundary>
           )}
           {activeTab === "stories" && (
-            <StoriesTab
-              character={augmentedCharacter}
-              onPlayerDataUpdated={handlePlayerDataUpdated}
-              resting={resting}
-              onRestingChange={setResting}
-              restLocation={restLocation}
-              onRestLocationChange={setRestLocation}
-            />
+            <StoriesTab character={augmentedCharacter} />
           )}
           {activeTab === "home" && !resting && (
             <HomeView

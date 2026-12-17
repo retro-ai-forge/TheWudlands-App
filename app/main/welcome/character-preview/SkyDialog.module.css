@@ -153,10 +153,6 @@
   background: var(--silver);
 }
 
-.tests {
-  width: 100%;
-}
-
 /* The claim cards (quest stars, a gift) over the top of the map, one under the other. */
 .cards {
   position: fixed;

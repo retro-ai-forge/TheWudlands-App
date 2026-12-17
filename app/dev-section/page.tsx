@@ -3,12 +3,24 @@ import { pageMetadata } from "../lib/seo";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
 import { APP_VERSION } from "../main/appVersion";
+import Embers from "@/app/main/embers/Embers";
 
 export const metadata: Metadata = pageMetadata({
   title: "Developers",
   description: "The Wudlands is open source: technical docs, GitHub, Telegram and the development roadmap.",
   path: "/dev-section",
 });
+
+// The latest updates, newest first (moved here from the soul slots screen, 2026-12-17).
+// Add a line with each update worth telling; keep only the last few.
+const NEWS: { date: string; text: string }[] = [
+  { date: "2026-12-03", text: "Sky of Souls added" },
+];
+
+/** "3 December 2026", the same on the server and in every time zone. */
+function newsDay(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
 
 type Status = "done" | "now" | "next";
 
@@ -48,7 +60,7 @@ const PHASES: { name: string; when: string; current?: boolean; warning?: string;
       ["done", "Equip items"],
       ["done", "Carrying capacity"],
       ["done", "Companions - pets, mounts"],
-      ["done", "Foraging for raw materials"],
+      ["next", "Foraging inside adventures"],
       ["done", "Food and healing"],
       ["done", "Item wear and condition"],
       ["done", "Salvage worn-out items"],
@@ -90,7 +102,8 @@ const PHASES: { name: string; when: string; current?: boolean; warning?: string;
 
 export default function DevSection() {
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.sidesPage}`}>
+      <Embers />
       <section className={styles.guidelines}>
         <h1 className={h.pageTitle}>Developers</h1>
 
@@ -123,6 +136,17 @@ export default function DevSection() {
               <img src="/icons/telegram-icon.webp" alt="Telegram" className={styles.socialIcon} />
             </a>
           </div>
+        </div>
+
+        <div id="news" className={styles.newsSection}>
+          <h2 className={h.section}>Latest updates</h2>
+          <ul className={styles.newsList}>
+            {NEWS.map((n) => (
+              <li key={n.date + n.text}>
+                <time dateTime={n.date} className={styles.newsDate}>{newsDay(n.date)}</time> {n.text}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div id="roadmap" className={styles.roadmapSection}>

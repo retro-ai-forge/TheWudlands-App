@@ -2,6 +2,11 @@
 Foraging: timed, profession-flavoured gathering trips that slowly drain a
 finite per-slot resource pool.
 
+No player reaches it now (decided 2026-12-17): the foraging page and its routes
+are gone, and a story's forage command will call these rules from inside an
+adventure (ARCHITECTURE.md "Foraging in adventures"). start_forage/finish_forage
+stay as the tested trip; scripts/bring_heroes_home.py collects the last trips.
+
 Each soul slot gets exactly one forage pool, ever (the same once-per-slot rule
 as the Trappings starter kit, see backend.soul_slots.has_claimed_starter_kit),
 rolled when the slot's first character is created. The pool lives on the
@@ -27,8 +32,8 @@ leaves the site. Gear's bonus comes on top of it and never leaves the site
 (rounded with a chance: +70% on 1 unit gives 2 units 70% of the time);
 a penalty (darkness) shrinks the find, and only the smaller find leaves
 (plan_trip / dig). A site lasts until it is empty (late trips find a unit
-at a time) or the player forgets it (forget_site - what's left is gone for
-the slot). Each unit is rolled into a tier by the
+at a time); a site forgotten on the former page (`forgotten`) stays empty
+for the slot. Each unit is rolled into a tier by the
 character's profession count (1 -> T1 only, 2 -> T1-T2, 3 -> T1-T3).
 
 Gathering gear (data/gathering-bonuses-raw-material.json) taken on the trip
@@ -1697,33 +1702,3 @@ async def finish_forage(address: str, character_id: str) -> dict:
     })
     slot = active.get("slotNumber") or doc.get("slotNumber", 0)
     return {"result": result, "state": _build_state(updated or claimed, await get_slot_pool(address, slot))}
-
-
-async def forget_site(address: str, character_id: str, family_id: str) -> dict:
-    """Give up one of the character's sites for good: what it still holds is
-    dropped (remaining 0, kept as `forgotten`), so it's gone for every
-    character the slot will ever have. Refused while a trip to it is out (a
-    lost character included). One conditional write on soul_slots - checked
-    by modified_count (see backend.db's Firestore note). Returns the state."""
-    db = get_database()
-    doc = await _load_character(address, character_id)
-    name = doc.get("firstName") or "This character"
-    if family_id not in profession_families(character_profession_ids(doc)):
-        raise ForagingError(f"{name} has no {family_id} site to forget", 404)
-    active = (doc.get("foraging") or {}).get("activeForage")
-    if active and active.get("familyId") == family_id:
-        raise ForagingError(f"{name} is out at that site", 409)
-
-    slot = doc.get("slotNumber", 0)
-    pool = await get_slot_pool(address, slot)
-    entry = ((pool or {}).get("families") or {}).get(family_id)
-    if entry is None or is_exhausted(entry["remaining"]):
-        raise ForagingError(f"That {family_id} site is already gone", 409)
-    path = f"forage_pools.{slot}.families.{family_id}"
-    res = await db.soul_slots.update_one(
-        {"address": address, f"{path}.remaining": entry["remaining"], f"{path}.count": entry["count"]},
-        {"$set": {f"{path}.remaining": 0, f"{path}.forgotten": entry["remaining"]}},
-    )
-    if not res.modified_count:
-        raise ForagingError("The site changed - please try again", 409)
-    return _build_state(doc, await get_slot_pool(address, slot))
