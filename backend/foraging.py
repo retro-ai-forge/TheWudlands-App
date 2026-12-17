@@ -5,7 +5,7 @@ finite per-slot resource pool.
 No player reaches it now (decided 2026-12-17): the foraging page and its routes
 are gone, and a story's forage command will call these rules from inside an
 adventure (ARCHITECTURE.md "Foraging in adventures"). start_forage/finish_forage
-stay as the tested trip; scripts/bring_heroes_home.py collects the last trips.
+stay as the tested trip.
 
 Each soul slot gets exactly one forage pool, ever (the same once-per-slot rule
 as the Trappings starter kit, see backend.soul_slots.has_claimed_starter_kit),

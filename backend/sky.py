@@ -15,17 +15,14 @@ openings the sky is the start again. Large and middle stars can still be lived a
 (their colour follows the last run). A star whose set turns grey is deleted (decided
 2026-12-11: the grey figures are drawn without anyone's stars), so a story lived again
 after that takes a new star in the large set, like a new one. `record` is for the end
-of a run (backend.adventures). Test stories (ids "test-...") came from the admins' test
-buttons and the try runs, both removed on 2026-12-17; `forget_test_runs` takes them back
-(scripts/reset_try_runs.py).
+of a run (backend.adventures).
 
 `player_skies`, one document per player (`_id` = address):
   heroes:  {characterId: {birthsign, place, name?, goneAt?}}
   levels:  {region: openings so far}, opened: {region: when it last opened}
   stories: {storyId: {title, region, opening, figure, star, last: {at, heroes: {characterId:
             result}}, heroes: {characterId: {result, at}}}}
-  hadReal: true once a deleted star was no test's (see `forget_tests`)
-  filled:  {"region:opening:figure": {at, refilledAt?, test?, keyFull?}}: the constellations that
+  filled:  {"region:opening:figure": {at, refilledAt?, keyFull?}}: the constellations that
            were all gold on the sky of all heroes - each earned the player one gift (backend/gifts.py),
            none with keyFull (a key account already holding its gifts, gifts.has_room), and never
            earns another; deleted with the figure's set when it turns grey (its key never
@@ -46,7 +43,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Optional
 
-from backend import gifts, story_genres, story_history
+from backend import gifts, story_genres
 from backend.character import is_alive
 from backend.db import get_database, transactional
 
@@ -145,17 +142,13 @@ def free_star(stories: dict, levels: dict, genres: Iterable[str]) -> Optional[tu
     return None
 
 
-def _prune(stories: dict, levels: dict) -> tuple[dict, bool, bool]:
-    """The stories whose star is still large or middle (grey ones go); true when anything
-    was dropped, and true when a story that was no test's was. A region that isn't there
-    (renamed) is left alone."""
-    kept, changed, real = {}, False, False
-    for story_id, s in stories.items():
-        if s.get("region") in REGION_NAMES and not is_active(int(levels.get(s["region"], 0)), s["opening"]):
-            changed, real = True, real or not story_id.startswith(TEST_PREFIX)
-            continue
-        kept[story_id] = s
-    return kept, changed, real
+def _prune(stories: dict, levels: dict) -> dict:
+    """The stories whose star is still large or middle (grey ones go). A region that isn't
+    there (renamed) is left alone."""
+    return {
+        story_id: s for story_id, s in stories.items()
+        if s.get("region") not in REGION_NAMES or is_active(int(levels.get(s["region"], 0)), s["opening"])
+    }
 
 
 def figure_key(region: str, opening: int, figure: int) -> str:
@@ -204,9 +197,7 @@ def _prune_filled(filled: dict, levels: dict) -> tuple[dict, bool]:
 async def _access(db, story_id: str) -> Optional[str]:
     """How players get runs of a live story (`$meta_access`, read each time: a free story may
     become trial or paid, never back): "free", "trial" or "paid", required by the submit
-    check; None for a story that isn't live (tests, quests)."""
-    if story_id.startswith(TEST_PREFIX):
-        return None
+    check; None for a story that isn't live (quests)."""
     live = await db.twine_live.find_one({"_id": story_id}, {"metadata.meta_access": 1})
     if live is None:
         return None
@@ -350,64 +341,22 @@ async def record(
     new_gift = False
     if _figure_gold(stories, heroes, *where):
         if key not in filled:
-            test = any(i.startswith(TEST_PREFIX) for i in _figure_stories(stories, *where))
             # A key account already holding its gifts earns none for it, ever (gifts.has_room).
             new_gift = await gifts.has_room(address)
-            filled[key] = {"at": now, **({"test": True} if test else {}), **({} if new_gift else {"keyFull": True})}
+            filled[key] = {"at": now, **({} if new_gift else {"keyFull": True})}
         elif not was_gold:
             filled[key] = {**filled[key], "refilledAt": now}
-    stories, _, real_dropped = _prune(stories, levels)
+    stories = _prune(stories, levels)
     filled, _ = _prune_filled(filled, levels)
     update = {"stories": stories, "levels": levels, "filled": filled}
     if free_stars != (doc.get("freeStars") or {}):
         update["freeStars"] = free_stars
-    if real_dropped:  # a real star went grey: Clear tests must keep the openings
-        update["hadReal"] = True
     if opened:
         update[f"opened.{opened}"] = now
     await db.player_skies.update_one({"_id": address}, {"$set": update}, upsert=True)
     if new_gift and key in filled:
-        await gifts.add(address, key, *where, test=bool(filled[key].get("test")))
+        await gifts.add(address, key, *where)
     return True
-
-
-# ── An admin's made-up outcomes (the buttons below a hero's star map) ──────
-
-TEST_PREFIX = "test-"
-
-
-async def forget_tests(address: str) -> None:
-    """The test stories go. With no other story left, or deleted before (`hadReal`), the
-    regions are back at the start too (only tests opened them). So do the constellations test
-    stories helped to fill, with their gifts."""
-    db = get_database()
-    await gifts.forget_tests(address)  # also those whose test stars turned grey and went
-    doc = await db.player_skies.find_one({"_id": address}) or {}
-    stories = doc.get("stories") or {}
-    tests = {f"stories.{i}": "" for i in stories if i.startswith(TEST_PREFIX)}
-    tests.update({f"filled.{k}": "" for k, m in (doc.get("filled") or {}).items() if m.get("test")})
-    tests.update({f"freeStars.{i}": "" for i in doc.get("freeStars") or {} if i.startswith(TEST_PREFIX)})
-    if not tests:
-        return
-    if not doc.get("hadReal") and all(i.startswith(TEST_PREFIX) for i in stories):
-        tests.update({"levels": "", "opened": ""})
-    await db.player_skies.update_one({"_id": address}, {"$unset": tests})
-
-
-async def forget_test_runs(address: str) -> None:
-    """Every test run of a player goes (scripts/reset_try_runs.py):
-    the sky's test stories, their constellations and gifts (`forget_tests`), the test stories'
-    endings (story_history) and on every hero the weeks used and the test run dots - only test
-    runs write `weeksUsed` and `recentRuns` so far."""
-    await forget_tests(address)
-    db = get_database()
-    await story_history.forget_tests(db, address)
-    async for doc in db.characters.find({"address": address}, {"id": 1, "weeksUsed": 1, "recentRuns": 1}):
-        runs = [run for run in doc.get("recentRuns") or [] if not run.get("test")]
-        if doc.get("weeksUsed") or runs != (doc.get("recentRuns") or []):
-            await db.characters.update_one(
-                {"address": address, "id": doc["id"]}, {"$set": {"weeksUsed": 0, "recentRuns": runs}}
-            )
 
 
 async def remember(db, address: str, character: dict) -> None:

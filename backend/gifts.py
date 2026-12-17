@@ -12,8 +12,6 @@ gift gives is not decided yet, so a claim only records who took it.
   expiresAt (datetime, or None): set only for a key account that no wallet has signed in
             for - after KEEP_GIFT_DAYS_WITHOUT_WALLET days the gift is lost; the first wallet
             sign-in sets it to None on the gifts still in time (key_accounts._login)
-  test:     true when a test story (sky.TEST_PREFIX) lit a star of the figure: scripts/reset_try_runs.py
-            takes it back (test stories are no longer made)
   claimedBy, claimedAt: null until a hero takes it
 
 A key account can't claim (a wallet first, like the market) and holds at most
@@ -64,7 +62,7 @@ async def has_room(address: str) -> bool:
     return held < key_accounts.GIFTS_WITHOUT_WALLET
 
 
-async def add(address: str, key: str, region: str, opening: int, figure: int, test: bool) -> None:
+async def add(address: str, key: str, region: str, opening: int, figure: int) -> None:
     """A constellation was filled for the first time (sky.record, inside its transaction)."""
     db = get_database()
     now = _now()
@@ -72,8 +70,6 @@ async def add(address: str, key: str, region: str, opening: int, figure: int, te
         "_id": gift_id(address, key), "address": address, "region": region, "opening": opening, "figure": figure,
         "earnedAt": now, "claimedBy": None, "claimedAt": None,
     }
-    if test:
-        doc["test"] = True
     # Always written, None without a timer: a query can't count on matching a missing field.
     doc["expiresAt"] = (
         now + timedelta(days=key_accounts.KEEP_GIFT_DAYS_WITHOUT_WALLET)
@@ -89,7 +85,6 @@ def _public(doc: dict) -> dict:
         "id": doc["_id"].split("|", 1)[1], "region": doc["region"], "opening": doc["opening"], "figure": doc["figure"],
         "earnedAt": _aware(doc["earnedAt"]).isoformat(),
         "expiresAt": _aware(expires).isoformat() if expires else None,
-        "test": bool(doc.get("test")),
     }
 
 
@@ -143,9 +138,6 @@ async def claim(address: str, key: str, character_id: str) -> dict:
     return {"claimed": key, "characterId": character_id, **await waiting(address)}
 
 
-async def forget_tests(address: str) -> None:
-    """scripts/reset_try_runs.py: the gifts test stories helped to earn go."""
-    await get_database().player_gifts.delete_many({"address": address, "test": True})
 
 
 def _expired(doc: dict, now: datetime) -> bool:

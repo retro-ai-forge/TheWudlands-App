@@ -84,7 +84,7 @@ async def test_a_figure_all_gold_earns_one_gift_and_a_marker(db):
     [gift] = await _gifts()
     key = sky.figure_key(REGION, 0, 0)
     assert gift["_id"] == gifts.gift_id(ADDRESS, key) and gift["claimedBy"] is None
-    assert gift["expiresAt"] is None and not gift.get("test")  # a wallet account: no timer
+    assert gift["expiresAt"] is None  # a wallet account: no timer
     [marker] = await _filled()
     assert (marker["region"], marker["opening"], marker["figure"], marker["refilledAt"]) == (REGION, 0, 0, None)
 
@@ -137,16 +137,6 @@ async def test_a_grey_set_drops_the_marker_never_the_gift(db):
     stored = await get_database().player_skies.find_one({"_id": ADDRESS})
     assert key not in stored["filled"]
     assert gifts.gift_id(ADDRESS, key) in {g["_id"] for g in await _gifts()}
-
-
-async def test_test_stories_earn_test_gifts_that_the_reset_takes_back(db):
-    elara = await _hero("Elara")
-    await _fill_first_figure(elara, prefix=sky.TEST_PREFIX)
-    [gift] = await _gifts()
-    assert gift["test"] is True
-
-    await sky.forget_test_runs(ADDRESS)
-    assert await _gifts() == [] and await _filled() == []
 
 
 # ── Claiming ────────────────────────────────────────────────────────────────
@@ -301,14 +291,3 @@ async def test_trial_and_paid_stories_take_a_new_star_after_grey(db):
     await db.player_skies.update_one({"_id": ADDRESS}, {"$unset": {f"stories.{story}": ""}})
     assert await sky.record(ADDRESS, story, "Trial", [GENRE], {elara: "success"}, "2030-01-01T00:00")
     assert not (await db.player_skies.find_one({"_id": ADDRESS})).get("freeStars")
-
-
-async def test_the_reset_takes_a_free_test_storys_star_and_mark_back(db):
-    """A free try run's star and its one-star-ever mark go with scripts/reset_try_runs.py."""
-    elara = await _hero("Elara")
-    story = sky.TEST_PREFIX + "free"
-    assert await sky.record(ADDRESS, story, "Free", [GENRE], {elara: "success"}, access="free")
-    assert story in (await db.player_skies.find_one({"_id": ADDRESS}))["freeStars"]
-    await sky.forget_test_runs(ADDRESS)
-    stored = await db.player_skies.find_one({"_id": ADDRESS})
-    assert not stored.get("stories") and not stored.get("freeStars")

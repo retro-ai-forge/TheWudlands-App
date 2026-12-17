@@ -9,15 +9,13 @@ hero plays.
                    # the story counts as done (follow-up stories, to come)
      ending,       # how that run ended: {ending: success|failure, ran, died, at}
      freeLegend,   # {start, end}: a free story's run Legend, once per hero
-     firstRun,     # the session of the hero's first run of it that ended (stood
+     firstRun}     # the session of the hero's first run of it that ended (stood
                    # or ran): the one that counts the story in the hero's
                    # stats.adventureStories (counts_as_new_story)
-     test}         # true for the admins' test and try runs ("test-..." ids)
 
 Every field but the keys may be missing. Written by adventures (a run's end,
-the free story marks) and the test and try runs; deleted with its hero
-(players.delete_character), with a key account (key_accounts) and, for test
-runs, by sky.forget_test_runs.
+the free story marks); deleted with its hero (players.delete_character) and
+with a key account (key_accounts).
 """
 
 from typing import Optional
@@ -35,7 +33,7 @@ def _keys(address: str, character_id: str, story_id: str) -> dict:
 
 async def record_ending(
     db, address: str, character_id: str, story_id: str,
-    finished_at: Optional[str], ending: Optional[dict], *, test: bool = False,
+    finished_at: Optional[str], ending: Optional[dict],
 ) -> None:
     """A finished run: the story is done for the hero, and `ending` is how it
     ended (None, when it can't be told, keeps the one before). The same call
@@ -43,8 +41,6 @@ async def record_ending(
     fields = {**_keys(address, character_id, story_id), "finishedAt": finished_at}
     if ending is not None:
         fields["ending"] = ending
-    if test:
-        fields["test"] = True
     await db.story_history.update_one(
         {"_id": _key(address, character_id, story_id)}, {"$set": fields}, upsert=True
     )
@@ -94,6 +90,3 @@ async def forget_character(db, address: str, character_id: str) -> None:
     await db.story_history.delete_many({"address": address, "characterId": character_id})
 
 
-async def forget_tests(db, address: str) -> None:
-    """The endings of a player's test and try runs."""
-    await db.story_history.delete_many({"address": address, "test": True})

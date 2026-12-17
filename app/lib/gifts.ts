@@ -14,8 +14,6 @@ export interface Gift {
   earnedAt: string;
   /** Only a key account's: when it is lost. */
   expiresAt: string | null;
-  /** Earned with the admins' test stories (Clear tests takes it back). */
-  test: boolean;
 }
 
 export interface Gifts {

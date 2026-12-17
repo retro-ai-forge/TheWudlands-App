@@ -692,7 +692,7 @@ export function SkyMap({ hero, version, full, large, children }: {
     }
     const from = Object.fromEntries(Object.entries(levels).filter(([r, n]) => n > (seen[r] ?? 0)).map(([r, n]) => [r, n - 1]));
     if (!Object.keys(from).length) {
-      // Nothing new; a region may be back at the start (the admins' Clear tests): remember that.
+      // Nothing new; a region may be back at the start (after a database reset): remember that.
       writeSeen(who, levels);
       return;
     }

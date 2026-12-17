@@ -65,8 +65,6 @@ export interface CharacterClasses {
 export interface RecentRun {
   result: "success" | "alive" | "ran" | "died";
   at: string;
-  /** Made by the admins' test buttons or a try run (both removed); scripts/reset_try_runs.py takes it away. */
-  test?: boolean;
 }
 
 export interface CharacterProfessions {
