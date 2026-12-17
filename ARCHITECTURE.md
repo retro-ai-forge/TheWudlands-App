@@ -408,14 +408,19 @@ A star map of the stories a player's heroes have lived. The same sky is shown tw
   - *An audience with a local lord or king,* who honours the hero for helping to hold the sky together: a platform story that a filled constellation unlocks, a new kind of unlock beside follow-ups (finished stories).
 - **Real runs:** adventures don't call `sky.record` yet (only quest claims do), and there are no live stories yet; the gifts work once they do.
 
-### Test runs (decided 2026-11-21)
+### Test runs (decided 2026-11-21 and 2026-12-17)
 
 - **Started from Submit:** there is no separate test copy. Testing plays the submitted copy; each resubmit restarts the 7 days, as today, and once the 7 days are over the story stays locked for the reviewers, with no time limit. A submission waiting there can still be test-played.
 - **Who:** only the story's author and reviewers. The server checks this on start, so a copied link grants nothing.
 - **What:** the submitted copy in `twine_review`, pasted as Approve would paste it (`story_paste.paste_story`) and pinned like a live story; a resubmit doesn't change a running test. A side story is tested alone, as the bottom frame.
 - **Party: only `TestCharacters`,** the list submit checks and keeps with the review copy as a separate field (never in the story text). Never the author's real characters, not even as read-only copies.
 - **No effects:** no Legend, injuries, items, XP, completed stories, plays used or stats. Real characters aren't locked.
-- **Link:** the editor's submit status shows **Play on server** while the story is submitted.
+- **Link:** the editor's submit status shows **Play on server** while the story is submitted, and so does the story's card in the Library (Days of Grace, Before the Reviewers) for its author and reviewers (decided 2026-12-17).
+- **The tale page, as players get it** (decided 2026-12-17): the same page and menu, with no muster: the party is the story's test party in its order, the first the lead; the menu can still change the lead and who takes the checks, to test both. Its sheets show the test heroes without storage or camp. Break the thread ends the test run, and its answers go to a test log, apart from the live stories' log. Pictures come from the review stage, as the reviewers see them.
+- **One test run per tester and story,** "Start again" replacing it; one left alone ends after 7 days.
+- **For testers only** (decided 2026-12-17): the current scene's name, small in the menu, and at the end a summary of what the run would have done: how it ended (success or failure, ran, died), each hero's Legend changes and how many scenes were visited.
+- **Proposed, to confirm (2026-12-17): an End button** in the menu ends the tester's own test run; the story's author and admins may also end the other testers' runs of that story (the 7 days stay as a backstop).
+- **Proposed, to confirm (2026-12-17): equipment for testing:** in a test run the test heroes' sheets let the tester add and remove items (any item of the game with its tier, as `TestCharacters` takes them, at most 64), so gear-dependent choices can be tried without resubmitting; it counts from the next scene, like any gear change, and never changes the submitted story.
 
 ### What the player receives
 
@@ -531,7 +536,7 @@ Measured on a laptop on 2026-11-19 with the prototype, and again on 2026-11-22 w
 | One instance | 1 vCPU, 1 GiB: about 1 click/s, about 10-20 players at the same moment | 1 vCPU, 1 GiB: about 1 click/s, about 10-20 testers at the same moment |
 | Scaling | Up to 20 instances, about 200-400 players at the same moment (raise as needed; `serverless-wudlands`, at most 2 instances of 10 requests, needs raising about as soon) | Exactly one instance at most |
 
-The Cloud Run step times include the network from the laptop and may include building the story page for a first call, so the true engine time per click is somewhere between the two figures. Measure it under load before players come: many steps on a cached page, reading the `ms` field of the log lines. A stack adds no engine cost: only the top frame runs, and a parked frame is about 2 KB of saved state in the session document. Also still to measure: memory with large stories.
+The Cloud Run step times include the network from the laptop and may include building the story page for a first call, so the true engine time per click is somewhere between the two figures. Measure it under load before players come: many steps on a cached page, reading the `ms` field of the log (`rav run gcp_engine_measure`, `scripts/measure_engine.mjs`, written 2026-12-17: rising levels of players clicking flat out on `engine-test`, with the time per click as the caller and the engine see it and the players one instance carries) lines. A stack adds no engine cost: only the top frame runs, and a parked frame is about 2 KB of saved state in the session document. Also still to measure: memory with large stories.
 
 ## Open decisions
 

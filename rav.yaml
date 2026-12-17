@@ -129,6 +129,8 @@ scripts:
   # Story engines: build, push, deploy engine-test and engine-live, then check (SETUP.md steps 3-5)
   gcp_engine_deploy: bash scripts/deploy_engines.sh
   gcp_engine_check: bash scripts/deploy_engines.sh --check
+  # Story engines: time per click under load on engine-test, with your own login (ARCHITECTURE.md "Capacity"; costs cents)
+  gcp_engine_measure: node scripts/measure_engine.mjs
 
   gcp_setup_secrets: gcloud secrets add-iam-policy-binding py_env_file --member='serviceAccount:60927173241-compute@developer.gserviceaccount.com' --role='roles/secretmanager.secretAccessor' --project=thewudlands
 
