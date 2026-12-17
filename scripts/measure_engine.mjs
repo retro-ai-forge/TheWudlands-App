@@ -14,11 +14,15 @@
 //   node scripts/measure_engine.mjs --levels 1,4 --clicks 20
 //   node scripts/measure_engine.mjs --service engine-live  # starts more instances: costs a little more
 //   node scripts/measure_engine.mjs --no-logs              # skip reading the engine's log
+//   node scripts/measure_engine.mjs --pause 8 --levels 1,4 --clicks 10   # players read 8 s (+-25%) between clicks
 //   node scripts/measure_engine.mjs --url http://localhost:8080 --no-auth   # a local engine (npm start in engine/)
 //
 // Flat-out clicking is a stress test: a real player reads for several seconds
 // between clicks. The last lines turn the measured clicks per second into
 // players at the same moment, for a click every --think seconds (default 10).
+// With --pause, players read between clicks as real ones do, so the engine's
+// next fresh worker has time to start: that measures the time a click takes
+// for a reading player, not the capacity.
 
 import {execFileSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';
@@ -31,6 +35,7 @@ function args(argv) {
 		levels: [1, 2, 4, 8],
 		clicks: 30,
 		think: 10,
+		pause: 0,
 		project: process.env.PROJECT || 'thewudlands',
 		region: process.env.REGION || 'europe-west1',
 		logs: true,
@@ -47,6 +52,7 @@ function args(argv) {
 		else if (a === '--levels') out.levels = next().split(',').map(Number);
 		else if (a === '--clicks') out.clicks = Number(next());
 		else if (a === '--think') out.think = Number(next());
+		else if (a === '--pause') out.pause = Number(next());
 		else if (a === '--project') out.project = next();
 		else if (a === '--region') out.region = next();
 		else if (a === '--url') out.url = next().replace(/\/+$/, '');
@@ -67,6 +73,7 @@ function args(argv) {
 		throw new Error('--clicks is a whole number from 1 to 500');
 	}
 	if (!(out.think > 0)) throw new Error('--think is a number of seconds above 0');
+	if (!(out.pause >= 0 && out.pause <= 120)) throw new Error('--pause is a number of seconds from 0 to 120');
 	return out;
 }
 
@@ -158,8 +165,11 @@ class Engine {
 	}
 }
 
-/** One player: start, then click the first way on, `clicks` times. */
-async function player(engine, clicks, record) {
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/** One player: start, then click the first way on, `clicks` times, reading
+ *  `pause` seconds (+-25%) before each click. */
+async function player(engine, clicks, record, pause = 0) {
 	const party = {now: PARTY, leadId: 'm1'};
 	let answer = await engine.call('start', {party});
 	record('start', answer);
@@ -168,6 +178,7 @@ async function player(engine, clicks, record) {
 	let version = answer.json.engineVersion || ENGINE_VERSION_FALLBACK;
 	let label = answer.json.choices?.[0]?.label;
 	for (let i = 0; i < clicks && label; i++) {
+		if (pause > 0) await sleep(pause * 1000 * (0.75 + Math.random() / 2));
 		let tries = 0;
 		do {
 			answer = await engine.call('step', {
@@ -178,7 +189,7 @@ async function player(engine, clicks, record) {
 			record('step', answer);
 			// Turned away by Cloud Run (429) or not answered: wait a moment, try again.
 			if (answer.code === 429 || answer.code >= 500 || answer.code === 0) {
-				await new Promise(resolve => setTimeout(resolve, 1000));
+				await sleep(1000);
 			} else break;
 		} while (++tries < 3);
 		if (answer.json?.status !== 'ok') return;
@@ -205,7 +216,8 @@ async function main() {
 	const engine = new Engine(url, token, runId);
 
 	console.log(`${opts.url ? 'local engine' : opts.service}  ${url}`);
-	console.log(`levels ${opts.levels.join(', ')} players, ${opts.clicks} clicks each, clicking flat out\n`);
+	console.log(`levels ${opts.levels.join(', ')} players, ${opts.clicks} clicks each, ` +
+		(opts.pause > 0 ? `reading about ${opts.pause} s before each click\n` : 'clicking flat out\n'));
 
 	// Wake the instance (min instances 0) and build the story's page; not counted.
 	const wake = [];
@@ -222,7 +234,7 @@ async function main() {
 		const startedAt = new Date();
 		const t0 = performance.now();
 		await Promise.all(Array.from({length: level}, () =>
-			player(engine, opts.clicks, (call, answer) => calls.push({call, ...answer}))));
+			player(engine, opts.clicks, (call, answer) => calls.push({call, ...answer}), opts.pause)));
 		const wall = performance.now() - t0;
 		const steps = calls.filter(c => c.call === 'step');
 		const ok = steps.filter(c => c.code === 200 && c.json?.status === 'ok').map(c => c.ms).sort((a, b) => a - b);
@@ -272,6 +284,11 @@ async function main() {
 		}
 	}
 
+	if (opts.pause > 0) {
+		console.log(`\nWith players reading about ${opts.pause} s between clicks, the clicks per second show the load, not the capacity:` +
+			' for the capacity run it without --pause.');
+		return;
+	}
 	const best = Math.max(...results.map(r => r.perSecond));
 	const players = Math.floor(best * opts.think);
 	console.log(
