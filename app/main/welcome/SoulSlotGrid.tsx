@@ -29,7 +29,7 @@ import styles from "../../page.module.css";
 import { useWallet } from "../WalletProvider";
 import { formatRemainingCompactLong, useCraftCountdown } from "./craftTimer";
 import { getPortraitCropImgStyle } from "@/app/lib/portraitCrop";
-import type { SlotCharacterPreview } from "./types";
+import type { SlotCharacterPreview, TaleCover } from "./types";
 
 export interface SoulSlotDefinition {
   number: number;
@@ -251,6 +251,15 @@ export function SoulSlotGrid({
   const awaitingFirstResponse = state === null;
   const starsOwned = state?.stars ?? 0;
 
+  // The order follows what is open, except while Reload re-checks: then every
+  // card keeps its place and only its face changes, and the order moves once
+  // the answer is in.
+  const unlockedKey = [...unlocked].sort((a, b) => a - b).join(",");
+  const [orderOpen, setOrderOpen] = useState(unlockedKey);
+  useEffect(() => {
+    if (!reloading) setOrderOpen(unlockedKey);
+  }, [reloading, unlockedKey]);
+
   // state.tokenProgress is indexed by ascending token-slot order (matching
   // TOKEN_SLOT_NUMBERS on the backend), not by slot number - map it back to
   // slot number here so SoulSlotCard can just look its own progress up.
@@ -262,6 +271,40 @@ export function SoulSlotGrid({
   }
 
   const charactersBySlot = new Map<number, SlotCharacterPreview>(characters.map((c) => [c.slotNumber, c]));
+  const tales = talesUnderWay(slots, charactersBySlot);
+  const onTheRoad = new Set(tales.flatMap((tale) => tale.slots.map((s) => s.number)));
+  // Free heroes first, then empty places, then the tales under way, then the
+  // locked slots, each in number order (ARCHITECTURE.md "Soul slots: places,
+  // not fixed slots"): the slots are where a player sees who can act now.
+  const open = new Set(orderOpen.split(",").map(Number));
+  const opened = (slot: SoulSlotDefinition) => slot.kind === "free" || open.has(slot.number);
+  const atHome = slots.filter((slot) => !onTheRoad.has(slot.number));
+  const heroes = atHome.filter((slot) => opened(slot) && charactersBySlot.has(slot.number));
+  const empty = atHome.filter((slot) => opened(slot) && !charactersBySlot.has(slot.number));
+  const locked = atHome.filter((slot) => !opened(slot));
+
+  const renderSlot = (slot: SoulSlotDefinition) => {
+    const isFree = slot.kind === "free";
+    const isUnlocked = isFree || unlocked.has(slot.number);
+    const isLoading =
+      !isFree &&
+      !isUnlocked &&
+      (awaitingFirstResponse || (slot.slow && starsPending));
+
+    return (
+      <SoulSlotCard
+        key={slot.number}
+        slot={slot}
+        isUnlocked={isUnlocked}
+        isLoading={isLoading}
+        starsOwned={starsOwned}
+        tokenProgress={tokenProgressBySlot.get(slot.number) ?? 0}
+        occupant={charactersBySlot.get(slot.number)}
+        onCreate={onCreate}
+        onViewCharacter={onViewCharacter}
+      />
+    );
+  };
 
   return (
     <div className={styles.characterMatrix}>
@@ -277,30 +320,30 @@ export function SoulSlotGrid({
         </defs>
       </svg>
 
-      <div className={styles.characterGrid}>
-        {slots.map((slot) => {
-          const isFree = slot.kind === "free";
-          const isUnlocked = isFree || unlocked.has(slot.number);
-          const isLoading =
-            !isFree &&
-            !isUnlocked &&
-            (awaitingFirstResponse || (slot.slow && starsPending));
-
-          return (
-            <SoulSlotCard
-              key={slot.number}
-              slot={slot}
-              isUnlocked={isUnlocked}
-              isLoading={isLoading}
-              starsOwned={starsOwned}
-              tokenProgress={tokenProgressBySlot.get(slot.number) ?? 0}
-              occupant={charactersBySlot.get(slot.number)}
-              onCreate={onCreate}
-              onViewCharacter={onViewCharacter}
-            />
-          );
-        })}
-      </div>
+      {tales.length === 0 ? (
+        <div className={styles.characterGrid}>{[...heroes, ...empty, ...locked].map(renderSlot)}</div>
+      ) : (
+        <>
+          {heroes.length + empty.length > 0 && (
+            <div className={styles.characterGrid}>{[...heroes, ...empty].map(renderSlot)}</div>
+          )}
+          {/* Each party on the road under its tale's cover, below the free
+              heroes and above the locked slots. */}
+          {tales.map((tale) => (
+            <section key={tale.sessionId} className={styles.taleGroup} aria-label={`On the road: ${tale.title}`}>
+              <div className={styles.taleHeader}>
+                {tale.cover && <TaleCoverPicture cover={tale.cover} />}
+                <span className={styles.taleName}>
+                  <span className={styles.taleLabel}>On the road</span>
+                  <strong className={styles.taleTitle}>{tale.title}</strong>
+                </span>
+              </div>
+              <div className={styles.characterGrid}>{tale.slots.map(renderSlot)}</div>
+            </section>
+          ))}
+          {locked.length > 0 && <div className={styles.characterGrid}>{locked.map(renderSlot)}</div>}
+        </>
+      )}
 
       <button
         type="button"
@@ -311,6 +354,55 @@ export function SoulSlotGrid({
         {reloading ? "Reloading Balances & NFTs…" : "Reload Balances & NFTs"}
       </button>
     </div>
+  );
+}
+
+interface TaleUnderWay {
+  sessionId: string;
+  title: string;
+  cover: TaleCover | null;
+  /** The party's slots, in number order. */
+  slots: SoulSlotDefinition[];
+}
+
+/** The running tales of the slots' heroes, one per adventure session, in the
+ *  order of each party's first slot. */
+function talesUnderWay(slots: SoulSlotDefinition[], charactersBySlot: Map<number, SlotCharacterPreview>): TaleUnderWay[] {
+  const bySession = new Map<string, TaleUnderWay>();
+  for (const slot of slots) {
+    const adventure = charactersBySlot.get(slot.number)?.availability.adventure;
+    if (!adventure) continue;
+    const tale = bySession.get(adventure.sessionId);
+    if (tale) {
+      tale.slots.push(slot);
+    } else {
+      bySession.set(adventure.sessionId, {
+        sessionId: adventure.sessionId,
+        title: adventure.title,
+        cover: adventure.cover,
+        slots: [slot],
+      });
+    }
+  }
+  return [...bySession.values()];
+}
+
+/** A tale's cover beside its party: the thumbnail, or the full picture when
+ *  the editor made no thumbnail; nothing when neither loads. */
+function TaleCoverPicture({ cover }: { cover: TaleCover }) {
+  const [src, setSrc] = useState<string | null>(cover.thumb);
+  useEffect(() => {
+    setSrc(cover.thumb);
+  }, [cover.thumb]);
+  if (!src) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      className={styles.taleCover}
+      onError={() => setSrc(src === cover.thumb ? cover.full : null)}
+    />
   );
 }
 

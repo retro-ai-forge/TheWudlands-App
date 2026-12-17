@@ -119,6 +119,18 @@ def public_url(
     return f"https://storage.googleapis.com/{bucket_name}/{path}"
 
 
+def served_cover(story_id: str, filename: Optional[str]) -> Optional[dict]:
+    """A live story's cover as lists show it, or None for a story without one:
+    the public addresses of its thumbnail and its full picture (the thumbnail
+    exists only if the editor made one, so both are sent)."""
+    if not filename:
+        return None
+    return {
+        "thumb": public_url("", STAGE_SERVED, story_id, filename, thumb=True),
+        "full": public_url("", STAGE_SERVED, story_id, filename),
+    }
+
+
 def upload_image(
     wallet: str,
     stage: str,

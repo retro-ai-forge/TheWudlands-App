@@ -12,6 +12,7 @@ class AdventurePointerResponse(BaseModel):
     sessionId: str = Field(..., description="adventure_sessions id, shared by the whole party")
     storyId: str = Field(..., description="The story being played")
     title: str = Field(..., description="The story's title, for display")
+    coverImage: Optional[str] = Field(None, description="The story's cover picture (its file name), None without one")
 
 
 class CharacterAvailabilityResponse(BaseModel):

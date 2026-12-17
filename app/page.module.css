@@ -352,6 +352,48 @@
   }
 }
 
+/* A party on the road (SoulSlotGrid's talesUnderWay): its heroes' slots under
+   the tale's cover and title, below the free heroes and above the locked slots. */
+.taleGroup {
+  margin: 1.25rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--c-line);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.taleHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.taleCover {
+  flex: none;
+  width: 2.75rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: 1px solid var(--c-line);
+}
+
+.taleName {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.taleLabel {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+}
+
+.taleTitle {
+  color: var(--c-accent);
+  overflow-wrap: anywhere;
+}
+
 .characterSlot {
   position: relative;
   aspect-ratio: 1 / 1;

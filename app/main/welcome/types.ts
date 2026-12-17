@@ -31,6 +31,15 @@ export interface AdventurePointer {
   sessionId: string;
   storyId: string;
   title: string;
+  /** The story's cover picture (its file name), null without one. */
+  coverImage: string | null;
+}
+
+/** A tale's cover addresses, as the soul slots get them (backend twine_images.served_cover):
+ *  the thumbnail exists only if the editor made one, so the full picture comes too. */
+export interface TaleCover {
+  thumb: string;
+  full: string;
 }
 
 /** Lightweight preview from player_characters — enough to render the soul slot grid. */
@@ -46,7 +55,8 @@ export interface SlotCharacterPreview {
     inAdventure: boolean;
     resting?: boolean;
     restLocation?: string | null;
-    adventure?: AdventurePointer | null;
+    /** With the cover's addresses, null for a tale without one: the grid shows each party under it. */
+    adventure?: (AdventurePointer & { cover: TaleCover | null }) | null;
   };
   portraitUrl: string;
   portraitFaceArea: PortraitArea | null;

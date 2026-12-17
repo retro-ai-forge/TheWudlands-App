@@ -15,6 +15,7 @@ from backend import adventures, story_history
 from backend.character import Character
 from backend.db import get_database
 from backend.players import add_character, delete_character
+from backend.routes.characters import get_my_character_previews
 from backend.routes.reviews import _shelf_entry
 from backend.twine_graph import build_story_graph, step_allowed
 
@@ -113,6 +114,7 @@ async def world(mongodb_uri):
         "storyData": STORY_DATA,
         "passages": PASSAGES,
         "metadata": {"meta_title": "Test Crypt", "meta_maxCharNum": 2, "meta_access": "free"},
+        "coverImage": "crypt.png",
     }
     await db.twine_live.insert_one(live)
     await db.twine_shelf.insert_one(_shelf_entry(live))
@@ -160,7 +162,7 @@ async def test_start_links_party_both_ways(world):
     assert [c["firstName"] for c in session["serverVars"]["char"]] == ["Ada", "Bo"]
     assert session["serverVars"]["lead"] == ids[0]
 
-    pointer = {"sessionId": session["sessionId"], "storyId": STORY_ID, "title": "Test Crypt"}
+    pointer = {"sessionId": session["sessionId"], "storyId": STORY_ID, "title": "Test Crypt", "coverImage": "crypt.png"}
     for cid in ids:
         doc = await _char(db, cid)
         assert doc["availability"]["inAdventure"] is True
@@ -171,6 +173,21 @@ async def test_start_links_party_both_ways(world):
 
     listed = await adventures.list_adventures(ADDRESS)
     assert [s["sessionId"] for s in listed] == [session["sessionId"]]
+
+    # The soul slots group the party under its tale's cover.
+    previews = (await get_my_character_previews(ADDRESS))["characters"]
+    for entry in previews:
+        cover = entry["availability"]["adventure"]["cover"]
+        assert cover["thumb"].endswith("crypt.png") and STORY_ID in cover["full"] and cover["thumb"] != cover["full"]
+
+
+async def test_a_tale_without_a_cover_groups_without_one(world):
+    db, ids = world
+    await db.twine_live.update_one({"_id": STORY_ID}, {"$set": {"coverImage": None}})
+    await _start(ids[:1])
+    [entry] = [e for e in (await get_my_character_previews(ADDRESS))["characters"] if e["characterId"] == ids[0]]
+    assert entry["availability"]["adventure"]["coverImage"] is None
+    assert entry["availability"]["adventure"]["cover"] is None
 
 
 async def test_setting_out_adds_renown_to_every_member(world):

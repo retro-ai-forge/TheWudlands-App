@@ -141,16 +141,7 @@ async def list_live_stories():
     db = get_database()
     stories = []
     async for doc in db.twine_shelf.find({}, {"_id": 0}):
-        cover = doc.pop("coverImage", None)
-        story_id = doc.get("storyId", "")
-        doc["cover"] = (
-            {
-                "thumb": twine_images.public_url("", twine_images.STAGE_SERVED, story_id, cover, thumb=True),
-                "full": twine_images.public_url("", twine_images.STAGE_SERVED, story_id, cover),
-            }
-            if cover
-            else None
-        )
+        doc["cover"] = twine_images.served_cover(doc.get("storyId", ""), doc.pop("coverImage", None))
         stories.append(doc)
     return stories
 

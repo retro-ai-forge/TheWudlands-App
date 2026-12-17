@@ -9,7 +9,7 @@ import asyncio
 import logging
 from pymongo.errors import PyMongoError
 from backend.character import AttributeStats, Character, PortraitArea, ProfStats
-from backend import character_creation, character_names, market
+from backend import character_creation, character_names, market, twine_images
 from backend.players import (
     get_character_home,
     get_character_camp,
@@ -97,9 +97,19 @@ class UpdatePortraitRequest(BaseModel):
 
 @router.get("/me/characters/previews")
 async def get_my_character_previews(address: str = Depends(get_current_address)):
-    """Fastest possible grid load — reads only player_characters (one small doc)."""
-    previews = await get_character_previews(address)
+    """Fastest possible grid load — reads only player_characters (one small doc).
+    A hero in a running tale gets its cover's addresses (`adventure.cover`), so
+    the soul slots can show each party under its tale's cover."""
+    previews = [_with_tale_cover(entry) for entry in await get_character_previews(address)]
     return {"address": address, "characters": previews}
+
+
+def _with_tale_cover(entry: dict) -> dict:
+    adventure = (entry.get("availability") or {}).get("adventure")
+    if not adventure:
+        return entry
+    cover = twine_images.served_cover(adventure["storyId"], adventure["coverImage"])
+    return {**entry, "availability": {**entry["availability"], "adventure": {**adventure, "cover": cover}}}
 
 
 @router.get("/me/characters/{character_id}/full")

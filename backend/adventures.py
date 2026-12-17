@@ -177,6 +177,9 @@ async def _snapshot_story(db, story_author: str, story_id: str) -> dict:
         "storyAuthor": story_author,
         "storyId": story_id,
         "title": str(metadata.get("meta_title") or live.get("name") or story_id),
+        # The picture its StoryInit names (None without one): the soul slots
+        # show each party under it.
+        "coverImage": live["coverImage"],
         "maxCharNum": _max_party(metadata),
         "storyData": story_data,
         "passages": passages,
@@ -321,6 +324,7 @@ def _adventure_stub(session: dict) -> dict:
         "sessionId": session["_id"],
         "storyId": session["storyId"],
         "title": session["title"],
+        "coverImage": session["coverImage"],
     }
 
 
@@ -793,6 +797,7 @@ async def start_adventure(
         "storyId": story_id,
         "storyVersion": snapshot["_id"],
         "title": snapshot["title"],
+        "coverImage": snapshot["coverImage"],
         "access": snapshot["access"],  # free stories give the run's Legend once per hero (_run_legend)
         "members": [
             {"address": address, "characterId": cid, "lead": cid == lead_id}

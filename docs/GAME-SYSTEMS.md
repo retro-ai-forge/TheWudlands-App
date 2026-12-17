@@ -6,7 +6,7 @@ How the game's systems work as built, and where their code and numbers live. The
 
 ### Soul slots
 
-A player has 10 soul slots (`backend/soul_slots.py` `SOUL_SLOTS`), each holding at most one character (unique index on `characters` (address, slotNumber)). Slot 1 is free; the others open by what the wallet holds (WUD, DOT, NFTs, mining stars), looked up on Subscan and cached in `soul_slots` (rechecked now and then; `SLOT_LAYOUT_VERSION` resets a cache made for another slot layout). A new key account's address holds nothing, so it has only the free slot.
+A player has 10 soul slots (`backend/soul_slots.py` `SOUL_SLOTS`), each holding at most one character (unique index on `characters` (address, slotNumber)). Slot 1 is free; the others open by what the wallet holds (WUD, DOT, NFTs, mining stars), looked up on Subscan and cached in `soul_slots` (rechecked now and then; `SLOT_LAYOUT_VERSION` resets a cache made for another slot layout). A new key account's address holds nothing, so it has only the free slot. The grid (`SoulSlotGrid.tsx`) shows the free heroes first, then the empty slots, then the heroes in a running tale, each party together under its tale's cover and title (`talesUnderWay`; the cover from `availability.adventure.cover`), then the locked slots, each in number order; while Reload re-checks, the cards keep their places. The planned change to places is in ARCHITECTURE.md "Soul slots: places, not fixed slots".
 
 ### Creation
 
