@@ -637,13 +637,15 @@ cd ..
 
 # Both engines keep one worker per run, kept between its clicks (decided
 # 2026-12-17, ARCHITECTURE.md "Engines"): at most 20 kept, about 60 MB each, hence 2 GiB.
-# engine-live: session affinity, so a run's next click reaches the same instance.
-# Unreviewed stories: never more than one instance
+# Both: session affinity, so a run's next click reaches the same instance.
+# Instances for the service (--min/--max, as the console shows them) and the
+# revision (--min-instances/--max-instances) alike: Cloud Run takes the lower maximum.
+# Unreviewed stories: at most two instances (one until 2026-12-18)
 gcloud run deploy engine-test --image $IMAGE --region $REGION \
   --service-account engine-sa@$PROJECT.iam.gserviceaccount.com \
-  --no-allow-unauthenticated --min-instances 0 --max-instances 1 \
+  --no-allow-unauthenticated --min 0 --max 2 --min-instances 0 --max-instances 2 \
   --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
-  --no-cpu-throttling --concurrency 4 --timeout 30 \
+  --no-cpu-throttling --session-affinity --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine \
   --vpc-egress all-traffic
 # --no-cpu-throttling: spare workers start and kept ones are checked between calls; without it a
@@ -652,14 +654,14 @@ gcloud run deploy engine-test --image $IMAGE --region $REGION \
 # --concurrency 4 --timeout 30 (both engines): an instance runs one click per vCPU
 # and queues the rest, so at most 4 requests per instance; engine-live then starts
 # more instances. Cloud Run holds a call no instance takes for up to 10 s, then
-# answers 429: engine-test keeps testers waiting while its CPU is busy, as when
-# many start at once (measured 2026-12-18, ARCHITECTURE.md "Capacity").
+# answers 429: an engine at its most instances keeps players waiting while their
+# CPU is busy, as when many start at once (measured 2026-12-18, ARCHITECTURE.md "Capacity").
 
-# Live stories: grows with players
-# (--min-instances 0 until players buy runs, then 1, see ARCHITECTURE.md "Settings")
+# Live stories: 0 to 5 instances (decided 2026-12-18; raise as players come)
+# (--min 0 until players buy runs, then 1, see ARCHITECTURE.md "Settings")
 gcloud run deploy engine-live --image $IMAGE --region $REGION \
   --service-account engine-sa@$PROJECT.iam.gserviceaccount.com \
-  --no-allow-unauthenticated --min-instances 0 --max-instances 20 \
+  --no-allow-unauthenticated --min 0 --max 5 --min-instances 0 --max-instances 5 \
   --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
   --no-cpu-throttling --session-affinity --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine \

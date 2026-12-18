@@ -430,7 +430,7 @@ A star map of the stories a player's heroes have lived. The same sky is shown tw
 - **The story stylesheet,** applied inside a sealed frame without scripts, so it can't style or reach the rest of the app - between the platform's two stylesheets, as the editor publishes it (`twinejs-integrated/src/util/wudlands-runtime.ts`: the defaults before it, the authoritative rules after it). Without the authoritative rules a picture's clickable areas slip off it: they're placed on the `.wud-hotspots` wrapper, and only those rules make the picture fill it exactly (measured in Chromium, 2026-11-25: up to 20px off with a story's own full-width picture rule). The text inset is the story's `--scene-gutter` (20px by default, held to 0-48px).
 - **Never:** other scenes, variables the scene doesn't print, link destinations, the engine, parked frames or other players' state.
 - **The tale page** (decided 2026-12-17, replacing the play screen in a hero's Stories tab): a page of its own (such as `/tale/{session}`), so a reload or the back button lands in the same scene, and test runs use the same page without any soul slots. It shows only the scene in its frame and its choices, the fight screen when a fight frame is on top, and the small triangle in the lower-left corner that opens the settings menu (see "Settings during a story"); at a `camp` scene it turns into a tent. The handle looks small but is a full touch target (about 44 px), and the scene keeps room at the bottom so the handle never covers a choice. The same on wide screens, one behaviour everywhere.
-- **While a click is on its way** (proposed 2026-12-18): the page times the wait itself, with nothing from the engine.
+- **While a click is on its way** (decided 2026-12-18, with these times): the page times the wait itself, with nothing from the engine.
   - **At once:** it greys out the choices.
   - **After about 1.5 s:** it shows the loading lines under the scene, rotating. These are the lines of the pending view, `app/dungeonFlavorText.ts`; most clicks answer in under a second.
   - **After about 8 s:** a plain line joins them: "This one takes longer. Still waiting for the story's answer: up to half a minute."
@@ -495,9 +495,9 @@ Achievements of the player, the soul, not of one hero, on the soul slot grid (`a
 - **Story pages cached per snapshot ID** in the parent process, which never runs story code.
 - **One worker per run, on both engines** (`WORKER_MODE=per-run`, decided and built in the engine 2026-12-17; a fresh worker per click from 2026-12-06): the clicks of one story in one run share a worker, kept between them, so a story can spoil only the rest of its own run, never another player's or another story's. Not one worker per player: a player's tales can be different stories. The control layer names each story frame of a run with an opaque token (`run` in the engine's request, never a session id or anything about a player); the engine keys the worker by that token and the snapshot id, so a side story in the same run gets its own. Every click still restores the state the backend sends: the worker's memory decides nothing. A call without a token, or one that finds the run's worker busy, gets a fresh worker, ended afterwards. Workers are worker threads, each its own JavaScript world; the permission model holds in them too (engine document, "What story code could do in the engine"). `pool.js` keeps the `single-use` and `shared` modes, unused.
 - **Its guards:** a kept worker idle for 2 minutes is ended (`IDLE_MS`); one that keeps using CPU while its player reads is ended (busy more than 20% of the time in three one-second checks in a row), since story code that got out of its page could otherwise burn the instance's CPU between clicks (tested with such stories: one burning about 85%, one stuck in an endless loop). A single spike is housekeeping: a first rule, more than 50 ms in one check, ended 19 healthy workers on one laptop core (51-99 ms each, at random moments) and 3-13% of clicks on `engine-test`, and was replaced the same day; each end is logged (`ended`: `idle`, `idleCpu` or `full`) and counted in `/health`; one after a call that didn't end well (`time_limit`, `story_error`, `too_large`) and after 300 calls; at most `KEPT_MAX` (20 on Cloud Run) are kept, the least recently used idle one ended first. A kept, idle worker holds about 60 MB (measured), so both engines run with 2 GiB. One spare fresh worker is kept started for new runs; it starts after each call, which is why both engines run with CPU always on.
-- **The same instance:** `engine-test` has one instance. `engine-live` runs with Cloud Run's session affinity; the backend keeps its cookie per run (with the control layer). A click that lands on another instance gets a fresh worker there: slower, never wrong.
+- **The same instance:** both engines run with Cloud Run's session affinity (`engine-test` since 2026-12-18, when it got a second instance); the backend keeps the cookie per run (with the control layer). A click that lands on another instance gets a fresh worker there: slower, never wrong.
 - **Why it's worth it** (measured 2026-12-17): on one laptop core 5.4 clicks per second instead of 1.3; on `engine-test` after the deploy 2.7-3.15 instead of 0.6, one player's click 0.31 s instead of 1.61 s as the caller sees it (the engine's 0.22 s instead of 1.52 s), kept workers playing 413 of 420 calls (see "Capacity").
-- **Why two engines all the same:** a worker is a thread in the same process as the other clicks of that moment, and Node treats neither worker threads nor its permission model as a defence against harmful code. The wall between Cloud Run services is the strong one, so unreviewed stories never run on the machines that serve players. And `engine-test` stays capped at one instance: a story that burns its 3 seconds on every click slows only the testers' queue and can't make `engine-live` start instances we pay for.
+- **Why two engines all the same:** a worker is a thread in the same process as the other clicks of that moment, and Node treats neither worker threads nor its permission model as a defence against harmful code. The wall between Cloud Run services is the strong one, so unreviewed stories never run on the machines that serve players. And `engine-test` stays capped, at two instances since 2026-12-18 (one before): a story that burns its 3 seconds on every click slows only the testers' queue and can't make `engine-live` start instances we pay for.
 - **Limits:** Node's permission model (no child processes, no files beyond its own), a time limit per click and a memory limit.
   - **The time limit** (decided 2026-12-18) is 3 seconds of the story's own CPU time, which a busy instance doesn't stretch, and 10 seconds in all as a backstop.
   - Before, it was 2 seconds of wall time, and that ended two calls of a small story on a busy `engine-live` instance (see "Capacity").
@@ -507,19 +507,21 @@ Achievements of the player, the soul, not of one hero, on the soul slot grid (`a
 `scripts/deploy_engines.sh` (`rav run gcp_engine_deploy`) does all of it: runs the engine tests, builds and pushes the image, deploys both engines, gives the main service the invoker role, and checks. The checks are both engines answering `/health` with a login and refusing without one, their service account and network settings, and the outbound check job `engine-egress-check`. `--check` runs only the checks. The private network and `engine-sa` are set up once with `scripts/setup_engine_network.sh` (`SETUP.md`, "Story engines: private network and service account").
 
 ```bash
-# Unreviewed stories: never more than one instance
+# Instances for the service (--min/--max, as the console shows them) and the revision
+# (--min-instances/--max-instances) alike: where both are set, Cloud Run takes the lower maximum.
+# Unreviewed stories: at most two instances (decided 2026-12-18; one before)
 gcloud run deploy engine-test --image <engine image> --region europe-west1 \
   --service-account engine-sa@thewudlands.iam.gserviceaccount.com \
-  --no-allow-unauthenticated --min-instances 0 --max-instances 1 \
-  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 --no-cpu-throttling \
+  --no-allow-unauthenticated --min 0 --max 2 --min-instances 0 --max-instances 2 \
+  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 --no-cpu-throttling --session-affinity \
   --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine --vpc-egress all-traffic
 
-# Live stories: grows with players
-# --min-instances 0 until players buy runs; then 1, so nobody waits for a cold start
+# Live stories: 0 to 5 instances (decided 2026-12-18; raise as players come)
+# --min 0 until players buy runs; then 1, so nobody waits for a cold start
 gcloud run deploy engine-live --image <engine image> --region europe-west1 \
   --service-account engine-sa@thewudlands.iam.gserviceaccount.com \
-  --no-allow-unauthenticated --min-instances 0 --max-instances 20 \
+  --no-allow-unauthenticated --min 0 --max 5 --min-instances 0 --max-instances 5 \
   --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 --no-cpu-throttling --session-affinity \
   --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine --vpc-egress all-traffic
@@ -534,7 +536,7 @@ done
 
 `engine-live` was deployed with shared workers at 2 vCPU and CPU only during requests until the decision of 2026-12-06; the next deploy brings these settings. **What the always-on instance costs** (Cloud Run's rate with CPU always on, $0.000018 per vCPU-second and $0.000002 per GiB-second): about $50 a month for one instance of 1 vCPU and 1 GiB, kept running so nobody waits for a start. Steps (2026-12-06): `--min-instances 0` until players buy runs; then 1 (about $50 a month), which about 750-900 paid runs a month cover (the platform keeps 20% of $1 for 3 runs). Extra instances at busy times cost only while they are up.
 
-**At most 4 requests per instance, 30 s per request** (2026-11-23). An instance runs one click per vCPU at a time and queues the rest; the time limit only starts when a worker takes the click. With Cloud Run's defaults (40 requests, 300 s) a burst waited in one instance instead of Cloud Run starting more. Now `engine-live` spreads a burst over more instances. **Cloud Run holds calls instead of refusing them at once** (measured 2026-12-18, see "Capacity"; Cloud Run's documentation on concurrency and autoscaling). It sends an instance whose CPU is busy fewer calls than its 4 places, and each second above 90% CPU takes a place away. It wants another instance once the CPU passes 60%. A call no instance takes waits in its queue up to 10 seconds (or 3.5 times an instance's start-up time, if longer) and then gets 429. So `engine-test`, with one instance at most, keeps testers waiting up to 10 s while its CPU is busy, and refuses some while the engine itself still has room. A crowd starting tales at once keeps it busy for about 40 s (see "Capacity"). `engine-live` starts another instance instead, and the held calls wait for its start (about 2 s). Many refusals come at once, not after the 10 s, so a retry a second later often meets the same busy instance. The control layer therefore waits up to 15 s for an engine's answer and tries a refused call once more after a few seconds. Only then does it show the tester "the test engine is busy, try again in a moment" (proposed 2026-12-18).
+**At most 4 requests per instance, 30 s per request** (2026-11-23). An instance runs one click per vCPU at a time and queues the rest; the time limit only starts when a worker takes the click. With Cloud Run's defaults (40 requests, 300 s) a burst waited in one instance instead of Cloud Run starting more. Now `engine-live` spreads a burst over more instances. **Cloud Run holds calls instead of refusing them at once** (measured 2026-12-18, see "Capacity"; Cloud Run's documentation on concurrency and autoscaling). It sends an instance whose CPU is busy fewer calls than its 4 places, and each second above 90% CPU takes a place away. It wants another instance once the CPU passes 60%. A call no instance takes waits in its queue up to 10 seconds (or 3.5 times an instance's start-up time, if longer) and then gets 429. So `engine-test`, then capped at one instance, kept testers waiting up to 10 s while its CPU was busy, and refused some while the engine itself still had room. With its second instance (2026-12-18) held calls wait for that one's start instead, until both are busy. A crowd starting tales at once keeps it busy for about 40 s (see "Capacity"). `engine-live` starts another instance instead, and the held calls wait for its start (about 2 s). Many refusals come at once, not after the 10 s, so a retry a second later often meets the same busy instance. The control layer therefore waits up to 15 s for an engine's answer and tries a refused call once more after a few seconds. Only then does it show the tester "the test engine is busy, try again in a moment" (proposed 2026-12-18).
 
 Optional on top: `--ingress internal` on both engines, which needs `serverless-wudlands` to send its outgoing traffic through a VPC. The engines' missing internet access is enforced by the platform, because Node's permission model can't block the network: all their outgoing traffic goes into the private network `engine-net`, which has no route out (its default route to the internet is deleted, 2026-11-23), a firewall rule denying everything, and a DNS policy that answers no name lookups, so not even a lookup of `<data>.attacker.example` can carry data out (logged, so a story trying it shows up). How to set it up, the service account without roles, and how to check it: `SETUP.md`, "Story engines: private network and service account".
 
@@ -548,7 +550,7 @@ Measured on a laptop on 2026-11-19 with the prototype, and again on 2026-11-22 w
 | Memory per worker | A kept worker about 60 MB between clicks, about 88 MB measured during a click | the same |
 | Time per click | One worker per run: the engine's 0.22-0.26 s (p50), 0.31 s as the caller sees it with one player; with 4 to 20 players reading 8 s between clicks the engine's 0.23-0.31 s (p50, the most 1.72 s). A start about 1.6 s: its fresh worker's start and the first scene. Before, with a fresh worker per click, about 1.6 s per click | the same (measured) |
 | One instance | 1 vCPU, 2 GiB: about 3 clicks/s (measured on `engine-test`). A reading player takes about 3% of its CPU at a click every 8 s. Cloud Run starts another instance once the CPU passes 60%: at about 18 players clicking every 8 s, or about 20 clicking every 20 s, where the 20 kept workers (`KEPT_MAX`, about 60 MB each) are the limit before kept workers are ended and clicks slow down again. A crowd starting tales at once fills it sooner: a start costs about six clicks | 1 vCPU, 2 GiB: about 3 clicks/s whatever the number of testers (measured). 16 testers reading at the same moment use about half its CPU, with nearly every click going straight through. 20 use about 60%, and Cloud Run holds or refuses 6-14% of their calls. A crowd starting at once keeps it busy for about 40 s, while Cloud Run holds calls up to 10 s and refuses some (429; see "Engines"). 8 testers clicking flat out each wait about 1.8 s (p50) |
-| Scaling | Up to 20 instances, about 300-400 players at the same moment (raise as needed; `serverless-wudlands`, at most 2 instances of 10 requests, needs raising about as soon) | Exactly one instance at most |
+| Scaling | Up to 5 instances (decided 2026-12-18 for about the next year, while onboarding and advertising bring players slowly; raised when they come), about 75-100 players at the same moment, estimated for players reading about 20 s per click on a story as light as the test's. The tests' edge was 45 players clicking every 8 s, like about 110 such readers; heavier stories or faster clicking mean fewer. 45 players in tales at once means about 500 or more players with heroes (estimated 2026-12-18), so 5 is enough for half a year to a year (`serverless-wudlands`, at most 2 instances of 10 requests, needs raising about as soon) | At most two instances (one until 2026-12-18) |
 
 The Cloud Run step times include the network from the laptop and may include building the story page for a first call, so the true engine time per click is somewhere between the two figures. Measure it under load before players come: many steps on a cached page, reading the `ms` field of the log (`scripts/measure_engine.mjs`, written 2026-12-17: `rav run gcp_engine_measure` with 4 to 20 players reading about 8 s between clicks on `engine-test`, arriving about 6 s apart since 2026-12-18 (`--stagger 0` for a crowd starting at once), `rav run gcp_engine_measure_live` with 45 reading players on `engine-live`, each keeping Cloud Run's session affinity cookie as the control layer will, `rav run gcp_engine_measure_flat` with rising levels clicking flat out; the time per click as the caller and the engine see it, and the players one instance carries) lines. A stack adds no engine cost: only the top frame runs, and a parked frame is about 2 KB of saved state in the session document. Also still to measure: memory with large stories.
 
@@ -601,9 +603,42 @@ The Cloud Run step times include the network from the laptop and may include bui
 - **Every call was answered** (no 429).
 - **Log noise:** Node logs a SecurityWarning for every fresh worker (`--allow-worker`), two lines each: 566 of the run's 3,543 log lines.
 
+**45 players on `engine-live` again** (2026-12-18, after the deploy of the CPU-time limit, the same settings and test):
+
+- **No call hit the time limit,** with the instances 81-96% busy. The most CPU a call used was 0.79 s (a click on a fresh worker; a start 0.74 s, a click on a kept worker 0.58 s).
+- **But the run stayed in the arrival's churn until players began to finish.** In steady play, against the first run under the same load:
+
+  | Steady play | First run | This run |
+  |---|---|---|
+  | Busy per instance | 20-34% | 81-96% |
+  | Clicks on a fresh worker | 0-6% | 50-68% |
+  | Click time, p50 / p90 | under 0.3 / 0.8 s | 0.96 / 4.5 s |
+  | Refused calls | 0 | 12 |
+
+- **Why:**
+  - Cloud Run breaks session affinity when an instance's CPU is at its maximum. The instances were never at their 4 calls: 0% of the time.
+  - A moved click needs a fresh worker, about 1.2 s of CPU instead of 0.2, which keeps the CPU at its maximum.
+  - So the same load has two steady states. The first run left the churn once everyone had arrived; this one didn't. It began with one instance for 40 s, while the first run had five within a minute.
+  - With 5 instances at most, Cloud Run couldn't add more to break out.
+- **So at this load,** 5 instances of 1 vCPU are at their edge. That is 45 players clicking every 8 s, about 110 who read 20 s per click.
+  - A higher limit than 4 calls wouldn't help, since it was never reached.
+  - What would help: more instances allowed (10), or 2 vCPU each, so a busy moment doesn't max out the CPU.
+
+**45 players at a real reading pace on `engine-live`** (2026-12-18, `--pause 20 --stagger 3 --levels 45 --clicks 30`, 1 to 5 instances): clean.
+
+- **Every call answered:** all 45 played and every click was answered, none refused.
+- **Click times:** after the starts 0.52 s (p50) and 0.90 s at p90, the slowest 2.1 s.
+- **Kept workers:** 95% of clicks found theirs. The fresh ones came while players arrived and Cloud Run started 4 instances (51 of the 69). Afterwards 1-6 a minute.
+- **Load:** the instances were at most 28% busy, so the churn of the 8 s runs never began. The most CPU a call used was 0.79 s.
+- **A worker that waits 20 s does more work on its next click:**
+  - At this pace a kept worker's click used 250 ms of CPU (p50) and took 0.44 s.
+  - In the calm part of the 8 s run it was 160 ms and 0.24 s.
+  - Not measured further: possibly V8 dropping compiled code of functions unused for a while. To look into if clicks need to get faster.
+
 Next:
-1. ~~The time limit~~ (2026-12-18: 3 s of the story's own CPU time, 10 s in all).
-2. Then the arrivals on `engine-live`, one change at a time and measured: 8 requests per instance, more memory for more kept workers, a shorter idle time for kept workers, or more warm instances.
+1. ~~The time limit~~ (2026-12-18: 3 s of the story's own CPU time, 10 s in all; the most a call used under load was 0.79 s).
+2. ~~45 players at a real reading pace~~ (clean, see above). Then, as players come, one change at a time and measured: more instances allowed, or 2 vCPU per instance.
+3. Before an advertising campaign or a big story's launch, raise `LIVE_MAX` in `scripts/deploy_engines.sh` for those days (recommended). Crowds arriving at once strain the engine most: they caused the second run's churn.
 
 ## Open decisions
 

@@ -424,8 +424,7 @@ async function main() {
 		`\nThe most clicks per second measured: ${best.toFixed(2)}. At a click every ${opts.think} s per player, ` +
 		`that carries about ${players} players at the same moment` +
 		(opts.url ? ' on this machine.'
-			: opts.service === 'engine-test' ? ' on one instance (engine-test runs one at most).'
-			: ' with the instances Cloud Run started for this run.')
+			: ' with the instances Cloud Run started for this run (the inst. column above counts them).')
 	);
 }
 

@@ -23,10 +23,16 @@ NETWORK_FLAGS=(--network engine-net --subnet engine-subnet --network-tags engine
 # instances instead of queueing it in one. Cloud Run sends an instance with a
 # busy CPU fewer calls than that, and holds a call no instance takes for up
 # to 10 s before answering 429 (measured 2026-12-18, ARCHITECTURE.md
-# "Capacity"): engine-test, one instance at most, keeps a crowd starting at
-# once waiting while its CPU is busy, and turns some away. 30 s instead of
+# "Capacity"): an engine at its most instances keeps a crowd starting at once
+# waiting while their CPU is busy, and turns some away. 30 s instead of
 # Cloud Run's 300 s ends a stuck request.
 LOAD_FLAGS=(--concurrency 4 --timeout 30)
+# The most instances (decided 2026-12-18): engine-test two (unreviewed
+# stories; one until then), engine-live five for about the next year (about
+# 75-100 players at once reading 20 s per click, estimated; raise as players
+# come).
+TEST_MAX=2
+LIVE_MAX=5
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ENGINE_DIR="$ROOT/twinejs-integrated"
@@ -65,25 +71,30 @@ if ! $check_only; then
 
   # Both engines: one worker per run, kept between its clicks (decided
   # 2026-12-17, ARCHITECTURE.md "Engines"; a fresh worker per click before).
-  # At most 20 kept, about 60 MB each when idle, hence 2 GiB. engine-live asks
-  # Cloud Run to send a run's next click to the same instance (session
-  # affinity; the backend keeps the cookie per run); a click that lands
-  # elsewhere gets a fresh worker. --no-cpu-throttling: spare workers start and
-  # kept ones are checked between calls (measured 2026-11-22: with CPU only
-  # during requests a step took 1.3-1.9 s). Billed while the instance is up; it
-  # still scales to zero.
-  step "Deploy engine-test (unreviewed stories: one instance at most)"
+  # At most 20 kept, about 60 MB each when idle, hence 2 GiB. Both ask Cloud
+  # Run to send a run's next click to the same instance (session affinity; the
+  # backend keeps the cookie per run; engine-test since it may have two); a
+  # click that lands elsewhere gets a fresh worker. --no-cpu-throttling: spare
+  # workers start and kept ones are checked between calls (measured
+  # 2026-11-22: with CPU only during requests a step took 1.3-1.9 s). Billed
+  # while the instance is up; it still scales to zero.
+  # Instances: set for the service (--min/--max, what the console shows, which
+  # a deploy otherwise leaves as it is) and for the revision (--min-instances/
+  # --max-instances) alike; where both are set, Cloud Run takes the lower
+  # maximum (2026-12-18: a maximum set in the console had quietly overruled
+  # the 20 below).
+  step "Deploy engine-test (unreviewed stories: 0 to $TEST_MAX instances)"
   g run deploy engine-test --image "$IMAGE" --region "$REGION" \
     --service-account "$ENGINE_SA" \
-    --no-allow-unauthenticated --min-instances 0 --max-instances 1 \
+    --no-allow-unauthenticated --min 0 --max "$TEST_MAX" --min-instances 0 --max-instances "$TEST_MAX" \
     --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
-    --no-cpu-throttling \
+    --no-cpu-throttling --session-affinity \
     "${LOAD_FLAGS[@]}" "${NETWORK_FLAGS[@]}"
 
-  step "Deploy engine-live (live stories; min 0 until players buy runs)"
+  step "Deploy engine-live (live stories: 0 to $LIVE_MAX instances, min 0 until players buy runs)"
   g run deploy engine-live --image "$IMAGE" --region "$REGION" \
     --service-account "$ENGINE_SA" \
-    --no-allow-unauthenticated --min-instances 0 --max-instances 20 \
+    --no-allow-unauthenticated --min 0 --max "$LIVE_MAX" --min-instances 0 --max-instances "$LIVE_MAX" \
     --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
     --no-cpu-throttling --session-affinity \
     "${LOAD_FLAGS[@]}" "${NETWORK_FLAGS[@]}"
@@ -125,6 +136,18 @@ for svc in engine-test engine-live; do
   printf '%s: concurrency, timeout: %s\n' "$svc" "$load"
   if [ "$load" != "$(printf '4\t30')" ]; then
     echo "FAILED: $svc should take 4 requests at once and time out after 30 s - deploy again"
+    exit 1
+  fi
+  # Instances for the service, as the console shows and changes them.
+  want_max="$TEST_MAX"
+  [ "$svc" = engine-live ] && want_max="$LIVE_MAX"
+  scale="$(g run services describe "$svc" --region "$REGION" \
+    --format='value(metadata.annotations["run.googleapis.com/minScale"],metadata.annotations["run.googleapis.com/maxScale"])')"
+  min="$(printf '%s' "$scale" | cut -f1)"
+  max="$(printf '%s' "$scale" | cut -f2)"
+  printf '%s: instances (service): %s to %s\n' "$svc" "${min:-0}" "${max:-none}"
+  if [ "${min:-0}" != 0 ] || [ "$max" != "$want_max" ]; then
+    echo "FAILED: $svc should run 0 to $want_max instances - changed in the console? Deploy again, or change the script"
     exit 1
   fi
 done
