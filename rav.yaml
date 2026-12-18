@@ -129,10 +129,12 @@ scripts:
   # Story engines: build, push, deploy engine-test and engine-live, then check (SETUP.md steps 3-5)
   gcp_engine_deploy: bash scripts/deploy_engines.sh
   gcp_engine_check: bash scripts/deploy_engines.sh --check
-  # Story engines, on engine-test with your own login (ARCHITECTURE.md "Capacity"; costs cents):
-  # 4 to 20 players reading about 8 s between clicks (6-7 minutes), and the flat-out capacity
-  gcp_engine_measure: node scripts/measure_engine.mjs --pause 8 --levels 4,8,16,20 --clicks 10
+  # Story engines, with your own login (ARCHITECTURE.md "Capacity"; costs cents): on engine-test
+  # 4 to 20 players reading about 8 s between clicks, arriving 6 s apart (about 16 minutes), and the
+  # flat-out capacity; on engine-live 45 reading players over about 3 instances (about 8 minutes)
+  gcp_engine_measure: node scripts/measure_engine.mjs --pause 8 --levels 4,8,16,20 --clicks 20
   gcp_engine_measure_flat: node scripts/measure_engine.mjs
+  gcp_engine_measure_live: node scripts/measure_engine.mjs --service engine-live --pause 8 --stagger 3 --levels 45 --clicks 30
 
   gcp_setup_secrets: gcloud secrets add-iam-policy-binding py_env_file --member='serviceAccount:60927173241-compute@developer.gserviceaccount.com' --role='roles/secretmanager.secretAccessor' --project=thewudlands
 

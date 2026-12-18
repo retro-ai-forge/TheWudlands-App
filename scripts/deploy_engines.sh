@@ -16,12 +16,16 @@ REPO="${REPO:-serverless-wudlands-repo}"
 MAIN_SA="${MAIN_SA:-cloud-run-firestore-sa@$PROJECT.iam.gserviceaccount.com}"
 ENGINE_SA="engine-sa@$PROJECT.iam.gserviceaccount.com"
 NETWORK_FLAGS=(--network engine-net --subnet engine-subnet --network-tags engine --vpc-egress all-traffic)
-# An instance runs one click per vCPU at a time (engine-test 1, engine-live 2)
-# and queues the rest without limit; the 2 s time limit only starts when a
-# worker takes a call. At most 4 requests per instance: engine-live then
-# spreads a burst over more instances instead of queueing it in one, and
-# engine-test (one instance at most) turns a crowd away quickly (429) instead
-# of keeping it waiting. 30 s instead of Cloud Run's 300 s ends a stuck request.
+# An instance runs one click per vCPU at a time (both engines have 1) and
+# queues the rest; the time limit (3 s of the call's own CPU time, 10 s in all)
+# only starts when a worker takes a call.
+# At most 4 requests per instance: engine-live then spreads a burst over more
+# instances instead of queueing it in one. Cloud Run sends an instance with a
+# busy CPU fewer calls than that, and holds a call no instance takes for up
+# to 10 s before answering 429 (measured 2026-12-18, ARCHITECTURE.md
+# "Capacity"): engine-test, one instance at most, keeps a crowd starting at
+# once waiting while its CPU is busy, and turns some away. 30 s instead of
+# Cloud Run's 300 s ends a stuck request.
 LOAD_FLAGS=(--concurrency 4 --timeout 30)
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

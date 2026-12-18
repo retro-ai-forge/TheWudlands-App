@@ -647,11 +647,13 @@ gcloud run deploy engine-test --image $IMAGE --region $REGION \
   --network engine-net --subnet engine-subnet --network-tags engine \
   --vpc-egress all-traffic
 # --no-cpu-throttling: spare workers start and kept ones are checked between calls; without it a
-# step took 1.3-1.9 s (measured 2026-11-22), near the 2 s time limit. Billed while
+# step took 1.3-1.9 s (measured 2026-11-22), near the time limit of then (2 s). Billed while
 # the instance is up; it still scales to zero.
 # --concurrency 4 --timeout 30 (both engines): an instance runs one click per vCPU
 # and queues the rest, so at most 4 requests per instance; engine-live then starts
-# more instances, engine-test answers 429 (busy) instead of keeping testers waiting.
+# more instances. Cloud Run holds a call no instance takes for up to 10 s, then
+# answers 429: engine-test keeps testers waiting while its CPU is busy, as when
+# many start at once (measured 2026-12-18, ARCHITECTURE.md "Capacity").
 
 # Live stories: grows with players
 # (--min-instances 0 until players buy runs, then 1, see ARCHITECTURE.md "Settings")

@@ -253,7 +253,7 @@ The two story engines exist for one reason: story code must never run where the 
 |---|---|---|
 | `serverless-wudlands` | the website, the editor's files, login and the FastAPI backend. It holds the database and the bucket, and decides every step of an adventure | **never** |
 | `engine-live` | the real SugarCube 2.37.3, one click at a time, for live stories | reviewed stories |
-| `engine-test` | the same engine for submitted stories, for test runs by authors and reviewers; capped at one instance, answers 429 when busy | unreviewed stories |
+| `engine-test` | the same engine for submitted stories, for test runs by authors and reviewers; capped at one instance; when it's busy, Cloud Run holds a call up to 10 s, then answers 429 | unreviewed stories |
 
 - **Nothing to steal:** the engines run under a service account with no roles, and have no database, bucket or secrets.
 - **No way out:** their outgoing traffic goes into a private network with no route to the internet, a deny-all firewall and no name lookups.
@@ -264,7 +264,7 @@ Both engines are one image, built from the submodule's `engine/`. Deploy and net
 
 ### The engine
 
-The engine is real SugarCube in Node with jsdom, so players get exactly what the author tested in the editor. `POST /start` begins a story, `POST /step` applies a click and `POST /move` sends the story to a scene the server picks (`Retreat`, `LastResort`, a check's outcome). Each call brings the story, the saved state (a few hundred bytes) and fresh character data (`$char`, `$lead`). It returns the cleaned scene, the new state, the ending if one was reached, and the Legend changes. Nothing is kept between calls except built story pages. Each click has 2 seconds and a memory cap. Its design is in APP_INTEGRATION_HEADLESS.md, "The engine (Node.js + jsdom)"; its tests run with `cd twinejs-integrated/engine && npm test`.
+The engine is real SugarCube in Node with jsdom, so players get exactly what the author tested in the editor. `POST /start` begins a story, `POST /step` applies a click and `POST /move` sends the story to a scene the server picks (`Retreat`, `LastResort`, a check's outcome). Each call brings the story, the saved state (a few hundred bytes) and fresh character data (`$char`, `$lead`). It returns the cleaned scene, the new state, the ending if one was reached, and the Legend changes. Nothing is kept between calls except built story pages. Each click has 3 seconds of its own CPU time (10 seconds in all) and a memory cap. Its design is in APP_INTEGRATION_HEADLESS.md, "The engine (Node.js + jsdom)"; its tests run with `cd twinejs-integrated/engine && npm test`.
 
 ### The control layer (planned)
 
