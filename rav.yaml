@@ -118,7 +118,11 @@ scripts:
 
   # Startup probe: an instance gets traffic only once GET /api/health answers through Next (:3000),
   # i.e. Next AND the Python backend are up - checked every 10s for up to 8 minutes (Cloud Run allows 600s).
-  gcp_deploy: gcloud run deploy serverless-wudlands --image=europe-west1-docker.pkg.dev/thewudlands/serverless-wudlands-repo/serverless-wudlands:$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- || echo -dirty) --allow-unauthenticated --region=europe-west1 --project=thewudlands --port=3000 --update-env-vars GCS_BUCKET_NAME=thewudlands.firebasestorage.app --startup-probe=httpGet.path=/api/health,httpGet.port=3000,periodSeconds=10,timeoutSeconds=5,failureThreshold=48
+  # 1 to 5 instances, 40 requests at once each (decided 2026-12-18), set for the service (--min/--max,
+  # as the console shows them) and the revision alike, as for the engines. With 10 requests, a page
+  # load's burst of files (about 20 within a second) made Cloud Run start another instance, and the
+  # file that waited for it took 10-20 s (8 times on 16-18 December).
+  gcp_deploy: gcloud run deploy serverless-wudlands --image=europe-west1-docker.pkg.dev/thewudlands/serverless-wudlands-repo/serverless-wudlands:$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- || echo -dirty) --allow-unauthenticated --region=europe-west1 --project=thewudlands --port=3000 --min=1 --max=5 --min-instances=0 --max-instances=5 --concurrency=40 --update-env-vars GCS_BUCKET_NAME=thewudlands.firebasestorage.app --startup-probe=httpGet.path=/api/health,httpGet.port=3000,periodSeconds=10,timeoutSeconds=5,failureThreshold=48
 
   gcp_full:
     - rav run gcp_push
