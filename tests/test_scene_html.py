@@ -104,3 +104,45 @@ def test_unknown_tags_go_and_their_text_stays():
 def test_a_scene_over_the_size_limit_is_refused():
     with pytest.raises(scene_html.TooLarge):
         clean("<p>" + "x" * scene_html.MAX_HTML_CHARS + "</p>")
+
+
+# -- What the second cleaning removes is reported --
+
+def _found(html):
+    findings = scene_html.Findings()
+    scene_html.clean(html, _url, findings)
+    return findings
+
+
+def test_a_scene_as_the_engine_cleans_it_has_nothing_to_report():
+    html = (
+        '<div class="passage"><p>Text</p><a class="link-internal" data-choice="0">Go</a>'
+        '<label><input type="radio" data-input="0" checked> North</label><img src="cave.webp" alt="A cave">'
+        '<div class="wud-hotspots" style="position:relative;display:inline-block;line-height:0">'
+        '<a class="wud-hotspot" data-choice="1" style="position:absolute;box-sizing:border-box;left:10%;top:20%">'
+        "</a></div></div>"
+    )
+    assert not _found(html)
+
+
+@pytest.mark.parametrize("html, what", [
+    ("<div><script>alert(1)</script></div>", "<script>"),
+    ('<div><iframe src="https://evil.example"></iframe></div>', "<iframe>"),
+    ('<a data-choice="0" onclick="steal()">Go</a>', "onclick on <a>"),
+    ('<a href="https://fake-wallet.example">Claim</a>', "href on <a>"),
+    ('<div style="position:fixed;inset:0">Enter your 12 words</div>', "style on <div>"),
+    ('<p><img src="https://tracker.example/pixel.png"></p>', "picture 'https://tracker.example/pixel.png'"),
+    ('<p><input type="text"></p>', "input type text"),
+    ('<a data-choice="0 onclick=x">Go</a>', "data-choice='0 onclick=x' on <a>"),
+    ('<a class="wud-hotspot" style="left:10%;background:url(https://evil.example)"></a>',
+     "hotspot style background:url(https://evil.example)"),
+])
+def test_what_the_engines_own_cleaning_removes_is_reported_as_unexpected(html, what):
+    findings = _found(html)
+    assert what in findings.unexpected and not findings.differences
+
+
+def test_tags_only_this_cleaning_drops_and_comments_are_differences():
+    findings = _found("<p><marquee>Now</marquee><!-- a note --></p>")
+    assert findings.differences == ["<marquee>", "comment"] and not findings.unexpected
+    assert findings.count == 2

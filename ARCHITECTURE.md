@@ -95,7 +95,7 @@ The engines only calculate. `serverless-wudlands` decides everything else, and o
    - **Consequence:** a scene can ask for one with a predefined tag, such as an injury; Python applies it (an injury through `condition.apply_loss`). If the lead can't act any more, the player picks a new lead first; if no member can, the adventure ends (see "When characters die").
    - **Fight or side story:** push it (see below).
    - **Ending:** pop the frame, or end the run if it was the bottom one.
-7. **Distrust the engine:** the next scene must be one the clicked choice can lead to (the step graph, built from the story check's own reading of each scene: links, both button forms and `<<goto>>` between a button's tags, per label; decided 2026-11-21), Legend changes must stay within the rules and the story's points, the HTML is cleaned and sizes are limited.
+7. **Distrust the engine:** the next scene must be one the clicked choice can lead to (the step graph, built from the story check's own reading of each scene: links, both button forms and `<<goto>>` between a button's tags, per label; decided 2026-11-21), Legend changes must stay within the rules and the story's points, the HTML is cleaned and sizes are limited. Whatever this removes or refuses is logged (decided 2026-12-18): on a healthy engine it finds nothing, so a warning means an engine bug or a story that got out of its page (docs/DEVELOPERS.md "Test runs").
 
 The server steps in only where the story asks it to, with commands the author writes (such as a future `<<fight "goblins">>`) and result variables the author knows, or between scenes for side stories, which no story code can start or stop.
 

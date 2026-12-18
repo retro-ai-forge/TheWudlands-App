@@ -40,12 +40,19 @@ BARE = "test-run-no-party"
 
 PASSAGES = [
     _p("0", "StoryInit", VALID_INIT),
-    _p("1", "Start", "Welcome, $lead.name.\n[[Into the cave->Cave]]\n[[Touch the rune->Rune]]\n[[Turn back->End]]"),
+    _p("1", "Start", "Welcome, $lead.name.\n[[Into the cave->Cave]]\n[[Touch the rune->Rune]]\n[[Turn back->End]]"
+                     "\n[[To the crossroads->Crossroads]]"),
     _p("2", "Cave", "<<set $lead.mercy += 3>><<if $lead.equipment.includes('torch')>>Your torch lights the walls."
                     "<<else>>It is pitch dark.<</if>> [img[cave.webp]]\n[[Deeper->End]]"),
     _p("3", "Rune", "<<set _x to $nothing.deeper>>The rune hums.\n[[Back->Start]]"),
     _p("4", "End", "The end. <<set $isEnding to 'success'>>"),
     _p("5", "LastResort", "The tunnel collapses. <<set $isEnding to 'lastresort'>>"),
+    # SugarCube's inputs and the platform's hotspots, as the engine cleans them.
+    _p("6", "Crossroads", "<label><<radiobutton \"$path\" \"north\" autocheck>> North</label>\n"
+                          "<label><<radiobutton \"$path\" \"south\">> South</label>\n"
+                          "<label><<checkbox \"$careful\" false true>> Move carefully</label>\n"
+                          "<<listbox \"$weapon\">><<option \"Sword\">><<option \"Bow\">><</listbox>>\n"
+                          "[img[map.webp]]\n<<area 0.10 0.20 0.30 0.40 [[End]]>>\n[[Walk on->End]]"),
 ]
 
 
@@ -130,7 +137,7 @@ async def test_the_author_plays_a_test_run_to_its_end(db):
     view = await test_runs.start(AUTHOR, AUTHOR, STORY)
     assert view["status"] == "active" and view["sceneName"] == "Start"
     assert "Welcome, Grimjaw Ironfoot." in view["html"]
-    assert _labels(view) == ["Into the cave", "Touch the rune", "Turn back"]
+    assert _labels(view) == ["Into the cave", "Touch the rune", "Turn back", "To the crossroads"]
     assert view["party"] == [{"id": "test1", "name": "Grimjaw Ironfoot", "equipment": ["warhammer_1", "rope_1"]}]
     assert view["stylesheet"] == ".passage { color: #d8c8a0; }" and view["title"] == "Cave Tale"
     # Nothing behind the text: no scene names or link targets in the HTML.
@@ -255,3 +262,62 @@ async def test_a_run_left_alone_for_seven_days_ends_as_abandoned(db):
     await db.test_runs.update_one({"_id": f"{AUTHOR}:{AUTHOR}:{STORY}"}, {"$set": {"updatedAt": _ago(8)}})
     view = await test_runs.view(AUTHOR, AUTHOR, STORY)
     assert view["status"] == "ended" and view["summary"]["ending"]["kind"] == "abandoned"
+
+
+# -- What the control layer refuses or cleans away is logged (no engine needed) --
+
+def _answer(html, scene="Cave"):
+    return {"status": "ok", "scene": {"name": scene, "tags": []}, "state": "s1",
+            "choices": [{"label": "Deeper"}], "inputs": [], "html": html}
+
+
+def _logged(capsys):
+    import json
+    return [json.loads(line) for line in capsys.readouterr().out.splitlines() if line.startswith("{")]
+
+
+def _run():
+    return {"snapshotId": "test:owner:story:hash", "scene": {"name": "Start"}, "owner": AUTHOR,
+            "storyId": STORY, "party": [{"id": "test1"}]}
+
+
+def test_what_the_second_cleaning_removes_is_logged(capsys):
+    from backend.twine_graph import build_story_graph
+    graph = build_story_graph(_story(PASSAGES)["passages"], _story([])["storyData"])
+    read = test_runs._read(_answer('<div class="passage"><img src="x" onerror="steal()">Dark.</div>'), graph, _run())
+    assert read["view"]["html"] == '<div class="passage">Dark.</div>'
+    [line] = _logged(capsys)
+    assert line["severity"] == "WARNING" and line["event"] == "scene_cleaned_again"
+    assert line["unexpected"] == ["onerror on <img>", "picture 'x'"]
+    assert (line["snapshot"], line["scene"], line["to"]) == ("test:owner:story:hash", "Start", "Cave")
+
+    test_runs._read(_answer('<div class="passage"><marquee>Dark.</marquee></div>'), graph, _run())
+    [line] = _logged(capsys)
+    assert line["severity"] == "INFO" and line["differences"] == ["<marquee>"]
+
+    test_runs._read(_answer('<div class="passage">Dark.</div>'), graph, _run())
+    assert _logged(capsys) == []
+
+
+def test_an_answer_the_control_layer_refuses_is_logged(capsys):
+    from backend.twine_graph import build_story_graph
+    graph = build_story_graph(_story(PASSAGES)["passages"], _story([])["storyData"])
+    assert test_runs._read(_answer("<p>x</p>", scene="Nowhere"), graph, _run()) is None
+    [line] = _logged(capsys)
+    assert line["severity"] == "WARNING" and line["event"] == "engine_answer_refused"
+    assert line["reason"] == "a scene the story doesn't have" and line["to"] == "Nowhere"
+
+
+
+async def test_the_engines_inputs_and_hotspots_pass_the_second_cleaning_unchanged(db, capsys):
+    view = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    capsys.readouterr()
+    view = await _click(AUTHOR, view, "To the crossroads")
+    assert view["sceneName"] == "Crossroads"
+    assert [item["kind"] for item in view["inputs"]] == ["radio", "checkbox", "listbox"]
+    assert 'type="radio"' in view["html"] and 'class="wud-hotspot"' in view["html"]
+    assert "left:10%" in view["html"]
+    # Nothing a healthy engine sends is removed, so nothing is logged.
+    assert [line for line in _logged(capsys) if line["event"] == "scene_cleaned_again"] == []
+    view = await _click(AUTHOR, view, "Walk on", picks=["South", "Move carefully", "Bow"])
+    assert view["status"] == "ended"

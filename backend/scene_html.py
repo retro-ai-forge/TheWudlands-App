@@ -22,11 +22,20 @@ style beyond the hotspots' places.
 
 Text is escaped again on the way out, so nothing the engine sends is passed
 through as markup unread.
+
+**What it removes is reported** (`Findings`, logged by the caller): on a
+healthy engine the second cleaning finds nothing. `unexpected` is what the
+engine's own cleaning removes or never writes (a script, an event attribute,
+a picture from outside, a text field, a style beyond the hotspots'): an engine
+bug, or a story that got out of its page in the engine. `differences` is
+harmless but tells the two cleanings apart: a tag the engine passes and this
+one doesn't (a story held for review may use one), a comment.
 """
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
 from html import escape
 from html.parser import HTMLParser
 from typing import Callable, List, Optional
@@ -53,38 +62,76 @@ _ATTRIBUTES = {
     "input": frozenset({"type", "checked"}),
     "option": frozenset({"selected"}),
 }
+_EVERY_TAG = frozenset({"class", "data-choice", "data-input"})
 _CLASS = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
 _PLACE = re.compile(r"\d{1,4}\Z")
 _IMAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\.(?:webp|png|jpg)\Z")
 _PERCENT = re.compile(r"\d{1,3}(?:\.\d{1,6})?%\Z")
 _HOTSPOTS_STYLE = "position:relative;display:inline-block;line-height:0"
+_HOTSPOT_FIXED = {("position", "absolute"), ("box-sizing", "border-box")}
+_FINDINGS_KEPT = 20
+_DETAIL_MAX = 80
 
 
 class TooLarge(ValueError):
     """The scene's HTML is over MAX_HTML_CHARS."""
 
 
-def _classes(value: Optional[str]) -> List[str]:
-    return [name for name in (value or "").split() if _CLASS.match(name)][:32]
+@dataclass
+class Findings:
+    """What the cleaning removed: the first few of each kind, and how many."""
+
+    unexpected: List[str] = field(default_factory=list)
+    differences: List[str] = field(default_factory=list)
+    count: int = 0
+
+    def add(self, unexpected: bool, what: str) -> None:
+        self.count += 1
+        found = self.unexpected if unexpected else self.differences
+        if len(found) < _FINDINGS_KEPT and what not in found:
+            found.append(what[:_DETAIL_MAX])
+
+    def __bool__(self) -> bool:
+        return self.count > 0
 
 
-def _hotspot_style(value: Optional[str]) -> str:
-    """The style the engine gives a hotspot, rebuilt from its percentages."""
-    parts = ["position:absolute", "box-sizing:border-box"]
-    found = {}
+def _classes(value: Optional[str], findings: Findings) -> List[str]:
+    kept = []
+    for name in (value or "").split():
+        if _CLASS.match(name) and len(kept) < 32:
+            kept.append(name)
+        else:
+            findings.add(True, f"class {name!r}")
+    return kept
+
+
+def _declarations(value: Optional[str]) -> List[tuple]:
+    out = []
     for declaration in (value or "").split(";"):
-        prop, _, val = declaration.partition(":")
-        prop, val = prop.strip().lower(), val.strip()
-        if prop in ("left", "top", "width", "height") and _PERCENT.match(val):
+        prop, sep, val = declaration.partition(":")
+        if prop.strip() or val.strip():
+            out.append((prop.strip().lower(), val.strip().lower() if sep else None))
+    return out
+
+
+def _hotspot_style(value: Optional[str], findings: Findings) -> str:
+    """The style the engine gives a hotspot, rebuilt from its percentages."""
+    found = {}
+    for prop, val in _declarations(value):
+        if prop in ("left", "top", "width", "height") and val is not None and _PERCENT.match(val):
             found[prop] = val
+        elif (prop, val) not in _HOTSPOT_FIXED:
+            findings.add(True, f"hotspot style {prop}:{val}")
+    parts = ["position:absolute", "box-sizing:border-box"]
     parts += [f"{side}:{found[side]}" for side in ("left", "top", "width", "height") if side in found]
     return ";".join(parts)
 
 
 class _Cleaner(HTMLParser):
-    def __init__(self, image_url: Callable[[str], Optional[str]]):
+    def __init__(self, image_url: Callable[[str], Optional[str]], findings: Findings):
         super().__init__(convert_charrefs=True)
         self.image_url = image_url
+        self.findings = findings
         self.out: List[str] = []
         self.open: List[str] = []
         self.dropping: List[str] = []
@@ -96,28 +143,39 @@ class _Cleaner(HTMLParser):
                 self.dropping.append(tag)
             return
         if tag in _DROPPED:
+            self.findings.add(True, f"<{tag}>")
             if not closed and tag not in _VOID:
                 self.dropping.append(tag)
             return
         if tag not in _TAGS:
+            self.findings.add(False, f"<{tag}>")
             return
         given = {}
         for name, value in attrs:
             name = (name or "").lower()
             if name not in given:
                 given[name] = value
+        allowed = _EVERY_TAG | _ATTRIBUTES.get(tag, frozenset())
+        classes = _classes(given.get("class"), self.findings)
+        hotspot = "wud-hotspots" if "wud-hotspots" in classes else "wud-hotspot" if "wud-hotspot" in classes else None
+        for name in given:
+            if name not in allowed and not (name == "style" and hotspot):
+                self.findings.add(True, f"{name} on <{tag}>")
         kept = []
-        classes = _classes(given.get("class"))
         if classes:
             kept.append(("class", " ".join(classes)))
         for name in ("data-choice", "data-input"):
+            if given.get(name) is None and name not in given:
+                continue
             if given.get(name) is not None and _PLACE.match(given[name]):
                 kept.append((name, given[name]))
-        allowed = _ATTRIBUTES.get(tag, frozenset())
+            else:
+                self.findings.add(True, f"{name}={given.get(name)!r} on <{tag}>")
         if tag == "img":
             name = given.get("src") or ""
             url = self.image_url(name) if _IMAGE_NAME.match(name) else None
             if not url:
+                self.findings.add(True, f"picture {name!r}")
                 return
             kept.append(("src", url))
             if given.get("alt"):
@@ -125,15 +183,18 @@ class _Cleaner(HTMLParser):
         if tag == "input":
             kind = (given.get("type") or "").lower()
             if kind not in ("radio", "checkbox"):
+                self.findings.add(True, f"input type {kind or 'text'}")
                 return
             kept.append(("type", kind))
         for flag in ("checked", "selected"):
             if flag in allowed and flag in given:
                 kept.append((flag, None))
-        if "wud-hotspots" in classes:
+        if hotspot == "wud-hotspots":
+            if "style" in given and _declarations(given["style"]) != _declarations(_HOTSPOTS_STYLE):
+                self.findings.add(True, f"hotspots style {given['style']}")
             kept.append(("style", _HOTSPOTS_STYLE))
-        elif "wud-hotspot" in classes:
-            kept.append(("style", _hotspot_style(given.get("style"))))
+        elif hotspot == "wud-hotspot":
+            kept.append(("style", _hotspot_style(given.get("style"), self.findings)))
         text = "".join(
             f" {name}" if value is None else f' {name}="{escape(value, quote=True)}"' for name, value in kept
         )
@@ -168,20 +229,35 @@ class _Cleaner(HTMLParser):
         if not self.dropping:
             self.out.append(escape(data, quote=False))
 
+    def handle_comment(self, data):
+        if not self.dropping:
+            self.findings.add(False, "comment")
+
+    def handle_decl(self, decl):
+        self.findings.add(False, "declaration")
+
+    def handle_pi(self, data):
+        self.findings.add(False, "processing instruction")
+
+    def unknown_decl(self, data):
+        self.findings.add(False, "declaration")
+
     def result(self) -> str:
         while self.open:
             self.out.append(f"</{self.open.pop()}>")
         return "".join(self.out)
 
 
-def clean(html: str, image_url: Callable[[str], Optional[str]]) -> str:
+def clean(html: str, image_url: Callable[[str], Optional[str]], findings: Optional[Findings] = None) -> str:
     """The scene as the player may get it. `image_url(name)` gives a picture's
-    address on the story's stage, or None to drop the picture."""
+    address on the story's stage, or None to drop the picture. What is removed
+    goes into `findings` when given."""
+    findings = findings if findings is not None else Findings()
     if not isinstance(html, str):
         return ""
     if len(html) > MAX_HTML_CHARS:
         raise TooLarge(f"the scene's HTML holds {len(html)} characters, at most {MAX_HTML_CHARS}")
-    cleaner = _Cleaner(image_url)
+    cleaner = _Cleaner(image_url, findings)
     cleaner.feed(html)
     cleaner.close()
     return cleaner.result()

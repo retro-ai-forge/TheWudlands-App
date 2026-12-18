@@ -34,19 +34,16 @@ from __future__ import annotations
 
 import hashlib
 import json
-import logging
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
-from backend import engine_client, roles, scene_html, twine_images
+from backend import cloud_log, engine_client, roles, scene_html, twine_images
 from backend.db import get_database, transactional
 from backend.story_rules import EQUIPMENT_FIELD, ITEM_IDS, LEGEND_FIELDS, ending_kind
 from backend.submission import _played_story
 from backend.test_characters import EQUIPMENT_MAX, equipment_for_story
 from backend.twine_graph import LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, step_allowed
-
-logger = logging.getLogger(__name__)
 
 TEST_RUN_DAYS = 7
 # The answers of Break the thread's questions (ARCHITECTURE.md "Break the
@@ -244,20 +241,47 @@ def _legend(raw, party: List[dict]) -> dict:
     return out
 
 
-def _read(answer: dict, graph: dict, owner: str, story_id: str, party: List[dict]) -> Optional[dict]:
-    """An `ok` answer as the run keeps it, or None when it can't be trusted."""
+def _where(run: dict, **more) -> dict:
+    """What a log line says about a run: the engine, the story version, the scene."""
+    return {"engine": engine_client.TEST, "snapshot": run["snapshotId"], "scene": run["scene"]["name"], **more}
+
+
+def _read(answer: dict, graph: dict, run: dict) -> Optional[dict]:
+    """An `ok` answer as the run keeps it, or None when it can't be trusted.
+    Both are logged when something was wrong: a healthy engine sends nothing
+    the second cleaning removes, and nothing refused here."""
     scene = answer.get("scene")
     name = scene.get("name") if isinstance(scene, dict) else None
+    to = name if isinstance(name, str) else None
     known = set(graph["links"]) | {LAST_RESORT_PASSAGE, RETREAT_PASSAGE}
     state = answer.get("state")
     choices = _choices(answer.get("choices"))
     inputs = _inputs(answer.get("inputs"))
-    if name not in known or not isinstance(state, str) or len(state) > _STATE_MAX or choices is None or inputs is None:
+    refused = (
+        "a scene the story doesn't have" if name not in known
+        else "no saved state, or one over 64 KB" if not isinstance(state, str) or len(state) > _STATE_MAX
+        else "malformed choices" if choices is None
+        else "malformed inputs" if inputs is None
+        else None
+    )
+    findings = scene_html.Findings()
+    if not refused:
+        try:
+            html = scene_html.clean(answer.get("html"), _image_url(run["owner"], run["storyId"]), findings)
+        except scene_html.TooLarge:
+            refused = "HTML over 256 KB"
+    if refused:
+        cloud_log.write("WARNING", "engine_answer_refused", f"The engine's answer was refused: {refused}",
+                        **_where(run, to=to, reason=refused))
         return None
-    try:
-        html = scene_html.clean(answer.get("html"), _image_url(owner, story_id))
-    except scene_html.TooLarge:
-        return None
+    if findings:
+        cloud_log.write(
+            "WARNING" if findings.unexpected else "INFO", "scene_cleaned_again",
+            "The second cleaning removed what the engine's own cleaning should have" if findings.unexpected
+            else "The two cleanings differ: the second removed what the engine keeps",
+            **_where(run, to=to, removed=findings.count, unexpected=findings.unexpected,
+                     differences=findings.differences),
+        )
     tags = scene.get("tags") if isinstance(scene.get("tags"), list) else []
     return {
         "scene": {"name": name, "tags": [t for t in tags if isinstance(t, str)][:20]},
@@ -270,7 +294,7 @@ def _read(answer: dict, graph: dict, owner: str, story_id: str, party: List[dict
             "allowRunAway": answer.get("allowRunAway") is True,
         },
         "ending": answer.get("ending") if isinstance(answer.get("ending"), str) else None,
-        "legend": _legend(answer.get("legend"), party),
+        "legend": _legend(answer.get("legend"), run["party"]),
     }
 
 
@@ -376,12 +400,14 @@ async def _last_resort(run: dict, graph: dict, problem: dict) -> dict:
     """The engine failed: the frame goes to LastResort, and the run ends there.
     `problem` (the engine's status and, for testers, its message) goes into
     the summary."""
+    cloud_log.write("INFO", "test_run_last_resort", f"A test run went to LastResort: {problem['status']}",
+                    **_where(run, status=problem["status"]))
     now_party = _engine_party(run["party"])
     body = {**_frame_body(run, now_party), "move": {"to": LAST_RESORT_PASSAGE}}
     reply = await engine_client.call(
         engine_client.TEST, "move", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
     )
-    read = _read(reply.answer, graph, run["owner"], run["storyId"], run["party"]) if reply.status == "ok" else None
+    read = _read(reply.answer, graph, run) if reply.status == "ok" else None
     update = {
         "status": "ended",
         "ending": {"kind": "lastresort", "value": "lastresort"},
@@ -515,7 +541,7 @@ async def start(tester: str, owner: str, story_id: str) -> dict:
         "createdAt": _utc_now().isoformat(),
         "updatedAt": _utc_now().isoformat(),
     }
-    read = _read(reply.answer, graph, owner, story_id, party) if reply.status == "ok" else None
+    read = _read(reply.answer, graph, run) if reply.status == "ok" else None
     if read and read["scene"]["name"] == graph["start"]:
         run.update(_moved(run, read, graph, now_party, reply.cookies))
     else:
@@ -578,20 +604,23 @@ async def step(tester: str, owner: str, story_id: str, seq: int, choice: dict, p
     if reply.status == "refused":
         # The label wasn't in the scene as the engine showed it again: nothing
         # ran, and the tester gets that scene.
-        read = _read(reply.answer, graph, owner, story_id, run["party"])
+        read = _read(reply.answer, graph, run)
         if read and read["scene"]["name"] == run["scene"]["name"]:
             await _save_run(run, {"view": read["view"], "cookies": sorted(reply.cookies.items())})
         raise TestRunConflict(await _view(await _load_run(tester, owner, story_id)))
-    read = _read(reply.answer, graph, owner, story_id, run["party"]) if reply.status == "ok" else None
+    read = _read(reply.answer, graph, run) if reply.status == "ok" else None
     here = run["scene"]["name"]
     if read and (read["scene"]["name"] == here or step_allowed(graph, here, read["scene"]["name"])):
         update = _moved(run, read, graph, now_party, reply.cookies)
     else:
+        if read:
+            cloud_log.write("WARNING", "engine_answer_refused",
+                            "The engine's answer was refused: a step the story's graph doesn't allow",
+                            **_where(run, to=read["scene"]["name"], reason="a step the graph doesn't allow"))
         problem = _problem(reply) if reply.status != "ok" else {
             "status": "step_refused",
             "message": f"the engine moved from {here} to {(read or {}).get('scene', {}).get('name')}",
         }
-        logger.warning("test run %s: %s", run["_id"], problem["status"])
         update = await _last_resort(run, graph, problem)
     return await _view(await _save_run(run, update))
 
@@ -610,7 +639,7 @@ async def run_away(tester: str, owner: str, story_id: str, seq: int) -> dict:
     )
     if reply.status in ("busy", "no_answer"):
         raise EngineBusy()
-    read = _read(reply.answer, graph, owner, story_id, run["party"]) if reply.status == "ok" else None
+    read = _read(reply.answer, graph, run) if reply.status == "ok" else None
     if read and read["scene"]["name"] == RETREAT_PASSAGE:
         update = _moved(run, read, graph, now_party, reply.cookies, ranAway=True)
     else:
