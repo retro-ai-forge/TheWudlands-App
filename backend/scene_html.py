@@ -29,7 +29,7 @@ engine's own cleaning removes or never writes (a script, an event attribute,
 a picture from outside, a text field, a style beyond the hotspots'): an engine
 bug, or a story that got out of its page in the engine. `differences` is
 harmless but tells the two cleanings apart: a tag the engine passes and this
-one doesn't (a story held for review may use one), a comment.
+one doesn't (the story check only notes such tags), a comment.
 """
 
 from __future__ import annotations
@@ -57,13 +57,22 @@ _DROPPED = frozenset({
     "link", "meta", "base", "form", "textarea", "audio", "video", "source", "track", "canvas", "svg", "math",
     "picture", "title", "head", "xmp", "plaintext", "noembed", "noframes", "dialog", "portal",
 })
+# Of those, what the engine's own cleaning drops (engine/src/clean.js DROPPED)
+# and what the story check refuses outright: finding one means the engine's
+# cleaning or the check was got past. The rest the check only notes (a story
+# with <dialog> can be submitted), so a healthy engine may pass them on.
+_DROPPED_UNEXPECTED = frozenset({
+    "script", "style", "noscript", "template", "iframe", "object", "embed", "link", "meta", "base", "form",
+    "textarea", "audio", "video", "source", "track", "canvas", "svg", "math", "picture",
+    "frame", "frameset", "applet", "portal",
+})
 _ATTRIBUTES = {
     "img": frozenset({"src", "alt"}),
     "input": frozenset({"type", "checked"}),
     "option": frozenset({"selected"}),
 }
 _EVERY_TAG = frozenset({"class", "data-choice", "data-input"})
-_CLASS = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
+_CLASS = re.compile(r"[A-Za-z0-9_-]+\Z")
 _PLACE = re.compile(r"\d{1,4}\Z")
 _IMAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\.(?:webp|png|jpg)\Z")
 _PERCENT = re.compile(r"\d{1,3}(?:\.\d{1,6})?%\Z")
@@ -98,7 +107,7 @@ class Findings:
 def _classes(value: Optional[str], findings: Findings) -> List[str]:
     kept = []
     for name in (value or "").split():
-        if _CLASS.match(name) and len(kept) < 32:
+        if _CLASS.match(name):
             kept.append(name)
         else:
             findings.add(True, f"class {name!r}")
@@ -143,7 +152,7 @@ class _Cleaner(HTMLParser):
                 self.dropping.append(tag)
             return
         if tag in _DROPPED:
-            self.findings.add(True, f"<{tag}>")
+            self.findings.add(tag in _DROPPED_UNEXPECTED, f"<{tag}>")
             if not closed and tag not in _VOID:
                 self.dropping.append(tag)
             return

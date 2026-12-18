@@ -146,3 +146,17 @@ def test_tags_only_this_cleaning_drops_and_comments_are_differences():
     findings = _found("<p><marquee>Now</marquee><!-- a note --></p>")
     assert findings.differences == ["<marquee>", "comment"] and not findings.unexpected
     assert findings.count == 2
+
+
+def test_what_the_story_check_accepts_is_never_unexpected():
+    # Class names of any length and number, as the check's class values allow.
+    long_name = "a" * 100
+    many = " ".join(f"c{i}" for i in range(50))
+    findings = _found(f'<p class="{long_name} {many}">x</p>')
+    assert not findings
+    assert clean(f'<p class="{long_name}">x</p>') == f'<p class="{long_name}">x</p>'
+    # Tags the check only notes: removed, but a difference, not a warning.
+    findings = _found("<div><dialog>Hidden</dialog><title>T</title></div>")
+    assert findings.differences == ["<dialog>", "<title>"] and not findings.unexpected
+    # Tags the check refuses outright are unexpected.
+    assert _found('<div><frame src="x"></div>').unexpected == ["<frame>"]
