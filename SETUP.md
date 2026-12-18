@@ -644,7 +644,7 @@ cd ..
 gcloud run deploy engine-test --image $IMAGE --region $REGION \
   --service-account engine-sa@$PROJECT.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min 0 --max 2 --min-instances 0 --max-instances 2 \
-  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
+  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20,MEMORY_GUARD_MB=1400 \
   --no-cpu-throttling --session-affinity --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine \
   --vpc-egress all-traffic
@@ -662,7 +662,7 @@ gcloud run deploy engine-test --image $IMAGE --region $REGION \
 gcloud run deploy engine-live --image $IMAGE --region $REGION \
   --service-account engine-sa@$PROJECT.iam.gserviceaccount.com \
   --no-allow-unauthenticated --min 0 --max 5 --min-instances 0 --max-instances 5 \
-  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
+  --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20,MEMORY_GUARD_MB=1400 \
   --no-cpu-throttling --session-affinity --concurrency 4 --timeout 30 \
   --network engine-net --subnet engine-subnet --network-tags engine \
   --vpc-egress all-traffic

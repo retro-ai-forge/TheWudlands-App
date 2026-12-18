@@ -145,8 +145,8 @@ Above each quest is its constellation (`TutorialConstellation.tsx`): one figure 
 | # | Quest | Waits for |
 |---|---|---|
 | 28 | Test run on the server: Play on the test engine with the test party, the real look on a phone with the platform's buttons, endings recorded; then delete the submission | test runs (Order of work step 3) |
-| 29 | Story memory: `$keep_` | story memory (step 7) |
-| 30 | Checks, picking a member, fights | step 5 |
+| 29 | Story memory: `$keep_` | story memory (step 8) |
+| 30 | Checks, picking a member, fights | checks and picking (step 4), fights (step 6) |
 
 ### Big-story templates (from the user)
 

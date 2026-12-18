@@ -71,13 +71,16 @@ if ! $check_only; then
 
   # Both engines: one worker per run, kept between its clicks (decided
   # 2026-12-17, ARCHITECTURE.md "Engines"; a fresh worker per click before).
-  # At most 20 kept, about 60 MB each when idle, hence 2 GiB. Both ask Cloud
-  # Run to send a run's next click to the same instance (session affinity; the
-  # backend keeps the cookie per run; engine-test since it may have two); a
-  # click that lands elsewhere gets a fresh worker. --no-cpu-throttling: spare
-  # workers start and kept ones are checked between calls (measured
-  # 2026-11-22: with CPU only during requests a step took 1.3-1.9 s). Billed
-  # while the instance is up; it still scales to zero.
+  # At most 20 kept, and over 1400 MB in all the least recently used idle ones
+  # are ended (MEMORY_GUARD_MB, 2026-12-18): a kept worker holds about 70 MB,
+  # about 100 MB for a story at the 512 KB limit, so 2 GiB keeps about 16 or
+  # 11 of them and room for four calls at once starting fresh workers. Both
+  # ask Cloud Run to send a run's next click to the same instance (session
+  # affinity; the backend keeps the cookie per run; engine-test since it may
+  # have two); a click that lands elsewhere gets a fresh worker.
+  # --no-cpu-throttling: spare workers start and kept ones are checked between
+  # calls (measured 2026-11-22: with CPU only during requests a step took
+  # 1.3-1.9 s). Billed while the instance is up; it still scales to zero.
   # Instances: set for the service (--min/--max, what the console shows, which
   # a deploy otherwise leaves as it is) and for the revision (--min-instances/
   # --max-instances) alike; where both are set, Cloud Run takes the lower
@@ -87,7 +90,7 @@ if ! $check_only; then
   g run deploy engine-test --image "$IMAGE" --region "$REGION" \
     --service-account "$ENGINE_SA" \
     --no-allow-unauthenticated --min 0 --max "$TEST_MAX" --min-instances 0 --max-instances "$TEST_MAX" \
-    --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
+    --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20,MEMORY_GUARD_MB=1400 \
     --no-cpu-throttling --session-affinity \
     "${LOAD_FLAGS[@]}" "${NETWORK_FLAGS[@]}"
 
@@ -95,7 +98,7 @@ if ! $check_only; then
   g run deploy engine-live --image "$IMAGE" --region "$REGION" \
     --service-account "$ENGINE_SA" \
     --no-allow-unauthenticated --min 0 --max "$LIVE_MAX" --min-instances 0 --max-instances "$LIVE_MAX" \
-    --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20 \
+    --cpu 1 --memory 2Gi --set-env-vars WORKER_MODE=per-run,KEPT_MAX=20,MEMORY_GUARD_MB=1400 \
     --no-cpu-throttling --session-affinity \
     "${LOAD_FLAGS[@]}" "${NETWORK_FLAGS[@]}"
 
