@@ -13,6 +13,7 @@ from backend.routes import (
     sky,
     stories,
     storage,
+    test_runs,
     tutorials,
 )
 
@@ -28,4 +29,5 @@ ROUTERS = [
     tutorials.router,
     reviews.router,
     adventures.router,
+    test_runs.router,
 ]

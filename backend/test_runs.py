@@ -1,0 +1,720 @@
+"""
+Test runs (ARCHITECTURE.md "Test runs"): a submitted story played on
+`engine-test` by its author or a reviewer, with the story's test party and no
+effects: no Legend, items, XP, completed stories, plays or stats, and no real
+character is touched. The first part of the control layer that drives an
+engine: every click goes to the engine, and every answer is checked here
+before the tester sees it ("Every click": distrust the engine).
+
+Collections
+-----------
+test_runs       One doc per tester and story (`_id` tester:owner:storyId), so
+                there is one test run per tester and story: Start again
+                replaces it. Holds the pinned story version, the run's own
+                copy of the test party (equipment can change during the run),
+                the engine's frame (its saved state, the run's token and Cloud
+                Run's affinity cookie), the scene as the tester last got it, a
+                step counter `seq`, and what the run would have done (Legend
+                changes, the scenes seen, how it ended).
+test_break_log  One doc per Break the thread in a test run: the story, the
+                scene it happened in, the tester's answers once given, when.
+                Kept apart from the live stories' log.
+story_snapshots The submitted story as Approve would paste it (widgets,
+                includes, header and footer pasted in), pinned like a live
+                story's version under its own prefix (`test:owner:storyId:hash`),
+                so a resubmit never changes a running test.
+
+Every write that moves a run is conditional on `seq` and the run's token, so
+a double click, a second tab or Start again in between can never apply a
+click twice or to the wrong run. A run left alone for TEST_RUN_DAYS counts as
+ended (abandoned) when read; nothing needs to sweep it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import secrets
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional
+
+from backend import engine_client, roles, scene_html, twine_images
+from backend.db import get_database, transactional
+from backend.story_rules import EQUIPMENT_FIELD, ITEM_IDS, LEGEND_FIELDS, ending_kind
+from backend.submission import _played_story
+from backend.test_characters import EQUIPMENT_MAX, equipment_for_story
+from backend.twine_graph import LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, step_allowed
+
+logger = logging.getLogger(__name__)
+
+TEST_RUN_DAYS = 7
+# The answers of Break the thread's questions (ARCHITECTURE.md "Break the
+# thread"), shared with live runs once those have it.
+BREAK_ANSWERS = ("walls", "dead_word", "torn_pages", "false_promise", "other")
+BREAK_NOTE_MAX = 300
+NO_TEST_PARTY = "This story has no test party: add a TestCharacters scene and resubmit to play it on the server"
+_STATE_MAX = 64 * 1024
+_LABEL_MAX = 300
+_CHOICES_MAX = 100
+_INPUTS_MAX = 50
+_LEGEND_CHANGE_MAX = 100
+_SEEN_MAX = 2000
+
+
+class TestRunError(Exception):
+    """A request that can't be carried out; `status_code` maps to HTTP."""
+
+    def __init__(self, message: str, status_code: int = 400):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class TestRunConflict(Exception):
+    """The request was based on an older state of the run: `view` is the run now."""
+
+    def __init__(self, view: dict):
+        super().__init__("The test run has moved on")
+        self.view = view
+
+
+class EngineBusy(Exception):
+    """engine-test didn't take the call, even when asked again: nothing changed."""
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _run_id(tester: str, owner: str, story_id: str) -> str:
+    return f"{tester}:{owner}:{story_id}"
+
+
+async def _may_test(tester: str, owner: str) -> None:
+    if tester != owner and not await roles.is_reviewer(tester):
+        raise TestRunError("Only the story's author and reviewers play its test runs", 403)
+
+
+# ── The pinned story ───────────────────────────────────────────────────────
+
+_GRAPHS: dict = {}
+_GRAPHS_MAX = 256
+
+
+def _pin(owner: str, story_id: str, review: dict) -> tuple:
+    """(snapshot id, snapshot doc, graph) of the submission as Approve would paste it."""
+    story_data = review.get("storyData") or {}
+    passages = _played_story(review.get("passages") or [], story_data).passages
+    digest = hashlib.sha256(
+        json.dumps({"p": passages, "s": story_data}, sort_keys=True, default=str).encode()
+    ).hexdigest()[:16]
+    snapshot_id = f"test:{owner}:{story_id}:{digest}"
+    graph = build_story_graph(passages, story_data)
+    snapshot = {
+        "source": "review",
+        "storyAuthor": owner,
+        "storyId": story_id,
+        "name": review.get("name") or story_id,
+        "storyData": story_data,
+        "passages": passages,
+        "graph": json.dumps(graph),
+        "createdAt": _utc_now().isoformat(),
+    }
+    return snapshot_id, snapshot, graph
+
+
+def _keep_graph(snapshot_id: str, graph: dict) -> None:
+    if len(_GRAPHS) >= _GRAPHS_MAX:
+        _GRAPHS.clear()
+    _GRAPHS[snapshot_id] = graph
+
+
+async def _graph(snapshot_id: str) -> dict:
+    graph = _GRAPHS.get(snapshot_id)
+    if graph is None:
+        snapshot = await get_database().story_snapshots.find_one({"_id": snapshot_id}, {"graph": 1})
+        if not snapshot:
+            raise TestRunError("The story version of this test run is missing: start again", 410)
+        graph = json.loads(snapshot["graph"])
+        _keep_graph(snapshot_id, graph)
+    return graph
+
+
+def _story_loader(snapshot_id: str, snapshot: Optional[dict] = None):
+    """The story for the engine, read only when the engine asks for it."""
+
+    async def load() -> dict:
+        doc = snapshot or await get_database().story_snapshots.find_one(
+            {"_id": snapshot_id}, {"name": 1, "storyData": 1, "passages": 1}
+        )
+        if not doc:
+            raise TestRunError("The story version of this test run is missing: start again", 410)
+        return {"name": doc.get("name", ""), "storyData": doc.get("storyData", {}), "passages": doc.get("passages", [])}
+
+    return load
+
+
+# ── The party ──────────────────────────────────────────────────────────────
+
+def _test_party(review: dict) -> List[dict]:
+    """The run's own copy of the submission's test party: each hero with an
+    id (test1, test2, ... as in the editor's Test) and its items as written."""
+    party = review.get("testCharacters")
+    if not isinstance(party, list) or not party:
+        raise TestRunError(NO_TEST_PARTY, 422)
+    return [
+        {**hero, "id": f"test{number}", EQUIPMENT_FIELD: list(hero.get(EQUIPMENT_FIELD) or [])}
+        for number, hero in enumerate(party, start=1)
+    ]
+
+
+def _engine_party(party: List[dict]) -> List[dict]:
+    """$char as the engine gets it: items with their lower tiers and families."""
+    return [{**hero, EQUIPMENT_FIELD: equipment_for_story(hero.get(EQUIPMENT_FIELD) or [])} for hero in party]
+
+
+# ── Reading the engine's answer ────────────────────────────────────────────
+
+def _image_url(owner: str, story_id: str):
+    def url(name: str) -> str:
+        return twine_images.public_url(owner, twine_images.STAGE_REVIEW, story_id, name)
+
+    return url
+
+
+def _text(value, limit: int = _LABEL_MAX) -> Optional[str]:
+    return value if isinstance(value, str) and 0 < len(value) <= limit else None
+
+
+def _choices(raw) -> Optional[List[dict]]:
+    if not isinstance(raw, list) or len(raw) > _CHOICES_MAX:
+        return None
+    out = []
+    for choice in raw:
+        if isinstance(choice, dict) and _text(choice.get("label")):
+            out.append({"label": choice["label"]})
+        elif isinstance(choice, dict) and isinstance(choice.get("handle"), str) and choice["handle"][:1] == "h" \
+                and choice["handle"][1:].isdigit() and len(choice["handle"]) <= 4:
+            out.append({"handle": choice["handle"]})
+        else:
+            return None
+    return out
+
+
+def _inputs(raw) -> Optional[List[dict]]:
+    if not isinstance(raw, list) or len(raw) > _INPUTS_MAX:
+        return None
+    out = []
+    for item in raw:
+        if not isinstance(item, dict):
+            return None
+        kind = item.get("kind")
+        if kind == "radio":
+            labels = item.get("labels")
+            if not isinstance(labels, list) or not all(_text(x) for x in labels):
+                return None
+            out.append({"kind": kind, "labels": labels, "picked": _text(item.get("picked"))})
+        elif kind == "checkbox":
+            if not _text(item.get("label")):
+                return None
+            out.append({"kind": kind, "label": item["label"], "checked": item.get("checked") is True})
+        elif kind in ("listbox", "cycle"):
+            options = item.get("options")
+            if not isinstance(options, list) or not all(_text(x) for x in options):
+                return None
+            out.append({"kind": kind, "options": options, "picked": _text(item.get("picked"))})
+        else:
+            return None
+    return out
+
+
+def _legend(raw, party: List[dict]) -> dict:
+    """The answer's Legend changes for this party's heroes, whole numbers only."""
+    heroes = {hero["id"] for hero in party}
+    out = {}
+    if not isinstance(raw, dict):
+        return out
+    for hero_id, changes in raw.items():
+        if hero_id not in heroes or not isinstance(changes, dict):
+            continue
+        for field, delta in changes.items():
+            if field in LEGEND_FIELDS and isinstance(delta, int) and not isinstance(delta, bool) \
+                    and abs(delta) <= _LEGEND_CHANGE_MAX and delta:
+                out.setdefault(hero_id, {})[field] = delta
+    return out
+
+
+def _read(answer: dict, graph: dict, owner: str, story_id: str, party: List[dict]) -> Optional[dict]:
+    """An `ok` answer as the run keeps it, or None when it can't be trusted."""
+    scene = answer.get("scene")
+    name = scene.get("name") if isinstance(scene, dict) else None
+    known = set(graph["links"]) | {LAST_RESORT_PASSAGE, RETREAT_PASSAGE}
+    state = answer.get("state")
+    choices = _choices(answer.get("choices"))
+    inputs = _inputs(answer.get("inputs"))
+    if name not in known or not isinstance(state, str) or len(state) > _STATE_MAX or choices is None or inputs is None:
+        return None
+    try:
+        html = scene_html.clean(answer.get("html"), _image_url(owner, story_id))
+    except scene_html.TooLarge:
+        return None
+    tags = scene.get("tags") if isinstance(scene.get("tags"), list) else []
+    return {
+        "scene": {"name": name, "tags": [t for t in tags if isinstance(t, str)][:20]},
+        "state": state,
+        "engineVersion": str(answer.get("engineVersion") or ""),
+        "view": {
+            "html": html,
+            "choices": choices,
+            "inputs": inputs,
+            "allowRunAway": answer.get("allowRunAway") is True,
+        },
+        "ending": answer.get("ending") if isinstance(answer.get("ending"), str) else None,
+        "legend": _legend(answer.get("legend"), party),
+    }
+
+
+def _ending(graph: dict, scene: str, value: Optional[str]) -> Optional[dict]:
+    """How the run ends at this scene, or None if it goes on: at LastResort,
+    or at a dead end of the step graph with an ending the check accepted."""
+    if scene == LAST_RESORT_PASSAGE:
+        return {"kind": "lastresort", "value": "lastresort"}
+    accepted = graph.get("endingValues", {}).get(scene)
+    if scene in graph.get("endings", {}) and accepted:
+        chosen = value if value in accepted else accepted[0]
+        return {"kind": ending_kind(chosen) or "failure", "value": chosen}
+    return None
+
+
+# ── The run as the tester gets it ──────────────────────────────────────────
+
+def _summary(run: dict, graph: Optional[dict]) -> dict:
+    names = {hero["id"]: hero.get("name") or hero["id"] for hero in run["party"]}
+    scenes = len(graph["links"]) if graph else None
+    return {
+        "ending": run.get("ending"),
+        "ranAway": run.get("ranAway", False),
+        "legend": [
+            {"heroId": hero_id, "name": names.get(hero_id, hero_id), "changes": changes}
+            for hero_id, changes in (run.get("legend") or {}).items()
+        ],
+        "scenesSeen": len(run.get("seen") or []),
+        "scenesInStory": scenes,
+        "problem": run.get("problem"),
+    }
+
+
+async def _view(run: dict, *, with_story: bool = False) -> dict:
+    """What the tale page shows. Testers also see the scene's name, and at the
+    end what the run would have done."""
+    graph = await _graph(run["snapshotId"]) if run.get("snapshotId") else None
+    view = {
+        "owner": run["owner"],
+        "storyId": run["storyId"],
+        "seq": run["seq"],
+        "status": run["status"],
+        "sceneName": run["scene"]["name"],
+        **run["view"],
+        "allowRunAway": run["status"] == "active" and run["view"].get("allowRunAway", False)
+        and graph is not None and step_allowed(graph, run["scene"]["name"], RETREAT_PASSAGE),
+        "leadId": run["leadId"],
+        "party": [
+            {"id": hero["id"], "name": hero.get("name") or hero["id"], EQUIPMENT_FIELD: hero.get(EQUIPMENT_FIELD, [])}
+            for hero in run["party"]
+        ],
+        "summary": _summary(run, graph) if run["status"] == "ended" else None,
+    }
+    review = await get_database().twine_review.find_one(
+        {"address": run["owner"], "storyId": run["storyId"]}, {"submittedAt": 1, "lastUpdate": 1}
+    )
+    view["resubmitted"] = bool(review) and _submitted_at(review) != run.get("submittedAt")
+    if with_story:
+        snapshot = await get_database().story_snapshots.find_one(
+            {"_id": run["snapshotId"]}, {"name": 1, "storyData.stylesheet": 1}
+        )
+        view["title"] = (snapshot or {}).get("name", "")
+        view["stylesheet"] = ((snapshot or {}).get("storyData") or {}).get("stylesheet", "")
+    return view
+
+
+def _submitted_at(review: dict) -> str:
+    return str(review.get("submittedAt") or review.get("lastUpdate") or "")
+
+
+async def _load_run(tester: str, owner: str, story_id: str) -> dict:
+    run = await get_database().test_runs.find_one({"_id": _run_id(tester, owner, story_id)})
+    if not run:
+        raise TestRunError("No test run of this story yet", 404)
+    return _left_alone(run)
+
+
+def _left_alone(run: dict) -> dict:
+    """A run left alone for TEST_RUN_DAYS counts as ended, abandoned. Nothing
+    is written: reading a run never changes it, and Start again replaces it."""
+    if run["status"] == "active" and \
+            datetime.fromisoformat(run["updatedAt"]) <= _utc_now() - timedelta(days=TEST_RUN_DAYS):
+        return {**run, "status": "ended", "ending": {"kind": "abandoned", "value": None}}
+    return run
+
+
+# ── Engine calls ───────────────────────────────────────────────────────────
+
+def _cookies(run: dict) -> dict:
+    return {name: value for name, value in run.get("cookies") or []}
+
+
+def _frame_body(run: dict, now_party: List[dict]) -> dict:
+    return {
+        "snapshot": {"id": run["snapshotId"]},
+        "frame": {"state": run["state"], "engineVersion": run["engineVersion"]},
+        "party": {"shown": run["shown"], "now": now_party, "leadId": run["leadId"], "pickedId": run["leadId"]},
+        "run": run["token"],
+    }
+
+
+async def _last_resort(run: dict, graph: dict, problem: dict) -> dict:
+    """The engine failed: the frame goes to LastResort, and the run ends there.
+    `problem` (the engine's status and, for testers, its message) goes into
+    the summary."""
+    now_party = _engine_party(run["party"])
+    body = {**_frame_body(run, now_party), "move": {"to": LAST_RESORT_PASSAGE}}
+    reply = await engine_client.call(
+        engine_client.TEST, "move", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
+    )
+    read = _read(reply.answer, graph, run["owner"], run["storyId"], run["party"]) if reply.status == "ok" else None
+    update = {
+        "status": "ended",
+        "ending": {"kind": "lastresort", "value": "lastresort"},
+        "problem": problem,
+        "cookies": sorted(reply.cookies.items()),
+    }
+    if read and read["scene"]["name"] == LAST_RESORT_PASSAGE:
+        update.update(scene=read["scene"], state=read["state"], view=read["view"], shown=now_party)
+    else:
+        update["view"] = {"html": "", "choices": [], "inputs": [], "allowRunAway": False}
+    return update
+
+
+def _problem(reply: engine_client.EngineAnswer) -> dict:
+    message = (reply.answer or {}).get("message")
+    return {"status": reply.status, "message": message[:500] if isinstance(message, str) else None}
+
+
+async def _save_run(run: dict, update: dict, *, step: bool = True) -> dict:
+    """The run moved: written only if nobody moved it meanwhile."""
+    update = {**update, "updatedAt": _utc_now().isoformat()}
+    changes = {"$set": update}
+    if step:
+        changes["$inc"] = {"seq": 1}
+    db = get_database()
+    result = await db.test_runs.update_one(
+        {"_id": run["_id"], "seq": run["seq"], "token": run["token"], "status": "active"}, changes
+    )
+    current = await db.test_runs.find_one({"_id": run["_id"]})
+    if not result.modified_count:
+        raise TestRunConflict(await _view(current) if current else {})
+    return current
+
+
+def _seen(run: dict, scene: str) -> List[str]:
+    seen = list(run.get("seen") or [])
+    if scene not in seen and len(seen) < _SEEN_MAX:
+        seen.append(scene)
+    return seen
+
+
+def _add_legend(total: dict, changes: dict) -> dict:
+    total = {hero: dict(fields) for hero, fields in (total or {}).items()}
+    for hero, fields in changes.items():
+        for field, delta in fields.items():
+            total.setdefault(hero, {})[field] = total.get(hero, {}).get(field, 0) + delta
+    return total
+
+
+def _moved(run: dict, read: dict, graph: dict, now_party: List[dict], cookies: dict, **extra) -> dict:
+    """The update for a run that reached a new scene (or stayed in its scene)."""
+    name = read["scene"]["name"]
+    update = {
+        "scene": read["scene"],
+        "state": read["state"],
+        "engineVersion": read["engineVersion"],
+        "view": read["view"],
+        "shown": now_party,
+        "cookies": sorted(cookies.items()),
+        "seen": _seen(run, name),
+        "legend": _add_legend(run.get("legend"), read["legend"]),
+        **extra,
+    }
+    ending = _ending(graph, name, read["ending"])
+    if ending:
+        update.update(status="ended", ending=ending)
+    return update
+
+
+# ── Starting ───────────────────────────────────────────────────────────────
+
+@transactional
+async def _store_start(snapshot_id: str, snapshot: dict, run: dict) -> bool:
+    db = get_database()
+    await db.story_snapshots.update_one({"_id": snapshot_id}, {"$setOnInsert": snapshot}, upsert=True)
+    await db.test_runs.replace_one({"_id": run["_id"]}, run, upsert=True)
+    return True
+
+
+async def start(tester: str, owner: str, story_id: str) -> dict:
+    """Start a test run of a submitted story, or start again: a running test
+    run of the same story by the same tester is replaced."""
+    await _may_test(tester, owner)
+    review = await get_database().twine_review.find_one(
+        {"address": owner, "storyId": story_id, "status": "submitted"},
+        {"name": 1, "storyData": 1, "passages": 1, "testCharacters": 1, "submittedAt": 1, "lastUpdate": 1},
+    )
+    if not review:
+        raise TestRunError("This story isn't waiting for review", 404)
+    party = _test_party(review)
+    snapshot_id, snapshot, graph = _pin(owner, story_id, review)
+    if not graph["start"]:
+        raise TestRunError("The story has no start scene", 422)
+    _keep_graph(snapshot_id, graph)
+
+    token = secrets.token_urlsafe(16)
+    now_party = _engine_party(party)
+    body = {
+        "snapshot": {"id": snapshot_id},
+        "party": {"now": now_party, "leadId": party[0]["id"], "pickedId": party[0]["id"]},
+        "run": token,
+    }
+    reply = await engine_client.call(
+        engine_client.TEST, "start", body, story=_story_loader(snapshot_id, snapshot)
+    )
+    if reply.status in ("busy", "no_answer"):
+        raise EngineBusy()
+    run = {
+        "_id": _run_id(tester, owner, story_id),
+        "tester": tester,
+        "owner": owner,
+        "storyId": story_id,
+        "snapshotId": snapshot_id,
+        "submittedAt": _submitted_at(review),
+        "token": token,
+        "status": "active",
+        "seq": 0,
+        "party": party,
+        "leadId": party[0]["id"],
+        "scene": {"name": graph["start"], "tags": []},
+        "state": "",
+        "engineVersion": "",
+        "view": {"html": "", "choices": [], "inputs": [], "allowRunAway": False},
+        "shown": now_party,
+        "cookies": sorted(reply.cookies.items()),
+        "seen": [],
+        "legend": {},
+        "ranAway": False,
+        "ending": None,
+        "problem": None,
+        "createdAt": _utc_now().isoformat(),
+        "updatedAt": _utc_now().isoformat(),
+    }
+    read = _read(reply.answer, graph, owner, story_id, party) if reply.status == "ok" else None
+    if read and read["scene"]["name"] == graph["start"]:
+        run.update(_moved(run, read, graph, now_party, reply.cookies))
+    else:
+        # It never got going: the story's own LastResort can't be reached
+        # without a first state, so the run ends with the engine's problem.
+        run.update(
+            status="ended",
+            ending={"kind": "lastresort", "value": "lastresort"},
+            problem=_problem(reply) if reply.status != "ok" else {"status": "bad_answer", "message": None},
+        )
+    await _store_start(snapshot_id, snapshot, run)
+    return await _view(run, with_story=True)
+
+
+async def view(tester: str, owner: str, story_id: str) -> dict:
+    """The run as it is: a reload lands on the same scene."""
+    await _may_test(tester, owner)
+    return await _view(await _load_run(tester, owner, story_id), with_story=True)
+
+
+# ── Clicking ───────────────────────────────────────────────────────────────
+
+def _offered(run: dict, choice: dict, picks: List[str]) -> bool:
+    offered = run["view"].get("choices") or []
+    if "label" in choice:
+        ok = any(c.get("label") == choice["label"] for c in offered)
+    else:
+        ok = any(c.get("handle") == choice.get("handle") for c in offered)
+    texts = set()
+    for item in run["view"].get("inputs") or []:
+        texts.update(item.get("labels") or [])
+        texts.update(item.get("options") or [])
+        if item.get("label"):
+            texts.add(item["label"])
+    return ok and all(pick in texts for pick in picks)
+
+
+async def _active(tester: str, owner: str, story_id: str, seq: int) -> dict:
+    run = await _load_run(tester, owner, story_id)
+    if run["status"] != "active" or run["seq"] != seq:
+        raise TestRunConflict(await _view(run))
+    return run
+
+
+async def step(tester: str, owner: str, story_id: str, seq: int, choice: dict, picks: List[str]) -> dict:
+    """The tester clicked a choice of the scene (picks: the texts picked in its
+    inputs). A stale or repeated click gets the run as it is now."""
+    await _may_test(tester, owner)
+    run = await _active(tester, owner, story_id, seq)
+    if not _offered(run, choice, picks):
+        raise TestRunConflict(await _view(run))
+    graph = await _graph(run["snapshotId"])
+    now_party = _engine_party(run["party"])
+    body = {**_frame_body(run, now_party), "choice": choice, "picks": picks}
+    reply = await engine_client.call(
+        engine_client.TEST, "step", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
+    )
+    if reply.status in ("busy", "no_answer"):
+        raise EngineBusy()
+    if reply.status == "refused":
+        # The label wasn't in the scene as the engine showed it again: nothing
+        # ran, and the tester gets that scene.
+        read = _read(reply.answer, graph, owner, story_id, run["party"])
+        if read and read["scene"]["name"] == run["scene"]["name"]:
+            await _save_run(run, {"view": read["view"], "cookies": sorted(reply.cookies.items())})
+        raise TestRunConflict(await _view(await _load_run(tester, owner, story_id)))
+    read = _read(reply.answer, graph, owner, story_id, run["party"]) if reply.status == "ok" else None
+    here = run["scene"]["name"]
+    if read and (read["scene"]["name"] == here or step_allowed(graph, here, read["scene"]["name"])):
+        update = _moved(run, read, graph, now_party, reply.cookies)
+    else:
+        problem = _problem(reply) if reply.status != "ok" else {
+            "status": "step_refused",
+            "message": f"the engine moved from {here} to {(read or {}).get('scene', {}).get('name')}",
+        }
+        logger.warning("test run %s: %s", run["_id"], problem["status"])
+        update = await _last_resort(run, graph, problem)
+    return await _view(await _save_run(run, update))
+
+
+async def run_away(tester: str, owner: str, story_id: str, seq: int) -> dict:
+    """Run away: the frame moves to the story's Retreat, where the scene allows it."""
+    await _may_test(tester, owner)
+    run = await _active(tester, owner, story_id, seq)
+    graph = await _graph(run["snapshotId"])
+    if not run["view"].get("allowRunAway") or not step_allowed(graph, run["scene"]["name"], RETREAT_PASSAGE):
+        raise TestRunError("There is no running away from this scene", 409)
+    now_party = _engine_party(run["party"])
+    body = {**_frame_body(run, now_party), "move": {"to": RETREAT_PASSAGE}}
+    reply = await engine_client.call(
+        engine_client.TEST, "move", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
+    )
+    if reply.status in ("busy", "no_answer"):
+        raise EngineBusy()
+    read = _read(reply.answer, graph, owner, story_id, run["party"]) if reply.status == "ok" else None
+    if read and read["scene"]["name"] == RETREAT_PASSAGE:
+        update = _moved(run, read, graph, now_party, reply.cookies, ranAway=True)
+    else:
+        update = await _last_resort(run, graph, _problem(reply) if reply.status != "ok" else {
+            "status": "step_refused", "message": "the engine didn't move to Retreat"})
+    return await _view(await _save_run(run, update))
+
+
+# ── The menu: the lead, the test heroes' items ─────────────────────────────
+
+async def set_lead(tester: str, owner: str, story_id: str, hero_id: str) -> dict:
+    """A new lead, from the next scene on."""
+    await _may_test(tester, owner)
+    run = await _load_run(tester, owner, story_id)
+    if run["status"] != "active":
+        raise TestRunConflict(await _view(run))
+    if hero_id not in {hero["id"] for hero in run["party"]}:
+        raise TestRunError("No such hero in the test party", 404)
+    return await _view(await _save_run(run, {"leadId": hero_id}, step=False))
+
+
+async def change_equipment(
+    tester: str, owner: str, story_id: str, hero_id: str, add: Optional[str] = None, remove: Optional[str] = None
+) -> dict:
+    """Add an item to a test hero or take one away, from the next scene on:
+    an item id with its tier, as the TestCharacters list takes them (rope_2).
+    Only the run's own copy of the party changes, never the submitted story."""
+    await _may_test(tester, owner)
+    if (add is None) == (remove is None):
+        raise TestRunError("Add one item or remove one", 422)
+    run = await _load_run(tester, owner, story_id)
+    if run["status"] != "active":
+        raise TestRunConflict(await _view(run))
+    party = [dict(hero) for hero in run["party"]]
+    hero = next((h for h in party if h["id"] == hero_id), None)
+    if hero is None:
+        raise TestRunError("No such hero in the test party", 404)
+    items = list(hero.get(EQUIPMENT_FIELD) or [])
+    if add is not None:
+        if add not in ITEM_IDS:
+            raise TestRunError(f"Not an item in the game: {add} (an item id with its tier, like rope_1)", 422)
+        if len(items) >= EQUIPMENT_MAX:
+            raise TestRunError(f"A test hero carries at most {EQUIPMENT_MAX} items", 422)
+        items.append(add)
+    else:
+        if remove not in items:
+            raise TestRunError(f"{hero.get('name') or hero_id} doesn't carry {remove}", 404)
+        items.remove(remove)
+    hero[EQUIPMENT_FIELD] = items
+    return await _view(await _save_run(run, {"party": party}, step=False))
+
+
+# ── Break the thread ───────────────────────────────────────────────────────
+
+@transactional
+async def _store_break(run: dict, entry: dict) -> bool:
+    db = get_database()
+    result = await db.test_runs.update_one(
+        {"_id": run["_id"], "seq": run["seq"], "token": run["token"], "status": "active"},
+        {"$set": {"status": "ended", "ending": {"kind": "broke", "value": None}, "breakId": entry["_id"],
+                  "updatedAt": _utc_now().isoformat()}},
+    )
+    if not result.modified_count:
+        return False
+    await db.test_break_log.insert_one(entry)
+    return True
+
+
+async def break_thread(tester: str, owner: str, story_id: str, seq: int) -> dict:
+    """Break the thread: the test run ends at the click, with what it did so
+    far. The questions come after and may be skipped (break_answers)."""
+    await _may_test(tester, owner)
+    run = await _active(tester, owner, story_id, seq)
+    entry = {
+        "_id": secrets.token_urlsafe(12),
+        "owner": owner,
+        "storyId": story_id,
+        "snapshotId": run["snapshotId"],
+        "tester": tester,
+        "scene": run["scene"]["name"],
+        "answer": None,
+        "note": None,
+        "at": _utc_now().isoformat(),
+    }
+    if not await _store_break(run, entry):
+        raise TestRunConflict(await _view(await _load_run(tester, owner, story_id)))
+    return await _view(await _load_run(tester, owner, story_id))
+
+
+async def break_answers(tester: str, owner: str, story_id: str, answer: str, note: Optional[str]) -> dict:
+    """What frayed the thread, for the test log (plain text, shown to no player)."""
+    await _may_test(tester, owner)
+    if answer not in BREAK_ANSWERS:
+        raise TestRunError("Not one of the answers", 422)
+    note = (note or "").strip() or None
+    if note and len(note) > BREAK_NOTE_MAX:
+        raise TestRunError(f"The note holds at most {BREAK_NOTE_MAX} characters", 422)
+    run = await _load_run(tester, owner, story_id)
+    if not run.get("breakId"):
+        raise TestRunError("This test run's thread wasn't broken", 409)
+    db = get_database()
+    result = await db.test_break_log.update_one(
+        {"_id": run["breakId"], "tester": tester, "answer": None}, {"$set": {"answer": answer, "note": note}}
+    )
+    if not result.modified_count:
+        raise TestRunError("The answers were given already", 409)
+    return {"ok": True}

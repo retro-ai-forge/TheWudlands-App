@@ -9,7 +9,7 @@ The Wudlands brings writers and players together. Writers make interactive stori
 - **Built:** the website, character creation, crafting, storage and the trade market, the story editor with its check and review, the quests that teach writing, and the sky of souls.
 - **Foraging:** its page and routes were removed on 2026-12-17; the rules in `backend/foraging.py` wait for a story's forage command (ARCHITECTURE.md, "Foraging in adventures"). Don't build on the old trips.
 - **Test buttons and try runs:** removed on 2026-12-17, with the dev adventure toggle (ARCHITECTURE.md, "The sky of souls").
-- **Adventures:** the story engines run, but the control layer that will drive them is not built yet. Until it is, only admins can start an adventure (ARCHITECTURE.md, "Today's adventure API, and the gate").
+- **Adventures:** the story engines run. The control layer's first part is built: test runs on `engine-test` (backend since 2026-12-18; the tale page and the **Play on server** links come next, see "Test runs" below). Until the rest is built, only admins can start an adventure (ARCHITECTURE.md, "Today's adventure API, and the gate").
 - **Blockchain:** not built yet. Firestore is the record and stays the place for fast queries; revenue and player progress will be copied to the Polkadot ledger from time to time. Today wallets are used for login and for the holdings that open soul slots. Story runs will be paid in DOT first (decided 2026-12-17, ARCHITECTURE.md "Open decisions").
 - **From web2 to web3:** a player starts with a free login (a key made in the browser, no wallet) and moves to a wallet for trading, submitting stories and, later, payments. The same 12 words import into any Polkadot wallet.
 
@@ -69,7 +69,8 @@ The database is **Google Firestore with MongoDB compatibility**, used through Mo
 | `twine_stories` | the editor's working copies |
 | `twine_review`, `twine_rejected` | submissions (waiting, or kept as a record once approved), and rejections |
 | `twine_live`, `twine_shelf` | live stories, and the small entry per story that the Library lists |
-| `story_snapshots` | the fixed copy of a live story version that a run plays |
+| `story_snapshots` | the fixed copy of a live story version that a run plays; test runs pin the pasted submission as `test:owner:storyId:hash` |
+| `test_runs`, `test_break_log` | one test run per tester and story (`_id` = `tester:owner:storyId`), and one entry per Break the thread in a test run |
 | `adventure_sessions`, `adventure_log` | running adventures, and the write-once record of each finished one |
 | `story_plays`, `story_history` | runs left per player and story; per hero and story, when and how it last ended |
 | `player_skies`, `player_gifts` | the sky of souls, and the gifts it earned |
@@ -277,6 +278,18 @@ The engine only calculates; `serverless-wudlands` decides (ARCHITECTURE.md, "`se
 
 `LastResort` is reached only when the engine fails, and gives the run back. `Retreat` opens only through the platform's Run away button.
 
+### Test runs (backend built 2026-12-18)
+
+The first part of the control layer: the author or a reviewer plays a submission on `engine-test` with its test party, and nothing is changed anywhere (ARCHITECTURE.md, "Test runs").
+
+- **`backend/engine_client.py`** calls the engines: their addresses from `ENGINE_TEST_URL` and `ENGINE_LIVE_URL`, an ID token from the metadata server on Cloud Run, the run's session affinity cookie, one more try after a refusal (`busy` after two), and the story sent only when the engine asks (`unknown_snapshot`). Calls run in their own thread pool.
+- **`backend/scene_html.py`** cleans each scene again by allow-lists of tags and attributes, and turns picture names into the bucket addresses of the story's stage.
+- **`backend/test_runs.py`** with its routes in `backend/routes/test_runs.py`, under `/api/auth/me/test-runs/{owner}/{storyId}`: start or start again (`POST`), the run as it is (`GET`), `/step`, `/run-away`, `/lead`, `/equipment`, `/break` and `/break/answers`.
+  - Every answer is checked: the scene must be one the click can lead to (`twine_graph.step_allowed`), a failing engine moves the run to `LastResort`, and the tester's summary keeps the engine's message.
+  - Every move is a conditional update on `seq` and the run's token: a stale click gets 409 with the run as it is, and so does a click of a run that Start again replaced. A call `engine-test` didn't take gets 503 and changes nothing.
+  - A run left alone for 7 days counts as ended when it is read.
+- **Locally:** start an engine (`cd twinejs-integrated/engine && npm start`, port 8080) and set `ENGINE_TEST_URL` in `.env` (`.env-example`).
+
 ### Sessions and runs
 
 - **One document per running adventure:** `adventure_sessions` holds the party, the pinned snapshot, the scene, the saved state and `seq`. Its status goes `starting → active → ending → done`, then it is deleted, leaving a record in `adventure_log`.
@@ -307,6 +320,7 @@ Revenue and player progress will be copied from Firestore to the ledger from tim
 - **Live tests** read Subscan, Hydration and IPFS, and skip without the keys in `.env`.
 - **Key format:** `node --test scripts/make-key.test.mjs`.
 - **Engine:** `cd twinejs-integrated/engine && npm test`.
+- **Test runs:** `tests/test_test_runs.py` starts a local engine as Cloud Run runs it, and skips without `node` or the engine's build (`cd twinejs-integrated/engine && node build.js`).
 - **Editor:** the submodule's Jest tests, `cd twinejs-integrated && npx jest` (its `npm test` starts Jest's watch mode). `import.meta` stays in modules that Jest mocks (`src/util/base-url.ts`, `src/util/i18n.ts`, mocked in `src/setupTests.ts`).
 - **Before a push:** `npm run lint` and `npm run type-check`. `npm run build` ends with `scripts/next-build/check-chunks.mjs`, which fails when a production script doesn't parse.
 

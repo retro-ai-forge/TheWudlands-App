@@ -48,6 +48,15 @@ npm install   # first time only
 npm run dev
 ```
 
+### Terminal 3 — Story engine (only for test runs)
+
+```bash
+cd /path/to/TheWudlands/twinejs-integrated/engine
+npm start   # builds the engine, then listens on http://127.0.0.1:8080
+```
+
+The backend finds it through `ENGINE_TEST_URL` in `.env` (`.env-example`). On Cloud Run, `rav run gcp_deploy` sets the engines' own addresses.
+
 | URL | Description |
 |-----|-------------|
 | [http://localhost:3000](http://localhost:3000) | Game frontend (Next.js) |

@@ -1,0 +1,257 @@
+"""Test runs (backend/test_runs.py, ARCHITECTURE.md "Test runs") against a
+local story engine (twinejs-integrated/engine, started here as Cloud Run
+runs it: one worker per run, under Node's permission model) and the real
+database (MONGODB_URI).
+
+- The author and reviewers play a submission with its test party; nobody else.
+- Every click goes through the engine and is checked: the scene must be one
+  the click can lead to, a stale click gets the run as it is, Start again
+  replaces the run and its old clicks count for nothing.
+- An engine failure ends the run at LastResort, with the engine's message for
+  the tester; the summary says what the run would have done.
+- Equipment and the lead change from the next scene; Break the thread ends the
+  run and logs it; a resubmit shows; a run left alone for 7 days ends.
+
+Skipped without node or the engine's build (cd twinejs-integrated/engine &&
+node build.js).
+"""
+
+import os
+import shutil
+import socket
+import subprocess
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+import requests
+
+from backend import test_characters, test_runs
+from backend.db import get_database
+from tests.test_twine_syntax import _TEST_PARTY, VALID_INIT, _p, _story
+
+ENGINE = Path(__file__).parent.parent / "twinejs-integrated" / "engine"
+AUTHOR = "5TestRunAuthor"
+REVIEWER = "5TestRunReviewer"
+STRANGER = "5TestRunStranger"
+STORY = "test-run-story"
+BARE = "test-run-no-party"
+
+PASSAGES = [
+    _p("0", "StoryInit", VALID_INIT),
+    _p("1", "Start", "Welcome, $lead.name.\n[[Into the cave->Cave]]\n[[Touch the rune->Rune]]\n[[Turn back->End]]"),
+    _p("2", "Cave", "<<set $lead.mercy += 3>><<if $lead.equipment.includes('torch')>>Your torch lights the walls."
+                    "<<else>>It is pitch dark.<</if>> [img[cave.webp]]\n[[Deeper->End]]"),
+    _p("3", "Rune", "<<set _x to $nothing.deeper>>The rune hums.\n[[Back->Start]]"),
+    _p("4", "End", "The end. <<set $isEnding to 'success'>>"),
+    _p("5", "LastResort", "The tunnel collapses. <<set $isEnding to 'lastresort'>>"),
+]
+
+
+def _ago(days: float) -> str:
+    return (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+
+
+@pytest.fixture(scope="module")
+def local_engine():
+    node = shutil.which("node")
+    if not node or not (ENGINE / "build" / "format.js").exists():
+        pytest.skip("needs node and the engine's build (cd twinejs-integrated/engine && node build.js)")
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    process = subprocess.Popen(
+        [node, "--permission", f"--allow-fs-read={ENGINE}", f"--allow-fs-read={ENGINE.parent / 'node_modules'}",
+         "--allow-worker", "src/server.js"],
+        cwd=ENGINE, env={**os.environ, "PORT": str(port), "WORKER_MODE": "per-run", "KEPT_MAX": "4"},
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    url = f"http://127.0.0.1:{port}"
+    try:
+        for _ in range(150):
+            try:
+                if requests.get(f"{url}/health", timeout=1).ok:
+                    break
+            except requests.RequestException:
+                pass
+            time.sleep(0.1)
+        else:
+            pytest.fail("the local engine didn't start")
+        yield url
+    finally:
+        process.terminate()
+        process.wait(10)
+
+
+async def _purge(db):
+    await db.test_runs.delete_many({"owner": AUTHOR})
+    await db.test_break_log.delete_many({"owner": AUTHOR})
+    await db.story_snapshots.delete_many({"storyAuthor": AUTHOR, "source": "review"})
+    await db.twine_review.delete_many({"address": AUTHOR})
+    await db.roles.delete_many({"address": {"$in": [REVIEWER, STRANGER]}})
+
+
+async def _submit(db, story_id=STORY, party=True, passages=PASSAGES):
+    stamp = _ago(1)
+    checked, problems = test_characters.read_party(_TEST_PARTY, 1)
+    assert not problems
+    await db.twine_review.insert_one({
+        "address": AUTHOR, "storyId": story_id, "name": "Cave Tale", "status": "submitted",
+        "lastUpdate": stamp, "submittedAt": stamp,
+        "storyData": {**_story([])["storyData"], "wallet": AUTHOR, "stylesheet": ".passage { color: #d8c8a0; }"},
+        "passages": _story(passages)["passages"],
+        "metadata": {"meta_title": "Cave Tale"},
+        "testCharacters": checked if party else None,
+    })
+
+
+@pytest.fixture
+async def db(local_engine, monkeypatch):
+    monkeypatch.setenv("ENGINE_TEST_URL", local_engine)
+    monkeypatch.setenv("GCS_BUCKET_NAME", "test-bucket")
+    database = get_database()
+    await _purge(database)
+    await database.roles.insert_one({"address": REVIEWER, "roles": ["reviewer"]})
+    await _submit(database)
+    yield database
+    await _purge(database)
+
+
+def _labels(view):
+    return [c.get("label") for c in view["choices"]]
+
+
+async def _click(tester, view, label, picks=()):
+    return await test_runs.step(tester, AUTHOR, STORY, view["seq"], {"label": label}, list(picks))
+
+
+async def test_the_author_plays_a_test_run_to_its_end(db):
+    view = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    assert view["status"] == "active" and view["sceneName"] == "Start"
+    assert "Welcome, Grimjaw Ironfoot." in view["html"]
+    assert _labels(view) == ["Into the cave", "Touch the rune", "Turn back"]
+    assert view["party"] == [{"id": "test1", "name": "Grimjaw Ironfoot", "equipment": ["warhammer_1", "rope_1"]}]
+    assert view["stylesheet"] == ".passage { color: #d8c8a0; }" and view["title"] == "Cave Tale"
+    # Nothing behind the text: no scene names or link targets in the HTML.
+    assert "Cave" not in view["html"] and "data-passage" not in view["html"]
+
+    view = await _click(AUTHOR, view, "Into the cave")
+    assert view["sceneName"] == "Cave" and "It is pitch dark." in view["html"]
+    assert 'src="https://storage.googleapis.com/test-bucket/twine-images/' \
+           f'{AUTHOR}/review/{STORY}/cave.webp"' in view["html"]
+
+    view = await _click(AUTHOR, view, "Deeper")
+    assert view["status"] == "ended" and view["sceneName"] == "End"
+    summary = view["summary"]
+    assert summary["ending"] == {"kind": "success", "value": "success"}
+    assert summary["legend"] == [{"heroId": "test1", "name": "Grimjaw Ironfoot", "changes": {"mercy": 3}}]
+    assert summary["scenesSeen"] == 3 and summary["scenesInStory"] >= 5
+    assert summary["problem"] is None and summary["ranAway"] is False
+
+
+async def test_reviewers_may_test_a_story_and_nobody_else(db):
+    view = await test_runs.start(REVIEWER, AUTHOR, STORY)
+    assert view["sceneName"] == "Start"
+    with pytest.raises(test_runs.TestRunError) as refused:
+        await test_runs.start(STRANGER, AUTHOR, STORY)
+    assert refused.value.status_code == 403
+    with pytest.raises(test_runs.TestRunError):
+        await test_runs.view(STRANGER, AUTHOR, STORY)
+
+
+async def test_a_stale_or_unknown_click_gets_the_run_as_it_is(db):
+    first = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    moved = await _click(AUTHOR, first, "Into the cave")
+    with pytest.raises(test_runs.TestRunConflict) as stale:
+        await _click(AUTHOR, first, "Turn back")
+    assert stale.value.view["sceneName"] == "Cave" and stale.value.view["seq"] == moved["seq"]
+    with pytest.raises(test_runs.TestRunConflict) as unknown:
+        await _click(AUTHOR, moved, "Fly away")
+    assert unknown.value.view["seq"] == moved["seq"]
+
+
+async def test_start_again_replaces_the_run_and_its_old_clicks_count_for_nothing(db):
+    old = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    await _click(AUTHOR, old, "Into the cave")
+    again = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    assert again["sceneName"] == "Start" and again["seq"] == 0
+    # The old run's first click had seq 0 too: the run's token tells them apart.
+    run = await db.test_runs.find_one({"_id": f"{AUTHOR}:{AUTHOR}:{STORY}"})
+    stale = {**run, "token": "an-older-runs-token"}
+    with pytest.raises(test_runs.TestRunConflict):
+        await test_runs._save_run(stale, {"view": run["view"]})
+
+
+async def test_an_engine_failure_ends_the_run_at_last_resort_with_the_message_for_the_tester(db):
+    view = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    view = await _click(AUTHOR, view, "Touch the rune")
+    assert view["status"] == "ended" and view["sceneName"] == "LastResort"
+    assert "The tunnel collapses." in view["html"]
+    summary = view["summary"]
+    assert summary["ending"]["kind"] == "lastresort"
+    assert summary["problem"]["status"] == "story_error" and summary["problem"]["message"]
+
+
+async def test_running_away_leads_into_retreat_and_the_summary_says_so(db):
+    view = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    assert view["allowRunAway"] is True
+    view = await test_runs.run_away(AUTHOR, AUTHOR, STORY, view["seq"])
+    assert view["status"] == "ended" and view["sceneName"] == "Retreat"
+    assert view["summary"]["ranAway"] is True and view["summary"]["ending"]["kind"] == "failure"
+
+
+async def test_items_and_the_lead_change_from_the_next_scene(db):
+    view = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    view = await test_runs.change_equipment(AUTHOR, AUTHOR, STORY, "test1", add="torch_1")
+    assert view["party"][0]["equipment"] == ["warhammer_1", "rope_1", "torch_1"]
+    view = await _click(AUTHOR, view, "Into the cave")
+    assert "Your torch lights the walls." in view["html"]
+
+    view = await test_runs.change_equipment(AUTHOR, AUTHOR, STORY, "test1", remove="rope_1")
+    assert view["party"][0]["equipment"] == ["warhammer_1", "torch_1"]
+    for bad, code in ((dict(add="rope"), 422), (dict(add="not_an_item_1"), 422), (dict(remove="rope_1"), 404)):
+        with pytest.raises(test_runs.TestRunError) as refused:
+            await test_runs.change_equipment(AUTHOR, AUTHOR, STORY, "test1", **bad)
+        assert refused.value.status_code == code, bad
+    with pytest.raises(test_runs.TestRunError):
+        await test_runs.set_lead(AUTHOR, AUTHOR, STORY, "test9")
+    assert (await test_runs.set_lead(AUTHOR, AUTHOR, STORY, "test1"))["leadId"] == "test1"
+
+
+async def test_break_the_thread_ends_the_run_and_its_answers_go_to_the_test_log(db):
+    view = await test_runs.start(REVIEWER, AUTHOR, STORY)
+    view = await test_runs.step(REVIEWER, AUTHOR, STORY, view["seq"], {"label": "Into the cave"}, [])
+    view = await test_runs.break_thread(REVIEWER, AUTHOR, STORY, view["seq"])
+    assert view["status"] == "ended" and view["summary"]["ending"]["kind"] == "broke"
+    assert view["summary"]["legend"][0]["changes"] == {"mercy": 3}
+
+    entry = await db.test_break_log.find_one({"owner": AUTHOR, "storyId": STORY})
+    assert entry["scene"] == "Cave" and entry["tester"] == REVIEWER and entry["answer"] is None
+    await test_runs.break_answers(REVIEWER, AUTHOR, STORY, "torn_pages", "The cave picture is missing")
+    entry = await db.test_break_log.find_one({"_id": entry["_id"]})
+    assert (entry["answer"], entry["note"]) == ("torn_pages", "The cave picture is missing")
+    with pytest.raises(test_runs.TestRunError):
+        await test_runs.break_answers(REVIEWER, AUTHOR, STORY, "walls", None)
+
+
+async def test_a_story_without_a_test_party_has_no_test_run(db):
+    await _submit(db, story_id=BARE, party=False)
+    with pytest.raises(test_runs.TestRunError) as refused:
+        await test_runs.start(AUTHOR, AUTHOR, BARE)
+    assert refused.value.status_code == 422 and str(refused.value) == test_runs.NO_TEST_PARTY
+
+
+async def test_a_resubmit_shows_on_the_running_test(db):
+    view = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    assert view["resubmitted"] is False
+    await db.twine_review.update_one({"address": AUTHOR, "storyId": STORY}, {"$set": {"submittedAt": _ago(0)}})
+    view = await test_runs.view(AUTHOR, AUTHOR, STORY)
+    assert view["resubmitted"] is True and view["status"] == "active"
+
+
+async def test_a_run_left_alone_for_seven_days_ends_as_abandoned(db):
+    await test_runs.start(AUTHOR, AUTHOR, STORY)
+    await db.test_runs.update_one({"_id": f"{AUTHOR}:{AUTHOR}:{STORY}"}, {"$set": {"updatedAt": _ago(8)}})
+    view = await test_runs.view(AUTHOR, AUTHOR, STORY)
+    assert view["status"] == "ended" and view["summary"]["ending"]["kind"] == "abandoned"
