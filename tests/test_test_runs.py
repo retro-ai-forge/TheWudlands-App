@@ -99,8 +99,8 @@ async def _purge(db):
     await db.roles.delete_many({"address": {"$in": [REVIEWER, STRANGER]}})
 
 
-async def _submit(db, story_id=STORY, party=True, passages=PASSAGES):
-    stamp = _ago(1)
+async def _submit(db, story_id=STORY, party=True, passages=PASSAGES, scene=True, days_ago=1):
+    stamp = _ago(days_ago)
     checked, problems = test_characters.read_party(_TEST_PARTY, 1)
     assert not problems
     await db.twine_review.insert_one({
@@ -110,6 +110,11 @@ async def _submit(db, story_id=STORY, party=True, passages=PASSAGES):
         "passages": _story(passages)["passages"],
         "metadata": {"meta_title": "Cave Tale"},
         "testCharacters": checked if party else None,
+        # The scene as written, beside the party: without it there is no test party.
+        "testCharactersScene": (
+            {"text": _TEST_PARTY, "tags": [], "left": 25, "top": 475, "width": 100, "height": 200}
+            if party and scene else None
+        ),
     })
 
 
@@ -140,6 +145,8 @@ async def test_the_author_plays_a_test_run_to_its_end(db):
     assert _labels(view) == ["Into the cave", "Touch the rune", "Turn back", "To the crossroads"]
     assert view["party"] == [{"id": "test1", "name": "Grimjaw Ironfoot", "equipment": ["warhammer_1", "rope_1"]}]
     assert view["stylesheet"] == ".passage { color: #d8c8a0; }" and view["title"] == "Cave Tale"
+    # The story's public details for the menu, as the Library shows them.
+    assert view["story"] == {"metadata": {"meta_title": "Cave Tale"}, "tags": [], "sceneCount": None}
     # The frame's content rules let pictures in from this folder only.
     assert view["imageBase"] == f"https://storage.googleapis.com/test-bucket/twine-images/{AUTHOR}/review/{STORY}/"
     # Nothing behind the text: no scene names or link targets in the HTML.
@@ -147,6 +154,7 @@ async def test_the_author_plays_a_test_run_to_its_end(db):
 
     view = await _click(AUTHOR, view, "Into the cave")
     assert view["sceneName"] == "Cave" and "It is pitch dark." in view["html"]
+    assert "story" not in view  # sent with the run's opening only
     assert 'src="https://storage.googleapis.com/test-bucket/twine-images/' \
            f'{AUTHOR}/review/{STORY}/cave.webp"' in view["html"]
 
@@ -249,6 +257,24 @@ async def test_a_story_without_a_test_party_has_no_test_run(db):
     with pytest.raises(test_runs.TestRunError) as refused:
         await test_runs.start(AUTHOR, AUTHOR, BARE)
     assert refused.value.status_code == 422 and str(refused.value) == test_runs.NO_TEST_PARTY
+
+
+async def test_a_party_without_its_scene_has_no_test_run(db):
+    # As stored before the scene was kept: a reviewer adds it with Save review first.
+    await _submit(db, story_id=BARE, scene=False)
+    with pytest.raises(test_runs.TestRunError) as refused:
+        await test_runs.start(REVIEWER, AUTHOR, BARE)
+    assert refused.value.status_code == 422 and str(refused.value) == test_runs.NO_TEST_PARTY
+
+
+async def test_after_the_7_days_only_reviewers_start_test_runs(db):
+    late = "test-run-after-grace"
+    await _submit(db, story_id=late, days_ago=8)
+    with pytest.raises(test_runs.TestRunError) as refused:
+        await test_runs.start(AUTHOR, AUTHOR, late)
+    assert refused.value.status_code == 403 and str(refused.value) == test_runs.AUTHOR_TESTS_OVER
+    view = await test_runs.start(REVIEWER, AUTHOR, late)
+    assert view["status"] == "active" and view["sceneName"] == "Start"
 
 
 async def test_a_resubmit_shows_on_the_running_test(db):

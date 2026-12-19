@@ -105,6 +105,15 @@
   --c-gem-3-hi: #bb9095;
   --c-gem-4: #c0111f;
   --c-gem-4-hi: #ff483c;
+  /* Silver: the play test menu's corner vines (public/images/play) and the
+     frames of its night-blue plaque buttons (app/tale, 2026-12-19), matched
+     to the vines' drawn silver; with a highlight and a shadow step. */
+  --c-silver: #b4b8be;
+  --c-silver-rgb: 180, 184, 190;
+  --c-silver-hi: #e6e8eb;
+  --c-silver-hi-rgb: 230, 232, 235;
+  --c-silver-lo: #74777c;
+  --c-silver-lo-rgb: 116, 119, 124;
   /* Arcane violet: the wizard's hands flaring on the Guide's map (PictureGlows,
      arcane flares) - the bright light rising, and its deep step for
      colour-dodge. */

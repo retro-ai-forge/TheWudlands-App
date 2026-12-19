@@ -1,8 +1,21 @@
 // The small pictures for a story's numbers on the backs of the Library's covers:
 // the weeks as a 4-segment glass tube, the party size as light purple bubbles,
-// the tier as its icon.
+// the tier as its icon - and the words for its genres and its access. The tale
+// page's menu shows a story with them too (app/tale/TaleMenu.tsx).
+
+import storyGenres from "../../backend/data/story-genres.json";
 
 const gold = "var(--c-muted)";
+
+/** The genres the platform knows (backend/data/story-genres.json): only they
+ *  have an icon, /icons/tag-{id}.png. An old submission may hold another word. */
+export const GENRE_IDS = new Set(storyGenres.categories.flatMap((c) => c.genres.map((g) => g.id)));
+
+/** A genre id as a word: "horror" is "Horror". */
+export const genreLabel = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+
+/** How players get runs of a story ($meta_access). */
+export const ACCESS_LABELS: Record<string, string> = { free: "Free", trial: "One free try", paid: "Paid" };
 
 // Duration shown as a 4-segment "thermometer" glass tube — one lit segment per
 // week (1–4). Clamped to the 1–4 range the author picks.

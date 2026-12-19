@@ -17,13 +17,14 @@ import { SceneFrame } from "./SceneFrame";
 import { TaleEnd } from "./TaleEnd";
 import { TaleMenu, type GearChange } from "./TaleMenu";
 import type { TaleChoice } from "./sceneFrame";
-import { LONG_WAIT, NO_ANSWER, STALE, detailOf, type TestRunView } from "./testRun";
+import { LONG_WAIT, NO_ANSWER, STALE, detailOf, type TaleStory, type TestRunView } from "./testRun";
 import styles from "./tale.module.css";
 
 type Phase = "loading" | "run" | "login" | "error";
 type Answer = { status: number; data: unknown };
-/** Each run keeps its look: the title, the story's stylesheet, its picture folder. */
-type Look = { title: string; stylesheet: string; imageBase: string };
+/** Each run keeps its look: the title, the story's stylesheet, its picture folder,
+ *  and the story's details for the menu. */
+type Look = { title: string; stylesheet: string; imageBase: string; story: TaleStory | null };
 
 // While a click is on its way (decided 2026-12-18): at once the choices grey
 // out; after about 1.5 s the waiting lines; after about 8 s a plain line too.
@@ -35,7 +36,7 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
   const [phase, setPhase] = useState<Phase>("loading");
   const [fatal, setFatal] = useState<{ message: string; retry: boolean } | null>(null);
   const [view, setView] = useState<TestRunView | null>(null);
-  const [look, setLook] = useState<Look>({ title: "", stylesheet: "", imageBase: "" });
+  const [look, setLook] = useState<Look>({ title: "", stylesheet: "", imageBase: "", story: null });
   const [sceneVersion, setSceneVersion] = useState(0);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -86,6 +87,7 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
         title: run.title ?? was.title,
         stylesheet: run.stylesheet ?? was.stylesheet,
         imageBase: run.imageBase ?? was.imageBase,
+        story: run.story ?? was.story,
       }));
     }
     setView(run);
@@ -337,6 +339,7 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
         <TaleMenu
           view={view}
           title={look.title}
+          story={look.story}
           busy={busy}
           onClose={closeMenu}
           onLead={(heroId) => void act("/lead", { heroId }, { engine: false, scene: false })}

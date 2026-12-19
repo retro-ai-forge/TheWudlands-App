@@ -24,8 +24,10 @@ from backend.submission import (
     _snapshot_fields,
     _store_review_entry,
     _stored_story_data,
+    _stored_test_party,
     _story_store_problems,
     _submit_refusal,
+    _test_characters_scene,
     _warning_lines,
     _without_test_characters,
 )
@@ -76,6 +78,11 @@ async def submit_twine_story_for_review(
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Could not copy images for review: {exc}")
 
+    test_party = {
+        "testCharacters": result.get("testCharacters"),  # the checked test party, never a scene
+        # The scene as written, for the review copy; never a scene of the story either.
+        "testCharactersScene": _test_characters_scene(doc.get("passages", [])),
+    }
     now = datetime.now(timezone.utc).isoformat()
     await _store_review_entry(db, address, story_id, {
         "address": address,
@@ -92,30 +99,36 @@ async def submit_twine_story_for_review(
         "passages": passages,
         "sizeBytes": doc.get("sizeBytes", 0),
         **_warning_fields(result),
-        "testCharacters": result.get("testCharacters"),  # the checked test party, never a scene
+        **test_party,
         **_snapshot_fields(doc, passages),
     })
     return {
         "ok": True, "storyId": story_id, "status": "submitted",
         "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"],
         # For the editor's Play on server link (/tale/test/{owner}/{storyId}).
-        "owner": address, "hasTestParty": bool(result.get("testCharacters")),
+        "owner": address, "hasTestParty": _stored_test_party(test_party) is not None,
     }
 
 
 @router.get("/me/twine-stories/{story_id}/submission")
 async def get_own_submission(story_id: str, address: str = Depends(get_current_address)):
-    """Whether the caller's story waits for review, and with a test party:
-    the editor's submit bar shows Play on server while it does."""
+    """Whether the caller's story waits for review, with a test party, and
+    whether its 7 days of grace are over: the editor's submit bar shows Play on
+    server while the author may play it (mayTest) - in those 7 days, while they
+    may still change it; after them only reviewers do (test_runs._may_start)."""
     entry = await get_database().twine_review.find_one(
-        {"address": address, "storyId": story_id}, {"status": 1, "testCharacters": 1}
+        {"address": address, "storyId": story_id},
+        {"status": 1, "lastUpdate": 1, "testCharacters": 1, "testCharactersScene": 1},
     )
     submitted = bool(entry) and entry.get("status") == "submitted"
+    grace_over = submitted and _review_window_closed(entry, datetime.now(timezone.utc))
     return {
         "owner": address,
         "storyId": story_id,
         "submitted": submitted,
-        "hasTestParty": submitted and bool(entry.get("testCharacters")),
+        "hasTestParty": submitted and _stored_test_party(entry) is not None,
+        "graceOver": grace_over,
+        "mayTest": submitted and (not grace_over or await roles.is_reviewer(address)),
     }
 
 
@@ -229,12 +242,15 @@ async def list_twine_reviews():
             "quest": 1,
             # Only whether there is one: Play on server or "add a TestCharacters scene".
             "testCharacters": 1,
+            "testCharactersScene": 1,
         },
     )
     results = []
     async for doc in cursor:
         doc["warningCount"] = len(doc.pop("warnings", None) or [])
-        doc["hasTestParty"] = bool(doc.pop("testCharacters", None))
+        doc["hasTestParty"] = _stored_test_party(doc) is not None
+        doc.pop("testCharacters", None)
+        doc.pop("testCharactersScene", None)
         doc["held"] = bool(doc.get("held"))
         doc["hasCode"] = bool(doc.get("hasCode"))
         doc["quest"] = bool(doc.get("quest"))  # a practice story: the Library marks it
@@ -382,15 +398,16 @@ async def get_twine_review_story(
     and test-play it (reviewer or admin only). The editor keeps it as a local
     review copy (twinejs-integrated src/util/review-copies.ts): never synced to
     the reviewer's cloud, never submitted, images from the owner's review
-    stage. privateMeta isn't sent. testCharacters is the submission's test
-    party, which the editor puts back as a TestCharacters scene."""
+    stage. privateMeta isn't sent. testCharactersScene is the submission's
+    TestCharacters scene as it was written (text, tags, place, size), which
+    the editor puts back unchanged; a submission without one gets none."""
     if not await roles.is_reviewer(address):
         raise HTTPException(status_code=403, detail="Reviewer or admin only")
     db = get_database()
     review = await db.twine_review.find_one(
         {"address": owner, "storyId": story_id},
         {"_id": 0, "storyId": 1, "name": 1, "ifid": 1, "storyData": 1,
-         "passages": 1, "testCharacters": 1, "lastUpdate": 1, "status": 1},
+         "passages": 1, "testCharactersScene": 1, "lastUpdate": 1, "status": 1},
     )
     if not review:
         raise HTTPException(status_code=404, detail="Review submission not found")
@@ -462,6 +479,7 @@ def _live_story_doc(review: dict, reviewer: str, now: str) -> dict:
             played.passages, review.get("storyData", {}), played.sources
         ).legend_points,
         "testCharacters": review.get("testCharacters"),
+        "testCharactersScene": review.get("testCharactersScene"),
         "privateMeta": review.get("privateMeta") or {},
         # Who changed the submission in review (Save review), kept with it.
         "reviewEdits": review.get("reviewEdits", []),
@@ -529,8 +547,10 @@ async def save_twine_review(
         "passages": passages,
         "sizeBytes": len(json.dumps(stored, default=str).encode()),
         **_warning_fields(result),
-        # The saved copy is the whole submission, its test party included.
+        # The saved copy is the whole submission, its test party included:
+        # checked, and the scene as the reviewer left it.
         "testCharacters": result.get("testCharacters"),
+        "testCharactersScene": _test_characters_scene(doc.get("passages", [])),
         **_snapshot_fields(doc, passages),
         "editedAt": now,
         "editedBy": address,

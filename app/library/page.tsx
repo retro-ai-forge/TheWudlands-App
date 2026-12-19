@@ -465,16 +465,39 @@ function WarningsPanel({ entry }: { entry: ReviewEntry }) {
   );
 }
 
-// A test run of the submission on the server (app/tale), for its author and the
-// reviewers: the test party plays it as players would get it, with no effects.
-// Without a test party there is none, and the card says how to add one.
-function PlayOnServer({ entry, mine }: { entry: ReviewEntry; mine: boolean }) {
+// A test run of the submission on the server (app/tale): the test party plays it
+// as players would get it, with no effects. Its author plays it in the 7 days of
+// grace, while they may still change it; after them only the reviewers do
+// (backend test_runs._may_start). Without a test party (a TestCharacters scene
+// stored with the submission) there is none, and the card says who adds one:
+// the author by resubmitting in the 7 days, a reviewer after them with Save review.
+function PlayOnServer({
+  entry,
+  mine,
+  reviewer,
+  graceOver,
+}: {
+  entry: ReviewEntry;
+  mine: boolean;
+  reviewer: boolean;
+  /** Its 7 days of grace are over: it waits for the reviewers. */
+  graceOver: boolean;
+}) {
+  if (!reviewer && graceOver) {
+    return (
+      <span style={{ ...checkLine, color: noteColor }}>
+        The 7 days of grace are over: only the reviewers play it on the server now
+      </span>
+    );
+  }
   if (!entry.hasTestParty) {
     return (
       <span style={{ ...checkLine, color: noteColor }}>
-        {mine
+        {mine && !graceOver
           ? "Add a TestCharacters scene and resubmit to play it on the server"
-          : "No test party: add a TestCharacters scene with Save review to play it on the server"}
+          : graceOver
+            ? "No test party: add a TestCharacters scene with Save review to play it on the server"
+            : "No test party yet: after the 7 days, add a TestCharacters scene with Save review to play it on the server"}
       </span>
     );
   }
@@ -520,7 +543,9 @@ function PressTools({
       {(reviewer || mine || deletable) && (
         // A tap beside a button must not close the card (CoverMosaic).
         <div style={toolsBox} data-keep-open>
-          {(reviewer || mine) && <PlayOnServer entry={entry} mine={mine} />}
+          {(reviewer || mine) && (
+            <PlayOnServer entry={entry} mine={mine} reviewer={reviewer} graceOver={reviewable} />
+          )}
           {reviewer && (
             <>
               <a

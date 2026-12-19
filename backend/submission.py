@@ -56,6 +56,36 @@ def _without_test_characters(passages: list) -> list:
     return [p for p in passages if p.get("name") != TEST_CHARACTERS_PASSAGE]
 
 
+def _test_characters_scene(passages: list) -> Optional[dict]:
+    """The TestCharacters scene as the story has it - its text untouched, its
+    tags, place and size - stored with the submission beside the checked party
+    (`testCharactersScene`), so a review copy puts it back as it was written
+    (2026-12-19). None when the story has none. Its text is the one the check
+    read, and a submit or Save review the check refuses stores nothing: only a
+    party passes, so nothing in it leads anywhere."""
+    scene = next((p for p in passages if p.get("name") == TEST_CHARACTERS_PASSAGE), None)
+    if scene is None:
+        return None
+    return {
+        "text": scene.get("text", ""),
+        "tags": list(scene.get("tags") or []),
+        "left": scene.get("left", 0),
+        "top": scene.get("top", 0),
+        "width": scene.get("width", 100),
+        "height": scene.get("height", 100),
+    }
+
+
+def _stored_test_party(entry: dict) -> Optional[list]:
+    """A submission's test party, for Play on server and test runs: only with
+    its TestCharacters scene stored beside it, the scene a reviewer's copy
+    shows. Without one there is no test party until a Save review adds it."""
+    party = entry.get("testCharacters")
+    if entry.get("testCharactersScene") and isinstance(party, list) and party:
+        return party
+    return None
+
+
 # Story-metadata variables the author must initialise in StoryInit (names without
 # the leading $). These are author-provided, unlike the $char array / $lead which
 # the server injects at adventure start. They are shown on the public review queue.

@@ -1,6 +1,7 @@
 // A test run as the tale page gets it (backend/test_runs.py `_view`, the
 // routes in backend/routes/test_runs.py), and the page's words for it.
 
+import type { StoryMetadata } from "@/app/library/StoryCover";
 import type { TaleChoice, TaleInput } from "./sceneFrame";
 
 export interface TaleHero {
@@ -19,6 +20,14 @@ export interface TaleSummary {
   scenesInStory: number | null;
   /** What the engine said when the run went to LastResort. */
   problem: { status: string; message: string | null } | null;
+}
+
+/** The story's public details, as the Library's card shows them (the menu, under its title). */
+export interface TaleStory {
+  metadata: StoryMetadata;
+  /** Its genres ($meta_genres). */
+  tags: string[];
+  sceneCount: number | null;
 }
 
 export interface TestRunView {
@@ -41,6 +50,7 @@ export interface TestRunView {
   title?: string;
   stylesheet?: string;
   imageBase?: string;
+  story?: TaleStory;
 }
 
 export const STALE = "The tale had moved on: this is where it stands now.";

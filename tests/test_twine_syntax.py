@@ -1216,6 +1216,26 @@ def test_no_scene_may_lead_to_test_characters(lead):
     assert any(e.startswith("Passage 'Start' leads to TestCharacters") for e in result["errors"]), result["errors"]
 
 
+@pytest.mark.parametrize(
+    "party_text",
+    [
+        _TEST_PARTY + "\n[[End]]",
+        "[[End]]\n" + _TEST_PARTY,
+        '<<goto "End">>' + _TEST_PARTY,
+        _TEST_PARTY.replace('"Grimjaw"', '"[[End]]"'),
+        _TEST_PARTY.replace('"Grimjaw"', '"<<goto \\"End\\">>"'),
+    ],
+)
+def test_test_characters_leads_nowhere(party_text):
+    # Its text is the party and nothing else: a link or macro around the list
+    # or inside a value refuses the story, so the scene stored with a
+    # submission (testCharactersScene) never leads anywhere either.
+    passages = _with_test_party()
+    passages[-1] = _p("9", "TestCharacters", party_text)
+    result = _check_twine_syntax(_story(passages))
+    assert any(e.startswith("TestCharacters") for e in result["errors"]), result["errors"]
+
+
 def test_a_submitted_story_keeps_no_test_characters():
     passages = _with_test_party()
     kept = _without_test_characters(passages)

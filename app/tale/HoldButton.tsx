@@ -13,10 +13,19 @@ export function HoldButton({
   label,
   onConfirm,
   disabled = false,
+  ariaLabel,
+  className,
+  fillClassName,
 }: {
   label: string;
   onConfirm: () => void;
   disabled?: boolean;
+  /** What a screen reader says, the word first ("Flee: hold to run away"). */
+  ariaLabel?: string;
+  /** Its look, in place of the end screen's (styles.hold). */
+  className?: string;
+  /** Added to the fill that grows while it is held. */
+  fillClassName?: string;
 }) {
   const [progress, setProgress] = useState(0);
   const startedAt = useRef<number | null>(null);
@@ -53,7 +62,8 @@ export function HoldButton({
   return (
     <button
       type="button"
-      className={styles.hold}
+      className={`${styles.holdBase} ${className ?? styles.hold}`}
+      aria-label={ariaLabel}
       disabled={disabled}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
@@ -73,7 +83,11 @@ export function HoldButton({
       onBlur={stop}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <span className={styles.holdFill} style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+      <span
+        className={`${styles.holdFill} ${fillClassName ?? ""}`}
+        style={{ transform: `scaleX(${progress})` }}
+        aria-hidden="true"
+      />
       <span className={styles.holdLabel}>{label}</span>
     </button>
   );

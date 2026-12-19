@@ -7,12 +7,15 @@ backend/routes/reviews.py, the editor's "Save review").
   the frozen review stage.
 - The submission stays the author's (id, name, IFID, owner wallet, the 7-day
   anchor), and every save is recorded with the reviewer and the time.
+- The test party is saved checked, and its TestCharacters scene just as the
+  reviewer left it, for the next review copy.
 - Approving afterwards publishes the edited version.
 
 These tests use the real database (MONGODB_URI). Cloud storage is replaced by
 recorded calls.
 """
 
+import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -28,6 +31,9 @@ AUTHOR = "5TestReviewEditAuthor"
 REVIEWER = "5TestReviewEditReviewer"
 PLAYER = "5TestReviewEditPlayer"
 STORY = "test-review-edit-story"
+# The reviewer's TestCharacters scene: their own line breaks, place and size.
+_REVIEWER_PARTY = json.dumps(json.loads(_TEST_PARTY), indent=1)
+_REVIEWER_BOX = {"left": 50, "top": 500, "width": 100, "height": 200}
 
 
 def _ago(days: float) -> str:
@@ -65,7 +71,7 @@ def _edited(start_text: str = "The reviewer's fixed text [[End]]", extra=()):
         _p("1", "Start", start_text),
         _p("2", "End", "The end. <<set $isEnding to 'success'>>"),
         _p("3", "LastResort", "The tunnel collapses. <<set $isEnding to 'lastresort'>>"),
-        _p("9", "TestCharacters", _TEST_PARTY),
+        {**_p("9", "TestCharacters", _REVIEWER_PARTY), **_REVIEWER_BOX},
         *extra,
     ])
     return TwineStoryPayload(
@@ -112,6 +118,8 @@ async def test_reviewer_saves_an_edit_after_the_week(db, storage):
     # The test party is never a scene: it is stored as a field of its own.
     assert all(p["name"] != "TestCharacters" for p in entry["passages"])
     assert [c["name"] for c in entry["testCharacters"]] == ["Grimjaw Ironfoot"]
+    # And the scene as the reviewer left it, for the next review copy.
+    assert entry["testCharactersScene"] == {"text": _REVIEWER_PARTY, "tags": [], **_REVIEWER_BOX}
     # storyData keeps only the fields the platform knows.
     assert "formatUrl" not in entry["storyData"]
     assert entry["storyData"]["storyFormatVersion"] == "2.37.3"
@@ -143,6 +151,7 @@ async def test_approving_publishes_the_edited_version(db, storage):
     # The test party and the edit history go live with the story, and the
     # review entry is gone.
     assert [c["name"] for c in live["testCharacters"]] == ["Grimjaw Ironfoot"]
+    assert live["testCharactersScene"]["text"] == _REVIEWER_PARTY
     assert live["legendPoints"] == {}
     assert live["reviewEdits"][0]["by"] == REVIEWER
     assert await db.twine_review.find_one({"address": AUTHOR, "storyId": STORY}) is None

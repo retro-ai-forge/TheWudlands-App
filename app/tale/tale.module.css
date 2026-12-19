@@ -221,32 +221,265 @@
   background: rgba(var(--c-bg-rgb), 0.55);
 }
 
+/* The menu's frame, with a silver vine in each corner (public/images/play,
+   2026-12-19). It never scrolls, so the vines stay in its corners; only the
+   body inside does. Measured on all four at 250 px: the leaf clusters reach
+   0.308 of the picture's size into a corner, so 0.37 of it at the top and
+   bottom clears them; below and above that, the stems along the sides reach
+   0.204 (left) and 0.252 (right), so 0.26 at the sides keeps the body - and
+   every line of text in it - clear of them. Measure again when a picture
+   changes. */
 .menu {
+  --corner: clamp(96px, 30vw, 136px);
   position: absolute;
   left: 0;
   bottom: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
   width: min(440px, 100%);
   max-height: 88dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0.5rem 1rem 1.25rem;
+  padding: calc(var(--corner) * 0.37) calc(var(--corner) * 0.26);
   border: 1px solid var(--c-line);
   border-bottom: 0;
   border-left: 0;
-  background: var(--c-panel);
+  background:
+    url("/images/play/playtest-upper-left.png") left top / var(--corner) no-repeat,
+    url("/images/play/playtest-upper-right.png") right top / var(--corner) no-repeat,
+    url("/images/play/playtest-lower-left.png") left bottom / var(--corner) no-repeat,
+    url("/images/play/playtest-lower-right.png") right bottom / var(--corner) no-repeat,
+    var(--c-panel);
 }
 
-.menu > p {
+/* Its padding leaves room for the plaque buttons' outer ring, which the
+   scrolling would otherwise cut at the sides, and at the end for the arrow on
+   the lower-right vine, so the last line scrolls clear of it: the arrow's top
+   (its offset, 44px, its 4px ring) and 8px more, less the frame's padding.
+   4px at the sides: just the outer ring's room. */
+.menuBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  padding: 6px 4px calc(56px - var(--corner) * 0.27);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menuBody > p {
   margin: 0;
 }
 
+/* --- The menu's buttons: night-blue plaques in a silver frame, one word each,
+   like the front page's gate plaque (app/main/landing) in silver --- */
+
+.plaque {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1.2rem;
+  border: 2px solid var(--c-silver);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--c-noble-hi) -45%, var(--c-noble) 45%, var(--c-noble-lo) 100%);
+  color: var(--c-silver-hi);
+  font-family: var(--font-plaque), "IM Fell English", Georgia, serif;
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-shadow: 0 0 6px rgba(var(--c-silver-rgb), 0.35);
+  cursor: pointer;
+  box-shadow:
+    0 0 0 3px var(--c-bg),
+    0 0 0 4px rgba(var(--c-silver-rgb), 0.45),
+    0 6px 14px rgba(0, 0, 0, 0.55);
+}
+
+/* The fine inner line of the frame. */
+.plaque::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(var(--c-silver-rgb), 0.35);
+  pointer-events: none;
+}
+
+.plaque:hover:not(:disabled),
+.plaque:focus-visible,
+.plaque[aria-expanded="true"] {
+  outline: none;
+  border-color: var(--c-silver-hi);
+  color: var(--c-silver-hi);
+  text-shadow: 0 0 8px rgba(var(--c-silver-hi-rgb), 0.6);
+  box-shadow:
+    0 0 0 3px var(--c-bg),
+    0 0 0 4px var(--c-silver-hi),
+    0 0 18px rgba(var(--c-noble-hi-rgb), 0.55),
+    0 6px 14px rgba(0, 0, 0, 0.55);
+}
+
+.plaque:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.plaque:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.plaqueSmall {
+  min-height: 34px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+}
+
+@media (pointer: coarse) {
+  .plaqueSmall {
+    min-height: 44px;
+  }
+}
+
+/* A plaque on a line of its own (Restart, beside the resubmitted notice). */
+.plaqueShort {
+  align-self: flex-start;
+  min-width: 7.5rem;
+}
+
+/* Flee and Break side by side, as wide as each other. */
+.deedRow {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Pause: an arrow back, a small square plaque. */
+.arrowButton {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+/* It sits on the lower-right vine, near the corner, and over the scrolling
+   body's corner: a dark shadow around it lets the words pass under it. */
+.floatingArrow {
+  position: absolute;
+  right: calc(var(--corner) * 0.1);
+  bottom: calc(var(--corner) * 0.1);
+  box-shadow:
+    0 0 0 3px var(--c-bg),
+    0 0 0 4px rgba(var(--c-silver-rgb), 0.45),
+    0 0 18px 10px rgba(var(--c-panel-rgb), 0.95),
+    0 8px 22px rgba(0, 0, 0, 0.8);
+}
+
+.floatingArrow:hover:not(:disabled),
+.floatingArrow:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--c-bg),
+    0 0 0 4px var(--c-silver-hi),
+    0 0 18px 10px rgba(var(--c-panel-rgb), 0.95),
+    0 0 18px rgba(var(--c-noble-hi-rgb), 0.55),
+    0 8px 22px rgba(0, 0, 0, 0.8);
+}
+
+.deedRow > * {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-right: 0.4rem;
+  padding-left: 0.4rem;
+}
+
+/* A hold button as a plaque: blood fills it while it is held (HoldButton;
+   two classes, so it wins over .holdFill wherever that stands). */
+.holdFill.plaqueHoldFill {
+  background: linear-gradient(90deg, rgba(var(--c-blood-rgb), 0.3), rgba(var(--c-blood-hi-rgb), 0.55));
+}
+
+/* --- The menu's words in silver, like its vines and plaques (2026-12-19);
+   the rest of the tale page keeps the website's amber. A problem and the
+   resubmit notice keep their own colours. --- */
+
+.menu {
+  border-color: rgba(var(--c-silver-rgb), 0.3);
+  color: var(--c-silver);
+}
+
+.menu .menuTitle {
+  color: var(--c-silver-hi);
+  text-shadow: 0 0 6px rgba(var(--c-silver-rgb), 0.35);
+}
+
+.menu .menuSub {
+  color: rgba(var(--c-silver-rgb), 0.75);
+}
+
+.menu .hint {
+  color: rgba(var(--c-silver-rgb), 0.82);
+}
+
+.menu .sceneName,
+.menu .heroName {
+  color: var(--c-silver-hi);
+}
+
+.menu .close {
+  color: var(--c-silver);
+}
+
+.menu .close:hover {
+  color: var(--c-silver-hi);
+}
+
+.menu .close:focus-visible {
+  outline-color: var(--c-silver-hi);
+}
+
+.menu .inlineLink {
+  color: var(--c-silver-hi);
+}
+
+.menu .field {
+  border-color: var(--c-silver-lo);
+  color: var(--c-silver-hi);
+}
+
+.menu .field::placeholder {
+  color: rgba(var(--c-silver-rgb), 0.5);
+}
+
+/* A hero's gear under their row: set in by a fine line rather than a box, and
+   open at the right, so Remove and Add stand in the Gear column, as wide as Gear. */
+.menu .sheet {
+  padding: 0.3rem 0 0.6rem 0.9rem;
+  border: 0;
+  border-left: 1px solid rgba(var(--c-silver-rgb), 0.25);
+  background: transparent;
+}
+
+.menu .hero + .hero {
+  border-top-color: rgba(var(--c-silver-rgb), 0.15);
+}
+
+.menu .deeds {
+  border-top-color: rgba(var(--c-silver-rgb), 0.3);
+}
+
+/* Room between the plaques of the gear list. */
+.menu .item + .item {
+  margin-top: 0.35rem;
+}
+
+/* The title row, above the scrolling body: it never scrolls away. The same
+   inset as the body at the sides, so their edges line up. */
 .menuHead {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  padding: 6px 4px 0.4rem;
 }
 
 .menuTitle {
@@ -290,15 +523,153 @@
 }
 
 .heroName {
-  flex: 1 1 10rem;
   overflow-wrap: anywhere;
 }
 
-.leadTag {
-  color: var(--c-ok);
-  font-size: 0.7rem;
+/* The story's details under the menu's title, as the Library's card shows them
+   (the marks are the Library's own, app/library/StoryMarks.tsx). */
+.storyFacts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.storyFacts > p {
+  margin: 0;
+}
+
+.storyAuthor {
+  color: var(--c-silver-hi);
+}
+
+.storyMarks,
+.storyGenres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+}
+
+.factName {
+  margin-right: 0.4rem;
+  color: rgba(var(--c-silver-rgb), 0.75);
+  font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.storyGenre {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.genreIcon {
+  width: 2em;
+  height: 2em;
+  object-fit: contain;
+}
+
+.storyText {
+  color: rgba(var(--c-silver-rgb), 0.82);
+}
+
+/* The party's column heads: Lead over the boxes, Name, and a backpack over
+   the Gear buttons; the columns keep the same widths in every row. */
+.partyHead {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.3rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid rgba(var(--c-silver-rgb), 0.15);
+  color: rgba(var(--c-silver-rgb), 0.75);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.leadCol {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 2.5rem;
+}
+
+.nameCol {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gearCol {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 5.25rem;
+}
+
+/* Who leads: a box before each name (a radio group, drawn as a check box);
+   the whole name ticks it, a full touch target. */
+.leadPick {
+  display: flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.leadBox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--c-silver);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--c-noble) 0%, var(--c-noble-lo) 100%);
+  box-shadow:
+    0 0 0 2px var(--c-bg),
+    0 0 0 3px rgba(var(--c-silver-rgb), 0.45);
+  cursor: pointer;
+}
+
+/* The tick. */
+.leadBox::after {
+  content: "";
+  width: 10px;
+  height: 5px;
+  border-left: 2px solid var(--c-silver-hi);
+  border-bottom: 2px solid var(--c-silver-hi);
+  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+}
+
+.leadBox:checked::after {
+  opacity: 1;
+}
+
+.leadBox:checked,
+.leadPick:hover .leadBox:not(:disabled) {
+  border-color: var(--c-silver-hi);
+}
+
+.leadBox:focus-visible {
+  outline: 1px solid var(--c-silver-hi);
+  outline-offset: 4px;
+}
+
+.leadBox:disabled {
+  cursor: default;
+}
+
+.leadBox:disabled:not(:checked) {
+  opacity: 0.5;
 }
 
 .sheet {
@@ -362,9 +733,19 @@
 
 /* --- Hold to confirm --- */
 
-.hold {
+/* What every hold button needs, whatever it looks like: room for its fill,
+   and a held finger must neither scroll the menu nor open the phone's own menu. */
+.holdBase {
   position: relative;
   overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The end screen's look; the menu's are plaques (.plaque, .plaqueHoldFill). */
+.hold {
   min-height: 44px;
   padding: 0.5rem 1rem;
   border: 1px solid rgba(var(--c-danger-rgb), 0.7);
@@ -376,11 +757,6 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  /* A held finger must neither scroll the menu nor open the phone's own menu. */
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 
 .hold:focus-visible {

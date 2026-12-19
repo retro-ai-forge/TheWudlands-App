@@ -41,7 +41,7 @@ from typing import List, Optional
 from backend import cloud_log, engine_client, roles, scene_html, twine_images
 from backend.db import get_database, transactional
 from backend.story_rules import EQUIPMENT_FIELD, ITEM_IDS, LEGEND_FIELDS, ending_kind
-from backend.submission import _played_story
+from backend.submission import _played_story, _review_window_closed, _stored_test_party
 from backend.test_characters import EQUIPMENT_MAX, equipment_for_story
 from backend.twine_graph import LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, step_allowed
 
@@ -50,7 +50,13 @@ TEST_RUN_DAYS = 7
 # thread"), shared with live runs once those have it.
 BREAK_ANSWERS = ("walls", "dead_word", "torn_pages", "false_promise", "other")
 BREAK_NOTE_MAX = 300
-NO_TEST_PARTY = "This story has no test party: add a TestCharacters scene and resubmit to play it on the server"
+NO_TEST_PARTY = (
+    "This story has no test party: add a TestCharacters scene to play it on the server "
+    "(its author by resubmitting in the 7 days of grace, a reviewer after them with Save review)"
+)
+AUTHOR_TESTS_OVER = (
+    "The 7 days of grace are over: the story waits for the reviewers, and only they play its test runs now"
+)
 _STATE_MAX = 64 * 1024
 _LABEL_MAX = 300
 _CHOICES_MAX = 100
@@ -90,6 +96,18 @@ def _run_id(tester: str, owner: str, story_id: str) -> str:
 async def _may_test(tester: str, owner: str) -> None:
     if tester != owner and not await roles.is_reviewer(tester):
         raise TestRunError("Only the story's author and reviewers play its test runs", 403)
+
+
+async def _may_start(tester: str, owner: str, review: dict) -> None:
+    """Its author starts test runs only in the 7 days of grace, while they may
+    still change the story; after them only the reviewers do (2026-12-19). A
+    run begun in time plays on until it ends or is left alone."""
+    if (
+        tester == owner
+        and _review_window_closed(review, datetime.now(timezone.utc))
+        and not await roles.is_reviewer(tester)
+    ):
+        raise TestRunError(AUTHOR_TESTS_OVER, 403)
 
 
 # ── The pinned story ───────────────────────────────────────────────────────
@@ -155,9 +173,10 @@ def _story_loader(snapshot_id: str, snapshot: Optional[dict] = None):
 
 def _test_party(review: dict) -> List[dict]:
     """The run's own copy of the submission's test party: each hero with an
-    id (test1, test2, ... as in the editor's Test) and its items as written."""
-    party = review.get("testCharacters")
-    if not isinstance(party, list) or not party:
+    id (test1, test2, ... as in the editor's Test) and its items as written.
+    Only with its TestCharacters scene stored beside it (_stored_test_party)."""
+    party = _stored_test_party(review)
+    if not party:
         raise TestRunError(NO_TEST_PARTY, 422)
     return [
         {**hero, "id": f"test{number}", EQUIPMENT_FIELD: list(hero.get(EQUIPMENT_FIELD) or [])}
@@ -349,10 +368,19 @@ async def _view(run: dict, *, with_story: bool = False) -> dict:
         "summary": _summary(run, graph) if run["status"] == "ended" else None,
     }
     review = await get_database().twine_review.find_one(
-        {"address": run["owner"], "storyId": run["storyId"]}, {"submittedAt": 1, "lastUpdate": 1}
+        {"address": run["owner"], "storyId": run["storyId"]},
+        {"submittedAt": 1, "lastUpdate": 1, **({"metadata": 1, "tags": 1, "sceneCount": 1} if with_story else {})},
     )
     view["resubmitted"] = bool(review) and _submitted_at(review) != run.get("submittedAt")
     if with_story:
+        # The story's public details for the menu, as the Library's card shows
+        # them: StoryInit's public metadata (never privateMeta), the genres and
+        # the scene count, as the submission has them now.
+        view["story"] = {
+            "metadata": (review or {}).get("metadata") or {},
+            "tags": (review or {}).get("tags") or [],
+            "sceneCount": (review or {}).get("sceneCount"),
+        }
         snapshot = await get_database().story_snapshots.find_one(
             {"_id": run["snapshotId"]}, {"name": 1, "storyData.stylesheet": 1}
         )
@@ -495,10 +523,12 @@ async def start(tester: str, owner: str, story_id: str) -> dict:
     await _may_test(tester, owner)
     review = await get_database().twine_review.find_one(
         {"address": owner, "storyId": story_id, "status": "submitted"},
-        {"name": 1, "storyData": 1, "passages": 1, "testCharacters": 1, "submittedAt": 1, "lastUpdate": 1},
+        {"name": 1, "storyData": 1, "passages": 1, "testCharacters": 1, "testCharactersScene": 1,
+         "submittedAt": 1, "lastUpdate": 1, "status": 1},
     )
     if not review:
         raise TestRunError("This story isn't waiting for review", 404)
+    await _may_start(tester, owner, review)
     party = _test_party(review)
     snapshot_id, snapshot, graph = _pin(owner, story_id, review)
     if not graph["start"]:

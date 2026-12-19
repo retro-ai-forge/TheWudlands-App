@@ -5,7 +5,7 @@ import Link from "next/link";
 import { plaqueFont } from "@/app/lib/plaqueFont";
 import cards from "./CoverMosaic.module.css";
 import { CardBack, type Cover } from "./CoverMosaic";
-import { TierValue } from "./StoryMarks";
+import { ACCESS_LABELS, TierValue } from "./StoryMarks";
 import styles from "./StoryCover.module.css";
 
 // A writer's story as a cover in the Library's mosaics (CoverMosaic.tsx): the
@@ -42,9 +42,6 @@ export interface StoryDoc {
 
 export const storyTitle = (doc: Pick<StoryDoc, "name" | "metadata">) =>
   doc.metadata?.meta_title || doc.name || "Untitled";
-
-/** How players get runs of a story ($meta_access). */
-const ACCESS: Record<string, string> = { free: "Free", trial: "One free try", paid: "Paid" };
 
 export function shortAddress(a: string): string {
   if (!a) return "—";
@@ -219,7 +216,7 @@ export function storyCover(
             ? [["Tier", <TierValue key="tier" tier={meta.meta_adventureTier} />] as const]
             : []),
           ...(doc.sceneCount != null ? [["Scenes", doc.sceneCount] as const] : []),
-          ...(access ? [["Access", ACCESS[access] ?? access] as const] : []),
+          ...(access ? [["Access", ACCESS_LABELS[access] ?? access] as const] : []),
           ...(doc.quest
             ? [
                 ["Quest", "Practice story - never goes live"] as const,

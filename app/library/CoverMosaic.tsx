@@ -6,9 +6,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import storyGenres from "../../backend/data/story-genres.json";
 import styles from "./CoverMosaic.module.css";
-import { CharDots, DurationTube } from "./StoryMarks";
+import { CharDots, DurationTube, GENRE_IDS, genreLabel } from "./StoryMarks";
 
 // The Library's covers, one look for all of it: Coming soon (ComingSoon.tsx), On
 // the shelf (Shelf.tsx), Days of Grace and Before the Reviewers (page.tsx).
@@ -376,8 +375,7 @@ function OpenCard({ cover, from, onClose }: { cover: Cover; from: DOMRect; onClo
 
 // ── The back ────────────────────────────────────────────────────────────────
 
-const GENRE_IDS = new Set(storyGenres.categories.flatMap((c) => c.genres.map((g) => g.id)));
-export const label = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+export const label = genreLabel;
 
 /** The back of every card: the cover again, then the story's details. */
 export function CardBack({
