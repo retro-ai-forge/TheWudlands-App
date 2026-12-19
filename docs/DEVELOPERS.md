@@ -170,6 +170,7 @@ A story's text lives in Firestore and its images in the cloud storage bucket, on
 - **The starter template:** writers start from `public/downloads/wudlands-starter.twee`, downloaded from the Handbook in Creator Tools.
   - `tests/test_starter_template.py` imports it the way the editor does and runs the submit check. As imported, only its placeholder title is refused; with a real title it passes without a warning.
   - Its comments stand on their own lines (the passage editor is narrow) and never hold `[[links]]` or `[img[...]]`, because the structure and image lookups read the raw text.
+  - The platform's four scenes stand Tall (100 by 200) down the left side, one grid step (25) apart: StoryInit, LastResort, TestCharacters, then Retreat, last because it may lead on to more scenes (2026-12-19). A review copy puts the TestCharacters scene it rebuilds from the stored party one step under LastResort too, as submit keeps only the party, not the scene's place.
 
 ### 2. Submit
 

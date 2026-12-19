@@ -11,7 +11,7 @@ My Wudlands Story
 }
 
 
-:: StoryInit {"position":"25,25","size":"100,100"}
+:: StoryInit {"position":"25,25","size":"100,200"}
 <!-- StoryInit sets up the story. -->
 <!-- Players never see it. -->
 <!-- Optional: one picture from your Images list -->
@@ -78,7 +78,7 @@ You lose your way.
 <<set $isEnding to "failure">>
 
 
-:: Retreat {"position":"25,150","size":"100,100"}
+:: Retreat {"position":"25,700","size":"100,200"}
 <!-- Only the Run away button opens this scene: -->
 <!-- no scene may link here. It may lead on to -->
 <!-- more scenes; every ending of the Retreat -->
@@ -87,7 +87,7 @@ You turn back.
 <<set $isEnding to "failure:ran_away">>
 
 
-:: LastResort {"position":"25,275","size":"100,100"}
+:: LastResort {"position":"25,250","size":"100,200"}
 <!-- The platform sends a run here when something -->
 <!-- breaks, and the player gets the run back. -->
 <!-- No links, and nothing links here. -->
@@ -95,7 +95,7 @@ The path ahead collapses. You return home empty-handed.
 <<set $isEnding to "lastresort">>
 
 
-:: TestCharacters {"position":"25,400","size":"100,100"}
+:: TestCharacters {"position":"25,475","size":"100,200"}
 [
   {"firstName": "Grimjaw", "lastName": "Ironfoot", "race": "dwarf", "gender": "m", "birthsign": "grit_stitch_brand",
    "might": 18, "agility": 9, "endurance": 17, "precision": 10,

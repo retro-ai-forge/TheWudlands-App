@@ -123,13 +123,24 @@ def test_the_values_keep_the_writers_order():
 
 def test_the_scenes_sit_where_the_writers_template_has_them():
     text = TEMPLATE.read_text(encoding="utf-8")
-    positions = dict(re.findall(r'^:: (\w+) \{"position":"([\d,]+)"', text, flags=re.M))
-    assert positions == {
-        "StoryInit": "25,25", "Start": "250,100", "Arrival": "400,50",
-        "Lost": "400,200", "Retreat": "25,150", "LastResort": "25,275",
-        # Under the platform's other scenes: the test party (2026-12-19).
-        "TestCharacters": "25,400",
+    boxes = {
+        name: (position, size)
+        for name, position, size in re.findall(
+            r'^:: (\w+) \{"position":"([\d,]+)","size":"([\d,]+)"\}', text, flags=re.M
+        )
     }
+    assert {name: position for name, (position, _) in boxes.items()} == {
+        "Start": "250,100", "Arrival": "400,50", "Lost": "400,200",
+        # The platform's four scenes down the left side, one grid step (25)
+        # apart, Retreat last: it may lead on to more scenes (2026-12-19). A
+        # review copy puts a TestCharacters scene it rebuilds one step under
+        # LastResort too (the editor's review-copy-story.ts).
+        "StoryInit": "25,25", "LastResort": "25,250", "TestCharacters": "25,475",
+        "Retreat": "25,700",
+    }
+    # Tall, as the editor's size menu makes it.
+    for name in ("StoryInit", "Retreat", "LastResort", "TestCharacters"):
+        assert boxes[name][1] == "100,200", name
 
 
 def test_the_template_brings_the_quest_test_hero():
