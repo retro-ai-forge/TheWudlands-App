@@ -1,0 +1,169 @@
+// The tale page's sealed frame (ARCHITECTURE.md "What the player receives"):
+// the scene's cleaned HTML in an iframe, styled as the editor publishes a
+// story - SugarCube's own look, the Wudlands defaults, the story's stylesheet,
+// the Wudlands platform rules (frameCss.generated.ts) - so a scene on the
+// server looks as it does in the editor's Play.
+//
+// The editor's frame (twinejs-integrated src/util/replace-dom.ts) runs the
+// story's code, so it gets an empty origin of its own. This one runs no script
+// at all: sandboxed without allow-scripts, but with allow-same-origin, so the
+// page itself reads the clicks and what is picked in the scene's inputs. The
+// HTML was cleaned twice on the way (the engine, then backend/scene_html.py),
+// and the frame's content rules let it load nothing but the story's own
+// pictures: no script, form, font or style from anywhere else.
+
+import { SUGARCUBE_CSS, WUDLANDS_DEFAULT_CSS, WUDLANDS_PLATFORM_CSS } from "./frameCss.generated";
+
+/** Scripts, forms, popups, modals and navigating the page all stay off. */
+export const FRAME_SANDBOX = "allow-same-origin";
+
+export interface TaleChoice {
+  label?: string;
+  handle?: string;
+}
+
+export type TaleInput =
+  | { kind: "radio"; labels: string[]; picked: string | null }
+  | { kind: "checkbox"; label: string; checked: boolean }
+  | { kind: "listbox" | "cycle"; options: string[]; picked: string | null };
+
+// The page's own rules, after the platform's: room under the scene so the
+// menu's handle never covers its last choice, and the choices greyed out
+// while a click is on its way (.wud-... is the platform's: no story may style it).
+const FRAME_CSS = `
+.wud-room { display: block !important; height: 76px !important; }
+html.wud-waiting [data-choice],
+html.wud-waiting [data-input] { opacity: 0.45 !important; pointer-events: none !important; }
+`;
+
+// A plain https folder address: nothing that could end the rule or the attribute.
+const IMAGE_BASE = /^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9._~%/-]*\/$/;
+
+/** The frame's content rules: pictures only from the story's own folder. */
+export function frameContentRules(imageBase: string): string {
+  return [
+    "default-src 'none'",
+    "style-src 'unsafe-inline'",
+    `img-src ${IMAGE_BASE.test(imageBase) ? imageBase : "'none'"}`,
+    "form-action 'none'",
+    "base-uri 'none'",
+  ].join("; ");
+}
+
+/** The frame's page, still empty: its content rules first, then the layers of
+ * styles, the story's own left empty (filled as text by showStylesheet). */
+export function frameDocument(imageBase: string): string {
+  return (
+    '<!doctype html><html><head><meta charset="utf-8">' +
+    `<meta http-equiv="Content-Security-Policy" content="${frameContentRules(imageBase)}">` +
+    `<style>${SUGARCUBE_CSS}</style>` +
+    `<style>${WUDLANDS_DEFAULT_CSS}</style>` +
+    "<style data-story></style>" +
+    `<style>${WUDLANDS_PLATFORM_CSS}</style>` +
+    `<style>${FRAME_CSS}</style>` +
+    '</head><body><div id="story" role="main"><div id="passages"></div></div>' +
+    '<div class="wud-room" aria-hidden="true"></div></body></html>'
+  );
+}
+
+/** The story's stylesheet, between the defaults and the platform rules. */
+export function showStylesheet(doc: Document, css: string): void {
+  const style = doc.querySelector("style[data-story]");
+  if (style) style.textContent = css;
+}
+
+/** Puts a scene into the frame: radio buttons grouped by their input (the
+ * cleaning takes their names), choices reachable by keyboard, and the scene
+ * fading in as SugarCube shows it (it arrives with SugarCube's passage-in). */
+export function showScene(doc: Document, html: string): void {
+  const passages = doc.getElementById("passages");
+  if (!passages) return;
+  passages.innerHTML = html;
+  passages.querySelectorAll<HTMLInputElement>('input[type="radio"][data-input]').forEach((radio) => {
+    radio.name = `wud-input-${radio.getAttribute("data-input")}`;
+  });
+  passages.querySelectorAll<HTMLElement>("[data-choice], a.macro-cycle[data-input]").forEach((el) => {
+    if (el.tagName !== "BUTTON") {
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("role", "button");
+    }
+  });
+  const passage = passages.querySelector<HTMLElement>(".passage-in");
+  if (passage) {
+    // Styles first, so taking the class away runs SugarCube's fade.
+    void passage.offsetWidth;
+    passage.classList.remove("passage-in");
+  }
+  doc.defaultView?.scrollTo(0, 0);
+}
+
+export function setWaiting(doc: Document, waiting: boolean): void {
+  doc.documentElement.classList.toggle("wud-waiting", waiting);
+}
+
+function normalize(text: string | null | undefined): string {
+  return String(text ?? "").replace(/\s+/g, " ").trim();
+}
+
+function labelText(input: Element): string {
+  const label = input.closest("label");
+  return label ? normalize(label.textContent) : "";
+}
+
+/** The text as the server sent it: the scene's texts are unique without
+ * regard to case (the story check), so a case slip still names one. */
+export function knownText(text: string, known: string[]): string {
+  if (known.includes(text)) return text;
+  const lower = text.toLowerCase();
+  return known.find((k) => k.toLowerCase() === lower) ?? text;
+}
+
+/** What is picked in the scene's inputs, as the texts they show (the step's
+ * `picks`): the checked radio button's label, each checked checkbox's label,
+ * the drop-down's option and the cycle's current option. */
+export function readPicks(doc: Document, inputs: TaleInput[]): string[] {
+  const picks: string[] = [];
+  inputs.forEach((input, i) => {
+    const own = `[data-input="${i}"]`;
+    if (input.kind === "radio") {
+      const radios = Array.from(doc.querySelectorAll<HTMLInputElement>(`input[type="radio"]${own}`));
+      const checked = radios.find((radio) => radio.checked);
+      if (checked) picks.push(knownText(labelText(checked), input.labels));
+    } else if (input.kind === "checkbox") {
+      const box = doc.querySelector<HTMLInputElement>(`input[type="checkbox"]${own}`);
+      if (box?.checked) picks.push(knownText(labelText(box), [input.label]));
+    } else if (input.kind === "listbox") {
+      const select = doc.querySelector<HTMLSelectElement>(`select${own}`);
+      const option = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
+      if (option) picks.push(knownText(normalize(option.textContent), input.options));
+    } else {
+      const cycle = doc.querySelector(`a.macro-cycle${own}`);
+      if (cycle) picks.push(knownText(normalize(cycle.textContent), input.options));
+    }
+  });
+  return picks;
+}
+
+/** A cycle shows its next option when clicked, as SugarCube's does. */
+export function turnCycle(cycle: Element, input: TaleInput | undefined): void {
+  if (!input || input.kind !== "cycle" || input.options.length === 0) return;
+  const at = input.options.indexOf(knownText(normalize(cycle.textContent), input.options));
+  cycle.textContent = input.options[(at + 1) % input.options.length];
+}
+
+export type FrameHit = { choice: number } | { cycle: Element; input: number };
+
+/** What a click in the frame landed on: a choice (its place in `choices`) or
+ * a cycle (its place in `inputs`). The frame's nodes come from another window,
+ * so they are recognised by what they can do, not by instanceof. */
+export function frameHit(target: EventTarget | null): FrameHit | null {
+  let node = target as (Node & Partial<Element>) | null;
+  if (node && node.nodeType === 3) node = node.parentElement as (Node & Partial<Element>) | null;
+  if (!node || typeof node.closest !== "function") return null;
+  const el = node.closest("[data-choice], a.macro-cycle[data-input]");
+  if (!el) return null;
+  const choice = el.getAttribute("data-choice");
+  if (choice !== null) return /^\d{1,4}$/.test(choice) ? { choice: Number(choice) } : null;
+  const input = el.getAttribute("data-input") ?? "";
+  return /^\d{1,4}$/.test(input) ? { cycle: el, input: Number(input) } : null;
+}

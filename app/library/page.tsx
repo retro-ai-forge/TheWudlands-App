@@ -32,6 +32,8 @@ interface ReviewEntry extends StoryDoc {
   held?: boolean;
   /** It has its own JavaScript, or something the check reads as code. */
   hasCode?: boolean;
+  /** It was submitted with a test party (TestCharacters): it can be played on the server. */
+  hasTestParty?: boolean;
 }
 
 /** One warning of the story check (backend story_rules.finding). */
@@ -463,16 +465,41 @@ function WarningsPanel({ entry }: { entry: ReviewEntry }) {
   );
 }
 
+// A test run of the submission on the server (app/tale), for its author and the
+// reviewers: the test party plays it as players would get it, with no effects.
+// Without a test party there is none, and the card says how to add one.
+function PlayOnServer({ entry, mine }: { entry: ReviewEntry; mine: boolean }) {
+  if (!entry.hasTestParty) {
+    return (
+      <span style={{ ...checkLine, color: noteColor }}>
+        {mine
+          ? "Add a TestCharacters scene and resubmit to play it on the server"
+          : "No test party: add a TestCharacters scene with Save review to play it on the server"}
+      </span>
+    );
+  }
+  return (
+    <Link
+      href={`/tale/test/${encodeURIComponent(entry.address)}/${encodeURIComponent(entry.storyId)}`}
+      style={editorLink}
+    >
+      Play on server ▸
+    </Link>
+  );
+}
+
 // When a story's days of grace are over (ms), counted from its last submission.
 function graceEnd(entry: ReviewEntry): number | null {
   return entry.lastUpdate ? new Date(entry.lastUpdate).getTime() + REVIEW_WINDOW_MS : null;
 }
 
 // The end of a press card's back: what the story check said, a reviewer's way
-// into the editor, and the buttons its viewer may use.
+// into the editor, Play on server for its author and the reviewers, and the
+// buttons its viewer may use.
 function PressTools({
   entry,
   reviewer,
+  mine,
   reviewable,
   deletable,
   onReviewed,
@@ -480,6 +507,8 @@ function PressTools({
 }: {
   entry: ReviewEntry;
   reviewer: boolean;
+  /** The signed-in wallet wrote it. */
+  mine: boolean;
   reviewable: boolean;
   deletable: boolean;
   onReviewed: (outcome: ReviewOutcome) => void;
@@ -488,9 +517,10 @@ function PressTools({
   return (
     <>
       <CheckSummary entry={entry} />
-      {(reviewer || deletable) && (
+      {(reviewer || mine || deletable) && (
         // A tap beside a button must not close the card (CoverMosaic).
         <div style={toolsBox} data-keep-open>
+          {(reviewer || mine) && <PlayOnServer entry={entry} mine={mine} />}
           {reviewer && (
             <>
               <a
@@ -683,6 +713,7 @@ export default function ReviewStatus() {
                 <PressTools
                   entry={entry}
                   reviewer={reviewer}
+                  mine={me !== undefined && me === entry.address}
                   reviewable={inReview}
                   deletable={admin || (me !== undefined && me === entry.address && !inReview)}
                   onReviewed={(outcome) => handleReviewed(entry, outcome)}

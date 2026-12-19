@@ -127,4 +127,21 @@ def test_the_scenes_sit_where_the_writers_template_has_them():
     assert positions == {
         "StoryInit": "25,25", "Start": "250,100", "Arrival": "400,50",
         "Lost": "400,200", "Retreat": "25,150", "LastResort": "25,275",
+        # Under the platform's other scenes: the test party (2026-12-19).
+        "TestCharacters": "25,400",
     }
+
+
+def test_the_template_brings_the_quest_test_hero():
+    """A new story has a test party, so it can be played on the server once
+    submitted (ARCHITECTURE.md "Test runs"): the hero Quest 20 gives to copy
+    (tutorials.json "testHero"), whom its later steps name."""
+    from backend.tutorials.common import _DATA
+
+    story = _template()
+    scene = next(p for p in story["passages"] if p["name"] == "TestCharacters")
+    assert json.loads(scene["text"]) == _DATA["testHero"]
+    init = next(p for p in story["passages"] if p["name"] == "StoryInit")
+    init["text"] = init["text"].replace(f"'{TEMPLATE_TITLE}'", "'The Salt Road'")
+    result = _check_twine_syntax(story)
+    assert [hero["name"] for hero in result["testCharacters"]] == ["Grimjaw Ironfoot"]

@@ -27,7 +27,10 @@ My Wudlands Story
 <<set $meta_author to 'Your pen name'>>
 <!-- 1 to 5 genres from the genre list -->
 <<set $meta_genres to ['adventure', 'island']>>
-<!-- The largest party: 1 to 4 -->
+<!-- The largest party: 1 to 4. The heroes Test -->
+<!-- and the server's test runs play with are -->
+<!-- in the TestCharacters scene: no more than -->
+<!-- this many. -->
 <<set $meta_maxCharNum to 1>>
 <!-- The level: 1 to 6 -->
 <<set $meta_adventureTier to 1>>
@@ -90,3 +93,14 @@ You turn back.
 <!-- No links, and nothing links here. -->
 The path ahead collapses. You return home empty-handed.
 <<set $isEnding to "lastresort">>
+
+
+:: TestCharacters {"position":"25,400","size":"100,100"}
+[
+  {"firstName": "Grimjaw", "lastName": "Ironfoot", "race": "dwarf", "gender": "m", "birthsign": "grit_stitch_brand",
+   "might": 18, "agility": 9, "endurance": 17, "precision": 10,
+   "will": 11, "insight": 8, "lore": 6, "presence": 7,
+   "class1": "none", "classLvl1": 0, "class2": "none", "classLvl2": 0,
+   "prof1": "blacksmith", "profLvl1": 3, "prof2": "miner", "profLvl2": 2, "prof3": "none", "profLvl3": 0,
+   "equipment": ["warhammer_1", "pickaxe_2", "torch_2", "tinderbox_1", "rope_1"]}
+]

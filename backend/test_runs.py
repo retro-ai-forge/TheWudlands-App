@@ -358,6 +358,8 @@ async def _view(run: dict, *, with_story: bool = False) -> dict:
         )
         view["title"] = (snapshot or {}).get("name", "")
         view["stylesheet"] = ((snapshot or {}).get("storyData") or {}).get("stylesheet", "")
+        # The story's picture folder: the tale page's frame loads pictures only from here.
+        view["imageBase"] = _image_url(run["owner"], run["storyId"])("")
     return view
 
 

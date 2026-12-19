@@ -325,7 +325,7 @@ export const READY: Record<string, TutorialText> = {
     intro: (
       <>
         In a real adventure the Wudlands bring the players&apos; heroes in. To test your story, bring your own: a
-        test party the editor plays with.
+        test party the editor plays with, and the server too once you submit.
       </>
     ),
     steps: {
@@ -333,8 +333,9 @@ export const READY: Record<string, TutorialText> = {
         body: (
           <>
             <p className={styles.body}>
-              Add a scene ({btn("+ New")}) and rename it <strong>TestCharacters</strong>. Copy this hero
-              into it:
+              The starter template brings one: its <strong>TestCharacters</strong> scene holds Grimjaw. If
+              your story has no such scene, add one ({btn("+ New")}), rename it TestCharacters and copy this
+              hero into it:
             </p>
             <CopyText text={TEST_HERO} label="Copy the hero" />
             <p className={styles.body}>

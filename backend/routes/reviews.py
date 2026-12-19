@@ -98,6 +98,24 @@ async def submit_twine_story_for_review(
     return {
         "ok": True, "storyId": story_id, "status": "submitted",
         "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"],
+        # For the editor's Play on server link (/tale/test/{owner}/{storyId}).
+        "owner": address, "hasTestParty": bool(result.get("testCharacters")),
+    }
+
+
+@router.get("/me/twine-stories/{story_id}/submission")
+async def get_own_submission(story_id: str, address: str = Depends(get_current_address)):
+    """Whether the caller's story waits for review, and with a test party:
+    the editor's submit bar shows Play on server while it does."""
+    entry = await get_database().twine_review.find_one(
+        {"address": address, "storyId": story_id}, {"status": 1, "testCharacters": 1}
+    )
+    submitted = bool(entry) and entry.get("status") == "submitted"
+    return {
+        "owner": address,
+        "storyId": story_id,
+        "submitted": submitted,
+        "hasTestParty": submitted and bool(entry.get("testCharacters")),
     }
 
 
@@ -209,11 +227,14 @@ async def list_twine_reviews():
             "held": 1,
             "hasCode": 1,
             "quest": 1,
+            # Only whether there is one: Play on server or "add a TestCharacters scene".
+            "testCharacters": 1,
         },
     )
     results = []
     async for doc in cursor:
         doc["warningCount"] = len(doc.pop("warnings", None) or [])
+        doc["hasTestParty"] = bool(doc.pop("testCharacters", None))
         doc["held"] = bool(doc.get("held"))
         doc["hasCode"] = bool(doc.get("hasCode"))
         doc["quest"] = bool(doc.get("quest"))  # a practice story: the Library marks it

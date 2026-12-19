@@ -75,7 +75,7 @@ A decision goes into the doc of its area, dated when it settles an open question
 
 ## Code map
 
-- `app/`: the Next.js site, one folder per page. `app/main/` is the game view after login (soul slots, characters, the star map), `app/lib/` logic shared by pages, `app/styles/` the shared CSS modules.
+- `app/`: the Next.js site, one folder per page. `app/main/` is the game view after login (soul slots, characters, the star map), `app/tale/` the tale page (today test runs: the scene in its sealed frame, the menu, the end), `app/lib/` logic shared by pages, `app/styles/` the shared CSS modules.
 - `backend/main.py` makes the app (its `lifespan` warms the database before the first request) and mounts `ROUTERS` from `backend/routes/__init__.py`, all under `/api/auth`, one module per area: `auth`, `characters`, `sky` (sky, gifts), `catalog`, `actions` (foraging, eating, crafting, equipping), `storage` (moves between vault, home, camp and bags; bulk moves, salvage, destroy), `market`, `stories` (the editor's stories and pictures, the test party check), `tutorials` (progress, claims, the Quest check), `reviews` (submit, the queue, approve, reject, delete, the shelf), `adventures`, `test_runs` (test runs on engine-test). `routes/deps.py` holds `get_current_address`, `routes/models.py` the response models.
 - Beside it the game logic, one module per system: `players.py` (`Player`, `_build_player`, the character flows, the storage documents and transfer rules), `storage.py`, `equipment.py`, `crafting.py`, `recycling.py`, `food.py`, `condition.py`, `legend.py`, `market.py`, `sky.py`, `gifts.py`, `adventures.py`, `key_accounts.py` and more; the control layer's first part is `test_runs.py`, with `engine_client.py` (calls to the engines) and `scene_html.py` (a scene's HTML cleaned again). The story check is the `story_rules/` package, the quests the `tutorials/` package, the submission rules `submission.py`.
 - Numbers and lists: `backend/data/*.json`. Maintenance tools: `scripts/`. Tests: `tests/`.
@@ -116,6 +116,7 @@ Never edit these by hand; rerun their script:
 - The crafting tables in `docs/PLAYERS.md`: `python scripts/generate_crafting_tables.py` (`--check` fails when they are out of date).
 - The recipe viewer: `python3 public/craft/build-recipe-viewer.py` after editing `public/craft/recipe-viewer.template.html`.
 - The traced picture paths (`affectionPaths.ts`, `app/guide/famePaths.ts`): `scripts/trace_picture_paths.py affection|fame`.
+- The tale page's frame styles (`app/tale/frameCss.generated.ts`, from SugarCube's format and the editor's `wudlands-runtime.ts`): `node scripts/generate_tale_frame_css.mjs` (`--check` fails when they are out of date).
 
 The star file `backend/data/sky.json` was made by `scripts/sky/generate_sky.py`, which now writes only `scripts/sky/sky-generated.json`, to compare; stars may be tuned by hand, as long as `tests/test_sky.py` passes.
 

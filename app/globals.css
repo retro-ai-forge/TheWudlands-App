@@ -227,6 +227,13 @@ html {
   background: var(--bg-sides);
 }
 
+/* The tale page (app/tale, TaleClient sets data-view="tale") shows only the
+   scene, full screen: the page itself doesn't scroll, the scene's frame does. */
+:root[data-view="tale"],
+:root[data-view="tale"] body {
+  overflow: hidden;
+}
+
 /* Pages with embers (app/main/embers/Embers.tsx adds the class to its
    parent): the sparks' canvas is the page's first element and its top-level
    blocks are drawn after it, so the sparks stay behind them - without making

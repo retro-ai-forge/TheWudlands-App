@@ -1,0 +1,513 @@
+/* The tale page (app/tale): only the scene, full screen in its sealed frame,
+   with the platform's parts drawn over it - the triangle in the lower-left
+   corner, the waiting lines, the menu and the end of the run (ARCHITECTURE.md
+   "The tale page"). The scene's colours are the story's; these are the site's.
+   The page itself doesn't scroll: globals.css, :root[data-view="tale"]. */
+
+.tale {
+  position: fixed;
+  inset: 0;
+  /* Over the header (100), under the login popups (2000). */
+  z-index: 500;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* Behind a story that clears its own background: SugarCube's #111, as the
+     editor's Play has it behind its frame (twinejs-integrated
+     src/util/replace-dom.ts). Not on the frame's own page, where it would stop
+     a story's body colour from filling the window. */
+  background: #111;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.button,
+.small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--c-muted);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-accent);
+  font: inherit;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: var(--glow);
+  cursor: pointer;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+}
+
+.small {
+  min-height: 32px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+.button:hover,
+.small:hover {
+  border-color: var(--c-accent);
+  color: var(--c-accent-hi);
+}
+
+.button:focus-visible,
+.small:focus-visible,
+.close:focus-visible,
+.handle:focus-visible,
+.endBar:focus-visible {
+  outline: 1px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.button:disabled,
+.small:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .small {
+    min-height: 44px;
+  }
+}
+
+.close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--c-muted);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--c-accent);
+}
+
+.problem {
+  color: var(--c-danger);
+}
+
+.notice {
+  color: var(--c-ok);
+  line-height: 1.5;
+}
+
+.hint {
+  color: var(--c-text-3);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.sceneName {
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+
+/* --- The triangle: small to see, a full touch target to tap --- */
+
+.handle {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.handleMark {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 16px 0 0 16px;
+  border-color: transparent transparent transparent rgba(var(--c-accent-rgb), 0.7);
+  filter: drop-shadow(0 0 2px rgba(var(--c-bg-rgb), 0.9));
+}
+
+.handle:hover .handleMark,
+.handle:focus-visible .handleMark {
+  border-left-color: var(--c-accent-hi);
+}
+
+/* --- Under the scene: the waiting lines, or what the last click came to --- */
+
+.band {
+  position: absolute;
+  left: 52px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 640px;
+  padding: 0.5rem 0 0.5rem 0.9rem;
+  border: 1px solid var(--c-line);
+  background: rgba(var(--c-panel-rgb), 0.94);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* At the end the summary's bar has the bottom. */
+.band.top {
+  top: 8px;
+  bottom: auto;
+}
+
+.band > p {
+  flex: 1;
+  margin: 0;
+}
+
+.wait {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-right: 0.9rem;
+  color: var(--c-text-2);
+}
+
+.wait > p {
+  margin: 0;
+}
+
+.waitLine {
+  font-style: italic;
+}
+
+/* --- The menu --- */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(var(--c-bg-rgb), 0.55);
+}
+
+.menu {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(440px, 100%);
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 1rem 1.25rem;
+  border: 1px solid var(--c-line);
+  border-bottom: 0;
+  border-left: 0;
+  background: var(--c-panel);
+}
+
+.menu > p {
+  margin: 0;
+}
+
+.menuHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.menuTitle {
+  flex: 1;
+  margin: 0;
+  color: var(--c-accent);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-shadow: var(--glow);
+  overflow-wrap: anywhere;
+}
+
+.menuSub {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  color: var(--c-muted);
+  font-size: 0.75rem;
+  font-weight: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.party,
+.items,
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero + .hero {
+  border-top: 1px solid var(--c-line-soft);
+}
+
+.heroRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.45rem 0;
+}
+
+.heroName {
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+}
+
+.leadTag {
+  color: var(--c-ok);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--c-line-soft);
+  background: var(--c-surface);
+}
+
+.sheet > p {
+  margin: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+  overflow-wrap: anywhere;
+}
+
+.addRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--c-muted);
+  border-radius: var(--r-box);
+  background: var(--c-bg);
+  color: var(--c-text);
+  font: inherit;
+  /* Below 16 px an iPhone zooms the page when the field is tapped. */
+  font-size: 1rem;
+}
+
+.inlineLink {
+  color: var(--c-accent);
+}
+
+/* Run away, Break the thread, Start again: apart, at the bottom. */
+.deeds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--c-line);
+}
+
+.deeds > p {
+  margin: 0;
+}
+
+/* --- Hold to confirm --- */
+
+.hold {
+  position: relative;
+  overflow: hidden;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(var(--c-danger-rgb), 0.7);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-danger);
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  /* A held finger must neither scroll the menu nor open the phone's own menu. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hold:focus-visible {
+  outline: 1px solid var(--c-danger);
+  outline-offset: 2px;
+}
+
+.hold:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.holdFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: rgba(var(--c-danger-rgb), 0.35);
+}
+
+.holdLabel {
+  position: relative;
+}
+
+/* --- The end of the run --- */
+
+.end {
+  position: absolute;
+  left: 52px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  max-height: 80dvh;
+  border: 1px solid var(--c-line);
+  background: var(--c-panel);
+}
+
+.endBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--c-accent);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  text-shadow: var(--glow);
+  cursor: pointer;
+}
+
+.endBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.9rem 0.9rem;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.summary p {
+  margin: 0;
+}
+
+.message {
+  margin: 0.3rem 0 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--c-line-soft);
+  background: var(--c-bg);
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.endActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.endActions > .hold {
+  flex: 1 1 14rem;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.45rem 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.answer input {
+  flex: none;
+  margin-top: 0.2rem;
+  accent-color: var(--c-accent);
+}

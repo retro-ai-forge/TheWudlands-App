@@ -1,0 +1,108 @@
+// A test run as the tale page gets it (backend/test_runs.py `_view`, the
+// routes in backend/routes/test_runs.py), and the page's words for it.
+
+import type { TaleChoice, TaleInput } from "./sceneFrame";
+
+export interface TaleHero {
+  id: string;
+  name: string;
+  /** Item ids with their tier, as the TestCharacters list has them (rope_2). */
+  equipment: string[];
+}
+
+export interface TaleSummary {
+  ending: { kind: string; value: string | null } | null;
+  ranAway: boolean;
+  /** Each hero's Legend changes, summed as the story wrote them. */
+  legend: { heroId: string; name: string; changes: Record<string, number> }[];
+  scenesSeen: number;
+  scenesInStory: number | null;
+  /** What the engine said when the run went to LastResort. */
+  problem: { status: string; message: string | null } | null;
+}
+
+export interface TestRunView {
+  owner: string;
+  storyId: string;
+  /** The step counter: a click names it, so a stale click changes nothing. */
+  seq: number;
+  status: "active" | "ended";
+  sceneName: string;
+  html: string;
+  choices: TaleChoice[];
+  inputs: TaleInput[];
+  allowRunAway: boolean;
+  leadId: string;
+  party: TaleHero[];
+  summary: TaleSummary | null;
+  /** The story was submitted again after this run began. */
+  resubmitted: boolean;
+  /** Only when the run is opened or started: the same for the whole run. */
+  title?: string;
+  stylesheet?: string;
+  imageBase?: string;
+}
+
+export const STALE = "The tale had moved on: this is where it stands now.";
+export const NO_ANSWER = "No answer from the server: your choice may not have been woven. Try again.";
+export const LONG_WAIT = "This one takes longer. Still waiting for the story's answer: up to half a minute.";
+export const RESUBMITTED =
+  "The tale was rewoven since you began: its author resubmitted it. Start again to play the new version.";
+
+/** Break the thread's question (ARCHITECTURE.md, the answers of the live stories' log). */
+export const BREAK_ANSWERS: { id: string; title: string; plain: string }[] = [
+  { id: "walls", title: "Walls on every side", plain: "no way on, or a path that circles forever" },
+  { id: "dead_word", title: "A dead word", plain: "a choice did nothing, or led somewhere it shouldn't" },
+  { id: "torn_pages", title: "Torn pages", plain: "text or pictures were broken or missing" },
+  { id: "false_promise", title: "A false promise", plain: "the story wasn't what it claimed to be" },
+  { id: "other", title: "Something else", plain: "" },
+];
+export const BREAK_NOTE_MAX = 300;
+
+export function endingHeadline(summary: TaleSummary): string {
+  if (summary.ranAway) return "You turned back: a failure, ran away";
+  switch (summary.ending?.kind) {
+    case "success":
+      return "The thread holds: a success";
+    case "failure":
+      return "The thread frays: a failure";
+    case "lastresort":
+      return "The story broke: the run went to LastResort";
+    case "broke":
+      return "You broke the thread";
+    case "abandoned":
+      return "Left alone for 7 days: the run ended";
+    default:
+      return "The tale has ended";
+  }
+}
+
+// The engine's statuses (APP_INTEGRATION_HEADLESS.md "The engine's API") and
+// the backend's own, in plain words for the storyteller.
+const PROBLEMS: Record<string, string> = {
+  story_error: "the story's code failed",
+  time_limit: "a scene took longer than the engine allows",
+  too_large: "a scene or the story's saved state grew too large",
+  version_mismatch: "the engine was updated while the run waited",
+  unknown_snapshot: "the engine couldn't find the story",
+  bad_answer: "the engine's answer couldn't be read",
+  step_refused: "the engine went where the story's links don't lead",
+};
+
+export function problemText(status: string): string {
+  return PROBLEMS[status] ?? `the engine answered "${status}"`;
+}
+
+export function legendChanges(changes: Record<string, number>): string {
+  return Object.entries(changes)
+    .map(([field, delta]) => `${field} ${delta > 0 ? "+" : ""}${delta}`)
+    .join(", ");
+}
+
+/** The server's reason, from FastAPI's `detail` (a text, or {message, view} for a conflict). */
+export function detailOf(data: unknown): string | null {
+  const detail = (data as { detail?: unknown } | null)?.detail;
+  if (typeof detail === "string") return detail;
+  const message = (detail as { message?: unknown } | null)?.message;
+  return typeof message === "string" ? message : null;
+}

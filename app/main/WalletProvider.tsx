@@ -83,6 +83,8 @@ const WalletContext = createContext<WalletContextValue | null>(null);
 
 /** The quest page: logging in is a step of Quest 1, so a login there doesn't lead away. */
 const QUEST_PAGE = "/create/tutorial";
+/** The tale pages: a tester whose session ran out logs in there and plays on. */
+const TALE_PAGES = "/tale/";
 const SIGN_IN_FAILED = "Could not sign in. Please try again.";
 
 export function WalletProvider({ children }: { children: ReactNode }) {
@@ -234,8 +236,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setKeyView(null);
       setNewKey(null);
       void loadKeyInfo(pair.address);
-      // "Enter the Wudlands": the game starts on the Play page. A player on a quest stays with it.
-      if (pathname !== "/" && pathname !== QUEST_PAGE) router.push("/");
+      // "Enter the Wudlands": the game starts on the Play page. A player on a
+      // quest stays with it, and one in a tale (app/tale) stays in the tale.
+      if (pathname !== "/" && pathname !== QUEST_PAGE && !pathname.startsWith(TALE_PAGES)) router.push("/");
       return true;
     } catch (e) {
       setKeyError(e instanceof SignInError && e.status === 429 ? e.message : SIGN_IN_FAILED);

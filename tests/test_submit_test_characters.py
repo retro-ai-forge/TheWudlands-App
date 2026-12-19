@@ -7,6 +7,8 @@
 - A party with problems refuses the submit.
 - A reviewer loading the submission gets the party back.
 - The submission keeps only the storyData fields the platform knows.
+- The editor's submit bar and the Library's cards learn only whether there is
+  a test party, for their Play on server link (get_own_submission, the list).
 
 These tests use the real database (MONGODB_URI). Cloud storage is replaced by
 recorded calls.
@@ -17,7 +19,12 @@ import json
 import pytest
 
 from backend import twine_images
-from backend.routes.reviews import get_twine_review_story, submit_twine_story_for_review
+from backend.routes.reviews import (
+    get_own_submission,
+    get_twine_review_story,
+    list_twine_reviews,
+    submit_twine_story_for_review,
+)
 from backend.db import get_database
 from tests.test_twine_syntax import _TEST_PARTY, VALID_INIT, _p, _story
 
@@ -88,6 +95,15 @@ async def test_the_test_party_is_stored_as_its_own_field(db, storage):
     story = await get_twine_review_story(AUTHOR, STORY, address=REVIEWER)
     assert story["testCharacters"] == party
 
+    # Play on server: the editor's submit bar and the Library's card know
+    # there is a test party, and nothing more of it.
+    assert result["owner"] == AUTHOR and result["hasTestParty"] is True
+    assert await get_own_submission(STORY, address=AUTHOR) == {
+        "owner": AUTHOR, "storyId": STORY, "submitted": True, "hasTestParty": True,
+    }
+    listed = next(d for d in await list_twine_reviews() if d["address"] == AUTHOR and d["storyId"] == STORY)
+    assert listed["hasTestParty"] is True and "testCharacters" not in listed
+
 
 async def test_a_story_without_a_test_party_has_none(db, storage):
     await _working_copy(db)
@@ -100,6 +116,20 @@ async def test_a_story_without_a_test_party_has_none(db, storage):
     assert result["ok"] is True, result
     entry = await db.twine_review.find_one({"address": AUTHOR, "storyId": STORY})
     assert entry["testCharacters"] is None
+    assert result["hasTestParty"] is False
+    assert (await get_own_submission(STORY, address=AUTHOR))["hasTestParty"] is False
+    listed = next(d for d in await list_twine_reviews() if d["address"] == AUTHOR and d["storyId"] == STORY)
+    assert listed["hasTestParty"] is False
+
+
+async def test_a_story_not_waiting_for_review_is_not_submitted(db, storage):
+    await _working_copy(db)
+    assert await get_own_submission(STORY, address=AUTHOR) == {
+        "owner": AUTHOR, "storyId": STORY, "submitted": False, "hasTestParty": False,
+    }
+    await submit_twine_story_for_review(STORY, address=AUTHOR)
+    await db.twine_review.update_one({"address": AUTHOR, "storyId": STORY}, {"$set": {"status": "approved"}})
+    assert (await get_own_submission(STORY, address=AUTHOR))["submitted"] is False
 
 
 async def test_a_test_party_with_problems_refuses_the_submit(db, storage):

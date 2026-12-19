@@ -1205,15 +1205,15 @@ async def test_the_real_story_quest_reads_storyinit_as_the_submit_check_does(db,
     assert done["credited"] and done["finished"]
 
 
-async def _save_template(db, scenes=None, endings=None, init_edits=(), tags=None, script=""):
+async def _save_template(db, scenes=None, endings=None, init_edits=(), tags=None, script="", drop=()):
     """The starter template as the editor imports it, saved as the player's story s9: StoryInit
     with a title, a pen name and $meta_quest true, then `init_edits` (old, new) in StoryInit,
     `endings` as its $meta_endings, `scenes` (name -> text) changed or added, `tags` (name ->
-    tags) on them and `script` as its Story JavaScript."""
+    tags) on them, `script` as its Story JavaScript and the scenes named in `drop` taken out."""
     from tests.test_starter_template import _template
 
     template = _template()
-    passages = [dict(p) for p in template["passages"]]
+    passages = [dict(p) for p in template["passages"] if p["name"] not in drop]
     by_name = {p["name"]: p for p in passages}
     edits = [("'My Wudlands Story'", "'The Salt Road'"), ("'Your pen name'", "'Ash Wren'"),
              ("<<set $gold to 0>>", "<<set $gold to 0>>\n<<set $meta_quest to true>>"), *init_edits]
@@ -1295,14 +1295,16 @@ async def test_the_party_quest_wants_one_hero_a_party_then_a_legend(db):
     hero = json.loads(ready_for_wudlands.HERO_EXAMPLE)[0]
     elara = {**hero, "firstName": "Elara", "lastName": "Moonwhisper", "race": "elf", "gender": "f"}
 
-    async def check(step, party=None, scenes=None, init=()):
+    async def check(step, party=None, scenes=None, init=(), drop=()):
         more = dict(scenes or {})
         if party is not None:
             more["TestCharacters"] = json.dumps(party)
-        await _save_template(db, more, init_edits=init)
+        await _save_template(db, more, init_edits=init, drop=drop)
         return await tutorials.attempt(PLAYER, T20, step, "s9")
 
-    assert "No TestCharacters scene yet" in (await check("one-hero"))["problems"][0]
+    # The starter template brings the hero; a story without the scene is told to add it.
+    assert "No scene reads the first hero" in (await check("one-hero"))["problems"][0]
+    assert "No TestCharacters scene yet" in (await check("one-hero", drop=("TestCharacters",)))["problems"][0]
     bad = await check("one-hero", [{**hero, "equipment": ["sword"]}])
     assert "not items in the game: sword" in bad["problems"][0]
     two = await check("one-hero", [hero, elara])

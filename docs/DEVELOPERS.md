@@ -9,7 +9,7 @@ The Wudlands brings writers and players together. Writers make interactive stori
 - **Built:** the website, character creation, crafting, storage and the trade market, the story editor with its check and review, the quests that teach writing, and the sky of souls.
 - **Foraging:** its page and routes were removed on 2026-12-17; the rules in `backend/foraging.py` wait for a story's forage command (ARCHITECTURE.md, "Foraging in adventures"). Don't build on the old trips.
 - **Test buttons and try runs:** removed on 2026-12-17, with the dev adventure toggle (ARCHITECTURE.md, "The sky of souls").
-- **Adventures:** the story engines run. The control layer's first part is built: test runs on `engine-test` (backend since 2026-12-18; the tale page and the **Play on server** links come next, see "Test runs" below). Until the rest is built, only admins can start an adventure (ARCHITECTURE.md, "Today's adventure API, and the gate").
+- **Adventures:** the story engines run. The control layer's first part is built: test runs on `engine-test`, with their tale page and the **Play on server** links (2026-12-18 and 2026-12-19, see "Test runs" below). Until the rest is built, only admins can start an adventure (ARCHITECTURE.md, "Today's adventure API, and the gate").
 - **Blockchain:** not built yet. Firestore is the record and stays the place for fast queries; revenue and player progress will be copied to the Polkadot ledger from time to time. Today wallets are used for login and for the holdings that open soul slots. Story runs will be paid in DOT first (decided 2026-12-17, ARCHITECTURE.md "Open decisions").
 - **From web2 to web3:** a player starts with a free login (a key made in the browser, no wallet) and moves to a wallet for trading, submitting stories and, later, payments. The same 12 words import into any Polkadot wallet.
 
@@ -278,7 +278,7 @@ The engine only calculates; `serverless-wudlands` decides (ARCHITECTURE.md, "`se
 
 `LastResort` is reached only when the engine fails, and gives the run back. `Retreat` opens only through the platform's Run away button.
 
-### Test runs (backend built 2026-12-18)
+### Test runs (built 2026-12-18 and 2026-12-19)
 
 The first part of the control layer: the author or a reviewer plays a submission on `engine-test` with its test party, and nothing is changed anywhere (ARCHITECTURE.md, "Test runs").
 
@@ -292,6 +292,11 @@ The first part of the control layer: the author or a reviewer plays a submission
   - Every answer is checked: the scene must be one the click can lead to (`twine_graph.step_allowed`), a failing engine moves the run to `LastResort`, and the tester's summary keeps the engine's message.
   - Every move is a conditional update on `seq` and the run's token: a stale click gets 409 with the run as it is, and so does a click of a run that Start again replaced. A call `engine-test` didn't take gets 503 and changes nothing.
   - A run left alone for 7 days counts as ended when it is read.
+- **The tale page** (`app/tale/`, at `/tale/test/{owner}/{storyId}`): `TaleClient.tsx` opens the run, or starts one when the tester has none, and sends every click with the step counter it last got; a 409 shows the run as it is, a 503 says the loom is busy.
+  - **The sealed frame** (`sceneFrame.ts`, `SceneFrame.tsx`): an iframe sandboxed without `allow-scripts` but with `allow-same-origin`, so nothing in it runs and the page itself reads its clicks (by `data-choice`, an index into `choices`) and what is picked in its inputs (radio and checkbox labels, a drop-down's option, a cycle's current option, the texts the step's `picks` names). Its content rules (`frameContentRules`) let it load only pictures from the story's review folder (`imageBase` in the run). The page groups the radio buttons (the cleaning takes their names), makes links and cycles keyboard choices, turns cycles, and takes SugarCube's `passage-in` off each scene, which would otherwise stay invisible.
+  - **Its styles** (`frameCss.generated.ts`, made by `node scripts/generate_tale_frame_css.mjs` from SugarCube's format and the editor's `wudlands-runtime.ts`, checked by `tests/test_tale_frame_css.py`): SugarCube's own look, the Wudlands defaults, the story's stylesheet, the Wudlands platform rules, as the editor publishes a story.
+  - The menu (`TaleMenu.tsx`), the end with its summary and Break the thread's question (`TaleEnd.tsx`), and the hold buttons (`HoldButton.tsx`) sit outside the frame.
+- **Play on server** (`GET /api/auth/me/twine-stories/{storyId}/submission` for the editor's submit bar, `hasTestParty` in the review list for the Library): only whether the submission waits and has a test party.
 - **Locally:** start an engine (`cd twinejs-integrated/engine && npm start`, port 8080) and set `ENGINE_TEST_URL` in `.env` (`.env-example`).
 
 ### Sessions and runs

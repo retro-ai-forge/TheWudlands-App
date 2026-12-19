@@ -140,6 +140,8 @@ async def test_the_author_plays_a_test_run_to_its_end(db):
     assert _labels(view) == ["Into the cave", "Touch the rune", "Turn back", "To the crossroads"]
     assert view["party"] == [{"id": "test1", "name": "Grimjaw Ironfoot", "equipment": ["warhammer_1", "rope_1"]}]
     assert view["stylesheet"] == ".passage { color: #d8c8a0; }" and view["title"] == "Cave Tale"
+    # The frame's content rules let pictures in from this folder only.
+    assert view["imageBase"] == f"https://storage.googleapis.com/test-bucket/twine-images/{AUTHOR}/review/{STORY}/"
     # Nothing behind the text: no scene names or link targets in the HTML.
     assert "Cave" not in view["html"] and "data-passage" not in view["html"]
 

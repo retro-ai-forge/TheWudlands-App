@@ -221,6 +221,7 @@ const LEVELS: Level[] = [
             </li>
             <li>Write: replace the scenes with your own and add as many as your story needs.</li>
             <li>Submit: Will upload the story to the Days of Grace. You have 7 days to make changes and reset the timer. Once the timer expires, the story will be reviewed.</li>
+            <li>Play on server: while it waits, its card in the Library and the editor&apos;s submit bar play the submitted story on the server with your test party (the starter brings Grimjaw), as players will get it.</li>
           </ol>
           <div className={`${styles.downloadActions} ${styles.afterSteps}`}>
             <Link href="/library" className={styles.downloadButton}>
