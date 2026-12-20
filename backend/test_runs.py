@@ -10,12 +10,12 @@ Collections
 -----------
 test_runs       One doc per tester and story (`_id` tester:owner:storyId), so
                 there is one test run per tester and story: Start again
-                replaces it. Holds the pinned story version, the run's own
+                replaces it, End deletes it once it has ended. Holds the pinned story version, the run's own
                 copy of the test party (equipment can change during the run),
                 the engine's frame (its saved state, the run's token and Cloud
                 Run's affinity cookie), the scene as the tester last got it, a
                 step counter `seq`, and what the run would have done (Legend
-                changes, the scenes seen, how it ended).
+                changes, the scenes seen, how it ended, whether it jumped).
 test_break_log  One doc per Break the thread in a test run: the story, the
                 scene it happened in, the tester's answers once given, when.
                 Kept apart from the live stories' log.
@@ -63,6 +63,8 @@ _CHOICES_MAX = 100
 _INPUTS_MAX = 50
 _LEGEND_CHANGE_MAX = 100
 _SEEN_MAX = 2000
+# The scene names the menu offers to jump to: a story holds far fewer.
+_JUMP_SCENES_MAX = 2000
 
 
 class TestRunError(Exception):
@@ -344,7 +346,15 @@ def _summary(run: dict, graph: Optional[dict]) -> dict:
         "scenesSeen": len(run.get("seen") or []),
         "scenesInStory": scenes,
         "problem": run.get("problem"),
+        "jumped": run.get("jumped", False),
     }
+
+
+def _jump_scenes(graph: dict) -> List[str]:
+    """The scenes a tester may jump to: every scene a player can be shown (the
+    step graph's: not StoryInit, TestCharacters or the other special passages),
+    by name."""
+    return sorted(graph["links"], key=str.casefold)[:_JUMP_SCENES_MAX]
 
 
 async def _view(run: dict, *, with_story: bool = False) -> dict:
@@ -385,6 +395,8 @@ async def _view(run: dict, *, with_story: bool = False) -> dict:
             {"_id": run["snapshotId"]}, {"name": 1, "storyData.stylesheet": 1}
         )
         view["title"] = (snapshot or {}).get("name", "")
+        # The menu's jump field suggests these, and takes only these.
+        view["scenes"] = _jump_scenes(graph) if graph else []
         view["stylesheet"] = ((snapshot or {}).get("storyData") or {}).get("stylesheet", "")
         # The story's picture folder: the tale page's frame loads pictures only from here.
         view["imageBase"] = _image_url(run["owner"], run["storyId"])("")
@@ -680,6 +692,37 @@ async def run_away(tester: str, owner: str, story_id: str, seq: int) -> dict:
     return await _view(await _save_run(run, update))
 
 
+async def jump(tester: str, owner: str, story_id: str, seq: int, scene: str) -> dict:
+    """Jump (2026-12-20, test runs only, to test a large story part by part):
+    the frame goes to any scene a player can be shown. The story's variables
+    stay as they are, so the tester jumps first to the scenes that set what
+    later ones need. A jump the scene can't take - most often a variable it
+    needs isn't set yet - changes nothing: the run stays where it was, and the
+    tester gets the engine's message. The run is marked as jumped: its scenes
+    and Legend changes are no path a player can take. A jump to an ending
+    scene ends the run there."""
+    await _may_test(tester, owner)
+    run = await _active(tester, owner, story_id, seq)
+    graph = await _graph(run["snapshotId"])
+    if scene not in graph["links"]:
+        raise TestRunError(f"There is no scene '{scene[:100]}' to jump to", 422)
+    now_party = _engine_party(run["party"])
+    body = {**_frame_body(run, now_party), "move": {"to": scene}}
+    reply = await engine_client.call(
+        engine_client.TEST, "move", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
+    )
+    if reply.status in ("busy", "no_answer"):
+        raise EngineBusy()
+    read = _read(reply.answer, graph, run) if reply.status == "ok" else None
+    if not read or read["scene"]["name"] != scene:
+        problem = _problem(reply) if reply.status != "ok" else {"status": "bad_answer", "message": None}
+        said = f": {problem['message']}" if problem["message"] else ""
+        raise TestRunError(
+            f"The jump to '{scene}' didn't work ({problem['status']}{said}). The run stays where it was.", 422
+        )
+    return await _view(await _save_run(run, _moved(run, read, graph, now_party, reply.cookies, jumped=True)))
+
+
 # ── The menu: the lead, the test heroes' items ─────────────────────────────
 
 async def set_lead(tester: str, owner: str, story_id: str, hero_id: str) -> dict:
@@ -722,6 +765,26 @@ async def change_equipment(
         items.remove(remove)
     hero[EQUIPMENT_FIELD] = items
     return await _view(await _save_run(run, {"party": party}, step=False))
+
+
+# ── End ────────────────────────────────────────────────────────────────────
+
+async def end(tester: str, owner: str, story_id: str) -> dict:
+    """End (2026-12-20): the tester is done with a run that has ended, and it
+    is deleted with all it kept - its copy of the party, the engine's frame and
+    cookie, the summary - so the next Play on server starts a new one. Only an
+    ended run: one still going ends with Flee or Break first. Break's entry in
+    the test log stays, for the author. The engine's worker for the run can't
+    be reached without the run's token, and ends itself after 2 minutes idle."""
+    await _may_test(tester, owner)
+    run = await _load_run(tester, owner, story_id)
+    if run["status"] != "ended":
+        raise TestRunError("The test run is still going: Flee or Break ends it first", 409)
+    # Only the run just read: a Start again in another tab meanwhile stays.
+    result = await get_database().test_runs.delete_one({"_id": run["_id"], "token": run["token"], "seq": run["seq"]})
+    if not result.deleted_count:
+        raise TestRunConflict(await _view(await _load_run(tester, owner, story_id)))
+    return {"ok": True}
 
 
 # ── Break the thread ───────────────────────────────────────────────────────

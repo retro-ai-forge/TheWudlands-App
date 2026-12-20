@@ -4,15 +4,15 @@
 // bar over the bottom of the last scene with how it ended, opening to what the
 // run would have done - its ending, each hero's Legend changes, the scenes
 // visited, and what broke when the engine failed. After Break the thread its
-// question comes first, and may be skipped.
+// question comes first, and may be skipped. Its one button is End (2026-12-20):
+// the run is deleted and the Library opens, where Play on server starts a new
+// one.
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { HoldButton } from "./HoldButton";
 import {
   BREAK_ANSWERS,
   BREAK_NOTE_MAX,
-  RESUBMITTED,
+  RESUBMITTED_AT_END,
   endingHeadline,
   legendChanges,
   problemText,
@@ -26,7 +26,7 @@ export function TaleEnd({
   busy,
   onAnswers,
   onAsked,
-  onStartAgain,
+  onEnd,
 }: {
   view: TestRunView;
   /** Break the thread was held just now: its question comes first. */
@@ -35,7 +35,8 @@ export function TaleEnd({
   /** Resolves with the server's reason when the answer wasn't taken. */
   onAnswers: (answer: string, note: string) => Promise<string | null>;
   onAsked: () => void;
-  onStartAgain: () => void;
+  /** Deletes the run and goes to the Library. */
+  onEnd: () => void;
 }) {
   // Open at once when there is nothing to read above it, or a question to ask.
   const [open, setOpen] = useState(asking || !view.html);
@@ -72,6 +73,9 @@ export function TaleEnd({
                     Ending: <span className={styles.sceneName}>{summary.ending.value}</span>
                   </p>
                 )}
+                {summary.jumped && (
+                  <p>You jumped between scenes: this run is no path a player can take.</p>
+                )}
                 <p>
                   Scenes visited: {summary.scenesSeen}
                   {summary.scenesInStory ? ` of ${summary.scenesInStory}` : ""}
@@ -93,17 +97,16 @@ export function TaleEnd({
                     {summary.problem.message && <pre className={styles.message}>{summary.problem.message}</pre>}
                   </div>
                 )}
-                {view.resubmitted && <p className={styles.notice}>{RESUBMITTED}</p>}
+                {view.resubmitted && <p className={styles.notice}>{RESUBMITTED_AT_END}</p>}
                 <p className={styles.hint}>
                   Legend as the story wrote it: a real run moves it less. A test run has no effects: no Legend,
                   items, injuries or plays reach a hero.
                 </p>
               </div>
               <div className={styles.endActions}>
-                <HoldButton label="Hold to start again" onConfirm={onStartAgain} disabled={busy} />
-                <Link href="/library" className={styles.button}>
-                  Back to the Library
-                </Link>
+                <button type="button" className={styles.button} onClick={onEnd} disabled={busy}>
+                  End
+                </button>
               </div>
             </>
           )}

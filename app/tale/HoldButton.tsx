@@ -2,7 +2,9 @@
 
 // A button that acts only when held for a second, like "Hold to unmake": on
 // a phone a stray tap must never end a run (ARCHITECTURE.md "Settings during
-// a story"). Pointer and keyboard both hold; letting go early does nothing.
+// a story"). Pointer and keyboard both hold; letting go early does nothing, and
+// neither does a hold whose pointer something else takes (the menu's dial, when
+// the finger starts to swipe: MenuDial.tsx).
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./tale.module.css";
@@ -16,6 +18,10 @@ export function HoldButton({
   ariaLabel,
   className,
   fillClassName,
+  tabIndex,
+  onFocus,
+  holdable = true,
+  onClick,
 }: {
   label: string;
   onConfirm: () => void;
@@ -26,6 +32,13 @@ export function HoldButton({
   className?: string;
   /** Added to the fill that grows while it is held. */
   fillClassName?: string;
+  /** For a roving focus (the menu's dial): -1 keeps it out of the Tab order. */
+  tabIndex?: number;
+  onFocus?: () => void;
+  /** False where it must not be held (the dial's words beside its window): a
+   *  press is then only a click. */
+  holdable?: boolean;
+  onClick?: () => void;
 }) {
   const [progress, setProgress] = useState(0);
   const startedAt = useRef<number | null>(null);
@@ -41,7 +54,7 @@ export function HoldButton({
   useEffect(() => stop, []);
 
   function start() {
-    if (disabled || startedAt.current !== null) return;
+    if (disabled || !holdable || startedAt.current !== null) return;
     startedAt.current = performance.now();
     const tick = () => {
       if (startedAt.current === null) return;
@@ -65,6 +78,7 @@ export function HoldButton({
       className={`${styles.holdBase} ${className ?? styles.hold}`}
       aria-label={ariaLabel}
       disabled={disabled}
+      tabIndex={tabIndex}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -72,8 +86,9 @@ export function HoldButton({
       }}
       onPointerUp={stop}
       onPointerCancel={stop}
+      onLostPointerCapture={stop}
       onKeyDown={(event) => {
-        if (!holding(event.key)) return;
+        if (!holdable || !holding(event.key)) return;
         event.preventDefault();
         if (!event.repeat) start();
       }}
@@ -81,6 +96,8 @@ export function HoldButton({
         if (holding(event.key)) stop();
       }}
       onBlur={stop}
+      onFocus={onFocus}
+      onClick={onClick}
       onContextMenu={(event) => event.preventDefault()}
     >
       <span

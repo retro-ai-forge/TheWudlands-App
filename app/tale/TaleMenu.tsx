@@ -1,23 +1,24 @@
 "use client";
 
 // The menu behind the triangle (ARCHITECTURE.md "Settings during a story"),
-// as a test run has it: the scene's name for testers, the test party with the
-// lead and each hero's gear - under its title the story's details, as the
-// Library's card shows them - then Flee (run away, where the story allows it)
-// and Break (the thread), both held; Pause - an arrow back floating at the lower
-// right, the rest scrolling under it - goes to the
-// Library. Start again is on the end screen: Flee and Break end the run - only a
-// run whose story was resubmitted meanwhile offers it here, beside that notice.
-// Who takes the checks comes with the checks.
+// as a test run has it, the whole height of the screen: the scene's name for
+// testers, the test party with the lead and each hero's gear - under its title
+// the story's details, as the Library's card shows them. Its buttons sit on
+// one band at the bottom, like a compass's (MenuDial.tsx, 2026-12-20): Break |
+// Flee | Close | Pause, Close in the window when it opens; Flee (run away,
+// where the story allows it) and Break (the thread) are held, Pause goes to the
+// Library and the run waits. Flee and Break end the run, and its end offers
+// End; only a run whose story was resubmitted meanwhile offers Restart here,
+// beside that notice. Who takes the checks comes with the checks.
 // Its frame has a silver vine in each corner, and its buttons are night-blue
 // plaques in silver frames with one word each (2026-12-19; tale.module.css).
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import h from "@/app/styles/headings.module.css";
 import { plaqueFont } from "@/app/lib/plaqueFont";
 import { ACCESS_LABELS, CharDots, DurationTube, GENRE_IDS, genreLabel, TierValue } from "@/app/library/StoryMarks";
 import { HoldButton } from "./HoldButton";
+import { MenuDial, type DialItem } from "./MenuDial";
 import { RESUBMITTED, type TaleHero, type TaleStory, type TestRunView } from "./testRun";
 import styles from "./tale.module.css";
 
@@ -31,10 +32,12 @@ export function TaleMenu({
   view,
   title,
   story,
+  scenes,
   busy,
   onClose,
   onLead,
   onGear,
+  onJump,
   onRunAway,
   onBreak,
   onStartAgain,
@@ -43,24 +46,58 @@ export function TaleMenu({
   title: string;
   /** The story's public details, when the run's opening brought them. */
   story: TaleStory | null;
+  /** The scenes a jump may go to. */
+  scenes: string[];
   busy: boolean;
   onClose: () => void;
   onLead: (heroId: string) => void;
   /** Resolves with the server's reason when the change was refused. */
   onGear: (heroId: string, change: GearChange) => Promise<string | null>;
+  /** Resolves with the server's reason when the jump was refused. */
+  onJump: (scene: string) => Promise<string | null>;
   onRunAway: () => void;
   onBreak: () => void;
   onStartAgain: () => void;
 }) {
   const active = view.status === "active";
   const [sheet, setSheet] = useState<string | null>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
 
-  // Focus goes into the menu once, when it opens; Escape closes it.
+  // The band's order, left to right; Flee and Break only while the run goes on.
+  const buttons: DialItem[] = [];
+  if (active) {
+    buttons.push({
+      id: "break",
+      label: "Break",
+      ariaLabel: "Break: hold to break the thread",
+      hold: true,
+      disabled: busy,
+      onAct: onBreak,
+    });
+    if (view.allowRunAway) {
+      buttons.push({
+        id: "flee",
+        label: "Flee",
+        ariaLabel: "Flee: hold to run away",
+        hold: true,
+        disabled: busy,
+        onAct: onRunAway,
+      });
+    }
+  }
+  buttons.push(
+    { id: "close", label: "Close", ariaLabel: "Close the menu", onAct: onClose },
+    {
+      id: "pause",
+      label: "Pause",
+      ariaLabel: active ? "Pause: back to the Library, the run waits" : "Pause: back to the Library",
+      href: "/library",
+    }
+  );
+
+  // Escape closes the menu; focus goes into it with Close in the band's window.
   useEffect(() => {
-    closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close.current();
     };
@@ -77,21 +114,18 @@ export function TaleMenu({
         aria-labelledby="tale-menu-title"
         onClick={(event) => event.stopPropagation()}
       >
-        {/* The title row stays put while the rest scrolls, with the ✕ that only
-            closes the menu. */}
+        {/* The title row stays put while the rest scrolls. */}
         <div className={styles.menuHead}>
           <h2 id="tale-menu-title" className={styles.menuTitle}>
             {title || "Test run"}
           </h2>
-          <button ref={closeRef} type="button" className={styles.close} onClick={onClose} aria-label="Close the menu">
-            ✕
-          </button>
         </div>
         <div className={styles.menuBody}>
           {story && <StoryFacts story={story} />}
           <p className={styles.hint}>
             Test run · scene <span className={styles.sceneName}>{view.sceneName}</span>
           </p>
+          {active && scenes.length > 0 && <JumpField scenes={scenes} busy={busy} onJump={onJump} />}
 
           {/* Small column heads over the party: Lead, Name, and the backpack over Gear. */}
           <div className={styles.partyHead} aria-hidden="true">
@@ -141,66 +175,30 @@ export function TaleMenu({
             <p className={styles.hint}>Tick who leads. A new lead and changed gear count from the next scene on.</p>
           )}
 
-          {(active || view.resubmitted) && (
+          {view.resubmitted && (
             <div className={styles.deeds}>
-              {view.resubmitted && (
-                <>
-                  <p className={styles.notice}>{RESUBMITTED}</p>
-                  {/* Only here mid-run: this run plays an older version of the story. */}
-                  <HoldButton
-                    label="Restart"
-                    ariaLabel="Restart: hold to start again"
-                    className={`${PLAQUE} ${styles.plaqueShort}`}
-                    fillClassName={styles.plaqueHoldFill}
-                    onConfirm={onStartAgain}
-                    disabled={busy}
-                  />
-                </>
-              )}
-              {active && (
-                <div className={styles.deedRow}>
-                  {view.allowRunAway && (
-                    <HoldButton
-                      label="Flee"
-                      ariaLabel="Flee: hold to run away"
-                      className={PLAQUE}
-                      fillClassName={styles.plaqueHoldFill}
-                      onConfirm={onRunAway}
-                      disabled={busy}
-                    />
-                  )}
-                  <HoldButton
-                    label="Break"
-                    ariaLabel="Break: hold to break the thread"
-                    className={PLAQUE}
-                    fillClassName={styles.plaqueHoldFill}
-                    onConfirm={onBreak}
-                    disabled={busy}
-                  />
-                </div>
-              )}
-              {active && (
-                <p className={styles.hint}>
-                  {view.allowRunAway
-                    ? "Hold Flee to run away, or Break to end the run and say what frayed the thread. "
-                    : "Hold Break to end the run and say what frayed the thread. "}
-                  The arrow goes back to the Library and leaves the run waiting as it is: it ends 7 days
-                  after your last click.
-                </p>
-              )}
+              <p className={styles.notice}>{RESUBMITTED}</p>
+              {/* Only here mid-run: this run plays an older version of the story. */}
+              <HoldButton
+                label="Restart"
+                ariaLabel="Restart: hold to start again"
+                className={`${PLAQUE} ${styles.plaqueShort}`}
+                fillClassName={styles.plaqueHoldFill}
+                onConfirm={onStartAgain}
+                disabled={busy}
+              />
             </div>
           )}
         </div>
-        {/* Pause: an arrow back floating at the lower right, in a shadow; the
-            body scrolls under it and has room at its end to clear it. */}
-        <Link
-          href="/library"
-          className={`${PLAQUE} ${styles.arrowButton} ${styles.floatingArrow}`}
-          aria-label="Pause: back to the Library, the run waits"
-          title="Pause: back to the Library, the run waits"
-        >
-          <ArrowBackIcon />
-        </Link>
+        {/* Above the band, centred, and still while the body scrolls. It says
+            2 seconds, the hold takes 1 (2026-12-20): a finger held for the
+            time it reads is sure to get there. */}
+        {active && (
+          <p className={`${styles.hint} ${styles.dialHint}`}>
+            Hold 2 seconds to {view.allowRunAway ? "Flee or Break" : "Break"} free.
+          </p>
+        )}
+        <MenuDial items={buttons} startId="close" autoFocus />
       </div>
     </div>
   );
@@ -265,24 +263,78 @@ function StoryFacts({ story }: { story: TaleStory }) {
   );
 }
 
-/** An arrow pointing back, in the menu's silver: Pause, back to the Library. */
-function ArrowBackIcon() {
+/** Jump (test runs, 2026-12-20): a scene's name, with the scenes that match
+ *  offered while typing; Jump takes only a scene of the story. The story's
+ *  variables stay as they are, so the tester jumps first to the scenes that
+ *  set what later ones need. */
+function JumpField({
+  scenes,
+  busy,
+  onJump,
+}: {
+  scenes: string[];
+  busy: boolean;
+  onJump: (scene: string) => Promise<string | null>;
+}) {
+  const [name, setName] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const typed = name.trim().toLowerCase();
+  const scene = typed ? scenes.find((s) => s.toLowerCase() === typed) : undefined;
+  const matches = typed && !scene ? scenes.filter((s) => s.toLowerCase().includes(typed)).slice(0, 8) : [];
+
+  async function jump() {
+    if (!scene) return;
+    setProblem(null);
+    const refused = await onJump(scene);
+    if (refused) setProblem(refused);
+  }
+
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M19 12H5" />
-      <path d="M11 6l-6 6 6 6" />
-    </svg>
+    <div className={styles.jump}>
+      <form
+        className={styles.addRow}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void jump();
+        }}
+      >
+        <label htmlFor="tale-jump" className={h.visuallyHidden}>
+          Scene to jump to
+        </label>
+        <input
+          id="tale-jump"
+          className={styles.field}
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+            setProblem(null);
+          }}
+          placeholder="Jump to scene"
+          maxLength={300}
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+        <button type="submit" className={`${SMALL_PLAQUE} ${styles.gearCol}`} disabled={busy || !scene}>
+          Jump
+        </button>
+      </form>
+      {matches.length > 0 && (
+        <ul className={styles.jumpMatches} aria-label="Scenes that match">
+          {matches.map((match) => (
+            <li key={match}>
+              <button type="button" className={styles.jumpMatch} onClick={() => setName(match)}>
+                {match}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {typed && !scene && matches.length === 0 && <p className={styles.problem}>No scene of that name.</p>}
+      {problem && <p className={styles.problem}>{problem}</p>}
+      <p className={styles.hint}>Variables stay as they are.</p>
+    </div>
   );
 }
 

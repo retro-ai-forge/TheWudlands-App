@@ -252,6 +252,94 @@ async def test_break_the_thread_ends_the_run_and_its_answers_go_to_the_test_log(
         await test_runs.break_answers(REVIEWER, AUTHOR, STORY, "walls", None)
 
 
+async def test_end_deletes_an_ended_run_and_the_next_play_starts_a_new_one(db):
+    view = await test_runs.start(REVIEWER, AUTHOR, STORY)
+    with pytest.raises(test_runs.TestRunError) as refused:
+        await test_runs.end(REVIEWER, AUTHOR, STORY)
+    assert refused.value.status_code == 409
+    with pytest.raises(test_runs.TestRunError) as refused:
+        await test_runs.end(STRANGER, AUTHOR, STORY)
+    assert refused.value.status_code == 403
+
+    view = await test_runs.step(REVIEWER, AUTHOR, STORY, view["seq"], {"label": "Into the cave"}, [])
+    await test_runs.break_thread(REVIEWER, AUTHOR, STORY, view["seq"])
+    assert await test_runs.end(REVIEWER, AUTHOR, STORY) == {"ok": True}
+    assert await db.test_runs.find_one({"_id": f"{REVIEWER}:{AUTHOR}:{STORY}"}) is None
+    # Break's entry in the test log is the author's: it stays.
+    assert await db.test_break_log.find_one({"owner": AUTHOR, "storyId": STORY, "tester": REVIEWER})
+    with pytest.raises(test_runs.TestRunError) as gone:
+        await test_runs.view(REVIEWER, AUTHOR, STORY)
+    assert gone.value.status_code == 404
+
+    view = await test_runs.start(REVIEWER, AUTHOR, STORY)
+    assert view["status"] == "active" and view["sceneName"] == "Start"
+
+
+async def test_end_leaves_a_run_begun_again_meanwhile(db, monkeypatch):
+    view = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    await test_runs.break_thread(AUTHOR, AUTHOR, STORY, view["seq"])
+    ended = await db.test_runs.find_one({"_id": f"{AUTHOR}:{AUTHOR}:{STORY}"})
+    # Start again in another tab between End's read and its delete.
+    real_load = test_runs._load_run
+    begun = []
+
+    async def read_then_start_again(tester, owner, story_id):
+        run = await real_load(tester, owner, story_id)
+        if not begun:
+            begun.append(await test_runs.start(tester, owner, story_id))
+        return run
+
+    monkeypatch.setattr(test_runs, "_load_run", read_then_start_again)
+    with pytest.raises(test_runs.TestRunConflict):
+        await test_runs.end(AUTHOR, AUTHOR, STORY)
+    kept = await db.test_runs.find_one({"_id": f"{AUTHOR}:{AUTHOR}:{STORY}"})
+    assert kept["status"] == "active" and kept["token"] != ended["token"]
+
+
+JUMPY = "test-run-jumps"
+JUMP_PASSAGES = PASSAGES + [
+    _p("7", "Mark", "<<set $marked to 'yes'>>Marked.\n[[Check]]"),
+    _p("8", "Check", "<<if $marked is 'yes'>>Marked: yes<<else>>Not marked<</if>>\n[[Start]]"),
+]
+
+
+async def test_a_jump_goes_to_any_scene_and_keeps_the_storys_variables(db):
+    await _submit(db, story_id=JUMPY, passages=JUMP_PASSAGES)
+    view = await test_runs.start(REVIEWER, AUTHOR, JUMPY)
+    assert {"Start", "Mark", "Check", "End"} <= set(view["scenes"])
+    assert not {"StoryInit", "TestCharacters"} & set(view["scenes"])
+
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "Check")
+    assert view["sceneName"] == "Check" and "Not marked" in view["html"]
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "Mark")
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "Check")
+    assert "Marked: yes" in view["html"]
+    # A jump to an ending ends the run there, and the summary says it jumped.
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "End")
+    assert view["status"] == "ended" and view["summary"]["ending"]["kind"] == "success"
+    assert view["summary"]["jumped"] is True
+
+
+async def test_a_jump_to_no_scene_or_one_that_breaks_changes_nothing(db):
+    view = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    for name in ("Nowhere", "StoryInit", "TestCharacters"):
+        with pytest.raises(test_runs.TestRunError) as refused:
+            await test_runs.jump(AUTHOR, AUTHOR, STORY, view["seq"], name)
+        assert refused.value.status_code == 422
+    with pytest.raises(test_runs.TestRunError) as stranger:
+        await test_runs.jump(STRANGER, AUTHOR, STORY, view["seq"], "Cave")
+    assert stranger.value.status_code == 403
+    # Rune reads a variable no scene set: the engine fails, and the run stays.
+    with pytest.raises(test_runs.TestRunError) as broken:
+        await test_runs.jump(AUTHOR, AUTHOR, STORY, view["seq"], "Rune")
+    assert broken.value.status_code == 422 and "story_error" in str(broken.value)
+    now = await test_runs.view(AUTHOR, AUTHOR, STORY)
+    assert (now["status"], now["sceneName"], now["seq"]) == ("active", "Start", view["seq"])
+    assert now["summary"] is None
+    view = await _click(AUTHOR, now, "Into the cave")
+    assert view["sceneName"] == "Cave"
+
+
 async def test_a_story_without_a_test_party_has_no_test_run(db):
     await _submit(db, story_id=BARE, party=False)
     with pytest.raises(test_runs.TestRunError) as refused:

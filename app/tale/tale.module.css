@@ -221,9 +221,9 @@
   background: rgba(var(--c-bg-rgb), 0.55);
 }
 
-/* The menu's frame, with a silver vine in each corner (public/images/play,
-   2026-12-19). It never scrolls, so the vines stay in its corners; only the
-   body inside does. Measured on all four at 250 px: the leaf clusters reach
+/* The menu's frame, the whole height of the screen (2026-12-20), with a
+   silver vine in each corner (public/images/play, 2026-12-19). It never
+   scrolls, so the vines stay in its corners; only the body inside does. Measured on all four at 250 px: the leaf clusters reach
    0.308 of the picture's size into a corner, so 0.37 of it at the top and
    bottom clears them; below and above that, the stems along the sides reach
    0.204 (left) and 0.252 (right), so 0.26 at the sides keeps the body - and
@@ -232,16 +232,15 @@
 .menu {
   --corner: clamp(96px, 30vw, 136px);
   position: absolute;
-  left: 0;
+  top: 0;
   bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   width: min(440px, 100%);
-  max-height: 88dvh;
   padding: calc(var(--corner) * 0.37) calc(var(--corner) * 0.26);
-  border: 1px solid var(--c-line);
-  border-bottom: 0;
-  border-left: 0;
+  border: 0;
+  border-right: 1px solid var(--c-line);
   background:
     url("/images/play/playtest-upper-left.png") left top / var(--corner) no-repeat,
     url("/images/play/playtest-upper-right.png") right top / var(--corner) no-repeat,
@@ -251,19 +250,42 @@
 }
 
 /* Its padding leaves room for the plaque buttons' outer ring, which the
-   scrolling would otherwise cut at the sides, and at the end for the arrow on
-   the lower-right vine, so the last line scrolls clear of it: the arrow's top
-   (its offset, 44px, its 4px ring) and 8px more, less the frame's padding.
-   4px at the sides: just the outer ring's room. */
+   scrolling would otherwise cut: 4px. At the right it reaches out to the
+   frame's edge (2026-12-20), so its scroll bar runs along that edge, and its
+   padding gives the words their place back, as far from the vine as before. */
 .menuBody {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: 0.6rem;
   min-height: 0;
-  padding: 6px 4px calc(56px - var(--corner) * 0.27);
+  margin-right: calc(var(--corner) * -0.26);
+  padding: 6px calc(4px + var(--corner) * 0.26) 6px 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Its scroll bar barely there (2026-12-20): thin, a faint silver thumb and
+     no track, a little brighter while the pointer is over the menu. Phones
+     show theirs only while scrolling anyway. */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--c-silver-rgb), 0.16) transparent;
+}
+
+.menuBody:hover {
+  scrollbar-color: rgba(var(--c-silver-rgb), 0.35) transparent;
+}
+
+/* The same where the standard properties aren't known (Safari before 18.2). */
+.menuBody::-webkit-scrollbar {
+  width: 4px;
+}
+
+.menuBody::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.menuBody::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: rgba(var(--c-silver-rgb), 0.16);
 }
 
 .menuBody > p {
@@ -348,54 +370,173 @@
   min-width: 7.5rem;
 }
 
-/* Flee and Break side by side, as wide as each other. */
-.deedRow {
-  display: flex;
-  gap: 0.75rem;
-}
-
-/* Pause: an arrow back, a small square plaque. */
-.arrowButton {
-  flex: none;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-}
-
-/* It sits on the lower-right vine, near the corner, and over the scrolling
-   body's corner: a dark shadow around it lets the words pass under it. */
-.floatingArrow {
-  position: absolute;
-  right: calc(var(--corner) * 0.1);
-  bottom: calc(var(--corner) * 0.1);
-  box-shadow:
-    0 0 0 3px var(--c-bg),
-    0 0 0 4px rgba(var(--c-silver-rgb), 0.45),
-    0 0 18px 10px rgba(var(--c-panel-rgb), 0.95),
-    0 8px 22px rgba(0, 0, 0, 0.8);
-}
-
-.floatingArrow:hover:not(:disabled),
-.floatingArrow:focus-visible {
-  box-shadow:
-    0 0 0 3px var(--c-bg),
-    0 0 0 4px var(--c-silver-hi),
-    0 0 18px 10px rgba(var(--c-panel-rgb), 0.95),
-    0 0 18px rgba(var(--c-noble-hi-rgb), 0.55),
-    0 8px 22px rgba(0, 0, 0, 0.8);
-}
-
-.deedRow > * {
-  flex: 1 1 0;
-  min-width: 0;
-  padding-right: 0.4rem;
-  padding-left: 0.4rem;
-}
-
 /* A hold button as a plaque: blood fills it while it is held (HoldButton;
    two classes, so it wins over .holdFill wherever that stands). */
 .holdFill.plaqueHoldFill {
   background: linear-gradient(90deg, rgba(var(--c-blood-rgb), 0.3), rgba(var(--c-blood-hi-rgb), 0.55));
+}
+
+/* --- The menu's buttons on one band, like a compass's (MenuDial.tsx,
+   2026-12-20): Break | Flee | Close | Pause. Only the word in the plaque
+   window in the middle acts; three quarters of each neighbouring button show
+   at the sides, dim, and a tap on one brings it into the window. The rest is
+   out of sight. The band slides under the window, by transform only. --- */
+
+.dial {
+  --item: 6rem;
+  --gap: 0.75rem;
+  /* What shows beside the window: the gap and three quarters of a button. */
+  --peek: calc(var(--gap) + var(--item) * 0.75);
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: calc(var(--item) + 2 * var(--peek));
+  max-width: 100%;
+  height: 60px;
+  /* Down into the frame's bottom padding, between the two lower vines. */
+  margin-top: 0.5rem;
+  margin-bottom: calc(var(--corner) * -0.3);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3), #000 1rem, #000 calc(100% - 1rem), rgba(0, 0, 0, 0.3));
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3), #000 1rem, #000 calc(100% - 1rem), rgba(0, 0, 0, 0.3));
+}
+
+/* The band: a dark strip between two silver lines. */
+.dial::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: 0;
+  bottom: 13px;
+  left: 0;
+  border-top: 1px solid rgba(var(--c-silver-rgb), 0.4);
+  border-bottom: 1px solid rgba(var(--c-silver-rgb), 0.4);
+  background: rgba(var(--c-bg-rgb), 0.6);
+}
+
+/* The line about holding, centred just above the band. */
+.dialHint {
+  flex: none;
+  margin: 0.6rem 0 0;
+  text-align: center;
+  /* Two lines of about equal length on a phone, not one word alone. */
+  text-wrap: balance;
+}
+
+/* The window in the middle: a plaque that stays put while the words pass
+   under it, lit while the live word is pointed at or has the keys' focus.
+   Centred by the dial's own width, so a dial narrower than planned (a very
+   small phone) still has it in the middle. */
+.dialWindow {
+  position: absolute;
+  top: 8px;
+  left: calc(50% - var(--item) / 2);
+  width: var(--item);
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.dial:has(.dialLive:hover) .dialWindow,
+.dial:has(.dialLive:focus-visible) .dialWindow {
+  border-color: var(--c-silver-hi);
+  box-shadow:
+    0 0 0 3px var(--c-bg),
+    0 0 0 4px var(--c-silver-hi),
+    0 0 18px rgba(var(--c-noble-hi-rgb), 0.55),
+    0 6px 14px rgba(0, 0, 0, 0.55);
+}
+
+.dialTape {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  display: flex;
+  gap: var(--gap);
+  /* --at: the word in the window; --drag: how far a finger has pulled it. */
+  transform: translateX(calc(var(--item) / -2 - var(--at) * (var(--item) + var(--gap)) + var(--drag, 0px)));
+  transition: transform 0.22s ease-out;
+}
+
+.dialSlot {
+  position: relative;
+  flex: none;
+  width: var(--item);
+  height: 44px;
+}
+
+/* The | between two words. */
+.dialSlot + .dialSlot::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  bottom: 13px;
+  left: calc(var(--gap) / -2);
+  width: 1px;
+  background: rgba(var(--c-silver-rgb), 0.5);
+}
+
+/* A word on the band; beside the window it is dim, and a tap on it brings it
+   into the window (MenuDial), never presses it. */
+.dialItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--c-silver-hi);
+  font-family: var(--font-plaque), "IM Fell English", Georgia, serif;
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-shadow: 0 0 6px rgba(var(--c-silver-rgb), 0.35);
+  opacity: 0.65;
+  cursor: pointer;
+  transition: opacity 0.22s ease-out;
+}
+
+.dialItem:hover {
+  opacity: 0.9;
+}
+
+.dialItem.dialLive {
+  opacity: 1;
+}
+
+/* Flee and Break while an answer is awaited: dim, and still a swipe's start. */
+.dialItem:disabled,
+.dialItem.dialLive:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.dialItem:focus-visible {
+  outline: 1px solid var(--c-silver-hi);
+  outline-offset: -7px;
+}
+
+/* Blood fills a held word inside the window's frame. */
+.holdFill.dialHoldFill {
+  inset: 2px;
+  background: linear-gradient(90deg, rgba(var(--c-blood-rgb), 0.3), rgba(var(--c-blood-hi-rgb), 0.55));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialTape,
+  .dialItem {
+    transition: none;
+  }
 }
 
 /* --- The menu's words in silver, like its vines and plaques (2026-12-19);
@@ -423,18 +564,6 @@
 .menu .sceneName,
 .menu .heroName {
   color: var(--c-silver-hi);
-}
-
-.menu .close {
-  color: var(--c-silver);
-}
-
-.menu .close:hover {
-  color: var(--c-silver-hi);
-}
-
-.menu .close:focus-visible {
-  outline-color: var(--c-silver-hi);
 }
 
 .menu .inlineLink {
@@ -524,6 +653,52 @@
 
 .heroName {
   overflow-wrap: anywhere;
+}
+
+/* Jump to a scene (test runs): the field and its Jump plaque in the Gear
+   column, the scenes that match listed under it while typing. */
+.jump {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.jump > p {
+  margin: 0;
+}
+
+.jumpMatches {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jumpMatch {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: 0.3rem 0.4rem;
+  border: 0;
+  border-bottom: 1px solid rgba(var(--c-silver-rgb), 0.15);
+  background: transparent;
+  color: var(--c-silver-hi);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.jumpMatch:hover,
+.jumpMatch:focus-visible {
+  outline: none;
+  background: rgba(var(--c-silver-rgb), 0.1);
+}
+
+@media (pointer: coarse) {
+  .jumpMatch {
+    min-height: 44px;
+  }
 }
 
 /* The story's details under the menu's title, as the Library's card shows them

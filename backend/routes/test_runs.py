@@ -39,6 +39,11 @@ class SeqRequest(BaseModel):
     seq: int = Field(..., ge=0)
 
 
+class JumpRequest(BaseModel):
+    seq: int = Field(..., ge=0)
+    scene: str = Field(..., min_length=1, max_length=300, description="The name of the scene to jump to")
+
+
 class LeadRequest(BaseModel):
     heroId: str = Field(..., max_length=20)
 
@@ -87,6 +92,14 @@ async def start_test_run(owner: str, story_id: str, address: str = Depends(get_c
     return await _do(test_runs.start(address, owner, story_id))
 
 
+@router.delete("/me/test-runs/{owner}/{story_id}")
+async def end_test_run(owner: str, story_id: str, address: str = Depends(get_current_address)):
+    """End: the caller's ended test run of the story is deleted, so the next
+    Play on server starts a new one (409 while it still goes on)."""
+    _story(owner, story_id)
+    return await _do(test_runs.end(address, owner, story_id))
+
+
 @router.post("/me/test-runs/{owner}/{story_id}/step")
 async def step_test_run(
     owner: str, story_id: str, payload: StepRequest, address: str = Depends(get_current_address)
@@ -102,6 +115,17 @@ async def run_away_test_run(
 ):
     _story(owner, story_id)
     return await _do(test_runs.run_away(address, owner, story_id, payload.seq))
+
+
+@router.post("/me/test-runs/{owner}/{story_id}/jump")
+async def jump_test_run(
+    owner: str, story_id: str, payload: JumpRequest, address: str = Depends(get_current_address)
+):
+    """Jump to any scene a player can be shown, the story's variables as they
+    are (422 when there is no such scene, or the scene can't take the jump: the
+    run stays where it was)."""
+    _story(owner, story_id)
+    return await _do(test_runs.jump(address, owner, story_id, payload.seq, payload.scene))
 
 
 @router.post("/me/test-runs/{owner}/{story_id}/lead")

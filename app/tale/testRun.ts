@@ -20,6 +20,8 @@ export interface TaleSummary {
   scenesInStory: number | null;
   /** What the engine said when the run went to LastResort. */
   problem: { status: string; message: string | null } | null;
+  /** The tester jumped between scenes: no path a player can take. */
+  jumped: boolean;
 }
 
 /** The story's public details, as the Library's card shows them (the menu, under its title). */
@@ -51,6 +53,8 @@ export interface TestRunView {
   stylesheet?: string;
   imageBase?: string;
   story?: TaleStory;
+  /** The scenes the menu may jump to (test runs). */
+  scenes?: string[];
 }
 
 export const STALE = "The tale had moved on: this is where it stands now.";
@@ -58,6 +62,9 @@ export const NO_ANSWER = "No answer from the server: your choice may not have be
 export const LONG_WAIT = "This one takes longer. Still waiting for the story's answer: up to half a minute.";
 export const RESUBMITTED =
   "The tale was rewoven since you began: its author resubmitted it. Start again to play the new version.";
+/** The same on the end's summary, where End and Play on server start the new version. */
+export const RESUBMITTED_AT_END =
+  "The tale was rewoven since you began: its author resubmitted it. End, and Play on server plays the new version.";
 
 /** Break the thread's question (ARCHITECTURE.md, the answers of the live stories' log). */
 export const BREAK_ANSWERS: { id: string; title: string; plain: string }[] = [

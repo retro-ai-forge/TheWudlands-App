@@ -21,8 +21,9 @@ import { CharDots, DurationTube, GENRE_IDS, genreLabel } from "./StoryMarks";
 // most 600 px, and never taller than the screen), turning to its back on the
 // way: the details. The opened card uses the original cover files (600 px wide)
 // - Next's re-encoded copies are picked by width and looked soft at this size.
-// It stays there while the page scrolls; tapping it, its cover again or Escape
-// closes it, tapping another cover - in any section - opens that one instead.
+// It stays there while the page scrolls; tapping it, its cover again, anywhere
+// else on the page (2026-12-20) or Escape closes it, tapping another cover - in
+// any section - opens that one instead.
 // Buttons, links and fields on a back work without closing it, and while one of
 // them asks something (useHoldCard) the card stays until that is answered.
 
@@ -258,6 +259,7 @@ function Tile({
       title={cover.hint}
       aria-haspopup="dialog"
       aria-expanded={open}
+      data-cover-tile=""
       aria-label={`${cover.title}, ${cover.status}: ${open ? "close" : "open"} its details`}
       onClick={(e) => onOpen(e.currentTarget.getBoundingClientRect())}
     >
@@ -314,11 +316,21 @@ function OpenCard({ cover, from, onClose }: { cover: Cover; from: DOMRect; onClo
   useEffect(() => {
     const resize = () => setWidth(openWidth(ratio, widest));
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // A click anywhere outside the card closes it too, but not one on a cover:
+    // that opens its own card or closes this one (Tile) - the click that opened
+    // this card among them. A card held for an answer stays (useHoldCard).
+    const outside = (e: Event) => {
+      const target = e.target as Element | null;
+      if (!target || card.current?.contains(target) || target.closest?.("[data-cover-tile]")) return;
+      onClose();
+    };
     window.addEventListener("resize", resize);
     window.addEventListener("keydown", key);
+    document.addEventListener("click", outside);
     return () => {
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", key);
+      document.removeEventListener("click", outside);
     };
   }, [ratio, widest, onClose]);
 

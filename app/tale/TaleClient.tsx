@@ -8,6 +8,7 @@
 // run where it is. The server checks every click; the page only shows.
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DUNGEON_FLAVOR_LINES } from "@/app/dungeonFlavorText";
 import { useHeaderVisibility } from "@/app/main/HeaderVisibilityProvider";
@@ -23,8 +24,8 @@ import styles from "./tale.module.css";
 type Phase = "loading" | "run" | "login" | "error";
 type Answer = { status: number; data: unknown };
 /** Each run keeps its look: the title, the story's stylesheet, its picture folder,
- *  and the story's details for the menu. */
-type Look = { title: string; stylesheet: string; imageBase: string; story: TaleStory | null };
+ *  and the story's details and scene names for the menu. */
+type Look = { title: string; stylesheet: string; imageBase: string; story: TaleStory | null; scenes: string[] };
 
 // While a click is on its way (decided 2026-12-18): at once the choices grey
 // out; after about 1.5 s the waiting lines; after about 8 s a plain line too.
@@ -36,7 +37,7 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
   const [phase, setPhase] = useState<Phase>("loading");
   const [fatal, setFatal] = useState<{ message: string; retry: boolean } | null>(null);
   const [view, setView] = useState<TestRunView | null>(null);
-  const [look, setLook] = useState<Look>({ title: "", stylesheet: "", imageBase: "", story: null });
+  const [look, setLook] = useState<Look>({ title: "", stylesheet: "", imageBase: "", story: null, scenes: [] });
   const [sceneVersion, setSceneVersion] = useState(0);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -48,6 +49,7 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
   const handleRef = useRef<HTMLButtonElement>(null);
   const { verified } = useWallet();
   const { setHidden } = useHeaderVisibility();
+  const router = useRouter();
 
   // Only the scene: no header, and the page itself doesn't scroll (the frame does).
   useEffect(() => {
@@ -88,6 +90,7 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
         stylesheet: run.stylesheet ?? was.stylesheet,
         imageBase: run.imageBase ?? was.imageBase,
         story: run.story ?? was.story,
+        scenes: run.scenes ?? was.scenes,
       }));
     }
     setView(run);
@@ -214,6 +217,33 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
     handleRef.current?.focus();
   }, []);
 
+  /** End (2026-12-20): the ended run is deleted - one gone already counts too -
+   *  and the Library opens, where Play on server starts a new one. */
+  async function endRun() {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setBand(null);
+    let refused: string | null = null;
+    try {
+      const answer = await request("", "DELETE");
+      if (answer.status === 200 || answer.status === 404) {
+        router.push("/library");
+        // Busy until the Library is there: a second click has nothing to end.
+        return;
+      }
+      const current = (answer.data as { detail?: { view?: unknown } } | null)?.detail?.view;
+      if (answer.status === 409 && current && show(current, true)) refused = STALE;
+      else if (answer.status === 401) setPhase("login");
+      else refused = detailOf(answer.data) ?? `Something went wrong (error ${answer.status}).`;
+    } catch {
+      refused = NO_ANSWER;
+    }
+    busyRef.current = false;
+    setBusy(false);
+    if (refused) setBand({ text: refused, error: refused !== STALE });
+  }
+
   async function startAgain() {
     setMenuOpen(false);
     if ((await act("", undefined, { engine: true, scene: true })) === null) setAsking(false);
@@ -229,6 +259,15 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
     if (!view) return;
     setMenuOpen(false);
     await act("/run-away", { seq: view.seq }, { engine: true, scene: true });
+  }
+
+  /** Jump to a scene (test runs): the menu closes once the run is there; a
+   *  refusal stays in the menu, by the field. */
+  async function jumpTo(scene: string): Promise<string | null> {
+    if (!view || view.status !== "active") return null;
+    const refused = await act("/jump", { seq: view.seq, scene }, { engine: true, scene: true, inline: true });
+    if (refused === null) setMenuOpen(false);
+    return refused;
   }
 
   async function sendAnswers(answer: string, note: string): Promise<string | null> {
@@ -317,7 +356,7 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
           busy={busy}
           onAnswers={sendAnswers}
           onAsked={() => setAsking(false)}
-          onStartAgain={() => void startAgain()}
+          onEnd={() => void endRun()}
         />
       )}
 
@@ -340,12 +379,14 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
           view={view}
           title={look.title}
           story={look.story}
+          scenes={look.scenes}
           busy={busy}
           onClose={closeMenu}
           onLead={(heroId) => void act("/lead", { heroId }, { engine: false, scene: false })}
           onGear={(heroId, change: GearChange) =>
             act("/equipment", { heroId, ...change }, { engine: false, scene: false, inline: true })
           }
+          onJump={jumpTo}
           onRunAway={() => void runAway()}
           onBreak={() => void breakThread()}
           onStartAgain={() => void startAgain()}
