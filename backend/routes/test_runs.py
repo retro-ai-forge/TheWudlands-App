@@ -44,6 +44,11 @@ class JumpRequest(BaseModel):
     scene: str = Field(..., min_length=1, max_length=300, description="The name of the scene to jump to")
 
 
+class VariableRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=101, description="$door or $quest.stage")
+    value: str = Field(..., min_length=1, max_length=1010, description='A number, true or false, or "text" in quotes')
+
+
 class LeadRequest(BaseModel):
     heroId: str = Field(..., max_length=20)
 
@@ -126,6 +131,16 @@ async def jump_test_run(
     run stays where it was)."""
     _story(owner, story_id)
     return await _do(test_runs.jump(address, owner, story_id, payload.seq, payload.scene))
+
+
+@router.post("/me/test-runs/{owner}/{story_id}/variable")
+async def variable_test_run(
+    owner: str, story_id: str, payload: VariableRequest, address: str = Depends(get_current_address)
+):
+    """Set a story variable, new or overwritten, from the next click on (422:
+    a name or value it can't take, or one of the platform's values)."""
+    _story(owner, story_id)
+    return await _do(test_runs.set_variable(address, owner, story_id, payload.name, payload.value))
 
 
 @router.post("/me/test-runs/{owner}/{story_id}/lead")

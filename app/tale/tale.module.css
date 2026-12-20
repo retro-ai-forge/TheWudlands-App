@@ -364,6 +364,60 @@
   }
 }
 
+/* Remove and Add in a hero's gear (2026-12-21): only their own silver edge,
+   1px, no inner line and no outer ring; pointed at or focused, the edge lights up
+   with a glow. */
+.plaquePlain::before {
+  display: none;
+}
+
+.plaque.plaquePlain {
+  border-width: 1px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.plaque.plaquePlain:hover:not(:disabled),
+.plaque.plaquePlain:focus-visible {
+  box-shadow:
+    0 0 12px rgba(var(--c-noble-hi-rgb), 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* Remove and Add, lower than Gear, so the list stays short - on a phone 28px
+   rather than 44: a wrong Remove is undone with Add. */
+.plaqueSmall.plaqueLow {
+  min-height: 20px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 0.75rem;
+}
+
+@media (pointer: coarse) {
+  .plaqueSmall.plaqueLow {
+    min-height: 28px;
+  }
+}
+
+/* The field beside Add, as high as Add: less padding, its letters still 16px
+   (below that an iPhone zooms the page when the field is tapped). */
+.field.fieldLow {
+  min-height: 20px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1.1;
+}
+
+@media (pointer: coarse) {
+  .field.fieldLow {
+    min-height: 28px;
+  }
+}
+
+/* An item's id in a hero's gear, smaller than the names above it. */
+.itemName {
+  font-size: 0.8rem;
+}
+
 /* A plaque on a line of its own (Restart, beside the resubmitted notice). */
 .plaqueShort {
   align-self: flex-start;
@@ -393,9 +447,7 @@
   width: calc(var(--item) + 2 * var(--peek));
   max-width: 100%;
   height: 60px;
-  /* Down into the frame's bottom padding, between the two lower vines. */
   margin-top: 0.5rem;
-  margin-bottom: calc(var(--corner) * -0.3);
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -417,6 +469,17 @@
   border-top: 1px solid rgba(var(--c-silver-rgb), 0.4);
   border-bottom: 1px solid rgba(var(--c-silver-rgb), 0.4);
   background: rgba(var(--c-bg-rgb), 0.6);
+}
+
+/* The menu's footer (2026-12-21): a fine line where it starts, as wide as
+   the lines in the body, then the line about holding and the band, down into
+   the frame's bottom padding between the two lower vines. */
+.menuFoot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  margin: 0 4px calc(var(--corner) * -0.3);
+  border-top: 1px solid rgba(var(--c-silver-rgb), 0.3);
 }
 
 /* The line about holding, centred just above the band. */
@@ -596,9 +659,9 @@
   border-top-color: rgba(var(--c-silver-rgb), 0.3);
 }
 
-/* Room between the plaques of the gear list. */
+/* Room between the gear rows, so a finger hits the Remove it means (2026-12-21). */
 .menu .item + .item {
-  margin-top: 0.35rem;
+  margin-top: 0.4rem;
 }
 
 /* The title row, above the scrolling body: it never scrolls away. The same
@@ -701,6 +764,111 @@
   }
 }
 
+/* The menu's fold-outs (2026-12-21: Story, Jump to, Change stats,
+   Characters), all folded at first: the site's fold-out in the menu's silver. */
+.menu .menuFold {
+  margin: 0;
+  border-color: rgba(var(--c-silver-rgb), 0.25);
+  background: transparent;
+}
+
+.menu .menuFoldSummary {
+  padding: 0.6rem 0.7rem;
+  color: var(--c-silver-hi);
+  font-size: 0.8rem;
+}
+
+.menu .menuFoldSummary::after {
+  color: rgba(var(--c-silver-rgb), 0.7);
+}
+
+.menu .menuFoldSummary:hover {
+  color: var(--c-silver-hi);
+  background: rgba(var(--c-silver-rgb), 0.08);
+}
+
+.menu .menuFoldSummary:focus-visible {
+  outline-color: var(--c-silver-hi);
+}
+
+.menuFoldBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0 0.7rem 0.7rem;
+}
+
+.menuFoldBody > p {
+  margin: 0;
+}
+
+/* The story's variables under the fields of Change stats: the latest changed
+   first, marked by a line at the left; the tester's own bold. Each row a tap
+   target that fills the fields. */
+.varBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.varBody > p {
+  margin: 0;
+}
+
+.varList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.varRow {
+  display: block;
+  width: 100%;
+  padding: 0.3rem 0.4rem 0.3rem 0.6rem;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid rgba(var(--c-silver-rgb), 0.1);
+  background: transparent;
+  color: rgba(var(--c-silver-rgb), 0.85);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.varRow {
+  cursor: pointer;
+}
+
+button.varRow:hover,
+button.varRow:focus-visible {
+  outline: none;
+  background: rgba(var(--c-silver-rgb), 0.08);
+}
+
+/* Low rows, so the list stays short, yet a tap target (2026-12-21): 34px on
+   a phone. */
+@media (pointer: coarse) {
+  button.varRow {
+    min-height: 34px;
+  }
+}
+
+.varName {
+  color: var(--c-silver-hi);
+}
+
+/* Changed by the last click, jump or Set. */
+.varChanged {
+  border-left-color: rgba(var(--c-silver-rgb), 0.7);
+}
+
+/* Set by the tester, until the story changes it. */
+.varMine {
+  font-weight: bold;
+}
+
 /* The story's details under the menu's title, as the Library's card shows them
    (the marks are the Library's own, app/library/StoryMarks.tsx). */
 .storyFacts {
@@ -714,6 +882,7 @@
 .storyFacts > p {
   margin: 0;
 }
+
 
 .storyAuthor {
   color: var(--c-silver-hi);
@@ -866,7 +1035,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.15rem 0;
+  padding: 0;
   overflow-wrap: anywhere;
 }
 

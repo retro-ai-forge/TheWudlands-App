@@ -73,8 +73,15 @@ export function TaleEnd({
                     Ending: <span className={styles.sceneName}>{summary.ending.value}</span>
                   </p>
                 )}
-                {summary.jumped && (
-                  <p>You jumped between scenes: this run is no path a player can take.</p>
+                {(summary.jumped || summary.variablesSet > 0) && (
+                  <p>
+                    {summary.jumped && summary.variablesSet > 0
+                      ? "You jumped between scenes and set variables"
+                      : summary.jumped
+                        ? "You jumped between scenes"
+                        : "You set variables"}
+                    : this run is no path a player can take.
+                  </p>
                 )}
                 <p>
                   Scenes visited: {summary.scenesSeen}

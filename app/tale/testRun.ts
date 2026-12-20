@@ -22,6 +22,8 @@ export interface TaleSummary {
   problem: { status: string; message: string | null } | null;
   /** The tester jumped between scenes: no path a player can take. */
   jumped: boolean;
+  /** How many story variables the tester set in the menu. */
+  variablesSet: number;
 }
 
 /** The story's public details, as the Library's card shows them (the menu, under its title). */
@@ -30,6 +32,20 @@ export interface TaleStory {
   /** Its genres ($meta_genres). */
   tags: string[];
   sceneCount: number | null;
+}
+
+/** A story variable as the menu lists it (test runs). */
+export interface TaleVariable {
+  /** With its $: "$door". */
+  name: string;
+  /** Its value as text, like the field takes it: "open" in quotes, 50, true. */
+  value: string;
+  /** The last click, jump or Set changed it. */
+  changed: boolean;
+  /** The tester set it, and the story hasn't changed it since: bold. */
+  mine: boolean;
+  /** A number, true or false, or text: the field can set it again as it is. */
+  plain: boolean;
 }
 
 export interface TestRunView {
@@ -46,6 +62,10 @@ export interface TestRunView {
   leadId: string;
   party: TaleHero[];
   summary: TaleSummary | null;
+  /** The story variables the tester set in this run, as written ($door, "open"). */
+  variablesSet: { name: string; value: string }[];
+  /** The story's variables, the latest changed first (not the platform's). */
+  variables?: TaleVariable[];
   /** The story was submitted again after this run began. */
   resubmitted: boolean;
   /** Only when the run is opened or started: the same for the whole run. */

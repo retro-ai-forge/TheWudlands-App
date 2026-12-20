@@ -14,30 +14,41 @@
 // plaques in silver frames with one word each (2026-12-19; tale.module.css).
 
 import { useEffect, useRef, useState } from "react";
+import fold from "@/app/styles/fold.module.css";
 import h from "@/app/styles/headings.module.css";
 import { plaqueFont } from "@/app/lib/plaqueFont";
 import { ACCESS_LABELS, CharDots, DurationTube, GENRE_IDS, genreLabel, TierValue } from "@/app/library/StoryMarks";
 import { HoldButton } from "./HoldButton";
 import { MenuDial, type DialItem } from "./MenuDial";
-import { RESUBMITTED, type TaleHero, type TaleStory, type TestRunView } from "./testRun";
+import { RESUBMITTED, type TaleHero, type TaleStory, type TaleVariable, type TestRunView } from "./testRun";
 import styles from "./tale.module.css";
 
 export type GearChange = { add: string } | { remove: string };
 
+/** Which of the menu's fold-outs are open: they stay so between its openings. */
+export type MenuFolds = { story: boolean; jump: boolean; stats: boolean; party: boolean };
+
 const EQUIPMENT_MAX = 64;
 const PLAQUE = styles.plaque;
 const SMALL_PLAQUE = `${styles.plaque} ${styles.plaqueSmall}`;
+// Remove and Add in a hero's gear: only their silver edge, no inner line or
+// outer ring, and low, so the list stays short; the Add row as high as an item's.
+const PLAIN_PLAQUE = `${styles.plaque} ${styles.plaqueSmall} ${styles.plaquePlain}`;
+const LOW_PLAQUE = `${PLAIN_PLAQUE} ${styles.plaqueLow}`;
 
 export function TaleMenu({
   view,
   title,
   story,
   scenes,
+  folds,
+  onFolds,
   busy,
   onClose,
   onLead,
   onGear,
   onJump,
+  onVariable,
   onRunAway,
   onBreak,
   onStartAgain,
@@ -48,6 +59,8 @@ export function TaleMenu({
   story: TaleStory | null;
   /** The scenes a jump may go to. */
   scenes: string[];
+  folds: MenuFolds;
+  onFolds: (folds: MenuFolds) => void;
   busy: boolean;
   onClose: () => void;
   onLead: (heroId: string) => void;
@@ -55,12 +68,17 @@ export function TaleMenu({
   onGear: (heroId: string, change: GearChange) => Promise<string | null>;
   /** Resolves with the server's reason when the jump was refused. */
   onJump: (scene: string) => Promise<string | null>;
+  /** Sets a story variable; resolves with the server's reason when refused. */
+  onVariable: (name: string, value: string) => Promise<string | null>;
   onRunAway: () => void;
   onBreak: () => void;
   onStartAgain: () => void;
 }) {
   const active = view.status === "active";
   const [sheet, setSheet] = useState<string | null>(null);
+  // The variable fields, here so a tap on the list can fill them.
+  const [varName, setVarName] = useState("");
+  const [varValue, setVarValue] = useState("");
   const close = useRef(onClose);
   close.current = onClose;
 
@@ -121,59 +139,93 @@ export function TaleMenu({
           </h2>
         </div>
         <div className={styles.menuBody}>
-          {story && <StoryFacts story={story} />}
+          {story && (
+            <MenuFold title="Story" open={folds.story} onOpen={(open) => onFolds({ ...folds, story: open })}>
+              <StoryFacts story={story} />
+            </MenuFold>
+          )}
           <p className={styles.hint}>
             Test run · scene <span className={styles.sceneName}>{view.sceneName}</span>
           </p>
-          {active && scenes.length > 0 && <JumpField scenes={scenes} busy={busy} onJump={onJump} />}
-
-          {/* Small column heads over the party: Lead, Name, and the backpack over Gear. */}
-          <div className={styles.partyHead} aria-hidden="true">
-            <span className={styles.leadCol}>Lead</span>
-            <span className={styles.nameCol}>Name</span>
-            <span className={styles.gearCol}>
-              <BackpackIcon />
-            </span>
-          </div>
-          <ul className={styles.party}>
-            {view.party.map((hero) => (
-              <li key={hero.id} className={styles.hero}>
-                <div className={styles.heroRow}>
-                  {/* Who leads: one of the party, so a radio group, drawn as a
-                      check box. Ticking another hero makes them the lead. */}
-                  <label className={styles.leadPick}>
-                    <span className={styles.leadCol}>
-                      <input
-                        type="radio"
-                        name="tale-lead"
-                        className={styles.leadBox}
-                        checked={hero.id === view.leadId}
-                        disabled={!active || busy}
-                        onChange={() => onLead(hero.id)}
-                      />
-                    </span>
-                    <span className={styles.heroName}>
-                      {hero.name}
-                      <span className={h.visuallyHidden}> leads</span>
-                    </span>
-                  </label>
-                  <button
-                    type="button"
-                    className={`${SMALL_PLAQUE} ${styles.gearCol}`}
-                    aria-expanded={sheet === hero.id}
-                    aria-label={`${hero.name}'s gear, ${hero.equipment.length} items`}
-                    onClick={() => setSheet(sheet === hero.id ? null : hero.id)}
-                  >
-                    Gear
-                  </button>
-                </div>
-                {sheet === hero.id && <HeroSheet hero={hero} active={active} busy={busy} onGear={onGear} />}
-              </li>
-            ))}
-          </ul>
-          {active && (
-            <p className={styles.hint}>Tick who leads. A new lead and changed gear count from the next scene on.</p>
+          {/* Fold-outs (2026-12-21), all folded at first: Story above, then Jump
+              to and Change stats while the run goes on, and Characters. */}
+          {active && scenes.length > 0 && (
+            <MenuFold title="Jump to" open={folds.jump} onOpen={(open) => onFolds({ ...folds, jump: open })}>
+              <JumpField scenes={scenes} busy={busy} onJump={onJump} />
+            </MenuFold>
           )}
+          {active && (
+            <MenuFold title="Change stats" open={folds.stats} onOpen={(open) => onFolds({ ...folds, stats: open })}>
+              <VariableField
+                name={varName}
+                value={varValue}
+                onName={setVarName}
+                onValue={setVarValue}
+                busy={busy}
+                onVariable={onVariable}
+              />
+              {(view.variables ?? []).length > 0 && (
+                <VariablesList
+                  variables={view.variables ?? []}
+                  onPick={(variable) => {
+                    setVarName(variable.name);
+                    setVarValue(variable.plain ? variable.value : "");
+                    document.getElementById("tale-variable-value")?.focus();
+                  }}
+                />
+              )}
+            </MenuFold>
+          )}
+
+          <MenuFold title="Characters" open={folds.party} onOpen={(open) => onFolds({ ...folds, party: open })}>
+            {/* Small column heads over the party: Lead, Name, and the backpack over Gear. */}
+            <div className={styles.partyHead} aria-hidden="true">
+              <span className={styles.leadCol}>Lead</span>
+              <span className={styles.nameCol}>Name</span>
+              <span className={styles.gearCol}>
+                <BackpackIcon />
+              </span>
+            </div>
+            <ul className={styles.party}>
+              {view.party.map((hero) => (
+                <li key={hero.id} className={styles.hero}>
+                  <div className={styles.heroRow}>
+                    {/* Who leads: one of the party, so a radio group, drawn as a
+                      check box. Ticking another hero makes them the lead. */}
+                    <label className={styles.leadPick}>
+                      <span className={styles.leadCol}>
+                        <input
+                          type="radio"
+                          name="tale-lead"
+                          className={styles.leadBox}
+                          checked={hero.id === view.leadId}
+                          disabled={!active || busy}
+                          onChange={() => onLead(hero.id)}
+                        />
+                      </span>
+                      <span className={styles.heroName}>
+                        {hero.name}
+                        <span className={h.visuallyHidden}> leads</span>
+                      </span>
+                    </label>
+                    <button
+                      type="button"
+                      className={`${SMALL_PLAQUE} ${styles.gearCol}`}
+                      aria-expanded={sheet === hero.id}
+                      aria-label={`${hero.name}'s gear, ${hero.equipment.length} items`}
+                      onClick={() => setSheet(sheet === hero.id ? null : hero.id)}
+                    >
+                      Gear
+                    </button>
+                  </div>
+                  {sheet === hero.id && <HeroSheet hero={hero} active={active} busy={busy} onGear={onGear} />}
+                </li>
+              ))}
+            </ul>
+            {active && (
+              <p className={styles.hint}>Tick who leads. A new lead and changed gear count from the next scene on.</p>
+            )}
+          </MenuFold>
 
           {view.resubmitted && (
             <div className={styles.deeds}>
@@ -190,15 +242,18 @@ export function TaleMenu({
             </div>
           )}
         </div>
-        {/* Above the band, centred, and still while the body scrolls. It says
-            2 seconds, the hold takes 1 (2026-12-20): a finger held for the
-            time it reads is sure to get there. */}
-        {active && (
-          <p className={`${styles.hint} ${styles.dialHint}`}>
-            Hold 2 seconds to {view.allowRunAway ? "Flee or Break" : "Break"} free.
-          </p>
-        )}
-        <MenuDial items={buttons} startId="close" autoFocus />
+        {/* The footer, under a fine line, still while the body scrolls: the
+            line about holding, centred, then the band. It says 2 seconds, the
+            hold takes 1 (2026-12-20): a finger held for the time it reads is
+            sure to get there. */}
+        <div className={styles.menuFoot}>
+          {active && (
+            <p className={`${styles.hint} ${styles.dialHint}`}>
+              Hold 2 seconds to {view.allowRunAway ? "Flee or Break" : "Break"} free.
+            </p>
+          )}
+          <MenuDial items={buttons} startId="close" autoFocus />
+        </div>
       </div>
     </div>
   );
@@ -333,7 +388,158 @@ function JumpField({
       )}
       {typed && !scene && matches.length === 0 && <p className={styles.problem}>No scene of that name.</p>}
       {problem && <p className={styles.problem}>{problem}</p>}
-      <p className={styles.hint}>Variables stay as they are.</p>
+    </div>
+  );
+}
+
+/** A story variable, new or overwritten (test runs, 2026-12-20): its name in
+ *  one field, its value in the other - a number, true or false, or "text" in
+ *  quotes (the server says so when it can't take one). It counts from the next
+ *  click; the scene shown stays. A tap on the list of variables fills both. */
+function VariableField({
+  name,
+  value,
+  onName: setName,
+  onValue: setValue,
+  busy,
+  onVariable,
+}: {
+  name: string;
+  value: string;
+  onName: (name: string) => void;
+  onValue: (value: string) => void;
+  busy: boolean;
+  onVariable: (name: string, value: string) => Promise<string | null>;
+}) {
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function send() {
+    if (!name.trim() || !value.trim()) return;
+    setProblem(null);
+    const refused = await onVariable(name.trim(), value.trim());
+    if (refused) setProblem(refused);
+    else {
+      setName("");
+      setValue("");
+    }
+  }
+
+  return (
+    <div className={styles.jump}>
+      <form
+        className={styles.addRow}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+      >
+        <label htmlFor="tale-variable-name" className={h.visuallyHidden}>
+          Variable
+        </label>
+        <input
+          id="tale-variable-name"
+          className={styles.field}
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+            setProblem(null);
+          }}
+          placeholder="$door"
+          maxLength={101}
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+        <label htmlFor="tale-variable-value" className={h.visuallyHidden}>
+          Its value: a number, true or false, or text in quotes
+        </label>
+        <input
+          id="tale-variable-value"
+          className={styles.field}
+          value={value}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setProblem(null);
+          }}
+          placeholder='"open"'
+          maxLength={1010}
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+        <button
+          type="submit"
+          className={`${SMALL_PLAQUE} ${styles.gearCol}`}
+          disabled={busy || !name.trim() || !value.trim()}
+        >
+          Set
+        </button>
+      </form>
+      {problem && <p className={styles.problem}>{problem}</p>}
+      <p className={styles.hint}>A number, true or false, or &quot;text&quot;. Counts from the next click.</p>
+    </div>
+  );
+}
+
+/** One of the menu's fold-outs (2026-12-21): the site's fold-out, in the
+ *  menu's silver; open or shut as the tester left it. */
+function MenuFold({
+  title,
+  open,
+  onOpen,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onOpen: (open: boolean) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <details
+      className={`${fold.fold} ${styles.menuFold}`}
+      open={open}
+      onToggle={(event) => onOpen(event.currentTarget.open)}
+    >
+      <summary className={`${fold.summary} ${styles.menuFoldSummary}`}>{title}</summary>
+      <div className={styles.menuFoldBody}>{children}</div>
+    </details>
+  );
+}
+
+/** The story's variables (test runs, 2026-12-20), under the fields of Change
+ *  stats, with no line of its own (2026-12-21): at the start those StoryInit
+ *  set, in its order; then whatever the last click, jump or Set changed goes
+ *  on top, marked. The tester's own are bold until the story changes them. A tap puts one into the fields, to
+ *  change it. The platform's values (the party, $isEnding, $meta_...) aren't
+ *  listed. */
+function VariablesList({ variables, onPick }: { variables: TaleVariable[]; onPick: (variable: TaleVariable) => void }) {
+  return (
+    <div className={styles.varBody}>
+      <ul className={styles.varList}>
+        {variables.map((variable) => {
+          const look = [
+            styles.varRow,
+            variable.mine ? styles.varMine : "",
+            variable.changed ? styles.varChanged : "",
+          ].join(" ");
+          const text = (
+            <>
+              <span className={styles.varName}>{variable.name}</span> = {variable.value}
+              {variable.changed && <span className={h.visuallyHidden}> (just changed)</span>}
+              {variable.mine && <span className={h.visuallyHidden}> (set by you)</span>}
+            </>
+          );
+          return (
+            <li key={variable.name}>
+              <button type="button" className={look} onClick={() => onPick(variable)}>
+                {text}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -393,11 +599,11 @@ function HeroSheet({
         <ul className={styles.items}>
           {hero.equipment.map((id, i) => (
             <li key={`${id}-${i}`} className={styles.item}>
-              <span>{id}</span>
+              <span className={styles.itemName}>{id}</span>
               {active && (
                 <button
                   type="button"
-                  className={`${SMALL_PLAQUE} ${styles.gearCol}`}
+                  className={`${LOW_PLAQUE} ${styles.gearCol}`}
                   disabled={busy}
                   aria-label={`Remove ${id}`}
                   onClick={() => change({ remove: id })}
@@ -422,7 +628,7 @@ function HeroSheet({
           </label>
           <input
             id={field}
-            className={styles.field}
+            className={`${styles.field} ${styles.fieldLow}`}
             value={item}
             onChange={(event) => setItem(event.target.value)}
             placeholder="rope_2"
@@ -431,7 +637,7 @@ function HeroSheet({
             autoCorrect="off"
             spellCheck={false}
           />
-          <button type="submit" className={`${SMALL_PLAQUE} ${styles.gearCol}`} disabled={busy || !item.trim()}>
+          <button type="submit" className={`${LOW_PLAQUE} ${styles.gearCol}`} disabled={busy || !item.trim()}>
             Add
           </button>
         </form>

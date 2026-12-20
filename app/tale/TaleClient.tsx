@@ -16,7 +16,7 @@ import { useWallet } from "@/app/main/WalletProvider";
 import h from "@/app/styles/headings.module.css";
 import { SceneFrame } from "./SceneFrame";
 import { TaleEnd } from "./TaleEnd";
-import { TaleMenu, type GearChange } from "./TaleMenu";
+import { TaleMenu, type GearChange, type MenuFolds } from "./TaleMenu";
 import type { TaleChoice } from "./sceneFrame";
 import { LONG_WAIT, NO_ANSWER, STALE, detailOf, type TaleStory, type TestRunView } from "./testRun";
 import styles from "./tale.module.css";
@@ -46,6 +46,8 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
   const [band, setBand] = useState<{ text: string; error: boolean } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [asking, setAsking] = useState(false);
+  // The menu's fold-outs stay open or shut between openings of the menu.
+  const [folds, setFolds] = useState<MenuFolds>({ story: false, jump: false, stats: false, party: false });
   const handleRef = useRef<HTMLButtonElement>(null);
   const { verified } = useWallet();
   const { setHidden } = useHeaderVisibility();
@@ -380,6 +382,8 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
           title={look.title}
           story={look.story}
           scenes={look.scenes}
+          folds={folds}
+          onFolds={setFolds}
           busy={busy}
           onClose={closeMenu}
           onLead={(heroId) => void act("/lead", { heroId }, { engine: false, scene: false })}
@@ -387,6 +391,9 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
             act("/equipment", { heroId, ...change }, { engine: false, scene: false, inline: true })
           }
           onJump={jumpTo}
+          onVariable={(name, value) =>
+            act("/variable", { name, value }, { engine: false, scene: false, inline: true })
+          }
           onRunAway={() => void runAway()}
           onBreak={() => void breakThread()}
           onStartAgain={() => void startAgain()}

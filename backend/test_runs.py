@@ -15,7 +15,12 @@ test_runs       One doc per tester and story (`_id` tester:owner:storyId), so
                 the engine's frame (its saved state, the run's token and Cloud
                 Run's affinity cookie), the scene as the tester last got it, a
                 step counter `seq`, and what the run would have done (Legend
-                changes, the scenes seen, how it ended, whether it jumped).
+                changes, the scenes seen, how it ended, whether it jumped
+                and which variables the tester set), and for the menu's list
+                of the story's variables their order, the latest changed
+                first (`varOrder`), those the last move changed (`varChanged`)
+                and those the tester set that the story hasn't changed since
+                (`varMine`).
 test_break_log  One doc per Break the thread in a test run: the story, the
                 scene it happened in, the tester's answers once given, when.
                 Kept apart from the live stories' log.
@@ -34,6 +39,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -65,6 +71,20 @@ _LEGEND_CHANGE_MAX = 100
 _SEEN_MAX = 2000
 # The scene names the menu offers to jump to: a story holds far fewer.
 _JUMP_SCENES_MAX = 2000
+# Setting a story variable (test runs): `$door`, `$quest.stage`; the platform's
+# own values are never set here - the party ($char, $lead, $picked), the
+# ending ($isEnding, set only by an ending scene) and the story's facts
+# ($meta_..., from StoryInit).
+_VARIABLE_PART = re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
+_VARIABLE_DEPTH = 5
+_PLATFORM_VARIABLES = frozenset({"char", "lead", "picked", "isEnding"})
+_NUMBER = re.compile(r"-?(?:\d+(?:\.\d+)?|\.\d+)\Z")
+_VALUE_TEXT_MAX = 1000
+_VARIABLES_SET_MAX = 50
+# The menu's list of the story's variables: each value as text, cut here.
+_VARIABLE_SHOWN_MAX = 200
+_VARIABLES_SHOWN_MAX = 500
+VALUE_FORMAT = 'A value is a number, true or false, or "text" in quotes'
 
 
 class TestRunError(Exception):
@@ -347,6 +367,7 @@ def _summary(run: dict, graph: Optional[dict]) -> dict:
         "scenesInStory": scenes,
         "problem": run.get("problem"),
         "jumped": run.get("jumped", False),
+        "variablesSet": len(run.get("variablesSet") or []),
     }
 
 
@@ -376,6 +397,10 @@ async def _view(run: dict, *, with_story: bool = False) -> dict:
             for hero in run["party"]
         ],
         "summary": _summary(run, graph) if run["status"] == "ended" else None,
+        # What the tester set in this run, as written.
+        "variablesSet": run.get("variablesSet") or [],
+        # The story's variables, the latest changed first, for the menu's list.
+        "variables": _variables_list(run),
     }
     review = await get_database().twine_review.find_one(
         {"address": run["owner"], "storyId": run["storyId"]},
@@ -457,7 +482,8 @@ async def _last_resort(run: dict, graph: dict, problem: dict) -> dict:
         "cookies": sorted(reply.cookies.items()),
     }
     if read and read["scene"]["name"] == LAST_RESORT_PASSAGE:
-        update.update(scene=read["scene"], state=read["state"], view=read["view"], shown=now_party)
+        update.update(scene=read["scene"], state=read["state"], view=read["view"], shown=now_party,
+                      **_variable_changes(run, read["state"]))
     else:
         update["view"] = {"html": "", "choices": [], "inputs": [], "allowRunAway": False}
     return update
@@ -511,6 +537,7 @@ def _moved(run: dict, read: dict, graph: dict, now_party: List[dict], cookies: d
         "cookies": sorted(cookies.items()),
         "seen": _seen(run, name),
         "legend": _add_legend(run.get("legend"), read["legend"]),
+        **_variable_changes(run, read["state"]),
         **extra,
     }
     ending = _ending(graph, name, read["ending"])
@@ -765,6 +792,132 @@ async def change_equipment(
         items.remove(remove)
     hero[EQUIPMENT_FIELD] = items
     return await _view(await _save_run(run, {"party": party}, step=False))
+
+
+def _active_variables(state) -> dict:
+    """The story's variables in a saved state ({} when there are none)."""
+    try:
+        saved = json.loads(state) if state else None
+    except ValueError:
+        saved = None
+    active = saved.get("active") if isinstance(saved, dict) else None
+    return active if isinstance(active, dict) else {}
+
+
+def _shown_variable(name: str) -> bool:
+    """Whether the menu lists it: the story's own, not the platform's values."""
+    return name not in _PLATFORM_VARIABLES and not name.startswith("meta_")
+
+
+def _variable_changes(run: dict, state: str, mine: Optional[str] = None) -> dict:
+    """The menu's order of the story's variables after a move to `state`: those
+    it set or changed first, in the order the story set them (at the start,
+    StoryInit's), then the rest as before. `mine`: the one the tester just set,
+    which stays bold until the story changes it."""
+    before = _active_variables(run.get("state"))
+    after = _active_variables(state)
+    changed = [name for name, value in after.items() if name not in before or before[name] != value]
+    if mine:
+        changed = [mine]
+    order = changed + [name for name in run.get("varOrder") or [] if name in after and name not in changed]
+    order += [name for name in after if name not in order]
+    kept = [name for name in run.get("varMine") or [] if name in after and name not in changed]
+    return {"varOrder": order, "varChanged": changed, "varMine": ([mine] if mine else []) + kept}
+
+
+def _variables_list(run: dict) -> List[dict]:
+    """The story's variables as the menu lists them, the latest changed first."""
+    active = _active_variables(run.get("state"))
+    order = [name for name in run.get("varOrder") or [] if name in active]
+    order += [name for name in active if name not in order]
+    changed = set(run.get("varChanged") or [])
+    mine = set(run.get("varMine") or [])
+    listed = []
+    for name in order:
+        if not _shown_variable(name):
+            continue
+        value = active[name]
+        text = json.dumps(value, ensure_ascii=False, separators=(", ", ": "))
+        if len(text) > _VARIABLE_SHOWN_MAX:
+            text = text[:_VARIABLE_SHOWN_MAX - 1] + "…"
+        listed.append({
+            "name": f"${name}", "value": text, "changed": name in changed, "mine": name in mine,
+            # Only these the menu's fields can set again as they are.
+            "plain": isinstance(value, (str, bool, int, float)),
+        })
+        if len(listed) >= _VARIABLES_SHOWN_MAX:
+            break
+    return listed
+
+
+def _variable_path(name: str) -> List[str]:
+    """`$door` or `$quest.stage` as its parts, or a TestRunError."""
+    text = name.strip()
+    text = text[1:] if text.startswith("$") else text
+    parts = text.split(".")
+    if text.startswith("_"):
+        raise TestRunError("Only story variables ($name): a temporary one (_name) lives only in its scene", 422)
+    if not text or len(text) > 100 or len(parts) > _VARIABLE_DEPTH or \
+            not all(_VARIABLE_PART.match(part) for part in parts):
+        raise TestRunError("A variable's name is like $door or $quest.stage: letters, digits and _", 422)
+    if parts[0] in _PLATFORM_VARIABLES or parts[0].startswith("meta_"):
+        raise TestRunError(f"${parts[0]} is the platform's: it isn't set here", 422)
+    return parts
+
+
+def _variable_value(text: str):
+    """A number, true or false, or text in quotes (\"open\" or 'open'), or a TestRunError."""
+    text = text.strip()
+    if text in ("true", "false"):
+        return text == "true"
+    if _NUMBER.match(text) and len(text) <= 20:
+        return float(text) if "." in text else int(text)
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        inner = text[1:-1]
+        if len(inner) > _VALUE_TEXT_MAX:
+            raise TestRunError(f"A text holds at most {_VALUE_TEXT_MAX} characters", 422)
+        return inner
+    raise TestRunError(VALUE_FORMAT, 422)
+
+
+async def set_variable(tester: str, owner: str, story_id: str, name: str, value: str) -> dict:
+    """Set a story variable (2026-12-20, test runs only): a new one, or one
+    the story set, overwritten, from the next click on - the scene shown stays
+    as it is, as with gear. It goes into the run's saved state, which the
+    engine puts in place before the next click or jump. Counts as a step, so a
+    click based on the state before it gets the run as it is."""
+    await _may_test(tester, owner)
+    parts = _variable_path(name)
+    data = _variable_value(value)
+    run = await _load_run(tester, owner, story_id)
+    if run["status"] != "active":
+        raise TestRunConflict(await _view(run))
+    try:
+        state = json.loads(run["state"])
+    except ValueError:
+        state = None
+    active = state.get("active") if isinstance(state, dict) else None
+    if not isinstance(active, dict):
+        raise TestRunError("This run's state can't take variables: start again", 409)
+    target = active
+    for depth, part in enumerate(parts[:-1]):
+        inner = target.get(part)
+        if inner is None:
+            inner = target[part] = {}
+        elif not isinstance(inner, dict):
+            raise TestRunError(f"${'.'.join(parts[:depth + 1])} isn't an object with parts", 422)
+        target = inner
+    target[parts[-1]] = data
+    saved = json.dumps(state, separators=(",", ":"), ensure_ascii=False)
+    if len(saved) > _STATE_MAX:
+        raise TestRunError("The run's saved state would grow over 64 KB", 422)
+    written = "$" + ".".join(parts)
+    shown = json.dumps(data, ensure_ascii=False) if isinstance(data, str) else json.dumps(data)
+    listed = [entry for entry in run.get("variablesSet") or [] if entry["name"] != written]
+    listed = (listed + [{"name": written, "value": shown}])[-_VARIABLES_SET_MAX:]
+    return await _view(await _save_run(
+        run, {"state": saved, "variablesSet": listed, **_variable_changes(run, saved, mine=parts[0])}
+    ))
 
 
 # ── End ────────────────────────────────────────────────────────────────────

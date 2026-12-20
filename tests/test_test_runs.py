@@ -16,6 +16,7 @@ Skipped without node or the engine's build (cd twinejs-integrated/engine &&
 node build.js).
 """
 
+import json
 import os
 import shutil
 import socket
@@ -338,6 +339,81 @@ async def test_a_jump_to_no_scene_or_one_that_breaks_changes_nothing(db):
     assert now["summary"] is None
     view = await _click(AUTHOR, now, "Into the cave")
     assert view["sceneName"] == "Cave"
+
+
+async def test_a_variable_set_in_the_menu_counts_from_the_next_click_new_or_overwritten(db):
+    await _submit(db, story_id=JUMPY, passages=JUMP_PASSAGES)
+    view = await test_runs.start(REVIEWER, AUTHOR, JUMPY)
+    # New: no scene set $marked yet.
+    view = await test_runs.set_variable(REVIEWER, AUTHOR, JUMPY, "$marked", '"yes"')
+    assert view["sceneName"] == "Start" and view["variablesSet"] == [{"name": "$marked", "value": '"yes"'}]
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "Check")
+    assert "Marked: yes" in view["html"]
+    # Overwritten: Mark sets it, the menu changes it.
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "Mark")
+    view = await test_runs.set_variable(REVIEWER, AUTHOR, JUMPY, "marked", "'no'")
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "Check")
+    assert "Not marked" in view["html"]
+
+    # Numbers, true or false, and parts of an object, kept as their own types.
+    await test_runs.set_variable(REVIEWER, AUTHOR, JUMPY, "$gold", "50")
+    await test_runs.set_variable(REVIEWER, AUTHOR, JUMPY, "$door", "true")
+    await test_runs.set_variable(REVIEWER, AUTHOR, JUMPY, "$quest.stage", "2.5")
+    run = await db.test_runs.find_one({"_id": f"{REVIEWER}:{AUTHOR}:{JUMPY}"})
+    active = json.loads(run["state"])["active"]
+    assert (active["gold"], active["door"], active["quest"]) == (50, True, {"stage": 2.5})
+    assert [entry["name"] for entry in run["variablesSet"]] == ["$marked", "$gold", "$door", "$quest.stage"]
+
+    # A click based on the state before a change gets the run as it is.
+    with pytest.raises(test_runs.TestRunConflict):
+        await test_runs.step(REVIEWER, AUTHOR, JUMPY, view["seq"], {"label": "Start"}, [])
+
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, run["seq"], "End")
+    assert view["summary"]["variablesSet"] == 4
+
+
+async def test_the_menu_lists_the_storys_variables_the_latest_changed_first(db):
+    await _submit(db, story_id=JUMPY, passages=JUMP_PASSAGES)
+    view = await test_runs.start(REVIEWER, AUTHOR, JUMPY)
+    names = [entry["name"] for entry in view["variables"]]
+    assert not {"$lead", "$char", "$picked", "$isEnding"} & set(names)
+    assert not any(name.startswith("$meta_") for name in names)
+
+    # The tester's own value on top, bold ("mine")...
+    view = await test_runs.set_variable(REVIEWER, AUTHOR, JUMPY, "$marked", '"no"')
+    assert view["variables"][0] == {"name": "$marked", "value": '"no"', "changed": True, "mine": True, "plain": True}
+    # ...still bold after a scene that leaves it alone, no longer just changed...
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "Check")
+    first = view["variables"][0]
+    assert (first["name"], first["mine"], first["changed"]) == ("$marked", True, False)
+    # ...and the story's again once a scene sets it.
+    view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "Mark")
+    first = view["variables"][0]
+    assert (first["name"], first["value"], first["changed"], first["mine"]) == ("$marked", '"yes"', True, False)
+    view = await test_runs.set_variable(REVIEWER, AUTHOR, JUMPY, "$quest.stage", "2")
+    assert view["variables"][0] == {"name": "$quest", "value": '{"stage": 2}', "changed": True, "mine": True,
+                                    "plain": False}
+    assert [entry["name"] for entry in view["variables"]][:2] == ["$quest", "$marked"]
+
+
+async def test_a_variable_the_menu_cant_take_changes_nothing(db):
+    view = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    await test_runs.set_variable(AUTHOR, AUTHOR, STORY, "$word", '"open"')
+    refusals = [
+        ("$lead", "1"), ("$char", "1"), ("$picked", "1"), ("$isEnding", '"success"'), ("$meta_title", '"X"'),
+        ("_temp", "1"), ("9lives", "1"), ("$a..b", "1"),
+        ("$door", "open"), ("$door", "True"), ("$door", "1e5"),
+        ("$word.part", "1"),  # $word is text, not an object with parts
+    ]
+    for name, value in refusals:
+        with pytest.raises(test_runs.TestRunError) as refused:
+            await test_runs.set_variable(AUTHOR, AUTHOR, STORY, name, value)
+        assert refused.value.status_code == 422, (name, value)
+    with pytest.raises(test_runs.TestRunError) as stranger:
+        await test_runs.set_variable(STRANGER, AUTHOR, STORY, "$door", "true")
+    assert stranger.value.status_code == 403
+    now = await test_runs.view(AUTHOR, AUTHOR, STORY)
+    assert now["variablesSet"] == [{"name": "$word", "value": '"open"'}] and now["seq"] == view["seq"] + 1
 
 
 async def test_a_story_without_a_test_party_has_no_test_run(db):
