@@ -8,6 +8,7 @@ import h from "@/app/styles/headings.module.css";
 import { LEGEND_LEVELS, LEGEND_PAIRS } from "@/app/lib/legend";
 import { storyItemGroups } from "./storyItems";
 import StarterDownload from "./StarterDownload";
+import SkillChecks from "./SkillChecks";
 
 // The Handbook: six reference levels, from the first story in ten minutes to
 // submitting. Moved here from the quest page as they were (decided 2026-12-10,
@@ -618,6 +619,14 @@ const LEVELS: Level[] = [
               <li>Two characters with the same name are no problem: the game knows which character each button stands for.</li>
               <li>In the editor&apos;s Test, the buttons show the names of your test party.</li>
             </ul>
+            </div>
+          </details>
+          <details id="skill-checks" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h4>Skill Checks</h4>
+            </summary>
+            <div className={fold.body}>
+              <SkillChecks />
             </div>
           </details>
         </>

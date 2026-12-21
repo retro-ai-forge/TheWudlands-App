@@ -102,15 +102,70 @@ The engines only calculate. `serverless-wudlands` decides everything else, and o
 
 The server steps in only where the story asks it to, with commands the author writes (such as a future `<<fight "goblins">>`) and result variables the author knows, or between scenes for side stories, which no story code can start or stop.
 
-### Skill checks (decided 2026-11-21)
+### Skill checks (decided 2026-11-21, worked out 2026-12-21)
 
-Skill checks such as jumping or climbing are rolled by the control layer, not by story code:
+Skill checks such as jumping or climbing are rolled by the control layer, not by story code. Not built yet; the list of skills is (`backend/data/skill-checks.json`, shown in Creator Tools' Handbook, `SkillChecks.tsx`, `tests/test_skill_checks.py`).
 
-- **The story names the button's label, the check, the difficulty and the two scenes,** for example (syntax still to design) `<<check "Climb the cliff" "climb" "hard" [[Cliff top]] [[Cliff bottom]]>>`. The player sees only the label, "Climb the cliff"; the skill, the difficulty and both scenes stay on the server.
-- **`$picked` takes the check** (decided 2026-11-21): the lead at the start, then whoever the player picked with `<<pick_member>>` or in Settings (see "Settings during a story").
-- **Python rolls at the click,** with the characters' current values (`attrNow`, injuries included), their professions and their gear (a rope for climbing, like the gathering gear bonuses in foraging). Skills, difficulties and odds live in one data file, like the foraging rules, so every story uses the same rules.
-- **The engine then enters the success or the failure scene.** The player never sees a number, only where they end up. The roll is drawn fresh and nothing about it is kept.
-- **What a failure costs** (an injury through `condition.apply_loss`) is applied by Python, because story code never changes a character.
+- **The writer names** the skill, the level, the button's text and two scenes, the first the success, the second the failure:
+
+  ```
+  <<check climb hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>
+  ```
+
+  Everything else is the server's: the roll, the harm, the Legend of the deed. The two scenes tell what happened, and may change Legend like any scene. A form in the scene window that writes the line may come later.
+- **The story check enforces:** exactly two scenes that exist, two different ones, neither the scene of the check; a skill and a level from the list. A scene may hold several checks beside its other choices; none inside `<<for>>`.
+- **44 skills in 7 groups** (Moving, Body, Cunning, Wild, Knowledge, Words, Heart), each with two attributes, the item families that help, its harm and its Legend. More may come later; an id is never renamed or removed once a live story uses it. Shooting comes with the fights, magic with the spells.
+- **Four levels:** easy, fair, hard, insane. The story's tier comes from `$meta_adventureTier`; the writer never adds it to a check.
+- **The player sees the level** as a badge beside the button's text ("Climb the cliff · HARD"), never the odds, the skill's name or the scenes (this replaces "the player sees only the label" of 2026-11-21).
+- **The story's card shows which skills it tests** (decided 2026-12-21), read from its checks, so players can send the right hero with the right gear: nobody can pack for 44 skills.
+- **`$picked` takes the check** for the whole party (decided 2026-11-21): the lead at the start, then whoever the player picked with `<<pick_member>>` or in Settings (see "Settings during a story").
+- **Python rolls at the click,** with the hero's current values (`attrNow`, injuries included). The roll is drawn fresh and nothing about it is kept. The engine then enters one of the two scenes.
+- **The odds** (first numbers, to be tuned in test runs; always between 5% and 95%):
+  - The level: easy 80, fair 60, hard 30, insane 5. Each tier of the story above 1 takes 4 away.
+  - The average of the skill's two attributes: 2 for each point above or below 11 (the average hero: 90 points in all, 45 Body and 45 Soul), from -10 to +30.
+  - The best helpful item the hero carries, only one: 25, plus 4 for each tier of the story above 1. Gear of the story's tier or better gives all of it, never more; each tier below halves it. So the right gear is worth the same in every tier, and old gear soon counts for nothing: in a tier 4 story a tier 4 grappling hook gives 37, a tier 2 one 9.
+  - Professions don't count at first.
+
+  | Hero | easy | fair | hard | insane |
+  |---|---|---|---|---|
+  | Average, right gear or better | 95 | 85 | 55 | 30 |
+  | Strong (17 in both), right gear or better | 95 | 95 | 67 | 42 |
+  | Average, no gear, tier 1 | 80 | 60 | 30 | 5 |
+  | Average, no gear, tier 6 | 60 | 40 | 10 | 5 |
+
+- **What a failure costs, skill by skill** (decided 2026-12-21, applied by Python through `condition.apply_loss`): each skill has its size of harm, or none, and the attributes it hits: a fall from a cliff heavy, a lost race light, giving in to fear a loss of Will. The points are rolled between the least and the most. Two scales: the writer's level says how bad this climb is (a house or a volcano's wall), the story's tier how dangerous its world is. In a tier 1 story (first numbers, for heroes with 80 to 104 points in all, 45 of them Body on average; one heals in 20 hours):
+
+  | Harm | easy | fair | hard | insane |
+  |---|---|---|---|---|
+  | light | 0 | 0 | 0-1 | 1-3 |
+  | medium | 0 | 0-1 | 1-3 | 3-7 |
+  | heavy | 0-1 | 1-3 | 3-7 | 6-21 |
+
+- **Each tier adds 0.6 times as much** (decided 2026-12-21), rounded up, so tier 6 hurts four times as much as tier 1. A failed climb without gear:
+
+  | Tier | 1 | 2 | 3 | 4 | 5 | 6 |
+  |---|---|---|---|---|---|---|
+  | fair | 1-3 | 2-5 | 3-7 | 3-9 | 4-11 | 4-12 |
+  | hard | 3-7 | 5-12 | 7-16 | 9-20 | 11-24 | 12-28 |
+  | insane | 6-21 | 10-34 | 14-47 | 17-59 | 21-72 | 24-84 |
+
+- **Gear softens the failure too** (decided 2026-12-21): the same item that raises the odds lowers the harm. Gear of the story's tier or better halves it, each tier below halves that help: 25% less, then about 12%.
+- **A failure can kill** (decided 2026-12-21: dead heroes, to be revived later, are part of the game): no roll of its own, the hero dies when Body reaches 0, as everywhere. The rule the numbers must keep: with the right gear an unhurt average hero survives any single fall, in every tier; the unprepared often don't. How many insane falls in 100 kill:
+
+  | Tier | 1 | 2 | 3 | 4 | 5 | 6 |
+  |---|---|---|---|---|---|---|
+  | Average hero (45 Body), no gear | 0 | 0 | 6 | 38 | 56 | 62 |
+  | Average hero, right gear | 0 | 0 | 0 | 0 | 0 | 0 |
+  | Weak hero (25 Body), right gear | 0 | 0 | 0 | 25 | 44 | 56 |
+  | Average hero, half hurt already, right gear | 0 | 0 | 12 | 38 | 56 | 69 |
+
+  A weak hero with tier 1 gear who tries an insane climb in a tier 3 story dies in about half the tries, as it should be (decided 2026-12-21).
+
+  Harm to Body stops at 0 and never spills into Soul (`place_point` would). The platform tells the death itself, on a small screen of its own, and then the failure scene plays for the others; the rest is "When characters die". **Not live before a way back exists** ("Dead is never the end" under "When characters die"): until then a dead hero is lost.
+- **Deeds with a Legend of their own** (decided 2026-12-21, the points first numbers): the server gives them to the hero who took the check: 1 Mercy for comfort and heal, 1 Wildkin for tame, 1 Courage for resist, 1 Fame for sing, each when it works; 1 Shame for steal and lie when they fail (caught); 2 Cruelty for torture, whatever comes of it. Only deeds that mean the same in every story: praying may be faith or heresy, a threat may save a village. They are the platform's own points, apart from the story's two pairs and its 10 points; a deed counts once per run, in a free story once per hero ever (see "Legend and story points").
+- **Torture** also reads the hero's Legend: Cruelty helps, Mercy hinders (how much is open). A story that uses it must have the genre `gore`.
+- **Trying again** (proposed 2026-12-21): a check can be tried once per run, or a story that leads back to it would let players click until it works. What a player sees who comes back to it is open.
+- **A tier set too low** makes a story's checks easier and its falls softer, so what a story gives (finds, rewards) has to follow its tier too.
 - **In the editor** a placeholder offers **Pass** / **Fail** buttons, so authors can test both branches.
 - **A story's own random numbers** (`random`, `either` in a button) stay for pure chance, such as which way the current carries the boat or whether the guard is asleep.
 
@@ -137,8 +192,18 @@ Only Python changes characters (an injury from a failed skill check, a consequen
 - **The session moves the `lead` flag** in `members` and `serverVars.lead`; `$char` keeps the marching order.
 - **With one member left who can act,** it becomes the lead without asking. A lead who dies and is turned in the same step stays the lead.
 - **Story code never sets `$lead`** (`<<set $lead to …>>` stays refused): a death can happen in any scene, so the story can't plan for it, and only the platform's pick keeps the lead a member who can act.
+- **The dead come home** (decided 2026-12-21): nobody stays behind. When a hero who walks alone dies, the story ends and the hero is home, dead, with the gear they carried; a fallen member of a party comes home with the others.
+- **Dead is never the end** (decided 2026-12-21): it is a status, as undead and vampire are, and a hero can always leave it. Nobody is lost for good, and nothing makes a player delete a dead hero. The ways back, all of them adventures, no potions at first (they may come later):
+  - **Friends bring them back:** a story made for it lets in at least one living hero and the dead one, and its success revives them.
+  - **A soul adventure:** a story only the dead may enter, alone, for the hero without friends (23 of 25 players have a single hero in the beta, and a free login has one soul slot). There the dead can act, but with Body at 0 they have only their Soul: a check on two Soul attributes works as ever, one that needs Body is close to hopeless. The soulless can't enter: they have nothing left to walk there with.
+  - **Dead and soulless, two steps back:** friends enter a story with the dead hero and win the soul back (or a story's ending gives back both). With the soul the hero is only dead, and may walk the soul adventure alone, or be rescued.
+  - **Alive but soulless:** the hero goes on adventures like anyone (decided 2026-12-21), with Soul at 0 in every check and no magic, and may find their own soul again one day: any story may give it back to them, alone or with friends.
+  - **Another player's hero helps:** later, with several wallets in one adventure (see "Open decisions").
+- **The story's ending names what it gives back** (how is still to design): the soul, or life, or both; and life as alive, or as undead or vampire where the story allows it. The server sets it, never the story. A hero who fails there stays dead and may try again.
+- **Still open for the way back:** how a revived hero is changed (nothing decided beyond the birth sign below); whether such a story needs at least the tier the hero died in, or an easy one would make death mean nothing; that one soul adventure is the platform's own and free, so nobody has to pay to get a hero back; and what a player's only hero does when dead and soulless, with no friend to win the soul back (rare: a living soulless hero can still look for it) - at least a soul adventure shouldn't take the last Soul point (proposed: its harm stops at 1).
 - **A revival raises the birth sign** (decided 2026-12-04, not built): a hero brought back from death - revived, or turned undead, which counts as a way back too - or one who regains a lost soul (no longer `soulless`), gets their birth sign's next level, one more charge per adventure, at most three - as the stats page's birth sign note already promises ("rare events like death and revival, or regaining a lost soul, may grant a second or third charge"). Birth sign charges themselves aren't built yet. On the star map the death still counts: the story's star is red.
 - **When every member has fallen, the adventure ends at once,** wherever it is (a party of vampires plays on): every frame is popped (side stories, fights) without being resumed, and the run ends as a `fallen` ending (the platform's own `$isEnding` value, `docs/STORY-RULES.md` "Endings"). The run stays spent, everything in camp storage is lost, and the characters already carry the dead status. It is logged as `fallen`, not `finished`, so it records no `finishedAt` in `story_history` and unlocks no follow-up stories. A death counts as standing, never as running away (decided 2026-12-04): on the stats page the hero's last runs (`recentRuns`, a bronze dot like every run the hero stood through) and Stalwart or Craven, and in the stood/ran totals. On the stats tab a `fallen` run counts as **Stood** for every member (they stood to the end, decided 2026-12-13), and its story as one of their Adventures, as a finished run does (`adventures._release_character`, `docs/GAME-SYSTEMS.md` "Deeds").
+- **Stories for everything, their entry requirements on the card** (decided 2026-12-21): every way back is a story like any other, not a screen or a button of its own. A story's card in the Library lists what it asks for: who must come (one living and one dead hero, a dead one alone, a soulless one), who may not, the party's size, its tier and the skills it tests; and what it gives back, when it gives life or a soul. Players see the same list before a start, with what their party lacks. A dead or soulless hero's page points to the stories that take them (proposed).
 - **The story decides who may enter.** Settings in `StoryInit` like the other `$meta_` values (names still to design): either what may enter (such as only `vampire`) or what may not (such as no `undead`), and what must be there (such as one `alive` and one `dead`, for a story about carrying a fallen friend home). The values are the life states and `soulless`. Without settings, every member who can act may enter and the fallen may not, as today (`start_adventure` refuses the dead). The lead is always a member who can act. The submit check accepts only known values and never both lists; the start checks the party against them.
 
 ### Settings during a story (decided 2026-11-21, the menu 2026-12-17, its look 2026-12-19, its buttons 2026-12-20)
@@ -436,7 +501,7 @@ A star map of the stories a player's heroes have lived. The same sky is shown tw
 
 ### What the player receives
 
-- **Scene HTML, cleaned:** the visible text and the visible labels, nothing behind them. No scripts, no event attributes, no `data-passage` or other link targets, no setters, no `title` or `aria-label` that names a scene, no check name or difficulty, no variable values the scene doesn't print. Clickable elements keep their classes, so the story stylesheet still applies. Image names are rewritten to the bucket URLs by the control layer, for the story's stage (`review` in test runs, `served` for live stories).
+- **Scene HTML, cleaned:** the visible text and the visible labels, nothing behind them. No scripts, no event attributes, no `data-passage` or other link targets, no setters, no `title` or `aria-label` that names a scene, no check's skill or scenes (its level is a field of its own, shown as a badge), no variable values the scene doesn't print. Clickable elements keep their classes, so the story stylesheet still applies. Image names are rewritten to the bucket URLs by the control layer, for the story's stage (`review` in test runs, `served` for live stories).
 - **Choices are sent back by their label:** the player's click names the button's or link's visible label, and choice inputs name the text they show, never the value the story stores: drop-downs and cycles their option's text, radio buttons and checkboxes the text of the `<label>` each sits in. The story check makes every text a player can pick unique among what its scene shows at the same time (decided 2026-11-21): link and button texts, radio and checkbox labels and options, also across lists, so a text always names one choice; it also refuses choices inside `<<for>>` (`docs/STORY-RULES.md`). Since 2026-12-06 the same text may stand in different branches of one `<<if>>` or `<<switch>>`: only one is ever shown, and the engine's seeded random numbers make the scene it shows again for the click take the branch the player saw (engine document, "Random numbers in a story"); such a text may lead to any of its branches' scenes. So a click or pick needs nothing but its text. A hotspot has no visible label, and a `<<pick_member>>` button stands for a character, so the server gives these a neutral handle. When the label isn't in the scene any more (a stale click), the click is refused and the scene is shown as it is now, instead of running a different choice.
 - **Platform buttons are data, not story HTML:** Retreat, Leave, Settings (the lead and who takes checks), the `<<pick_member>>` buttons and a scene's timer are sent next to the scene and drawn by the play screen outside the sealed frame. The browser sends them back as platform actions (`retreat`, `leave`, `setLead`, `setPicked`, a member's handle), which the control layer handles itself; only Retreat moves the engine. Nothing is put into the story's page, where story code could reach it.
 - **The story stylesheet,** applied inside a sealed frame without scripts, so it can't style or reach the rest of the app - between the platform's two stylesheets, as the editor publishes it (`twinejs-integrated/src/util/wudlands-runtime.ts`: the defaults before it, the authoritative rules after it). Without the authoritative rules a picture's clickable areas slip off it: they're placed on the `.wud-hotspots` wrapper, and only those rules make the picture fill it exactly (measured in Chromium, 2026-11-25: up to 20px off with a story's own full-width picture rule). The text inset is the story's `--scene-gutter` (20px by default, held to 0-48px). Under the platform's defaults lies SugarCube's own look for a scene (its normalize, core, display and passage styles), as in the editor's Play. Built for test runs (2026-12-19, `app/tale/sceneFrame.ts`, the styles generated from the editor's files by `scripts/generate_tale_frame_css.mjs`): unlike the editor's frame, which runs the story's code and so gets an empty origin of its own, the tale page's frame runs none - sandboxed without `allow-scripts` but with `allow-same-origin`, so the page reads the clicks and the picked inputs itself - and its content rules let it load nothing but the story's own picture folder.
@@ -658,7 +723,7 @@ Next:
 |---|---|
 | Story stack rules | See the table under "The story stack" |
 | How a story is marked as a side story | A story setting (such as `$meta_kind`), with the environments it fits; its chance set by the platform at approval |
-| Skill check and fight commands | Their syntax; the skills, difficulties and odds (a data file like the foraging rules); what a failure costs; the predefined tags; the editor placeholders. Decided 2026-12-18, built right after test runs: **one hero takes a check for the party**: only they must pass, and the others then follow more easily (the story tells how). **The player picks who, in the scene, before clicking the check's button** (such as "Jump check: hard"): someone is always picked, at first the lead, then the last one chosen, and the player can change it there. Open whether the settings menu still needs "who takes the checks" |
+| Skill check and fight commands | For the checks, worked out 2026-12-21 (see "Skill checks"): the first soul adventure and how an ending names the status a hero comes back with (see "Dead is never the end"; needed before checks go live), what a player sees on coming back to a check already tried, how much Cruelty and Mercy count for torture, and the numbers after the first test runs. For the fights: their syntax and odds; the predefined tags; the editor placeholders. Decided 2026-12-18, built right after test runs: **one hero takes a check for the party**: only they must pass, and the others then follow more easily (the story tells how). **The player picks who, in the scene, before clicking the check's button** (such as "Jump check: hard"): someone is always picked, at first the lead, then the last one chosen, and the player can change it there. Open whether the settings menu still needs "who takes the checks" |
 | Radio look for `<<pick_member>>` | Radio buttons with the names plus a go-on button, for a pick that sits next to other choices in the scene (such as "use the rope"); only buttons until then. `<<pick_member>>` comes with the checks (decided 2026-12-18): with it the author lets only one character go on to the next scene, the one the player picks. Open whether the others then wait outside the story (left out of `$char` until the party meets again) or stay in its party, with only `$picked` acting |
 | The undead (`vampire`, `undead`) | How a character is turned: only Python, through a predefined consequence tag or a story setting such as "here the dying rise as vampires", never story code. Whether it can be undone. Special rules for the undead (healing, Soul, light), later |
 | Entry rules beyond the life state | Whether the may-enter and may-not-enter lists also take races, race groups, professions or birthsigns (such as a story only for dwarves) |

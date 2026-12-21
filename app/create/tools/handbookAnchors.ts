@@ -17,6 +17,7 @@ export const HANDBOOK_ANCHORS: ReadonlySet<string> = new Set([
   "legend",
   "items",
   "pick-member",
+  "skill-checks",
   "endings",
   "story-memory",
   "submit-check",

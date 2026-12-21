@@ -140,7 +140,7 @@ Not accepted:
 
 A story never injures a character or changes its attributes itself. That will come from tags the platform defines:
 
-- **Checks:** you mark where a check happens, such as a difficult jump. The server rolls it with the characters' values and decides what a failure costs, such as an injury. The tags' form comes later.
+- **Checks:** you mark where a check happens, such as a difficult jump. The server rolls it with the hero's values and gear and decides what a failure costs, such as an injury. The form and the list of skills are in Creator Tools' Handbook, "Skill Checks"; the check accepts it once it is built.
 - **Fights:** fight scenes come from the platform, not from your story, and have a fixed layout. When a fight ends, the player returns to the scene of your story where it began. A fight can injure characters.
 
 Comparing character values with `<<if>>` only steers your story. It never costs a character anything.

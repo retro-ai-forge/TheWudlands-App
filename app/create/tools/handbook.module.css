@@ -252,3 +252,15 @@
   color: var(--c-accent);
   text-shadow: var(--glow);
 }
+
+/* ── The skill checks (SkillChecks.tsx) ── */
+.skillTable {
+  font-size: 0.85rem;
+}
+
+/* One fact per line under what a skill is for. */
+.skillFact {
+  display: block;
+  color: var(--c-text-3);
+  line-height: 1.5;
+}
