@@ -149,7 +149,7 @@ async def test_reviewer_approves_after_the_week(db, storage):
     assert "passages" not in shelf and "privateMeta" not in shelf
 
     assert storage == [
-        ("copy", AUTHOR, STORY, twine_images.STAGE_REVIEW, twine_images.STAGE_SERVED),
+        ("copy", AUTHOR, STORY, twine_images.STAGE_REVIEW, twine_images.STAGE_SERVED, {"cover.webp"}),
         ("delete", AUTHOR, twine_images.STAGE_REVIEW, STORY),
     ]
     # Playable now, and no longer in the review queue.

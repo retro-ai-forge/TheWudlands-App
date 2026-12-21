@@ -252,6 +252,12 @@ async def test_the_author_loads_the_live_version(db, bucket):
     await _review("As it went live [[End]]")
     await _new_cover()
     await approve_twine_review(AUTHOR, STORY, address=REVIEWER)
+    # The pictures the story shows went live, the unused draft didn't, and none
+    # stay in review.
+    served = f"twine-images/served/{STORY}/"
+    assert {p[len(served):]: d for p, d in bucket.files.items() if p.startswith(served)} == {
+        "cover.webp": b"better cover", "thumbs/cover.webp": b"small cover"}
+    assert not [path for path in bucket.files if "/review/" in path]
     bucket.files[_path("create", "cover.webp")] = b"the author's next idea"
 
     mine = await get_own_submission(STORY, address=AUTHOR)
@@ -261,6 +267,8 @@ async def test_the_author_loads_the_live_version(db, bucket):
         "live", "As it went live [[End]]", ["cover.webp"], None)
     await story_version_loaded(STORY, VersionLoadedRequest(), address=AUTHOR)
     assert bucket.files[_path("create", "cover.webp")] == b"better cover"
+    # The author keeps the picture the live story doesn't show.
+    assert bucket.files[_path("create", "draft.webp")] == b"only the author's"
 
     # Widgets come back as they were written, not pasted in.
     await db.twine_live.update_one({"_id": STORY}, {"$set": {"sourcePassages": _scenes("With a widget [[End]]")["passages"]}})

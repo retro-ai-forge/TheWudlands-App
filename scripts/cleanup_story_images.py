@@ -7,9 +7,10 @@ Each story's images sit in a folder per stage (backend/twine_images.py):
     twine-images/served/{storyId}/            a live story's copy
 
 A folder is deleted only when BOTH hold:
-  - its story id is in none of twine_stories, twine_review and twine_live
-    (whatever the stage - a folder is kept as long as its story is known
-    anywhere), and
+  - nothing uses it: for a submission's copy (review) no submission of that
+    wallet waits with that story id, for a live copy (served) no live story has
+    it, for working images (create) the story is in none of twine_stories,
+    twine_review and twine_live; and
   - its newest file is older than --days (30 by default). A story can have
     images but no database entry for a while: an editor save that failed, or
     a story deleted on one device that another browser of the same wallet
@@ -17,9 +18,11 @@ A folder is deleted only when BOTH hold:
     author time to open the editor once.
 Anything that doesn't look like one of the three folders is never touched.
 
-Deleting a story in the editor already removes its working images; this
-catches what that missed (older deletes, a failed delete, folders left by
-earlier code).
+Deleting a story in the editor already removes its working images, and
+Approve, Reject and Delete a submission's copy; this catches what those missed
+(older deletes, a failed delete, folders left by earlier code). Until
+2026-12-21 a submission's copy left behind stayed as long as its story was
+anywhere, so after an approval forever.
 
 Usage:
     source .venv/bin/activate
@@ -64,6 +67,22 @@ class Folder:
             self.newest = created
 
 
+@dataclass
+class Known:
+    """The stories in the database, by what keeps a folder of each stage."""
+
+    ids: set  # story ids in any of the three collections
+    waiting: set  # (wallet, story id) of the submissions
+    live: set  # story ids of the live stories
+
+    def why_kept(self, folder: Folder) -> Optional[str]:
+        if folder.stage == "review":
+            return "its submission waits" if (folder.wallet, folder.story_id) in self.waiting else None
+        if folder.stage == SERVED:
+            return "its story is live" if folder.story_id in self.live else None
+        return "its story is in the database" if folder.story_id in self.ids else None
+
+
 def folder_of(name: str) -> Optional[tuple]:
     """(prefix, stage, wallet, story id) for a blob name, or None when it
     isn't inside one of the three story folders."""
@@ -93,13 +112,14 @@ def folders_from_blobs(blobs: Iterable) -> tuple:
     return folders, unknown
 
 
-def plan(folders: dict, known_ids: set, now: datetime, days: int) -> tuple:
+def plan(folders: dict, known: Known, now: datetime, days: int) -> tuple:
     """([folders to delete], [(folder, why it stays)])."""
     cutoff = now - timedelta(days=days)
     delete, keep = [], []
     for folder in sorted(folders.values(), key=lambda f: f.prefix):
-        if folder.story_id in known_ids:
-            keep.append((folder, "its story is in the database"))
+        used = known.why_kept(folder)
+        if used:
+            keep.append((folder, used))
         elif folder.newest is None or folder.newest > cutoff:
             keep.append((folder, f"a file is newer than {days} days"))
         else:
@@ -107,10 +127,10 @@ def plan(folders: dict, known_ids: set, now: datetime, days: int) -> tuple:
     return delete, keep
 
 
-def apply_refusal(known_ids: set, folders: dict) -> Optional[str]:
+def apply_refusal(known: Known, folders: dict) -> Optional[str]:
     """Why --apply must not run: a database without a single story next to a
     bucket full of folders means the wrong database, not that nothing is used."""
-    if folders and not known_ids:
+    if folders and not known.ids:
         return (
             "the database lists no story at all - check MONGODB_URI and MONGODB_DB_NAME; "
             "nothing was deleted"
@@ -118,18 +138,20 @@ def apply_refusal(known_ids: set, folders: dict) -> Optional[str]:
     return None
 
 
-async def known_story_ids(db) -> set:
-    """Every story id in twine_stories, twine_review (any status) and twine_live."""
-    ids: set = set()
+async def known_stories(db) -> Known:
+    """The stories in twine_stories, twine_review and twine_live."""
+    known = Known(set(), set(), set())
     async for doc in db.twine_stories.find({}, {"storyId": 1}):
-        ids.add(doc.get("storyId"))
-    async for doc in db.twine_review.find({}, {"storyId": 1}):
-        ids.add(doc.get("storyId"))
+        known.ids.add(doc.get("storyId"))
+    async for doc in db.twine_review.find({}, {"address": 1, "storyId": 1, "status": 1}):
+        known.ids.add(doc.get("storyId"))
+        if doc.get("status") == "submitted":
+            known.waiting.add((doc.get("address"), doc.get("storyId")))
     async for doc in db.twine_live.find({}, {"storyId": 1}):
-        ids.add(doc.get("_id"))
-        ids.add(doc.get("storyId"))
-    ids.discard(None)
-    return ids
+        known.live.add(doc["_id"])
+    known.ids |= known.live
+    known.ids.discard(None)
+    return known
 
 
 def _show(folder: Folder) -> str:
@@ -152,11 +174,11 @@ async def main(apply: bool, days: int) -> int:
     db = get_database()
 
     folders, unknown = folders_from_blobs(bucket.list_blobs(prefix=PREFIX))
-    known = await known_story_ids(db)
+    known = await known_stories(db)
     now = datetime.now(timezone.utc)
     delete, keep = plan(folders, known, now, days)
 
-    print(f"{len(folders)} story image folders, {len(known)} story ids in the database\n")
+    print(f"{len(folders)} story image folders, {len(known.ids)} story ids in the database, {len(known.waiting)} submissions, {len(known.live)} live\n")
     print(f"Kept ({len(keep)}):")
     for folder, why in keep:
         print(f"  {_show(folder)}  - {why}")
@@ -164,7 +186,7 @@ async def main(apply: bool, days: int) -> int:
         print(f"\nNot in a story folder, never touched ({len(unknown)}):")
         for name in unknown[:20]:
             print(f"  {name}")
-    print(f"\nNo story uses these, newest file older than {days} days ({len(delete)}):")
+    print(f"\nNothing uses these, newest file older than {days} days ({len(delete)}):")
     for folder in delete:
         print(f"  {_show(folder)}")
     total = sum(f.files for f in delete)
@@ -179,10 +201,10 @@ async def main(apply: bool, days: int) -> int:
         return 1
 
     # Read the stories again right before deleting: a story saved meanwhile keeps its folder.
-    known_now = await known_story_ids(db)
+    known_now = await known_stories(db)
     deleted = 0
     for folder in delete:
-        if folder.story_id in known_now:
+        if known_now.why_kept(folder):
             print(f"  kept, its story appeared meanwhile: {folder.prefix}")
             continue
         for blob in bucket.list_blobs(prefix=folder.prefix):

@@ -5,14 +5,15 @@ Images move through three lifecycle stages, each a separate path segment keyed
 by the story OWNER's wallet and the story id:
 
     twine-images/{wallet}/create/{storyId}/{filename}   author's working copy
-    twine-images/{wallet}/review/{storyId}/{filename}   frozen copy made on submit
-    twine-images/{wallet}/served/{storyId}/{filename}   production copy on deploy
+    twine-images/{wallet}/review/{storyId}/{filename}   the submission's copy, made on submit
+    twine-images/served/{storyId}/{filename}            the live copy, made on Approve
 
 Thumbnails live under a `thumbs/` subfolder of the same stage.
 
-- The Image Manager (authoring) only ever touches `create`.
-- On submit, `create` is copied to `review` (the author no longer edits those).
-- On deploy, `review` is copied to `served` and the review copy is removed.
+- The author's Image Manager only ever touches `create`, a reviewer's only `review`.
+- On submit, `create` is copied to `review`, replacing what was there.
+- On Approve, the pictures the story shows are copied from `review` to `served`,
+  and the review copy is removed.
 
 Images are served publicly by exact URL (a custom get-only role grants allUsers
 `storage.objects.get`, so URLs load but the bucket cannot be listed). Uploads,
@@ -25,7 +26,7 @@ module never decodes or resizes images itself.
 from __future__ import annotations
 
 import os
-from typing import List, Optional
+from typing import Collection, List, Optional
 
 from google.cloud import storage
 
@@ -248,8 +249,11 @@ def add_images(wallet: str, story_id: str, src_stage: str, dst_stage: str, names
                 bucket.copy_blob(blobs[rel], bucket, f"{dst_prefix}{rel}")
 
 
-def copy_stage(wallet: str, story_id: str, src_stage: str, dst_stage: str) -> int:
-    """Copy all of a story's blobs from one stage to another (replacing dst).
+def copy_stage(
+    wallet: str, story_id: str, src_stage: str, dst_stage: str, names: Optional[Collection[str]] = None
+) -> int:
+    """Copy a story's pictures and thumbnails from one stage to another
+    (replacing dst): all of them, or only those in `names`.
 
     Clears the destination first so stale files from a previous copy don't linger.
     Returns the number of blobs copied.
@@ -257,12 +261,11 @@ def copy_stage(wallet: str, story_id: str, src_stage: str, dst_stage: str) -> in
     bucket = _get_bucket()
     delete_stage(wallet, dst_stage, story_id)
 
-    src_prefix = _story_prefix(wallet, src_stage, story_id)
     dst_prefix = _story_prefix(wallet, dst_stage, story_id)
-
     count = 0
-    for blob in bucket.list_blobs(prefix=src_prefix):
-        rel = blob.name[len(src_prefix):]
+    for rel, blob in _stage_blobs(wallet, src_stage, story_id).items():
+        if names is not None and rel.removeprefix(f"{_THUMB_DIR}/") not in names:
+            continue
         bucket.copy_blob(blob, bucket, f"{dst_prefix}{rel}")
         count += 1
     return count

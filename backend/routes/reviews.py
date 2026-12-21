@@ -867,8 +867,9 @@ async def approve_twine_review(
 ):
     """Approve a submission (reviewer or admin only): the story goes live.
 
-    Only after its 7-day window. The review-stage images are copied to the
-    served stage first; then one transaction stores the live copy in
+    Only after its 7-day window. The review-stage images the story shows are
+    copied to the served stage first (unused ones go with the submission,
+    2026-12-21); then one transaction stores the live copy in
     twine_live (what adventures play, with who approved it and when) and
     deletes the review entry: twine_review holds only stories waiting for
     review, and twine_live keeps the story locked for its author. The
@@ -896,7 +897,8 @@ async def approve_twine_review(
         raise HTTPException(status_code=409, detail=refusal)
 
     try:
-        twine_images.copy_stage(owner, story_id, twine_images.STAGE_REVIEW, twine_images.STAGE_SERVED)
+        shown = _collect_image_refs(review.get("passages") or [])
+        twine_images.copy_stage(owner, story_id, twine_images.STAGE_REVIEW, twine_images.STAGE_SERVED, shown)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Could not copy images for the live story: {exc}")
 

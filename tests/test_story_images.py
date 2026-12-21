@@ -5,9 +5,10 @@
   (copy_twine_story_images), only between the caller's own stories;
 - a reviewer's copy of a submission (id review-...) is never stored as a story
   or given pictures of its own;
-- scripts/cleanup_story_images.py deletes a folder only when its story id is
-  in none of twine_stories, twine_review and twine_live AND its newest file is
-  older than 30 days.
+- scripts/cleanup_story_images.py deletes a folder only when nothing uses it
+  (a submission's copy without a waiting submission, a live copy without a live
+  story, working images whose story is nowhere) AND its newest file is older
+  than 30 days.
 The route tests use the real database (MONGODB_URI); cloud storage is
 replaced by recorded calls.
 """
@@ -170,18 +171,20 @@ def test_blobs_are_grouped_into_story_folders():
     assert unknown == ["twine-images/stray.webp", "other/thing.txt"]
 
 
-def test_a_folder_goes_only_without_its_story_and_after_30_days():
+def _known(ids=(), waiting=(), live=()):
+    return cleanup.Known(set(ids) | set(live) | {story for _, story in waiting}, set(waiting), set(live))
+
+
+def test_a_folder_goes_only_when_nothing_uses_it_and_after_30_days():
     folders, _ = cleanup.folders_from_blobs([
         _blob("twine-images/5W/create/known/a.webp", 400),    # its story is known: stays
-        _blob("twine-images/5W/review/known/a.webp", 400),    # known in another stage: stays
-        _blob("twine-images/served/known/a.webp", 400),
         _blob("twine-images/5W/create/young/a.webp", 29),     # unknown but young: stays
         _blob("twine-images/5W/create/mixed/a.webp", 90),
         _blob("twine-images/5W/create/mixed/b.webp", 5),      # one new file keeps the folder
         _blob("twine-images/5W/create/gone/a.webp", 31),      # unknown and old: goes
         _blob("twine-images/served/gone-live/a.webp", 60),    # a live copy whose story is gone
     ])
-    delete, keep = cleanup.plan(folders, {"known"}, NOW, 30)
+    delete, keep = cleanup.plan(folders, _known(["known"]), NOW, 30)
     assert [f.prefix for f in delete] == [
         "twine-images/5W/create/gone/",
         "twine-images/served/gone-live/",
@@ -191,20 +194,45 @@ def test_a_folder_goes_only_without_its_story_and_after_30_days():
     assert reasons["young"] == reasons["mixed"] == "a file is newer than 30 days"
 
 
+def test_a_submissions_images_dont_outlive_it():
+    # All of these stories are in the editor; "live" went live, and the delete
+    # of its submission's copy failed then.
+    folders, _ = cleanup.folders_from_blobs([
+        _blob("twine-images/5W/review/waits/a.webp", 400),    # waits for its reviewer, however long
+        _blob("twine-images/5Other/review/waits/a.webp", 90), # that id under another wallet, not submitted
+        _blob("twine-images/5W/review/live/a.webp", 40),
+        _blob("twine-images/5W/review/rejected/a.webp", 40),
+        _blob("twine-images/5W/review/approving/a.webp", 0),  # may still be in use: a grace time as always
+        _blob("twine-images/served/live/a.webp", 400),
+        _blob("twine-images/served/waits/a.webp", 40),        # an approval that failed halfway
+        _blob("twine-images/5W/create/live/a.webp", 400),     # the author's own copy stays
+    ])
+    known = _known(["waits", "live", "rejected", "approving"], waiting=[("5W", "waits")], live=["live"])
+    delete, keep = cleanup.plan(folders, known, NOW, 30)
+    assert [f.prefix for f in delete] == [
+        "twine-images/5Other/review/waits/",
+        "twine-images/5W/review/live/",
+        "twine-images/5W/review/rejected/",
+        "twine-images/served/waits/",
+    ]
+    assert {why for _, why in keep} == {
+        "its submission waits", "its story is live", "its story is in the database", "a file is newer than 30 days"}
+
+
 def test_the_grace_time_can_be_longer():
     folders, _ = cleanup.folders_from_blobs([_blob("twine-images/5W/create/gone/a.webp", 45)])
-    assert [f.story_id for f in cleanup.plan(folders, set(), NOW, 30)[0]] == ["gone"]
-    assert cleanup.plan(folders, set(), NOW, 60)[0] == []
+    assert [f.story_id for f in cleanup.plan(folders, _known(), NOW, 30)[0]] == ["gone"]
+    assert cleanup.plan(folders, _known(), NOW, 60)[0] == []
 
 
 def test_apply_is_refused_when_the_database_lists_no_story():
     folders, _ = cleanup.folders_from_blobs([_blob("twine-images/5W/create/gone/a.webp", 45)])
-    assert "the database lists no story" in cleanup.apply_refusal(set(), folders)
-    assert cleanup.apply_refusal({"some"}, folders) is None
-    assert cleanup.apply_refusal(set(), {}) is None
+    assert "the database lists no story" in cleanup.apply_refusal(_known(), folders)
+    assert cleanup.apply_refusal(_known(["some"]), folders) is None
+    assert cleanup.apply_refusal(_known(), {}) is None
 
 
-async def test_known_ids_come_from_all_three_collections(mongodb_uri):
+async def test_known_stories_come_from_all_three_collections(mongodb_uri):
     database = get_database()
     ids = ("test-cleanup-editor", "test-cleanup-review", "test-cleanup-live")
     owner = "5TestCleanupOwner"
@@ -219,7 +247,9 @@ async def test_known_ids_come_from_all_three_collections(mongodb_uri):
         await database.twine_stories.insert_one({"address": owner, "storyId": ids[0]})
         await database.twine_review.insert_one({"address": owner, "storyId": ids[1], "status": "submitted"})
         await database.twine_live.insert_one({"_id": ids[2], "address": owner, "storyId": ids[2]})
-        known = await cleanup.known_story_ids(database)
-        assert set(ids) <= known
+        known = await cleanup.known_stories(database)
+        assert set(ids) <= known.ids
+        assert (owner, ids[1]) in known.waiting and ids[2] in known.live
+        assert not {ids[0], ids[1]} & known.live
     finally:
         await purge()

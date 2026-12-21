@@ -67,7 +67,7 @@ The database is **Google Firestore with MongoDB compatibility**, used through Mo
 | `active_players` | who is online (a 15-minute window, cleaned up by TTL) |
 | `roles` | reviewers and admins |
 | `twine_stories` | the editor's working copies |
-| `twine_review`, `twine_rejected` | submissions (waiting, or kept as a record once approved), and rejections |
+| `twine_review`, `twine_rejected` | submissions waiting for review (Approve moves them to `twine_live`), and rejections |
 | `twine_live`, `twine_shelf` | live stories, and the small entry per story that the Library lists |
 | `story_snapshots` | the fixed copy of a live story version that a run plays; test runs pin the pasted submission as `test:owner:storyId:hash`, with the runs that play it in `runs`: it is deleted with the last of them |
 | `test_runs`, `test_break_log` | one test run per tester and story (`_id` = `tester:owner:storyId`), and one entry per Break the thread in a test run |
@@ -156,6 +156,30 @@ A story's text lives in Firestore and its images in the cloud storage bucket, on
 | Live | `twine_live` (`_id` = story id), `twine_shelf`, `story_snapshots` | `twine-images/served/{storyId}/` | never |
 | Rejected | `twine_rejected` (a record with the reason) | none | never |
 
+**Who may do what with a submission** (the backend decides, the Library and the editor only hide the buttons):
+
+| | In the 7 days of grace | After them, until it is decided |
+|---|---|---|
+| Author | submit again, load a reviewer's version, Play on server, delete | load a reviewer's version |
+| Reviewer | edit (text and images), Play on server | edit, Play on server, approve, reject |
+| Admin | as a reviewer, and delete | as a reviewer, and delete |
+
+**What each step copies, overwrites and deletes** (text and images alike, unless it says otherwise; checked 2026-12-21):
+
+| Step | Author's own copy | Submission | Live |
+|---|---|---|---|
+| Submit, the first or again | stays | a copy of the author's; overwrites the earlier one, a reviewer's edits too (the editor asks first, unless the author loaded them) | |
+| A reviewer edits | stays | Save review overwrites the text; an uploaded image overwrites the one of the same name and a deleted one is gone, without waiting for Save review | |
+| Author loads the reviewer's version | overwritten: the text, and the images that differ; those the reviewer deleted are deleted | stays | |
+| Delete (author or admin) | stays | deleted | |
+| Reject | stays | deleted; the reason stays in `twine_rejected` | |
+| Approve | stays | copied to live, then deleted | the text, and the images the story shows |
+| A practice story's 7 days are over | stays | deleted, the next time the Library's list is read | |
+| Author loads the live version | overwritten: the text, and the images that differ | | stays |
+| Author deletes the story in the editor | deleted | stays | stays |
+
+Overwritten is overwritten: no step keeps the earlier version. Only the bucket holds deleted and overwritten files for 7 more days (soft delete), for an admin to restore by hand. If deleting images fails, the step still counts, and "Image cleanup" below finds them later.
+
 ### 1. Writing
 
 - **Text:** the editor keeps stories in the browser. While the author is logged in, each change is saved to `twine_stories` about a second later, and stories the database lacks are uploaded when the editor opens.
@@ -165,7 +189,7 @@ A story's text lives in Firestore and its images in the cloud storage bucket, on
 - **The test party:** a story may hold a `TestCharacters` scene, a JSON list of up to 4 heroes (at most `$meta_maxCharNum`), checked like real characters: names, races, birthsigns, professions and groups, attribute budgets, real item ids, Legend 0-100 with one side per pair (`backend/test_characters.py`).
   - Test, Run here and Play first send it to `POST /api/auth/twine-test-party`, which needs no login, stores nothing and lists at most 20 problems. With problems the story doesn't start; without, the answer is the party as a story reads `$char`.
   - The editor then sets `$char` and `$lead` at every scene as the engine does, carrying only Legend changes on (`APP_INTEGRATION_HEADLESS.md`, "Test party in the editor").
-  - On submit a problem refuses the story. The party is stored as `twine_review.testCharacters`, and beside it the scene as written, `testCharactersScene` (text, tags, place and size), which review copies put back unchanged (2026-12-19); Save review stores the reviewer's, and Approve copies both to `twine_live`. A story is valid without the scene, and nothing adds one: without it there is no test party and no Play on server, until its author resubmits with one in the 7 days of grace or a reviewer adds one with Save review after them.
+  - On submit a problem refuses the story. The party is stored as `twine_review.testCharacters`, and beside it the scene as written, `testCharactersScene` (text, tags, place and size), which review copies put back unchanged (2026-12-19); Save review stores the reviewer's, and Approve copies both to `twine_live`. A story is valid without the scene, and nothing adds one: without it there is no test party and no Play on server, until its author resubmits with one in the 7 days of grace or a reviewer adds one with Save review.
 - **Story formats:** only the built-in ones, Paperthin and SugarCube 2.37.3 (`platformStoryFormat` in `twinejs-integrated/src/store/story-formats/defaults.ts`). A format's code runs on the app's address with the login, so users can't add their own: the button is gone, the formats' `repair` drops any added before, and review copies always use the built-in SugarCube. A submission must name exactly SugarCube 2.37.3.
 - **The starter template:** writers start from `public/downloads/wudlands-starter.twee`, downloaded from the Handbook in Creator Tools.
   - `tests/test_starter_template.py` imports it the way the editor does and runs the submit check. As imported, only its placeholder title is refused; with a real title it passes without a warning.
@@ -203,8 +227,8 @@ After the 7 days the story is locked for its author and waits for review, with n
 ### 5. Approve or reject
 
 - **Approve** runs the check again on the stored submission, so a submission older than a rule can't go live.
-  1. `review/` is copied to `served/{storyId}/`. This folder has no wallet in its path, because served pictures are public.
-  2. In one transaction: the story goes into `twine_live` (with who approved it, the test party and the Legend points), its shelf entry into `twine_shelf`, and the review entry is kept as an `approved` record without its text. A Save review since the check (`editedAt` changed) gives 409 "The submission changed meanwhile" instead, so nothing unchecked goes live.
+  1. The pictures the story shows are copied from `review/` to `served/{storyId}/`; unused ones aren't (2026-12-21). This folder has no wallet in its path, because served pictures are public.
+  2. In one transaction: the story goes into `twine_live` (with who approved it, the test party and the Legend points), its shelf entry into `twine_shelf`, and the review entry is deleted. A Save review since the check (`editedAt` changed) gives 409 "The submission changed meanwhile" instead, so nothing unchecked goes live.
   3. `review/` is deleted.
 - **What `twine_live` keeps:** `passages` as the check read them, with widgets, includes, header and footer pasted in, and `sourcePassages`, the writer's own, when they differ (`_live_story_doc`). Listings name their fields, so neither is ever sent with them.
 - **From then on the story id is locked for good:** the author can't submit it again. Changes go out as a new story (the editor's Duplicate), and only the platform fixes a live story.
@@ -218,7 +242,7 @@ After the 7 days the story is locked for its author and waits for review, with n
 
 ### Image cleanup
 
-The bucket doesn't record when a file was last read. So `scripts/cleanup_story_images.py` deletes a folder of any stage only when both hold: its story id is in none of `twine_stories`, `twine_review` and `twine_live`, and its newest file is older than 30 days. The 30 days cover pictures uploaded before a story's first sync. The script is a dry run by default (`--apply` to delete, `--days` for a longer grace time); it refuses to apply when the database lists no story at all, and reads the stories again right before deleting.
+The bucket doesn't record when a file was last read. So `scripts/cleanup_story_images.py` deletes a folder only when both hold: nothing uses it, and its newest file is older than 30 days. A `review/` folder is used while that wallet's submission waits, a `served/` folder while the story is live (both since 2026-12-21: a submission's copy whose delete failed at Approve used to stay forever), and a `create/` folder while its story is in any of `twine_stories`, `twine_review` and `twine_live`. The 30 days cover pictures uploaded before a story's first sync. The script is a dry run by default (`--apply` to delete, `--days` for a longer grace time); it refuses to apply when the database lists no story at all, and reads the stories again right before deleting.
 
 ## The story check
 
