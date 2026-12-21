@@ -14,6 +14,9 @@ export const metadata: Metadata = pageMetadata({
 // The latest updates, newest first (moved here from the soul slots screen, 2026-12-17).
 // Add a line with each update worth telling; keep only the last few.
 const NEWS: { date: string; text: string }[] = [
+  { date: "2026-12-21", text: "Beta 2.0 is here" },
+  { date: "2026-12-21", text: "Reviewers can help with a story during its 7 days of grace; its author loads their version or keeps their own" },
+  { date: "2026-12-19", text: "Play test added: authors and reviewers play a submitted story on our server and see the real screen of play" },
   { date: "2026-12-03", text: "Sky of Souls added" },
 ];
 
@@ -27,9 +30,10 @@ type Status = "done" | "now" | "next";
 const STATUS_MARK: Record<Status, string> = { done: "✓", now: "◐", next: "▸" };
 const STATUS_LABEL: Record<Status, string> = { done: "Done", now: "In progress", next: "Planned" };
 
-// The roadmap. Beta 1.0 is out, Beta 2.0 is what the site runs now (APP_VERSION
-// in app/main/appVersion.ts), the releases are planned. Keep each item's status
-// true to what players can use today.
+// The roadmap. Beta 1.0 and 2.0 are out, the site runs 2.0 (the version now:
+// APP_VERSION in app/main/appVersion.ts), the releases are planned. What a
+// released beta still lacks stays in its list. Keep each item's status true to
+// what players can use today.
 const PHASES: { name: string; when: string; current?: boolean; warning?: string; items: [Status, string][] }[] = [
   {
     name: "Beta 1.0",
@@ -49,13 +53,15 @@ const PHASES: { name: string; when: string; current?: boolean; warning?: string;
   },
   {
     name: "Beta 2.0",
-    when: "In progress - now " + APP_VERSION,
+    when: "Released December 2026 - now " + APP_VERSION,
     current: true,
     warning: "Major upgrades during the beta may reset progress.",
     items: [
       ["done", "Integrated story editor"],
       ["done", "Tutorial for creators"],
       ["done", "Submit stories & review"],
+      ["done", "Play test for authors & reviewers"],
+      ["done", "Sky of Souls - star map"],
       ["done", "Free login - play without a wallet"],
       ["done", "Equip items"],
       ["done", "Carrying capacity"],

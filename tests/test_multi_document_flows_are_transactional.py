@@ -29,7 +29,9 @@ DECORATORS = {"_in_transaction", "transactional"}
 WRITE_METHODS = {"update_one", "update_many", "insert_one", "insert_many", "delete_one", "delete_many",
                  "replace_one", "bulk_write", "find_one_and_update_checked"}
 # Public functions allowed to write several collections outside a transaction, with the reason.
-ALLOWED: dict[str, str] = {}
+ALLOWED: dict[str, str] = {
+    "cleanup_test_runs": "a list of deletions, each in a transaction of its own that reads again what it deletes",
+}
 
 
 def _functions():

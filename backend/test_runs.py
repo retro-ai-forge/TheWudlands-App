@@ -34,7 +34,8 @@ story_snapshots The submitted story as Approve would paste it (widgets,
 Every write that moves a run is conditional on `seq` and the run's token, so
 a double click, a second tab or Start again in between can never apply a
 click twice or to the wrong run. A run left alone for TEST_RUN_DAYS counts as
-ended (abandoned) when read; nothing needs to sweep it.
+ended (abandoned) when read; scripts/cleanup_test_runs.py deletes those, run
+by hand now and then.
 """
 
 from __future__ import annotations
@@ -448,11 +449,14 @@ async def _load_run(tester: str, owner: str, story_id: str) -> dict:
     return _left_alone(run)
 
 
+def _untouched(run: dict) -> bool:
+    return datetime.fromisoformat(run["updatedAt"]) <= _utc_now() - timedelta(days=TEST_RUN_DAYS)
+
+
 def _left_alone(run: dict) -> dict:
     """A run left alone for TEST_RUN_DAYS counts as ended, abandoned. Nothing
     is written: reading a run never changes it, and Start again replaces it."""
-    if run["status"] == "active" and \
-            datetime.fromisoformat(run["updatedAt"]) <= _utc_now() - timedelta(days=TEST_RUN_DAYS):
+    if run["status"] == "active" and _untouched(run):
         return {**run, "status": "ended", "ending": {"kind": "abandoned", "value": None}}
     return run
 
@@ -974,6 +978,60 @@ async def end(tester: str, owner: str, story_id: str) -> dict:
     if not await _store_end(run):
         raise TestRunConflict(await _view(await _load_run(tester, owner, story_id)))
     return {"ok": True}
+
+
+# ── The clean-up (scripts/cleanup_test_runs.py) ────────────────────────────
+#
+# End deletes a run with its copy of the story, but a tester may close the tab
+# instead. The clean-up deletes the runs nobody touched for TEST_RUN_DAYS,
+# ended or not, and the copies no run plays. Live stories' copies (without the
+# `test:` prefix) and the test log of Break the thread are never touched.
+
+@transactional
+async def _delete_untouched(run_id: str) -> bool:
+    runs = get_database().test_runs
+    run = await runs.find_one({"_id": run_id})
+    if run is None or not _untouched(run):
+        return False
+    await runs.delete_one({"_id": run_id})
+    await _release_copy(run["snapshotId"], run_id)
+    return True
+
+
+@transactional
+async def _delete_unplayed(snapshot_id: str) -> bool:
+    db = get_database()
+    # Read first: a start that takes this copy meanwhile writes to it, and conflicts.
+    await db.story_snapshots.find_one({"_id": snapshot_id}, {"runs": 1})
+    if await db.test_runs.find_one({"snapshotId": snapshot_id}, {"_id": 1}):
+        return False
+    await db.story_snapshots.delete_one({"_id": snapshot_id})
+    return True
+
+
+async def cleanup_test_runs(apply: bool, owner: Optional[str] = None) -> dict:
+    """The clean-up's plan, and with apply=True its deletions: {"runs": [...],
+    "copies": [...]}, each entry with its `action`: "keep", "delete" (dry run),
+    "deleted", or "changed" (touched since the list was made, so it stays).
+    `owner` limits it to one author's stories (the tests, on a shared database)."""
+    db = get_database()
+    runs = [run async for run in db.test_runs.find(
+        {"owner": owner} if owner else {},
+        {"tester": 1, "owner": 1, "storyId": 1, "snapshotId": 1, "status": 1, "updatedAt": 1},
+    )]
+    # Only ids that begin with "test:" (";" comes right after ":").
+    test_copies = {"_id": {"$gte": "test:", "$lt": "test;"}, **({"storyAuthor": owner} if owner else {})}
+    copies = [copy async for copy in db.story_snapshots.find(test_copies, {"name": 1, "createdAt": 1})]
+    for run in runs:
+        run["action"] = "delete" if _untouched(run) else "keep"
+        if apply and run["action"] == "delete":
+            run["action"] = "deleted" if await _delete_untouched(run["_id"]) else "changed"
+    played = {run["snapshotId"] for run in runs if run["action"] in ("keep", "changed")}
+    for copy in copies:
+        copy["action"] = "keep" if copy["_id"] in played else "delete"
+        if apply and copy["action"] == "delete":
+            copy["action"] = "deleted" if await _delete_unplayed(copy["_id"]) else "changed"
+    return {"runs": runs, "copies": copies}
 
 
 # ── Break the thread ───────────────────────────────────────────────────────

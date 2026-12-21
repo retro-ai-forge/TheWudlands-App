@@ -557,6 +557,9 @@ rav run gcp_engine_deploy
 
 # run weekly to clean up, service needed:
 python scripts/cleanup_key_accounts.py --apply
+# now and then; both only list what would go, --apply deletes it:
+python scripts/cleanup_test_runs.py     # old test runs and their story copies
+python scripts/cleanup_story_images.py  # images no story uses, after 30 days
 
 
 # or step by step 
