@@ -22,7 +22,7 @@
 **Story engines**
 - [Story engines: private network and service account](#story-engines-private-network-and-service-account)
 
-## 1. After setup below, run the App on linux two terminals
+## 1. After setup below, run the App on linux three terminals
 
 Run all commands from the **project root** (`TheWudlands/`).
 
