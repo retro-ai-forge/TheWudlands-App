@@ -81,10 +81,10 @@ export const STALE = "The tale had moved on: this is where it stands now.";
 export const NO_ANSWER = "No answer from the server: your choice may not have been woven. Try again.";
 export const LONG_WAIT = "This one takes longer. Still waiting for the story's answer: up to half a minute.";
 export const RESUBMITTED =
-  "The tale was rewoven since you began: its author resubmitted it. Start again to play the new version.";
+  "The tale was rewoven since you began: its author or a reviewer changed it. Start again to play the new version.";
 /** The same on the end's summary, where End and Play on server start the new version. */
 export const RESUBMITTED_AT_END =
-  "The tale was rewoven since you began: its author resubmitted it. End, and Play on server plays the new version.";
+  "The tale was rewoven since you began: its author or a reviewer changed it. End, and Play on server plays the new version.";
 
 /** Break the thread's question (ARCHITECTURE.md, the answers of the live stories' log). */
 export const BREAK_ANSWERS: { id: string; title: string; plain: string }[] = [

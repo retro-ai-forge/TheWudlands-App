@@ -470,7 +470,8 @@ function WarningsPanel({ entry }: { entry: ReviewEntry }) {
 // grace, while they may still change it; after them only the reviewers do
 // (backend test_runs._may_start). Without a test party (a TestCharacters scene
 // stored with the submission) there is none, and the card says who adds one:
-// the author by resubmitting in the 7 days, a reviewer after them with Save review.
+// the author by resubmitting in the 7 days, a reviewer with Save review (also in
+// the 7 days, 2026-12-21).
 function PlayOnServer({
   entry,
   mine,
@@ -495,9 +496,7 @@ function PlayOnServer({
       <span style={{ ...checkLine, color: noteColor }}>
         {mine && !graceOver
           ? "Add a TestCharacters scene and resubmit to play it on the server"
-          : graceOver
-            ? "No test party: add a TestCharacters scene with Save review to play it on the server"
-            : "No test party yet: after the 7 days, add a TestCharacters scene with Save review to play it on the server"}
+          : "No test party: add a TestCharacters scene with Save review to play it on the server"}
       </span>
     );
   }

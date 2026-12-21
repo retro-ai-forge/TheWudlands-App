@@ -27,7 +27,9 @@ test_break_log  One doc per Break the thread in a test run: the story, the
 story_snapshots The submitted story as Approve would paste it (widgets,
                 includes, header and footer pasted in), pinned like a live
                 story's version under its own prefix (`test:owner:storyId:hash`),
-                so a resubmit never changes a running test.
+                so a resubmit never changes a running test. `runs`: the test
+                runs that play this copy; it is deleted with the last of them
+                (End, or a new run on another version, 2026-12-21).
 
 Every write that moves a run is conditional on `seq` and the run's token, so
 a double click, a second tab or Start again in between can never apply a
@@ -60,7 +62,7 @@ BREAK_ANSWERS = ("walls", "dead_word", "torn_pages", "false_promise", "other")
 BREAK_NOTE_MAX = 300
 NO_TEST_PARTY = (
     "This story has no test party: add a TestCharacters scene to play it on the server "
-    "(its author by resubmitting in the 7 days of grace, a reviewer after them with Save review)"
+    "(its author by resubmitting in the 7 days of grace, a reviewer with Save review)"
 )
 AUTHOR_TESTS_OVER = (
     "The 7 days of grace are over: the story waits for the reviewers, and only they play its test runs now"
@@ -409,7 +411,7 @@ async def _view(run: dict, *, with_story: bool = False) -> dict:
     }
     review = await get_database().twine_review.find_one(
         {"address": run["owner"], "storyId": run["storyId"]},
-        {"submittedAt": 1, "lastUpdate": 1, **({"metadata": 1, "tags": 1, "sceneCount": 1} if with_story else {})},
+        {"submittedAt": 1, "editedAt": 1, "lastUpdate": 1, **({"metadata": 1, "tags": 1, "sceneCount": 1} if with_story else {})},
     )
     view["resubmitted"] = bool(review) and _submitted_at(review) != run.get("submittedAt")
     if with_story:
@@ -434,7 +436,9 @@ async def _view(run: dict, *, with_story: bool = False) -> dict:
 
 
 def _submitted_at(review: dict) -> str:
-    return str(review.get("submittedAt") or review.get("lastUpdate") or "")
+    """When the submission got the version it has now: its author's last
+    submit, or a reviewer's change since."""
+    return str(review.get("editedAt") or review.get("submittedAt") or review.get("lastUpdate") or "")
 
 
 async def _load_run(tester: str, owner: str, story_id: str) -> dict:
@@ -553,10 +557,28 @@ def _moved(run: dict, read: dict, graph: dict, now_party: List[dict], cookies: d
 
 # ── Starting ───────────────────────────────────────────────────────────────
 
+async def _release_copy(snapshot_id: str, run_id: str) -> None:
+    """This run no longer plays that copy of the story: it goes once no other
+    does. Called inside the transaction that ends or replaces the run."""
+    copies = get_database().story_snapshots
+    copy = await copies.find_one({"_id": snapshot_id}, {"runs": 1})
+    if copy is None:
+        return
+    if [other for other in copy.get("runs") or [] if other != run_id]:
+        await copies.update_one({"_id": snapshot_id}, {"$pull": {"runs": run_id}})
+    else:
+        await copies.delete_one({"_id": snapshot_id})
+
+
 @transactional
 async def _store_start(snapshot_id: str, snapshot: dict, run: dict) -> bool:
     db = get_database()
-    await db.story_snapshots.update_one({"_id": snapshot_id}, {"$setOnInsert": snapshot}, upsert=True)
+    replaced = await db.test_runs.find_one({"_id": run["_id"]}, {"snapshotId": 1})
+    if replaced and replaced["snapshotId"] != snapshot_id:
+        await _release_copy(replaced["snapshotId"], run["_id"])
+    await db.story_snapshots.update_one(
+        {"_id": snapshot_id}, {"$setOnInsert": snapshot, "$addToSet": {"runs": run["_id"]}}, upsert=True
+    )
     await db.test_runs.replace_one({"_id": run["_id"]}, run, upsert=True)
     return True
 
@@ -568,7 +590,7 @@ async def start(tester: str, owner: str, story_id: str) -> dict:
     review = await get_database().twine_review.find_one(
         {"address": owner, "storyId": story_id, "status": "submitted"},
         {"name": 1, "storyData": 1, "passages": 1, "testCharacters": 1, "testCharactersScene": 1,
-         "submittedAt": 1, "lastUpdate": 1, "status": 1},
+         "submittedAt": 1, "editedAt": 1, "lastUpdate": 1, "status": 1},
     )
     if not review:
         raise TestRunError("This story isn't waiting for review", 404)
@@ -927,10 +949,21 @@ async def set_variable(tester: str, owner: str, story_id: str, name: str, value:
 
 # ── End ────────────────────────────────────────────────────────────────────
 
+@transactional
+async def _store_end(run: dict) -> bool:
+    # Only the run just read: a Start again in another tab meanwhile stays.
+    result = await get_database().test_runs.delete_one({"_id": run["_id"], "token": run["token"], "seq": run["seq"]})
+    if not result.deleted_count:
+        return False
+    await _release_copy(run["snapshotId"], run["_id"])
+    return True
+
+
 async def end(tester: str, owner: str, story_id: str) -> dict:
     """End (2026-12-20): the tester is done with a run that has ended, and it
     is deleted with all it kept - its copy of the party, the engine's frame and
-    cookie, the summary - so the next Play on server starts a new one. Only an
+    cookie, the summary, and the copy of the story it played unless another run
+    plays that too - so the next Play on server starts a new one. Only an
     ended run: one still going ends with Flee or Break first. Break's entry in
     the test log stays, for the author. The engine's worker for the run can't
     be reached without the run's token, and ends itself after 2 minutes idle."""
@@ -938,9 +971,7 @@ async def end(tester: str, owner: str, story_id: str) -> dict:
     run = await _load_run(tester, owner, story_id)
     if run["status"] != "ended":
         raise TestRunError("The test run is still going: Flee or Break ends it first", 409)
-    # Only the run just read: a Start again in another tab meanwhile stays.
-    result = await get_database().test_runs.delete_one({"_id": run["_id"], "token": run["token"], "seq": run["seq"]})
-    if not result.deleted_count:
+    if not await _store_end(run):
         raise TestRunConflict(await _view(await _load_run(tester, owner, story_id)))
     return {"ok": True}
 

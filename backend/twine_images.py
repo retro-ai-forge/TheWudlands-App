@@ -224,6 +224,30 @@ def copy_story(
     return count
 
 
+def _stage_blobs(wallet: str, stage: str, story_id: str) -> dict:
+    """A stage's blobs by their name within it (thumbnails as thumbs/...)."""
+    prefix = _story_prefix(wallet, stage, story_id)
+    return {blob.name[len(prefix):]: blob for blob in _get_bucket().list_blobs(prefix=prefix)}
+
+
+def image_hashes(wallet: str, stage: str, story_id: str) -> dict:
+    """A stage's pictures, thumbnails left out, with what tells two apart: {filename: hash}."""
+    blobs = _stage_blobs(wallet, stage, story_id)
+    return {name: blob.md5_hash for name, blob in blobs.items() if "/" not in name}
+
+
+def add_images(wallet: str, story_id: str, src_stage: str, dst_stage: str, names: List[str]) -> None:
+    """Copy these pictures and their thumbnails from one stage to another,
+    replacing those of the same name; the other pictures there stay."""
+    bucket = _get_bucket()
+    blobs = _stage_blobs(wallet, src_stage, story_id)
+    dst_prefix = _story_prefix(wallet, dst_stage, story_id)
+    for name in names:
+        for rel in (name, f"{_THUMB_DIR}/{name}"):
+            if rel in blobs:
+                bucket.copy_blob(blobs[rel], bucket, f"{dst_prefix}{rel}")
+
+
 def copy_stage(wallet: str, story_id: str, src_stage: str, dst_stage: str) -> int:
     """Copy all of a story's blobs from one stage to another (replacing dst).
 

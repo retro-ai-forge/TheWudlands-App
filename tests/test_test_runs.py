@@ -276,6 +276,36 @@ async def test_end_deletes_an_ended_run_and_the_next_play_starts_a_new_one(db):
     assert view["status"] == "active" and view["sceneName"] == "Start"
 
 
+async def test_the_copy_of_the_story_goes_with_the_last_run_that_plays_it(db):
+    async def copies():
+        cursor = db.story_snapshots.find({"storyAuthor": AUTHOR, "source": "review"}, {"runs": 1})
+        return {doc["_id"]: sorted(doc["runs"]) async for doc in cursor}
+
+    async def finish(tester, view):
+        await test_runs.break_thread(tester, AUTHOR, STORY, view["seq"])
+        await test_runs.end(tester, AUTHOR, STORY)
+
+    author, reviewer = f"{AUTHOR}:{AUTHOR}:{STORY}", f"{REVIEWER}:{AUTHOR}:{STORY}"
+    mine = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    theirs = await test_runs.start(REVIEWER, AUTHOR, STORY)
+    first = await copies()
+    assert list(first.values()) == [[author, reviewer]]  # one copy, played by both
+
+    # The reviewer ends theirs: the author's run still needs the copy.
+    await finish(REVIEWER, theirs)
+    assert list((await copies()).values()) == [[author]]
+    mine = await _click(AUTHOR, mine, "Into the cave")
+    assert mine["sceneName"] == "Cave"
+
+    # A new run on a changed story leaves the old version's copy behind: it goes.
+    await db.twine_review.update_one({"address": AUTHOR, "storyId": STORY}, {"$set": {"storyData.stylesheet": ".x {}"}})
+    mine = await test_runs.start(AUTHOR, AUTHOR, STORY)
+    second = await copies()
+    assert list(second.values()) == [[author]] and not set(second) & set(first)
+    await finish(AUTHOR, mine)
+    assert await copies() == {}
+
+
 async def test_end_leaves_a_run_begun_again_meanwhile(db, monkeypatch):
     view = await test_runs.start(AUTHOR, AUTHOR, STORY)
     await test_runs.break_thread(AUTHOR, AUTHOR, STORY, view["seq"])
@@ -295,6 +325,7 @@ async def test_end_leaves_a_run_begun_again_meanwhile(db, monkeypatch):
         await test_runs.end(AUTHOR, AUTHOR, STORY)
     kept = await db.test_runs.find_one({"_id": f"{AUTHOR}:{AUTHOR}:{STORY}"})
     assert kept["status"] == "active" and kept["token"] != ended["token"]
+    assert await db.story_snapshots.find_one({"_id": kept["snapshotId"]}) is not None
 
 
 JUMPY = "test-run-jumps"

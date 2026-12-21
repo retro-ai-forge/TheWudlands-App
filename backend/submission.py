@@ -1148,21 +1148,34 @@ def _submit_refusal(review_doc: Optional[dict], now: datetime) -> Optional[str]:
     return None
 
 
-async def _store_review_entry(db, address: str, story_id: str, review_doc: dict) -> None:
+# What reviewers did to a submission, and what of it its author loaded: gone
+# with the author's next submit (routes/reviews.py _review_changes).
+_REVIEW_EDIT_FIELDS = ("editedAt", "editedBy", "reviewEdits", "authorLoaded")
+
+
+async def _store_review_entry(
+    db, address: str, story_id: str, review_doc: dict, seen_edit: Optional[str] = None
+) -> None:
     """Write the frozen review entry, replacing only one still waiting for
     review - in one transaction with a look at twine_live, so a story that went
     live after the submit check (an approval at the very end of its 7 days)
     never gets a waiting entry again: 409. An approval running at the same
     moment conflicts on the entry, and the loser runs again and sees the other
     side. An `approved` record (kept after Approve) hits the unique (address,
-    storyId) index: 409."""
+    storyId) index: 409. So does a reviewer's change since the submit was
+    checked (`seen_edit`: the entry's editedAt then): its author hasn't been
+    asked about it."""
 
     async def store() -> Optional[str]:
         if await db.twine_live.find_one({"_id": story_id}, {"_id": 1}):
             return "live"
+        key = {"address": address, "storyId": story_id, "status": "submitted"}
+        waiting = await db.twine_review.find_one(key, {"editedAt": 1})
+        if waiting and waiting.get("editedAt") != seen_edit:
+            return "edited"
         await db.twine_review.update_one(
-            {"address": address, "storyId": story_id, "status": "submitted"},
-            {"$set": review_doc},
+            key,
+            {"$set": review_doc, "$unset": {field: "" for field in _REVIEW_EDIT_FIELDS}},
             upsert=True,
         )
         return "stored"
@@ -1171,6 +1184,8 @@ async def _store_review_entry(db, address: str, story_id: str, review_doc: dict)
         outcome = await run_in_transaction(store)
     except DuplicateKeyError:
         outcome = "live"
+    if outcome == "edited":
+        raise HTTPException(status_code=409, detail="A reviewer just changed the submitted version - please submit again")
     if outcome != "stored":
         raise HTTPException(status_code=409, detail=_LIVE_STORY_LOCKED)
 

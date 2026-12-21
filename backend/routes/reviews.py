@@ -4,7 +4,7 @@ rejecting, and the Library's shelf of live stories.
 
 import json
 from datetime import datetime, timezone
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
@@ -33,19 +33,71 @@ from backend.submission import (
     _warning_lines,
     _without_test_characters,
 )
+from backend.twine_graph import TEST_CHARACTERS_PASSAGE
 
 router = APIRouter(prefix="/api/auth", tags=["reviews"])
 
 
+# --- what reviewers changed in a waiting submission --------------------------------
+#
+# Reviewers may edit a submission while it waits, its author's 7 days included
+# (2026-12-21). The author's own story in the editor knows nothing of it, so
+# nobody's work is replaced unasked: a submit over a reviewer's change asks its
+# author first, and a Save review over another reviewer's asks the reviewer.
+# The author's own copy, text and pictures, changes only when they load that
+# version (story_version_loaded), which overwrites it.
+
+_CHANGED_SCENES_MAX = 200
+
+
+def _changed_scenes(before: dict, after: dict) -> List[str]:
+    """What a Save review changed, by name: scenes whose text or tags differ,
+    new and removed ones, the test party's scene, the stylesheet and the
+    JavaScript. A scene only moved on the map isn't changed."""
+    def parts(doc: dict) -> dict:
+        scenes = list(doc.get("passages") or [])
+        if doc.get("testCharactersScene"):
+            scenes.append({**doc["testCharactersScene"], "name": TEST_CHARACTERS_PASSAGE})
+        found = {p.get("name", ""): (p.get("text", ""), sorted(p.get("tags") or [])) for p in scenes}
+        for name, field in (("Story Stylesheet", "stylesheet"), ("Story JavaScript", "script")):
+            if (doc.get("storyData") or {}).get(field):
+                found[name] = (doc["storyData"][field], [])
+        return found
+
+    old, new = parts(before), parts(after)
+    return sorted(name for name in old.keys() | new.keys() if old.get(name) != new.get(name))[:_CHANGED_SCENES_MAX]
+
+
+def _review_changes(review: Optional[dict], since: Optional[str] = None, not_by: Optional[str] = None) -> Optional[dict]:
+    """What reviewers changed in a submission after `since` (an edit's time),
+    leaving out `not_by`'s own edits: {edit, scenes, images}, `edit` naming the
+    last of them. None when they changed nothing."""
+    edits = [
+        e for e in (review or {}).get("reviewEdits") or []
+        if (since is None or e["at"] > since) and e["by"] != not_by
+    ]
+    scenes = sorted({name for e in edits for name in e.get("scenes") or []})
+    images = sorted({e["image"] for e in edits if e.get("image")})
+    return {"edit": edits[-1]["at"], "scenes": scenes, "images": images} if scenes or images else None
+
+
+class SubmitRequest(BaseModel):
+    replaceReviewEdit: Optional[str] = Field(
+        None, max_length=40, description="The reviewers' change (reviewChanges.edit) the author replaces knowingly"
+    )
+
+
 @router.post("/me/twine-stories/{story_id}/submit")
 async def submit_twine_story_for_review(
-    story_id: str, address: str = Depends(get_current_address)
+    story_id: str, address: str = Depends(get_current_address), payload: Optional[SubmitRequest] = None
 ):
     """Check a story saved from the editor and freeze a copy for review
     (twine_review), its images copied to the review stage. Refused for a key
     account no wallet signed for, and while the story can't be submitted
     (_submit_refusal) or its id is live; a story the check refuses comes back
-    with its problems."""
+    with its problems. When reviewers changed the submitted version and its
+    author neither loaded that (version-loaded) nor says to replace it, the
+    answer is `reviewerEdited` with what they changed, and nothing is stored."""
     if await key_accounts.has_no_wallet(address):
         raise HTTPException(status_code=403, detail=key_accounts.WALLET_NEEDED_SUBMIT)
     db = get_database()
@@ -56,7 +108,8 @@ async def submit_twine_story_for_review(
     # Before anything else - in particular before the image copy below, which
     # would otherwise overwrite the frozen review images.
     existing = await db.twine_review.find_one(
-        {"address": address, "storyId": story_id}, {"status": 1, "lastUpdate": 1, "submittedAt": 1}
+        {"address": address, "storyId": story_id},
+        {"status": 1, "lastUpdate": 1, "submittedAt": 1, "editedAt": 1, "reviewEdits": 1, "authorLoaded": 1},
     )
     refusal = _submit_refusal(existing, datetime.now(timezone.utc))
     # A live story id is taken for good, whatever became of its review entry.
@@ -64,6 +117,9 @@ async def submit_twine_story_for_review(
         refusal = _LIVE_STORY_LOCKED
     if refusal:
         raise HTTPException(status_code=409, detail=refusal)
+    changes = _review_changes(existing, (existing or {}).get("authorLoaded"))
+    if changes and (payload is None or payload.replaceReviewEdit != changes["edit"]):
+        return {"ok": False, "storyId": story_id, "status": "reviewerEdited", "reviewChanges": changes}
 
     result = _check_twine_syntax(doc)
     errors = result["errors"]
@@ -103,7 +159,7 @@ async def submit_twine_story_for_review(
         **_warning_fields(result),
         **test_party,
         **_snapshot_fields(doc, passages),
-    })
+    }, seen_edit=(existing or {}).get("editedAt"))
     return {
         "ok": True, "storyId": story_id, "status": "submitted",
         "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"],
@@ -117,10 +173,14 @@ async def get_own_submission(story_id: str, address: str = Depends(get_current_a
     """Whether the caller's story waits for review, with a test party, and
     whether its 7 days of grace are over: the editor's submit bar shows Play on
     server while the author may play it (mayTest) - in those 7 days, while they
-    may still change it; after them only reviewers do (test_runs._may_start)."""
-    entry = await get_database().twine_review.find_one(
+    may still change it; after them only reviewers do (test_runs._may_start).
+    `reviewChanges`: what reviewers changed in it that its author hasn't loaded;
+    `live`: the story is live, so its author can load that version."""
+    db = get_database()
+    entry = await db.twine_review.find_one(
         {"address": address, "storyId": story_id},
-        {"status": 1, "lastUpdate": 1, "testCharacters": 1, "testCharactersScene": 1},
+        {"status": 1, "lastUpdate": 1, "testCharacters": 1, "testCharactersScene": 1,
+         "reviewEdits": 1, "authorLoaded": 1},
     )
     submitted = bool(entry) and entry.get("status") == "submitted"
     grace_over = submitted and _review_window_closed(entry, datetime.now(timezone.utc))
@@ -131,7 +191,100 @@ async def get_own_submission(story_id: str, address: str = Depends(get_current_a
         "hasTestParty": submitted and _stored_test_party(entry) is not None,
         "graceOver": grace_over,
         "mayTest": submitted and (not grace_over or await roles.is_reviewer(address)),
+        "reviewChanges": _review_changes(entry, entry.get("authorLoaded")) if submitted else None,
+        # The shelf's small entry, not the whole live story.
+        "live": not submitted
+        and await db.twine_shelf.find_one({"_id": story_id, "address": address}, {"_id": 1}) is not None,
     }
+
+
+async def _platform_version(story_id: str, address: str) -> tuple:
+    """(the author's story as the platform has it, its image stage): the
+    waiting submission, or else the live story."""
+    db = get_database()
+    waiting = await db.twine_review.find_one({"address": address, "storyId": story_id, "status": "submitted"})
+    if waiting:
+        return waiting, twine_images.STAGE_REVIEW
+    live = await db.twine_live.find_one({"_id": story_id, "address": address})
+    if live:
+        return live, twine_images.STAGE_SERVED
+    raise HTTPException(status_code=404, detail="This story is neither waiting for review nor live")
+
+
+def _image_changes(version: dict, stage: str, address: str, story_id: str) -> tuple:
+    """(what loading a version copies into the author's working pictures: those
+    they lack or have otherwise; what it deletes there: those a reviewer
+    deleted since the author last loaded). The author's other pictures stay."""
+    theirs = twine_images.image_hashes(address, stage, story_id)
+    own = twine_images.image_hashes(address, twine_images.STAGE_CREATE, story_id)
+    since = version.get("authorLoaded")
+    deleted = {
+        e["image"] for e in version.get("reviewEdits") or []
+        if e.get("change") == "deleted" and (since is None or e["at"] > since)
+    }
+    return (
+        sorted(name for name, found in theirs.items() if own.get(name) != found),
+        sorted(name for name in deleted if name in own and name not in theirs),
+    )
+
+
+@router.get("/me/twine-stories/{story_id}/version")
+async def get_story_version(story_id: str, address: str = Depends(get_current_address)):
+    """The author's story as the platform has it, for the editor to load
+    (2026-12-21): the submission with the reviewers' changes while it waits,
+    else the live story as its scenes were written (`sourcePassages`, before
+    widgets were pasted in). `images` and `deletedImages`: what loading it
+    changes in the author's working pictures. Changes nothing; version-loaded
+    does."""
+    version, stage = await _platform_version(story_id, address)
+    try:
+        images, deleted = _image_changes(version, stage, address, story_id)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Could not list the pictures: {exc}")
+    return {
+        "from": "live" if stage == twine_images.STAGE_SERVED else "submission",
+        "storyId": story_id,
+        "ifid": version.get("ifid", ""),
+        "name": version.get("name", ""),
+        "lastUpdate": version.get("lastUpdate") or version.get("approvedAt") or "",
+        "storyData": version.get("storyData") or {},
+        "passages": version.get("sourcePassages") or version.get("passages") or [],
+        "testCharactersScene": version.get("testCharactersScene"),
+        "images": images,
+        "deletedImages": deleted,
+        "edit": version.get("editedAt"),
+    }
+
+
+class VersionLoadedRequest(BaseModel):
+    edit: Optional[str] = Field(None, max_length=40, description="The version's `edit`, as get_story_version sent it")
+
+
+@router.post("/me/twine-stories/{story_id}/version-loaded")
+async def story_version_loaded(
+    story_id: str, payload: VersionLoadedRequest, address: str = Depends(get_current_address)
+):
+    """The author takes over the platform's version: its pictures overwrite
+    theirs of the same name, those a reviewer deleted are deleted, and a
+    submission remembers that they have its reviewers' changes, so the next
+    submit doesn't ask. No copy of the author's own is kept; the editor asked
+    them, and replaces the text. 409 when it changed since the editor read it."""
+    version, stage = await _platform_version(story_id, address)
+    if version.get("editedAt") != payload.edit:
+        raise HTTPException(status_code=409, detail="A reviewer just changed it again - please load it again")
+    try:
+        images, deleted = _image_changes(version, stage, address, story_id)
+        twine_images.add_images(address, story_id, stage, twine_images.STAGE_CREATE, images)
+        for name in deleted:
+            twine_images.delete_image(address, twine_images.STAGE_CREATE, story_id, name)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Could not copy the pictures: {exc}")
+    if payload.edit and stage == twine_images.STAGE_REVIEW:
+        await get_database().twine_review.update_one(
+            {"address": address, "storyId": story_id, "status": "submitted", "lastUpdate": version["lastUpdate"]},
+            {"$set": {"authorLoaded": payload.edit}},
+        )
+    return {"ok": True, "storyId": story_id, "images": images, "deletedImages": deleted}
 
 
 def _refused(errors: list, result: dict, **ids) -> dict:
@@ -402,17 +555,19 @@ async def get_twine_review_story(
     the reviewer's cloud, never submitted, images from the owner's review
     stage. privateMeta isn't sent. testCharactersScene is the submission's
     TestCharacters scene as it was written (text, tags, place, size), which
-    the editor puts back unchanged; a submission without one gets none."""
+    the editor puts back unchanged; a submission without one gets none. `edit`
+    names the reviewers' last change, which Save review sends back."""
     if not await roles.is_reviewer(address):
         raise HTTPException(status_code=403, detail="Reviewer or admin only")
     db = get_database()
     review = await db.twine_review.find_one(
         {"address": owner, "storyId": story_id},
         {"_id": 0, "storyId": 1, "name": 1, "ifid": 1, "storyData": 1,
-         "passages": 1, "testCharactersScene": 1, "lastUpdate": 1, "status": 1},
+         "passages": 1, "testCharactersScene": 1, "lastUpdate": 1, "status": 1, "editedAt": 1},
     )
     if not review:
         raise HTTPException(status_code=404, detail="Review submission not found")
+    edit = review.pop("editedAt", None)
     # Stored as it was submitted, so possibly before a rule existed: the editor
     # shows the problems and keeps Test and Play off for the copy until a Save
     # review passes (twinejs-integrated src/util/review-copies.ts). The
@@ -424,6 +579,10 @@ async def get_twine_review_story(
         "checkWarnings": check["findings"],
         "held": check["held"],
         "hasCode": check["hasCode"],
+        "edit": edit,
+        # Until then its author may submit again, and is asked before that
+        # replaces a reviewer's change.
+        "graceOver": _review_window_closed(review, datetime.now(timezone.utc)),
     }
 
 
@@ -438,6 +597,7 @@ def _submission_check(review: dict) -> dict:
 
 
 _LIVE_ID_TAKEN = "Another live story already uses this story id"
+_ALREADY_REVIEWED = "This story has already been reviewed"
 
 
 def _review_refusal(review_doc: dict, now: datetime) -> Optional[str]:
@@ -445,7 +605,7 @@ def _review_refusal(review_doc: dict, now: datetime) -> Optional[str]:
     if it can: only a story still waiting whose 7-day window has closed, so
     its author can no longer update it. It then waits with no time limit."""
     if review_doc.get("status") != "submitted":
-        return "This story has already been reviewed"
+        return _ALREADY_REVIEWED
     if not _review_window_closed(review_doc, now):
         return "The author can still update this story - review it once its 7 days have passed"
     return None
@@ -491,23 +651,33 @@ def _live_story_doc(review: dict, reviewer: str, now: str) -> dict:
     }
 
 
+class ReviewSavePayload(TwineStoryPayload):
+    baseEdit: Optional[str] = Field(None, max_length=40, description="The submission's `edit` when it was opened")
+    replaceReviewEdit: Optional[str] = Field(
+        None, max_length=40, description="Another reviewer's change (reviewChanges.edit) this save replaces knowingly"
+    )
+
+
 @router.put("/twine-reviews/{owner}/{story_id}")
 async def save_twine_review(
     owner: str,
     story_id: str,
-    payload: TwineStoryPayload,
+    payload: ReviewSavePayload,
     address: str = Depends(get_current_address),
 ):
     """Save a reviewer's edits to a submission (reviewer or admin only).
 
     The reviewer edits the submission in the editor as a review copy and saves
     it here (the editor's "Save review"); Approve then publishes this version.
-    Only while the story waits for review, like approving: after its 7 days, so
-    its author can't overwrite the edit. The edit passes the same checks as a
+    While the story waits for review, its author's 7 days included (2026-12-21,
+    so a reviewer can help an author who asks): its author is told, and asked
+    before a new submit replaces the edit. When another reviewer changed scenes
+    since this copy was opened (`baseEdit`), the answer is `reviewerEdited` and
+    nothing is saved, unless the save says to replace that. The edit passes the same checks as a
     submit, and its images must be in the submission's review stage (a reviewer
     adds one with upload_review_image). The submission stays the author's - its id, name, IFID and
     owner wallet are kept, and lastUpdate isn't touched, so the 7 days don't
-    start again. Each save is recorded in reviewEdits (who, when).
+    start again. Each save is recorded in reviewEdits (who, when, which scenes).
 
     The story's code never makes this request: the editor runs stories in a
     sealed frame without the reviewer's login (twinejs-integrated
@@ -518,16 +688,20 @@ async def save_twine_review(
     db = get_database()
     key = {"address": owner, "storyId": story_id}
     review = await db.twine_review.find_one(
-        key, {"status": 1, "lastUpdate": 1, "submittedAt": 1, "name": 1, "ifid": 1}
+        key, {"status": 1, "lastUpdate": 1, "submittedAt": 1, "name": 1, "ifid": 1, "editedAt": 1, "reviewEdits": 1,
+              "passages": 1, "storyData": 1, "testCharactersScene": 1}
     )
     if not review:
         raise HTTPException(status_code=404, detail="Review submission not found")
-    refusal = _review_refusal(review, datetime.now(timezone.utc))
-    if refusal:
-        raise HTTPException(status_code=409, detail=refusal)
+    if review.get("status") != "submitted":
+        raise HTTPException(status_code=409, detail=_ALREADY_REVIEWED)
+    # Another reviewer's pictures aren't touched by this save, only their scenes.
+    others = _review_changes(review, payload.baseEdit, not_by=address)
+    if others and others["scenes"] and payload.replaceReviewEdit != others["edit"]:
+        return {"ok": False, "owner": owner, "storyId": story_id, "status": "reviewerEdited", "reviewChanges": others}
 
     # The reviewer's copy has local ids of its own; the submission keeps the author's.
-    doc = payload.model_dump()
+    doc = payload.model_dump(exclude={"baseEdit", "replaceReviewEdit"})
     story_data = _stored_story_data(doc.get("storyData") or {}, owner)
     doc.update({
         "address": owner, "storyId": story_id, "storyData": story_data,
@@ -557,14 +731,20 @@ async def save_twine_review(
         "editedAt": now,
         "editedBy": address,
     }
-    # Only the entry as read: still waiting, not resubmitted or approved meanwhile.
-    current = {**key, "status": "submitted", "lastUpdate": review["lastUpdate"]}
-    saved = await db.twine_review.update_one(
-        current, {"$set": edit, "$push": {"reviewEdits": {"by": address, "at": now}}}
-    )
-    if saved.modified_count != 1:
-        raise HTTPException(status_code=409, detail="The submission changed meanwhile - please reload it")
-    return {"ok": True, "owner": owner, "storyId": story_id, "status": "submitted",
+    record = {"by": address, "at": now, "scenes": _changed_scenes(review, edit)}
+
+    async def save() -> bool:
+        # Only the entry as read: still waiting, and not resubmitted, approved
+        # or changed by a reviewer meanwhile.
+        current = await db.twine_review.find_one(key, {"status": 1, "lastUpdate": 1, "editedAt": 1})
+        if not current or any(current.get(f) != review.get(f) for f in ("status", "lastUpdate", "editedAt")):
+            return False
+        await db.twine_review.update_one(key, {"$set": edit, "$push": {"reviewEdits": record}})
+        return True
+
+    if not await run_in_transaction(save):
+        raise HTTPException(status_code=409, detail="The submission changed meanwhile - please save again")
+    return {"ok": True, "owner": owner, "storyId": story_id, "status": "submitted", "edit": now,
             "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"]}
 
 
@@ -613,13 +793,11 @@ async def upload_review_image(
     address: str = Depends(get_current_address),
 ):
     """Add a picture to a submission, or replace the one of that name
-    (reviewer or admin only, while Save review works too). It is stored under
-    the author's wallet and story id, never the reviewer's, and Approve copies
-    it to the live story. It counts at once, without a Save review."""
+    (reviewer or admin only, while it waits, like Save review). It is stored
+    under the author's wallet and story id, never the reviewer's, and Approve
+    copies it to the live story. It counts at once, without a Save review. The
+    author's working pictures don't change: they load this version, or not."""
     review = await _submission_for_images(owner, story_id, address)
-    refusal = _review_refusal(review, datetime.now(timezone.utc))
-    if refusal:
-        raise HTTPException(status_code=409, detail=refusal)
     saved = await store_uploaded_image(owner, twine_images.STAGE_REVIEW, story_id, file, thumb, filename)
     await _record_image_change(owner, story_id, review, address, "uploaded", saved["filename"])
     return saved
@@ -630,11 +808,9 @@ async def delete_review_image(
     owner: str, story_id: str, filename: str, address: str = Depends(get_current_address)
 ):
     """Delete a picture from a submission (reviewer or admin only), once no
-    scene of the submission as saved shows it."""
+    scene of the submission as saved shows it. The author's own stays until
+    they load this version."""
     review = await _submission_for_images(owner, story_id, address)
-    refusal = _review_refusal(review, datetime.now(timezone.utc))
-    if refusal:
-        raise HTTPException(status_code=409, detail=refusal)
     safe = twine_images.sanitize_filename(filename)
     if safe in _collect_image_refs(review.get("passages") or []):
         raise HTTPException(

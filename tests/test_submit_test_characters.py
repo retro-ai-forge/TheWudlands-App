@@ -116,7 +116,7 @@ async def test_the_test_party_is_stored_as_its_own_field(db, storage):
     assert result["owner"] == AUTHOR and result["hasTestParty"] is True
     assert await get_own_submission(STORY, address=AUTHOR) == {
         "owner": AUTHOR, "storyId": STORY, "submitted": True, "hasTestParty": True,
-        "graceOver": False, "mayTest": True,
+        "graceOver": False, "mayTest": True, "reviewChanges": None, "live": False,
     }
     listed = next(d for d in await list_twine_reviews() if d["address"] == AUTHOR and d["storyId"] == STORY)
     assert listed["hasTestParty"] is True
@@ -147,7 +147,7 @@ async def test_a_story_not_waiting_for_review_is_not_submitted(db, storage):
     await _working_copy(db)
     assert await get_own_submission(STORY, address=AUTHOR) == {
         "owner": AUTHOR, "storyId": STORY, "submitted": False, "hasTestParty": False,
-        "graceOver": False, "mayTest": False,
+        "graceOver": False, "mayTest": False, "reviewChanges": None, "live": False,
     }
     await submit_twine_story_for_review(STORY, address=AUTHOR)
     await db.twine_review.update_one({"address": AUTHOR, "storyId": STORY}, {"$set": {"status": "approved"}})
