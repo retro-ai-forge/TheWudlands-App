@@ -1,7 +1,9 @@
 """What every signed-in route depends on: the address of the request's session.
 """
 
-from fastapi import HTTPException, Request
+from typing import Optional
+
+from fastapi import Depends, Header, HTTPException, Request
 from backend.auth import verify_session_token
 from backend.active_players import mark_active
 
@@ -34,6 +36,23 @@ async def get_current_address(request: Request) -> str:
     await _mark_active_quietly(session.address)
 
     return session.address
+
+
+async def get_editor_address(
+    address: str = Depends(get_current_address),
+    expected: Optional[str] = Header(None, alias="X-Wudlands-Account"),
+) -> str:
+    """The logged-in account, for what the story editor does with its own
+    stories. The editor names the account whose stories it shows; when another
+    one logged in meanwhile (in another tab: they share the login), nothing of
+    the first is read or written as the second's (412)."""
+    if expected and expected != address:
+        raise HTTPException(
+            status_code=412,
+            detail="Another account is logged in now. Reload the editor to see its stories; "
+            "this one stays in this browser for the account it belongs to",
+        )
+    return address
 
 
 async def _mark_active_quietly(address: str, force: bool = False) -> None:

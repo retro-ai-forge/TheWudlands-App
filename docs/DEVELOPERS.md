@@ -182,7 +182,8 @@ Overwritten is overwritten: no step keeps the earlier version. Only the bucket h
 
 ### 1. Writing
 
-- **Text:** the editor keeps stories in the browser. While the author is logged in, each change is saved to `twine_stories` about a second later, and stories the database lacks are uploaded when the editor opens.
+- **Text:** the editor keeps stories in the browser. While the author is logged in, each change is saved to `twine_stories` ten seconds after the last one, and stories the database lacks are uploaded when the editor opens.
+- **One account's stories at a time** (2026-12-21): a browser keeps the stories of every account that uses it, but the editor shows and saves only those of the one logged in, and the server refuses a story another account has. After a Log out only stories written without a login are shown (`APP_INTEGRATION_HEADLESS.md`, "Cloud sync").
 - **Images:** the Image Manager uploads them through the backend into `create/{storyId}/`, with thumbnails under `thumbs/`.
 - **Delete and Duplicate:** deleting a story also deletes its `create/` folder (best effort, after the database delete). Duplicate copies the folder to the copy's new id.
 - **The sealed frame:** the editor runs every story (Test, Run here, Play, Proof) in a sealed frame without the viewer's login: `sandbox="allow-scripts"` and a CSP first in the frame's head (`SEALED_FRAME_CSP`: `connect-src 'none'`, no forms, images only from the story bucket, fonts only `data:`), with in-memory storage for SugarCube. So story code can't use anyone's session or send anything out (`twinejs-integrated/src/util/replace-dom.ts`; checked in real Chromium). There is no `allow-modals`, so no alert or prompt can appear over the app's address; SugarCube's error alerts become a box in the page (`DIALOG_SHIM`).

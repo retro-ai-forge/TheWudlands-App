@@ -21,6 +21,7 @@ import {
   resetWalletState,
   type WalletAccount,
 } from "@/app/lib/wallet";
+import { forgetEditorAccount } from "@/app/lib/editorAccount";
 import { signIn, SignInError } from "@/app/lib/signIn";
 import { forgetSavedKey, readSavedKey, saveKey } from "@/app/lib/keyStore";
 import { WalletSelectModal } from "./WalletSelectModal";
@@ -434,6 +435,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       } catch {
         // Storage unreachable.
       }
+      forgetEditorAccount();
     }
   };
 

@@ -9,7 +9,7 @@ from backend.db import get_database
 from backend import tutorials
 from backend import twine_images
 
-from backend.routes.deps import get_current_address
+from backend.routes.deps import get_current_address, get_editor_address
 from backend.submission import (
     _check_twine_syntax,
     _missing_image_problems,
@@ -86,7 +86,7 @@ async def finish_tutorial_step(
 async def check_twine_story(
     story_id: str,
     payload: Optional[TutorialStepRequest] = None,
-    address: str = Depends(get_current_address),
+    address: str = Depends(get_editor_address),
 ):
     """The tutorial's "Tutorial check".
 

@@ -12,7 +12,7 @@ from pymongo.errors import DuplicateKeyError
 
 from backend import key_accounts, roles, story_rules, twine_images
 from backend.db import get_database, run_in_transaction
-from backend.routes.deps import get_current_address
+from backend.routes.deps import get_current_address, get_editor_address
 from backend.routes.stories import TwineStoryPayload, store_uploaded_image
 from backend.submission import (
     _LIVE_STORY_LOCKED,
@@ -89,7 +89,7 @@ class SubmitRequest(BaseModel):
 
 @router.post("/me/twine-stories/{story_id}/submit")
 async def submit_twine_story_for_review(
-    story_id: str, address: str = Depends(get_current_address), payload: Optional[SubmitRequest] = None
+    story_id: str, address: str = Depends(get_editor_address), payload: Optional[SubmitRequest] = None
 ):
     """Check a story saved from the editor and freeze a copy for review
     (twine_review), its images copied to the review stage. Refused for a key
@@ -169,7 +169,7 @@ async def submit_twine_story_for_review(
 
 
 @router.get("/me/twine-stories/{story_id}/submission")
-async def get_own_submission(story_id: str, address: str = Depends(get_current_address)):
+async def get_own_submission(story_id: str, address: str = Depends(get_editor_address)):
     """Whether the caller's story waits for review, with a test party, and
     whether its 7 days of grace are over: the editor's submit bar shows Play on
     server while the author may play it (mayTest) - in those 7 days, while they
@@ -229,7 +229,7 @@ def _image_changes(version: dict, stage: str, address: str, story_id: str) -> tu
 
 
 @router.get("/me/twine-stories/{story_id}/version")
-async def get_story_version(story_id: str, address: str = Depends(get_current_address)):
+async def get_story_version(story_id: str, address: str = Depends(get_editor_address)):
     """The author's story as the platform has it, for the editor to load
     (2026-12-21): the submission with the reviewers' changes while it waits,
     else the live story as its scenes were written (`sourcePassages`, before
@@ -262,7 +262,7 @@ class VersionLoadedRequest(BaseModel):
 
 @router.post("/me/twine-stories/{story_id}/version-loaded")
 async def story_version_loaded(
-    story_id: str, payload: VersionLoadedRequest, address: str = Depends(get_current_address)
+    story_id: str, payload: VersionLoadedRequest, address: str = Depends(get_editor_address)
 ):
     """The author takes over the platform's version: its pictures overwrite
     theirs of the same name, those a reviewer deleted are deleted, and a

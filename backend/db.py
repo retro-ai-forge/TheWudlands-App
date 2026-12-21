@@ -405,12 +405,15 @@ async def ensure_indexes() -> None:
     await db.twine_stories.create_index(
         [("address", 1), ("storyId", 1)], unique=True
     )
+    # Whose story an id is, asked at a story's first save (routes/stories.py _whose_stories).
+    await db.twine_stories.create_index("storyId")
 
     # Twine review submissions: one doc per submission (a player can resubmit);
     # the Library lists the waiting ones.
     await db.twine_review.create_index(
         [("address", 1), ("storyId", 1)], unique=True
     )
+    await db.twine_review.create_index("storyId")
     await db.twine_review.create_index("status")
 
     # Rejected submissions: one minimal doc per rejection, listed newest first.

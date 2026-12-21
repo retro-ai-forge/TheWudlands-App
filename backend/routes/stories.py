@@ -1,24 +1,30 @@
 """The story editor's cloud copies (twine_stories), their images, and the editor's
 test party check.
+
+A story belongs to one account (2026-12-21). Several accounts may use the same
+browser, where the editor keeps every story: it sends each only for the account
+it belongs to (twinejs-integrated src/util/story-owners.ts), and these routes
+refuse a story another account has.
 """
 
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File, Form
 from pydantic import BaseModel, ConfigDict, Field
-from typing import List, Optional
+from typing import Annotated, Iterable, List, Optional
 import json
 import os
 from backend.db import get_database
 from backend.twine_graph import _extract_set_value
 from backend import legend, story_paste, test_characters
-from backend import twine_images, roles
+from backend import twine_images
 
-from backend.routes.deps import get_current_address
+from backend.routes.deps import get_editor_address
 
 router = APIRouter(prefix="/api/auth", tags=["stories"])
 
 # The ids of a reviewer's copies of submissions (the editor's review-copies.ts):
 # another author's story, kept only in the reviewer's browser.
 _REVIEW_COPY_PREFIX = "review-"
+_ANOTHERS_STORY = "This story belongs to another account: log in with that one"
 
 
 def _refuse_review_copy(story_id: str) -> None:
@@ -29,6 +35,37 @@ def _refuse_review_copy(story_id: str) -> None:
             status_code=409,
             detail="This is a review copy of another author's story: Save review stores your edits in the submission",
         )
+
+
+# Ids per query of _whose_stories.
+_IDS_PER_QUERY = 30
+
+
+async def _whose_stories(db, story_ids: Iterable[str], address: str) -> tuple:
+    """(ids the caller has, ids only another account has): as a working copy, a
+    submission or a live story. An id nobody has is in neither."""
+    ids = list(story_ids)
+    mine, others = set(), set()
+    for start in range(0, len(ids), _IDS_PER_QUERY):
+        some = {"$in": ids[start:start + _IDS_PER_QUERY]}
+        for found in (
+            db.twine_stories.find({"storyId": some}, {"storyId": 1, "address": 1}),
+            db.twine_review.find({"storyId": some}, {"storyId": 1, "address": 1}),
+            db.twine_live.find({"_id": some}, {"address": 1}),
+        ):
+            async for doc in found:
+                (mine if doc.get("address") == address else others).add(doc.get("storyId") or doc["_id"])
+    return mine, others - mine
+
+
+async def _refuse_anothers_story(story_id: str, address: str) -> None:
+    """For a story's working images: the caller's own story, or one the server
+    doesn't know yet (the editor saves it a little later), never a review copy
+    (its pictures are the submission's, backend/routes/reviews.py)."""
+    _refuse_review_copy(story_id)
+    _, others = await _whose_stories(get_database(), [story_id], address)
+    if others:
+        raise HTTPException(status_code=403, detail=_ANOTHERS_STORY)
 
 
 class TwinePassage(BaseModel):
@@ -55,7 +92,7 @@ class TwineStoryPayload(BaseModel):
 
 
 @router.get("/me/twine-stories")
-async def list_twine_stories(address: str = Depends(get_current_address)):
+async def list_twine_stories(address: str = Depends(get_editor_address)):
     """List all Twine stories for the authenticated user (metadata only, no passages)."""
     db = get_database()
     cursor = db.twine_stories.find(
@@ -66,7 +103,7 @@ async def list_twine_stories(address: str = Depends(get_current_address)):
 
 
 @router.get("/me/twine-stories/{story_id}")
-async def get_twine_story(story_id: str, address: str = Depends(get_current_address)):
+async def get_twine_story(story_id: str, address: str = Depends(get_editor_address)):
     """Get a single Twine story with passages."""
     db = get_database()
     doc = await db.twine_stories.find_one(
@@ -82,14 +119,14 @@ async def get_twine_story(story_id: str, address: str = Depends(get_current_addr
 async def upsert_twine_story(
     story_id: str,
     payload: TwineStoryPayload,
-    address: str = Depends(get_current_address),
+    address: str = Depends(get_editor_address),
 ):
     """Create or update a Twine story (full upsert).
 
     Submitting snapshots the story's text at that moment into twine_review, so
     saving the working copy afterward only changes the author's own copy and
     never affects the frozen review. A reviewer's copy of a submission is
-    refused (_refuse_review_copy).
+    refused (_refuse_review_copy), and so is a story another account has.
     """
     _refuse_review_copy(story_id)
     doc = payload.model_dump()
@@ -98,16 +135,32 @@ async def upsert_twine_story(
     doc["sizeBytes"] = len(json.dumps(doc, default=str).encode())
 
     db = get_database()
-    await db.twine_stories.update_one(
-        {"address": address, "storyId": story_id},
-        {"$set": doc},
-        upsert=True,
-    )
+    key = {"address": address, "storyId": story_id}
+    # A story the author has already ends here; whose it is matters for a new one.
+    saved = await db.twine_stories.update_one(key, {"$set": doc})
+    if not saved.modified_count:
+        _, others = await _whose_stories(db, [story_id], address)
+        if others:
+            raise HTTPException(status_code=409, detail=_ANOTHERS_STORY)
+        await db.twine_stories.update_one(key, {"$set": doc}, upsert=True)
     return {"ok": True, "storyId": story_id, "sizeBytes": doc["sizeBytes"]}
 
 
+class WhoseStoriesRequest(BaseModel):
+    ids: List[Annotated[str, Field(max_length=100)]] = Field(max_length=1000)
+
+
+@router.post("/me/twine-stories/whose")
+async def whose_twine_stories(payload: WhoseStoriesRequest, address: str = Depends(get_editor_address)):
+    """For stories in the browser that don't say whose they are: `mine`, those
+    the caller has here, and `others`, those only another account has. The rest
+    are new, and the editor gives them to the caller."""
+    mine, others = await _whose_stories(get_database(), dict.fromkeys(payload.ids), address)
+    return {"mine": sorted(mine), "others": sorted(others)}
+
+
 @router.delete("/me/twine-stories/{story_id}")
-async def delete_twine_story(story_id: str, address: str = Depends(get_current_address)):
+async def delete_twine_story(story_id: str, address: str = Depends(get_editor_address)):
     """Delete a Twine story: the author's working copy (twine_stories) and its
     working images (create stage). A submission (twine_review, review stage)
     and a live story (twine_live, served stage) have copies of their own and
@@ -165,42 +218,20 @@ async def check_test_party(payload: PartyCheckRequest):
 _MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 
-async def _authorize_story_owner(story_id: str, address: str) -> str:
-    """Authorize image management and return the story OWNER's wallet.
-
-    Images live under the owner's wallet path, so an admin reviewing another
-    user's story still reads/writes the owner's folder, not their own. The
-    caller must be the owner or an admin. A story not yet synced to the cloud
-    has no recorded owner, so the caller is treated as the owner (local-first).
-    A review copy's pictures are the submission's (backend/routes/reviews.py).
-    """
-    _refuse_review_copy(story_id)
-    db = get_database()
-    existing = await db.twine_stories.find_one(
-        {"storyId": story_id}, {"_id": 0, "address": 1}
-    )
-    owner = existing.get("address") if existing else address
-
-    if owner != address and not await roles.is_admin(address):
-        raise HTTPException(status_code=403, detail="Not authorized for this story")
-
-    return owner
-
-
 @router.post("/me/twine-stories/{story_id}/images/copy-from/{source_id}")
 async def copy_twine_story_images(
-    story_id: str, source_id: str, address: str = Depends(get_current_address)
+    story_id: str, source_id: str, address: str = Depends(get_editor_address)
 ):
     """Copy a story's working images to another story: the editor's Duplicate
     gives the copy a new id, whose image folder starts empty. Both stories must
-    be the caller's (or the caller an admin); a story not synced yet counts as
-    the caller's, like an upload."""
+    be the caller's; a story not synced yet counts as the caller's, like an
+    upload."""
     if story_id == source_id:
         raise HTTPException(status_code=400, detail="A story can't copy its own images")
-    owner = await _authorize_story_owner(story_id, address)
-    source_owner = await _authorize_story_owner(source_id, address)
+    await _refuse_anothers_story(story_id, address)
+    await _refuse_anothers_story(source_id, address)
     try:
-        copied = twine_images.copy_story(source_owner, source_id, owner, story_id)
+        copied = twine_images.copy_story(address, source_id, address, story_id)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Could not copy the images: {exc}")
     return {"ok": True, "storyId": story_id, "copied": copied}
@@ -208,11 +239,11 @@ async def copy_twine_story_images(
 
 @router.get("/me/twine-stories/{story_id}/images")
 async def list_twine_story_images(
-    story_id: str, address: str = Depends(get_current_address)
+    story_id: str, address: str = Depends(get_editor_address)
 ):
     """List a story's uploaded (create-stage) images (metadata + public URLs)."""
-    owner = await _authorize_story_owner(story_id, address)
-    return twine_images.list_images(owner, twine_images.STAGE_CREATE, story_id)
+    await _refuse_anothers_story(story_id, address)
+    return twine_images.list_images(address, twine_images.STAGE_CREATE, story_id)
 
 
 @router.post("/me/twine-stories/{story_id}/images")
@@ -221,15 +252,15 @@ async def upload_twine_story_image(
     file: UploadFile = File(...),
     thumb: Optional[UploadFile] = File(None),
     filename: Optional[str] = Form(None),
-    address: str = Depends(get_current_address),
+    address: str = Depends(get_editor_address),
 ):
     """Upload a full image (and optional client-generated thumbnail) for a story.
 
     The stored filename is sanitised and returned; that is the token the author
     references in passage text as `[img[<filename>]]`.
     """
-    owner = await _authorize_story_owner(story_id, address)
-    return await store_uploaded_image(owner, twine_images.STAGE_CREATE, story_id, file, thumb, filename)
+    await _refuse_anothers_story(story_id, address)
+    return await store_uploaded_image(address, twine_images.STAGE_CREATE, story_id, file, thumb, filename)
 
 
 async def store_uploaded_image(
@@ -291,14 +322,14 @@ async def store_uploaded_image(
 
 @router.delete("/me/twine-stories/{story_id}/images/{filename}")
 async def delete_twine_story_image(
-    story_id: str, filename: str, address: str = Depends(get_current_address)
+    story_id: str, filename: str, address: str = Depends(get_editor_address)
 ):
     """Delete a story's (create-stage) image (full + thumbnail)."""
-    owner = await _authorize_story_owner(story_id, address)
+    await _refuse_anothers_story(story_id, address)
 
     safe = twine_images.sanitize_filename(filename)
     existed = twine_images.delete_image(
-        owner, twine_images.STAGE_CREATE, story_id, safe
+        address, twine_images.STAGE_CREATE, story_id, safe
     )
     if not existed:
         raise HTTPException(status_code=404, detail="Image not found")

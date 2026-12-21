@@ -30,7 +30,6 @@ from backend.db import get_database
 
 AUTHOR = "5TestStoryImagesAuthor"
 OTHER = "5TestStoryImagesOther"
-ADMIN = "5TestStoryImagesAdmin"
 STORY = "test-story-images-story"
 COPY = "test-story-images-copy"
 
@@ -56,10 +55,8 @@ async def db(mongodb_uri, storage):
 
     async def purge():
         await database.twine_stories.delete_many({"address": {"$in": [AUTHOR, OTHER]}})
-        await database.roles.delete_many({"address": ADMIN})
 
     await purge()
-    await database.roles.insert_one({"address": ADMIN, "roles": ["admin"]})
     try:
         yield database
     finally:
@@ -129,12 +126,6 @@ async def test_nobody_copies_another_authors_images(db, storage):
         await copy_twine_story_images(COPY, STORY, address=AUTHOR)
     assert refused.value.status_code == 403
     assert storage == []
-
-
-async def test_an_admin_copies_into_their_own_story(db, storage):
-    await _story(db, owner=OTHER)
-    await copy_twine_story_images(COPY, STORY, address=ADMIN)
-    assert storage == [("copy", OTHER, STORY, ADMIN, COPY)]
 
 
 async def test_a_story_never_copies_onto_itself(db, storage):

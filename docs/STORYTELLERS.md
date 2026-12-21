@@ -19,6 +19,8 @@ The [Twine](https://twinery.org/) editor is built into the site. Your stories ar
 
 Start from the starter story (Creator Tools, level 1 of the Handbook; import it with Library > Import): it holds every required scene and the `StoryInit` values. What a story may contain, with accepted and refused examples, is in [the story rules](STORY-RULES.md).
 
+**Your stories are yours alone:** the editor shows the stories of the account you are logged in with. Others who log in with the same browser don't see them, and after a Log out nobody does; they are back when you log in. Log out when you leave a shared computer: a login that only ran out (after 72 hours) keeps your stories in view. A story you write without a login goes to the next account that logs in there. To move one to another account, use Publish to File, then Import it there and upload its pictures again.
+
 ## Scene Structure
 
 ### Required Scenes
