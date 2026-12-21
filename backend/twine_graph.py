@@ -217,6 +217,21 @@ def build_story_graph(passages: list, story_data: dict) -> dict:
     }
 
 
+def connected_scenes(graph: dict) -> set:
+    """Every scene of the story: those reached from the start, from Retreat and
+    from LastResort, these three included. A loose scene no way leads to (the
+    check only warns about it) is none."""
+    links = graph["links"]
+    seen: set = set()
+    stack = [graph.get("start"), RETREAT_PASSAGE, LAST_RESORT_PASSAGE]
+    while stack:
+        current = stack.pop()
+        if current in links and current not in seen:
+            seen.add(current)
+            stack.extend(links[current])
+    return seen
+
+
 def step_allowed(graph: dict, from_passage: str, to_passage: str) -> bool:
     """Whether a player may move from one scene to another.
 

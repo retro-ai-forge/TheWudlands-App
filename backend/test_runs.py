@@ -49,7 +49,9 @@ from backend.db import get_database, transactional
 from backend.story_rules import EQUIPMENT_FIELD, ITEM_IDS, LEGEND_FIELDS, ending_kind
 from backend.submission import _played_story, _review_window_closed, _stored_test_party
 from backend.test_characters import EQUIPMENT_MAX, equipment_for_story
-from backend.twine_graph import LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, step_allowed
+from backend.twine_graph import (
+    LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, connected_scenes, step_allowed,
+)
 
 TEST_RUN_DAYS = 7
 # The answers of Break the thread's questions (ARCHITECTURE.md "Break the
@@ -355,7 +357,10 @@ def _ending(graph: dict, scene: str, value: Optional[str]) -> Optional[dict]:
 
 def _summary(run: dict, graph: Optional[dict]) -> dict:
     names = {hero["id"]: hero.get("name") or hero["id"] for hero in run["party"]}
-    scenes = len(graph["links"]) if graph else None
+    # The scenes of the main story, the Retreat story and LastResort; a loose
+    # scene (only a jump gets there) counts neither as visited nor in the story.
+    scenes = connected_scenes(graph) if graph else None
+    seen = run.get("seen") or []
     return {
         "ending": run.get("ending"),
         "ranAway": run.get("ranAway", False),
@@ -363,8 +368,8 @@ def _summary(run: dict, graph: Optional[dict]) -> dict:
             {"heroId": hero_id, "name": names.get(hero_id, hero_id), "changes": changes}
             for hero_id, changes in (run.get("legend") or {}).items()
         ],
-        "scenesSeen": len(run.get("seen") or []),
-        "scenesInStory": scenes,
+        "scenesSeen": len(seen if scenes is None else scenes.intersection(seen)),
+        "scenesInStory": None if scenes is None else len(scenes),
         "problem": run.get("problem"),
         "jumped": run.get("jumped", False),
         "variablesSet": len(run.get("variablesSet") or []),

@@ -261,6 +261,7 @@ Every shown value appears as plain text, exactly as stored.
 ```
 
 - Destinations are always written out: a scene name, never a variable.
+- **Loose scenes** (2026-12-21): a scene no way leads to, from the start or from `Retreat`, is only a warning ("unreachable from the start passage or Retreat"). The story is accepted with it, also when the scene is a dead end without `$isEnding`; players never see it, and a test run doesn't count it. Its commands and links follow all the other rules.
 - Every link and button a scene shows at the same time has its own text (`[[Cave]]` counts as the text "Cave"; upper and lower case and extra spaces don't make a difference). The player's choice comes back to the server as its text, never as where it leads, so two choices with the same text side by side would be ambiguous. The same text is fine in different branches of one `<<if>>` or `<<switch>>` (`<<if>>`, `<<elseif>>`, `<<else>>`; each `<<case>>` and `<<default>>`), since only one of them is ever shown: "Open the door" leading to `Hall` with the key and to `Locked` without it. Not in two separate `<<if>>`s, which can both be true, nor once inside an `<<if>>` and once outside it. Links and buttons don't go inside `<<for>>`, which would show them once per character. Hotspots and image links have no text of their own and aren't counted. Radio buttons, checkboxes and options count too (see Choices): no two choices in a scene share a text.
 
 Not accepted:

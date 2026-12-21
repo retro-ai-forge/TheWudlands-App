@@ -16,6 +16,20 @@ from backend.routes.deps import get_current_address
 
 router = APIRouter(prefix="/api/auth", tags=["stories"])
 
+# The ids of a reviewer's copies of submissions (the editor's review-copies.ts):
+# another author's story, kept only in the reviewer's browser.
+_REVIEW_COPY_PREFIX = "review-"
+
+
+def _refuse_review_copy(story_id: str) -> None:
+    """A review copy is never stored as the reviewer's own story or pictures,
+    whatever the editor sends."""
+    if story_id.startswith(_REVIEW_COPY_PREFIX):
+        raise HTTPException(
+            status_code=409,
+            detail="This is a review copy of another author's story: Save review stores your edits in the submission",
+        )
+
 
 class TwinePassage(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -74,8 +88,10 @@ async def upsert_twine_story(
 
     Submitting snapshots the story's text at that moment into twine_review, so
     saving the working copy afterward only changes the author's own copy and
-    never affects the frozen review.
+    never affects the frozen review. A reviewer's copy of a submission is
+    refused (_refuse_review_copy).
     """
+    _refuse_review_copy(story_id)
     doc = payload.model_dump()
     doc["storyId"] = story_id
     doc["address"] = address
@@ -156,7 +172,9 @@ async def _authorize_story_owner(story_id: str, address: str) -> str:
     user's story still reads/writes the owner's folder, not their own. The
     caller must be the owner or an admin. A story not yet synced to the cloud
     has no recorded owner, so the caller is treated as the owner (local-first).
+    A review copy's pictures are the submission's (backend/routes/reviews.py).
     """
+    _refuse_review_copy(story_id)
     db = get_database()
     existing = await db.twine_stories.find_one(
         {"storyId": story_id}, {"_id": 0, "address": 1}
@@ -211,7 +229,15 @@ async def upload_twine_story_image(
     references in passage text as `[img[<filename>]]`.
     """
     owner = await _authorize_story_owner(story_id, address)
+    return await store_uploaded_image(owner, twine_images.STAGE_CREATE, story_id, file, thumb, filename)
 
+
+async def store_uploaded_image(
+    owner: str, stage: str, story_id: str, file: UploadFile, thumb: Optional[UploadFile], filename: Optional[str]
+) -> dict:
+    """Check an uploaded picture and store it, with its thumbnail, in a stage
+    of the owner's story: the author's working copy, or for a reviewer the
+    submission's (upload_review_image). One of the same name is replaced."""
     if not twine_images.is_allowed_content_type(file.content_type or ""):
         raise HTTPException(
             status_code=400,
@@ -231,7 +257,6 @@ async def upload_twine_story_image(
     stem_no_ext, _ = os.path.splitext(stem)
     final_name = f"{stem_no_ext}{ext}" if ext else stem
 
-    stage = twine_images.STAGE_CREATE
     twine_images.upload_image(
         owner,
         stage,

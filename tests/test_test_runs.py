@@ -319,6 +319,9 @@ async def test_a_jump_goes_to_any_scene_and_keeps_the_storys_variables(db):
     view = await test_runs.jump(REVIEWER, AUTHOR, JUMPY, view["seq"], "End")
     assert view["status"] == "ended" and view["summary"]["ending"]["kind"] == "success"
     assert view["summary"]["jumped"] is True
+    # Counted: Start, Cave, Rune, End, Crossroads, Retreat and LastResort. No
+    # scene leads to Mark and Check: they are neither visited nor in the story.
+    assert (view["summary"]["scenesSeen"], view["summary"]["scenesInStory"]) == (2, 7)
 
 
 async def test_a_jump_to_no_scene_or_one_that_breaks_changes_nothing(db):

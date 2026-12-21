@@ -3,6 +3,8 @@
   images (create stage), never a submission's or a live story's copy;
 - the editor's Duplicate copies the working images to the copy's new id
   (copy_twine_story_images), only between the caller's own stories;
+- a reviewer's copy of a submission (id review-...) is never stored as a story
+  or given pictures of its own;
 - scripts/cleanup_story_images.py deletes a folder only when its story id is
   in none of twine_stories, twine_review and twine_live AND its newest file is
   older than 30 days.
@@ -20,7 +22,9 @@ import pytest
 from fastapi import HTTPException
 
 from backend import twine_images
-from backend.routes.stories import copy_twine_story_images, delete_twine_story
+from backend.routes.stories import (
+    TwineStoryPayload, copy_twine_story_images, delete_twine_story, list_twine_story_images, upsert_twine_story,
+)
 from backend.db import get_database
 
 AUTHOR = "5TestStoryImagesAuthor"
@@ -63,6 +67,19 @@ async def db(mongodb_uri, storage):
 
 async def _story(db, owner=AUTHOR, story_id=STORY):
     await db.twine_stories.insert_one({"address": owner, "storyId": story_id, "name": "Pictures", "passages": []})
+
+
+# --- a reviewer's copy ---------------------------------------------------------
+
+async def test_a_review_copy_is_never_the_reviewers_own_story(db):
+    copy_id = "review-1b2c3d4e"
+    with pytest.raises(HTTPException) as refused:
+        await upsert_twine_story(copy_id, TwineStoryPayload(storyId=copy_id, name="Review: Pictures"), address=OTHER)
+    assert refused.value.status_code == 409
+    assert await db.twine_stories.find_one({"storyId": copy_id}) is None
+    with pytest.raises(HTTPException) as pictures:
+        await list_twine_story_images(copy_id, address=OTHER)
+    assert pictures.value.status_code == 409
 
 
 # --- deleting a story ----------------------------------------------------------

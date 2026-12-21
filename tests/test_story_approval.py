@@ -80,6 +80,8 @@ def storage(monkeypatch):
     calls = []
     monkeypatch.setattr(twine_images, "copy_stage", lambda *args: calls.append(("copy", *args)) or 0)
     monkeypatch.setattr(twine_images, "delete_stage", lambda *args: calls.append(("delete", *args)) or 0)
+    # The story's picture is there: without it nothing goes live (test_review_edits.py).
+    monkeypatch.setattr(twine_images, "list_images", lambda *args: [{"filename": "cover.webp"}])
     return calls
 
 

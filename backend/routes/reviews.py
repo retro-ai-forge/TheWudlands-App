@@ -6,19 +6,21 @@ import json
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from pymongo.errors import DuplicateKeyError
 
 from backend import key_accounts, roles, story_rules, twine_images
 from backend.db import get_database, run_in_transaction
 from backend.routes.deps import get_current_address
-from backend.routes.stories import TwineStoryPayload
+from backend.routes.stories import TwineStoryPayload, store_uploaded_image
 from backend.submission import (
     _LIVE_STORY_LOCKED,
     _QUEST_VAR,
     _check_twine_syntax,
+    _collect_image_refs,
     _is_quest,
+    _missing_image_problems,
     _played_story,
     _review_window_closed,
     _snapshot_fields,
@@ -502,8 +504,8 @@ async def save_twine_review(
     it here (the editor's "Save review"); Approve then publishes this version.
     Only while the story waits for review, like approving: after its 7 days, so
     its author can't overwrite the edit. The edit passes the same checks as a
-    submit, and its images must be in the frozen review stage (a review copy
-    can't add any). The submission stays the author's - its id, name, IFID and
+    submit, and its images must be in the submission's review stage (a reviewer
+    adds one with upload_review_image). The submission stays the author's - its id, name, IFID and
     owner wallet are kept, and lastUpdate isn't touched, so the 7 days don't
     start again. Each save is recorded in reviewEdits (who, when).
 
@@ -564,6 +566,85 @@ async def save_twine_review(
         raise HTTPException(status_code=409, detail="The submission changed meanwhile - please reload it")
     return {"ok": True, "owner": owner, "storyId": story_id, "status": "submitted",
             "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"]}
+
+
+async def _submission_for_images(owner: str, story_id: str, address: str) -> dict:
+    """The waiting submission whose pictures a reviewer looks at or changes."""
+    if not await roles.is_reviewer(address):
+        raise HTTPException(status_code=403, detail="Reviewer or admin only")
+    review = await get_database().twine_review.find_one(
+        {"address": owner, "storyId": story_id, "status": "submitted"},
+        {"status": 1, "lastUpdate": 1, "passages": 1},
+    )
+    if not review:
+        raise HTTPException(status_code=404, detail="Review submission not found")
+    return review
+
+
+async def _record_image_change(owner: str, story_id: str, review: dict, address: str, change: str, name: str) -> None:
+    """Keep who changed which picture with the submission, as for a Save review.
+    editedAt moves too, so an Approve that already copied the pictures starts
+    over (approve_twine_review)."""
+    now = datetime.now(timezone.utc).isoformat()
+    saved = await get_database().twine_review.update_one(
+        {"address": owner, "storyId": story_id, "status": "submitted", "lastUpdate": review["lastUpdate"]},
+        {"$set": {"editedAt": now, "editedBy": address},
+         "$push": {"reviewEdits": {"by": address, "at": now, "image": name, "change": change}}},
+    )
+    if saved.modified_count != 1:
+        raise HTTPException(status_code=409, detail="The submission changed meanwhile - please reload it")
+
+
+@router.get("/twine-reviews/{owner}/{story_id}/images")
+async def list_review_images(owner: str, story_id: str, address: str = Depends(get_current_address)):
+    """A submission's pictures (review stage), for the Image Manager of a
+    reviewer's copy: twine-images/{owner}/review/{story_id}/."""
+    await _submission_for_images(owner, story_id, address)
+    return twine_images.list_images(owner, twine_images.STAGE_REVIEW, story_id)
+
+
+@router.post("/twine-reviews/{owner}/{story_id}/images")
+async def upload_review_image(
+    owner: str,
+    story_id: str,
+    file: UploadFile = File(...),
+    thumb: Optional[UploadFile] = File(None),
+    filename: Optional[str] = Form(None),
+    address: str = Depends(get_current_address),
+):
+    """Add a picture to a submission, or replace the one of that name
+    (reviewer or admin only, while Save review works too). It is stored under
+    the author's wallet and story id, never the reviewer's, and Approve copies
+    it to the live story. It counts at once, without a Save review."""
+    review = await _submission_for_images(owner, story_id, address)
+    refusal = _review_refusal(review, datetime.now(timezone.utc))
+    if refusal:
+        raise HTTPException(status_code=409, detail=refusal)
+    saved = await store_uploaded_image(owner, twine_images.STAGE_REVIEW, story_id, file, thumb, filename)
+    await _record_image_change(owner, story_id, review, address, "uploaded", saved["filename"])
+    return saved
+
+
+@router.delete("/twine-reviews/{owner}/{story_id}/images/{filename}")
+async def delete_review_image(
+    owner: str, story_id: str, filename: str, address: str = Depends(get_current_address)
+):
+    """Delete a picture from a submission (reviewer or admin only), once no
+    scene of the submission as saved shows it."""
+    review = await _submission_for_images(owner, story_id, address)
+    refusal = _review_refusal(review, datetime.now(timezone.utc))
+    if refusal:
+        raise HTTPException(status_code=409, detail=refusal)
+    safe = twine_images.sanitize_filename(filename)
+    if safe in _collect_image_refs(review.get("passages") or []):
+        raise HTTPException(
+            status_code=409,
+            detail=f"'{safe}' is still used in the submission: take it out of its scenes and use Save review first",
+        )
+    if not twine_images.delete_image(owner, twine_images.STAGE_REVIEW, story_id, safe):
+        raise HTTPException(status_code=404, detail="Image not found")
+    await _record_image_change(owner, story_id, review, address, "deleted", safe)
+    return {"ok": True, "filename": safe}
 
 
 def _approval_refusal(review: dict) -> Optional[str]:
@@ -630,6 +711,11 @@ async def approve_twine_review(
     if not refusal and await db.twine_live.find_one({"_id": story_id}, {"_id": 1}):
         refusal = _LIVE_ID_TAKEN
     refusal = refusal or _approval_refusal(review)
+    if not refusal:
+        # Reviewers may delete pictures: none that a scene shows may be missing.
+        missing = _missing_image_problems(owner, story_id, review.get("passages") or [], twine_images.STAGE_REVIEW)
+        if missing:
+            refusal = f"{missing[0]}. Upload it under Images in the review copy, or take it out and use Save review."
     if refusal:
         raise HTTPException(status_code=409, detail=refusal)
 

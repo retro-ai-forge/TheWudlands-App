@@ -10,6 +10,9 @@ backend/routes/reviews.py, the editor's "Save review").
 - The test party is saved checked, and its TestCharacters scene just as the
   reviewer left it, for the next review copy.
 - Approving afterwards publishes the edited version.
+- A reviewer adds, replaces and deletes the submission's pictures: stored under
+  the author's wallet and story id, recorded like a save; one a scene shows
+  can't be deleted, and no story goes live without a picture it shows.
 
 These tests use the real database (MONGODB_URI). Cloud storage is replaced by
 recorded calls.
@@ -17,13 +20,17 @@ recorded calls.
 
 import json
 from datetime import datetime, timedelta, timezone
+from io import BytesIO
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, UploadFile
+from starlette.datastructures import Headers
 
 from backend import twine_images
 from backend.routes.stories import TwineStoryPayload
-from backend.routes.reviews import approve_twine_review, save_twine_review
+from backend.routes.reviews import (
+    approve_twine_review, delete_review_image, list_review_images, save_twine_review, upload_review_image,
+)
 from backend.db import get_database
 from tests.test_twine_syntax import _TEST_PARTY, VALID_INIT, _p, _story
 
@@ -92,7 +99,17 @@ def storage(monkeypatch):
         return [{"filename": "cover.webp"}]
 
     monkeypatch.setattr(twine_images, "list_images", list_images)
+    monkeypatch.setattr(
+        twine_images, "upload_image",
+        lambda owner, stage, story_id, name, data, kind, thumb=False:
+            calls.append(("upload", owner, stage, story_id, name, thumb)),
+    )
+    monkeypatch.setattr(twine_images, "delete_image", lambda *args: calls.append(("delete image", *args)) or True)
     return calls
+
+
+def _picture(name: str = "map.png", kind: str = "image/webp") -> UploadFile:
+    return UploadFile(BytesIO(b"picture"), filename=name, headers=Headers({"content-type": kind}))
 
 
 @pytest.fixture
@@ -279,3 +296,69 @@ async def test_reviewers_read_the_warnings_and_the_queue_only_counts_them(db, st
     listed = next(d for d in await list_twine_reviews() if d["storyId"] == STORY)
     assert (listed["warningCount"], listed["held"], listed["hasCode"]) == (1, True, True)
     assert "warnings" not in listed
+
+
+# --- the submission's pictures ----------------------------------------------------
+
+async def test_a_reviewers_picture_is_stored_with_the_authors_story(db, storage):
+    stamp = await _submission(db)
+
+    saved = await upload_review_image(AUTHOR, STORY, _picture(), _picture("thumb.webp"), "map.png", address=REVIEWER)
+
+    assert saved["filename"] == "map.webp"
+    assert [call for call in storage if call[0] == "upload"] == [
+        ("upload", AUTHOR, twine_images.STAGE_REVIEW, STORY, "map.webp", False),
+        ("upload", AUTHOR, twine_images.STAGE_REVIEW, STORY, "map.webp", True),
+    ]
+    assert f"/{AUTHOR}/review/{STORY}/map.webp" in saved["url"] and REVIEWER not in saved["url"]
+    # Recorded like a save, and the 7 days don't start again.
+    entry = await db.twine_review.find_one({"address": AUTHOR, "storyId": STORY})
+    assert [(e["by"], e["image"], e["change"]) for e in entry["reviewEdits"]] == [(REVIEWER, "map.webp", "uploaded")]
+    assert entry["lastUpdate"] == stamp and entry["editedBy"] == REVIEWER and entry["editedAt"] > stamp
+    assert await list_review_images(AUTHOR, STORY, address=REVIEWER) == [{"filename": "cover.webp"}]
+
+
+async def test_a_picture_the_submission_shows_cant_be_deleted(db, storage):
+    await _submission(db)
+    await save_twine_review(AUTHOR, STORY, _edited("Look: [img[cover.webp]] [[End]]"), address=REVIEWER)
+    with pytest.raises(HTTPException) as used:
+        await delete_review_image(AUTHOR, STORY, "cover.webp", address=REVIEWER)
+    assert used.value.status_code == 409 and "still used" in used.value.detail
+
+    assert (await delete_review_image(AUTHOR, STORY, "old.webp", address=REVIEWER))["ok"] is True
+    assert [call for call in storage if call[0] == "delete image"] == [
+        ("delete image", AUTHOR, twine_images.STAGE_REVIEW, STORY, "old.webp"),
+    ]
+    entry = await db.twine_review.find_one({"address": AUTHOR, "storyId": STORY})
+    assert entry["reviewEdits"][-1]["change"] == "deleted"
+
+
+async def test_only_reviewers_change_a_waiting_submissions_pictures(db, storage):
+    await _submission(db)
+    for who in (PLAYER, AUTHOR):
+        with pytest.raises(HTTPException) as refused:
+            await upload_review_image(AUTHOR, STORY, _picture(), None, None, address=who)
+        assert refused.value.status_code == 403
+        with pytest.raises(HTTPException) as refused:
+            await list_review_images(AUTHOR, STORY, address=who)
+        assert refused.value.status_code == 403
+    with pytest.raises(HTTPException) as kind:
+        await upload_review_image(AUTHOR, STORY, _picture("x.svg", "image/svg+xml"), None, None, address=REVIEWER)
+    assert kind.value.status_code == 400
+
+    await db.twine_review.delete_many({"address": AUTHOR})
+    await _submission(db, days_ago=2)  # still in its 7 days, like Save review
+    with pytest.raises(HTTPException) as early:
+        await upload_review_image(AUTHOR, STORY, _picture(), None, None, address=REVIEWER)
+    assert early.value.status_code == 409
+    assert not [call for call in storage if call[0] == "upload"]
+
+
+async def test_no_story_goes_live_without_a_picture_it_shows(db, storage, monkeypatch):
+    await _submission(db)
+    await save_twine_review(AUTHOR, STORY, _edited("Look: [img[cover.webp]] [[End]]"), address=REVIEWER)
+    monkeypatch.setattr(twine_images, "list_images", lambda *args: [])
+    with pytest.raises(HTTPException) as refused:
+        await approve_twine_review(AUTHOR, STORY, address=REVIEWER)
+    assert refused.value.status_code == 409 and "cover.webp" in refused.value.detail
+    assert await db.twine_live.find_one({"_id": STORY}) is None

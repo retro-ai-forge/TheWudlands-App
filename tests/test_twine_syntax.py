@@ -684,6 +684,33 @@ def test_unreachable_node_warns_not_errors():
     assert any("unreachable" in w.lower() for w in result["warnings"])
 
 
+def _with_loose_scenes(*loose):
+    return _check_twine_syntax(_story([
+        _p("0", "StoryInit", VALID_INIT),
+        _p("1", "Start", "[[End]]"),
+        _p("2", "End", "<<set $isEnding to 'success'>>"),
+        _p("3", "LastResort", "You slip away. <<set $isEnding to 'lastresort'>>"),
+        *loose,
+    ]))
+
+
+def test_a_loose_scene_is_a_warning_also_as_a_dead_end():
+    # Old Cave ends nowhere, Tunnel and Shaft lead only to each other: nobody
+    # gets to any of them, so the story is accepted with a warning for each.
+    result = _with_loose_scenes(
+        _p("7", "Old Cave", "Not finished yet."), _p("8", "Tunnel", "[[Shaft]]"), _p("9", "Shaft", "[[Tunnel]]")
+    )
+    assert result["errors"] == [] and result["held"] is False
+    assert [w for w in result["warnings"] if "unreachable" in w] == [
+        f"Passage '{name}' is unreachable from the start passage or Retreat" for name in ("Old Cave", "Tunnel", "Shaft")
+    ]
+
+
+def test_a_loose_scene_still_follows_the_other_rules():
+    result = _with_loose_scenes(_p("7", "Old Cave", "<<run alert(1)>> [[Nowhere]]"))
+    assert any("Nowhere" in e for e in result["errors"]) and any("Old Cave" in e and "run" in e for e in result["errors"])
+
+
 def test_broken_link_errors():
     result = _check_twine_syntax(
         _story(

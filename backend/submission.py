@@ -578,9 +578,12 @@ def _ending_declaration_problems(endings: dict, declared) -> tuple:
 
 class _Report:
     """What the submit check found: `errors` refuse the submit, `notes` are plain
-    warnings, `findings` warnings with a weight (story_rules.finding)."""
+    warnings, `findings` warnings with a weight (story_rules.finding).
+    `dead_ends`: scenes with no way on that aren't endings, an error only where
+    a player can get to them (_check_structure)."""
 
     def __init__(self) -> None:
+        self.dead_ends: List[str] = []
         self.errors: List[str] = []
         self.notes: List[str] = []
         self.findings: list = []
@@ -800,7 +803,7 @@ def _story_init_errors(init_text: str) -> List[str]:
 def _scene_ways(passages: list, non_scenes: set, rules, report: _Report) -> dict:
     """Each scene's ways on (links, picture links, the ways commands write),
     checking each scene's own rules on the way: a scene leads on or ends the
-    story, an ending is a dead end, StoryInit leads nowhere and holds at most
+    story (noted in `report.dead_ends`), an ending is a dead end, StoryInit leads nowhere and holds at most
     the cover. Returns {scene: [scenes it leads to]}."""
     name_set = {p.get("name", "") for p in passages}
     outgoing: dict = {}
@@ -858,9 +861,10 @@ def _scene_ways(passages: list, non_scenes: set, rules, report: _Report) -> dict
         if not text.strip():
             report.notes.append(f"Passage '{name}' is empty")
 
-        # A terminal (link-less) node must declare itself an ending. In a scene
-        # the check can't fully read, a way on may hide in what it can't read:
-        # then a warning (the scene waits anyway).
+        # A terminal (link-less) node must declare itself an ending
+        # (_check_structure, once it knows which scenes are connected). In a
+        # scene the check can't fully read, a way on may hide in what it can't
+        # read: then a warning (the scene waits anyway).
         if not targets and name not in rules.ending_scenes:
             if name in rules.waiting:
                 report.findings.append(story_rules.finding(
@@ -869,10 +873,7 @@ def _scene_ways(passages: list, non_scenes: set, rules, report: _Report) -> dict
                     "every scene leads on or ends the story",
                 ))
             else:
-                report.errors.append(
-                    f"Passage '{name}' has no outgoing links and doesn't set $isEnding — "
-                    f"all final nodes must be marked as endings, like {ENDING_EXAMPLE}"
-                )
+                report.dead_ends.append(name)
 
         # An ending is terminal: a node that still routes onward cannot be one.
         if targets and name in rules.ending_scenes:
@@ -1046,10 +1047,21 @@ def _check_structure(passages: list, start_passage: str, non_scenes: set, rules,
     report.errors += declared_errors
     report.findings += declared_notes
 
-    # Any playable scene reached by neither root is detached (advisory) - when
-    # the check can follow every way on. Past a scene it can't fully read it
-    # can't tell, and the story waits anyway.
-    if (start_reachable | retreat_reachable) & rules.waiting:
+    # A dead end that isn't an ending is refused where a player can get to it.
+    # Which scenes are loose the check can tell only with a start, and when it
+    # can follow every way on: past a scene it can't fully read it can't, and
+    # the story waits anyway.
+    connected = start_reachable | retreat_reachable
+    knows_loose = bool(start_name) and not connected & rules.waiting
+    for name in report.dead_ends:
+        if name in connected or not knows_loose:
+            report.errors.append(
+                f"Passage '{name}' has no outgoing links and doesn't set $isEnding — "
+                f"all final nodes must be marked as endings, like {ENDING_EXAMPLE}"
+            )
+    # Any playable scene reached by neither root is loose: only a warning, the
+    # story is accepted with it.
+    if not knows_loose:
         return
     for name in names:
         if (name in _RESERVED_PASSAGES or name in non_scenes
