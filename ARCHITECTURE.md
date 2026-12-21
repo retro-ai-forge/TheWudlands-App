@@ -378,7 +378,7 @@ A star map of the stories a player's heroes have lived. The same sky is shown tw
 - **Sound:** while a map is open (Stars on the soul slots, a hero's full-screen map, not the small one), `public/sounds/star_rough.mp3` loops under the game's one sound switch (`SoundProvider`).
   - `useAmbientLoop` (`app/main/useAmbientLoop.ts`, which home's campfire uses too) plays each loop through the page's audio graph, with a gain for its volume: iPhones ignore an audio element's own volume, and a gain may go above 1.
   - Gains: campfire 1.7 (it peaks at -5 dB, so about 1.75 is the most before it clips), night wind 0.85, star map 0.09, about -37 LUFS, as loud as the night wind (its file sounds 28 LU louder than the campfire's).
-  - An iPhone's silent switch may mute it. It fades out on leaving and, where the browser won't play sound before a touch (Stars opening by itself after a login), starts at the first touch.
+  - An iPhone's silent switch may mute it. It fades out on leaving and, where the browser won't play sound before a touch, starts at the first touch.
 
 **Test buttons and try runs (removed 2026-12-17):** the admins' test buttons under a hero's full-screen map and the Stories tab's try runs recorded made-up stories (ids `test-...`) through the real `sky.record`. They are gone with the dev adventure toggle; the one-time scripts took their data back on beta, and the code keeps no test-story handling. The database is reset to zero once test runs and the story engine work (decided 2026-12-17).
 

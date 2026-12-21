@@ -4,7 +4,6 @@ import { Fragment, useEffect, useLayoutEffect, useState, type KeyboardEvent } fr
 import dynamic from "next/dynamic";
 import styles from "../../page.module.css";
 import h from "@/app/styles/headings.module.css";
-import { takeNewLogin } from "@/app/lib/signIn";
 import { useSound } from "../SoundProvider";
 import { FeedbackForm } from "./FeedbackForm";
 import { SkyMap } from "./SkyMap";
@@ -64,11 +63,10 @@ export function WelcomeView() {
   const [previews, setPreviews] = useState<SlotCharacterPreview[] | null>(null);
   // True while fetching a full character doc after a grid click.
   const [loadingCharacter, setLoadingCharacter] = useState(false);
-  // The soul slots or the star map of all heroes; null until the roster is here.
-  const [showing, setShowing] = useState<"slots" | "sky" | null>(null);
-  // The grid loads when it is first shown and then stays, hidden behind the map:
-  // its look-ups (balances, NFTs) and its unlock animation shouldn't run again.
-  const [slotsShown, setSlotsShown] = useState(false);
+  // The soul slots, always first (also right after a login, 2026-12-21), or the star
+  // map of all heroes. The grid stays, hidden behind the map: its look-ups (balances,
+  // NFTs) and its unlock animation shouldn't run again.
+  const [showing, setShowing] = useState<"slots" | "sky">("slots");
   // Which tab CharacterPreview should open on - only meaningful alongside
   // viewingCharacter, set when restoring from a ?character=&tab= URL below.
   const [viewingTab, setViewingTab] = useState<TabKey>("stats");
@@ -102,26 +100,14 @@ export function WelcomeView() {
     refreshPreviews();
   }, []);
 
-  const showView = (view: "slots" | "sky") => {
-    setShowing(view);
-    if (view === "slots") setSlotsShown(true);
-  };
-
   // The two names are tabs: the arrow keys move to the other one and open it.
   const onTabKey = (e: KeyboardEvent) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
     const next = e.key === "Home" ? "slots" : e.key === "End" ? "sky" : showing === "sky" ? "slots" : "sky";
-    showView(next);
+    setShowing(next);
     document.getElementById(`view-tab-${next}`)?.focus();
   };
-
-  // Right after a login the star map comes first, if there is a hero in it. A
-  // player who comes back to a session that still runs sees the soul slots.
-  useLayoutEffect(() => {
-    if (previews === null || showing !== null) return;
-    showView(takeNewLogin() && previews.length > 0 ? "sky" : "slots");
-  }, [previews, showing]);
 
   // Back on the soul slots (or into a character, or the creation wizard):
   // start at the top, not where the previous screen was scrolled to.
@@ -220,7 +206,7 @@ export function WelcomeView() {
       <div className={`${h.hero} ${h.heroSmall} ${styles.viewTabs}`}>
         <div role="tablist" aria-label="Show" className={styles.viewTabList} onKeyDown={onTabKey}>
           {VIEWS.map(([view, name], i) => {
-            const open = view === "sky" ? showing === "sky" : showing !== "sky";
+            const open = view === showing;
             return (
               <Fragment key={view}>
                 {i > 0 && <span className={styles.viewTabDot} aria-hidden="true">&middot;</span>}
@@ -231,7 +217,7 @@ export function WelcomeView() {
                   aria-selected={open}
                   tabIndex={open ? 0 : -1}
                   className={styles.viewTab}
-                  onClick={() => showView(view)}
+                  onClick={() => setShowing(view)}
                 >
                   {name}
                 </button>
@@ -255,8 +241,8 @@ export function WelcomeView() {
           <SkyMap large />
         </div>
       )}
-      {showing !== "sky" && (previews === null || loadingCharacter) && <SoulSlotGridSkeleton />}
-      {previews !== null && slotsShown && !loadingCharacter && (
+      {showing === "slots" && (previews === null || loadingCharacter) && <SoulSlotGridSkeleton />}
+      {previews !== null && !loadingCharacter && (
         <div role="tabpanel" aria-labelledby="view-tab-slots" className={styles.slotsView} hidden={showing !== "slots"}>
           <SoulSlotGrid
             characters={previews}
