@@ -30,7 +30,6 @@ export const PUBLIC_PAGES: { path: string; main?: boolean }[] = [
   { path: "/", main: true },
   { path: "/guide", main: true },
   { path: "/guide/wallet" },
-  { path: "/guide/origins" },
   { path: "/create", main: true },
   { path: "/create/world" },
   { path: "/library", main: true },

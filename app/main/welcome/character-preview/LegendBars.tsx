@@ -39,8 +39,10 @@ function rows(legend: Record<string, number> | undefined): Row[] {
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function LegendBars({ legend }: { legend: Record<string, number> | undefined }) {
-  const [open, setOpen] = useState(false);
+/** startOpen: the bars show from the start (the Guide's two heroes); the stats page
+ *  leaves it out, so the box opens folded there. */
+export function LegendBars({ legend, startOpen = false }: { legend: Record<string, number> | undefined; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const [told, setTold] = useState<string | null>(null);
   const bodyId = useId();
   const { place, total, word, side } = legendStanding(legend);

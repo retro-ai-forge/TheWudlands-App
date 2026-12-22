@@ -70,42 +70,9 @@
   background: var(--c-surface);
 }
 
-/* Desktop: Golden boundary around opposing stat pairs (900px and up) */
-@media (min-width: 900px) {
-  /* First row of each pair: golden top border on all cells */
-  .statRow:nth-child(odd) td {
-    border-top: 1px solid var(--c-accent);
-  }
-
-  .statRow:nth-child(odd) td:first-child {
-    border-left: 1px solid var(--c-accent);
-  }
-
-  .statRow:nth-child(odd) td:last-child {
-    border-right: 1px solid var(--c-accent);
-  }
-
-  /* Second row of each pair: golden bottom border on all cells */
-  .statRow:nth-child(even) td {
-    border-bottom: 1px solid var(--c-accent);
-  }
-
-  .statRow:nth-child(even) td:first-child {
-    border-left: 1px solid var(--c-accent);
-  }
-
-  .statRow:nth-child(even) td:last-child {
-    border-right: 1px solid var(--c-accent);
-  }
-
-  /* Middle columns: keep vertical lines */
-  .statRow td:not(:first-child):not(:last-child) {
-    border-left: 1px solid var(--c-line);
-    border-right: 1px solid var(--c-line);
-  }
-}
-
-/* Mobile and Tablet: Pairs stacked vertically in one box (below 900px) */
+/* Below 900px a table drops its head and stacks its rows (the quests' id
+   table). Your Legend's table in Creator Tools goes by its column's width
+   instead (.legendTable in tools/handbook.module.css). */
 @media (max-width: 899px) {
   .table {
     width: 100%;
@@ -117,59 +84,6 @@
   }
 
   .table tbody {
-    display: block;
-  }
-
-  /* First row of each pair: top with border */
-  .statRow:nth-child(odd) {
-    display: block;
-    width: 100%;
-    border: 1px solid var(--c-accent);
-    border-bottom: none;
-    padding: 1rem;
-    box-sizing: border-box;
-    margin: 0;
-  }
-
-  /* Second row of each pair: bottom, with normal color divider line */
-  .statRow:nth-child(even) {
-    display: block;
-    width: 100%;
-    border: 1px solid var(--c-accent);
-    border-top: 1px solid var(--c-line);
-    padding: 1rem;
-    box-sizing: border-box;
-    margin: 0 0 1.5rem 0;
-  }
-
-  /* Hide in-story use column */
-  .statRow td:nth-child(3) {
-    display: none !important;
-  }
-
-  /* Stat name as heading */
-  .statRow td:first-child {
-    display: block;
-    width: 100%;
-    border: none !important;
-    padding: 0;
-    margin-bottom: 0.5rem;
-    color: var(--c-accent);
-    font-weight: bold;
-  }
-
-  /* Description as body text */
-  .statRow td:nth-child(2) {
-    display: block;
-    width: 100%;
-    border: none !important;
-    padding: 0;
-    color: var(--c-text);
-  }
-
-  .statRow td {
-    border: none !important;
-    padding: 0;
     display: block;
   }
 }
@@ -987,12 +901,9 @@
   margin: 0 0 2rem;
 }
 
-/* Tutorial and Creator Tools as the Guide's calls (app/guide/page.module.css
-   .cta): the word in brackets in a thin frame. Side by side from 560px, in the
-   single column and beside the picture alike (900-1023px the picture takes a
-   third of the card so the two still fit; the wider padding from 1024px);
-   under each other on a narrow phone, one width (17rem at most), as the
-   Guide's. */
+/* The way in under the 80% card's words (and the Creator Tools section's): the
+   word in brackets in a thin frame, as the Guide's calls (app/guide/page.module.css
+   .cta); the two large ones share .bigCta. */
 .openingButtons {
   display: flex;
   flex-direction: column;
@@ -1025,6 +936,66 @@
 .bracketCta:focus-visible {
   outline: 2px solid var(--c-accent);
   outline-offset: 3px;
+}
+
+/* [ Creator Tools ] (decided 2026-12-22): the writer's main way on - the
+   accent's frame instead of the muted one, nothing more: no glow and no fill
+   (both taken off the same day). Two classes, so it wins over .bracketCta's own
+   rules wherever they sit. */
+.bracketCta.bracketCtaLit {
+  color: var(--c-accent-hi);
+  border-color: var(--c-accent);
+}
+
+.bracketCta.bracketCtaLit:hover {
+  color: var(--c-text);
+}
+
+/* The two ways in - [ Tutorial ] in the 80% card, [ Creator Tools ] in its own
+   section - one size (decided 2026-12-22): a bit larger than the other buttons,
+   one width that holds the longer of the two (the tutorial with its PC only
+   tag), never wider than the card. a. outweighs .openingButtons .bracketCta's
+   rules further down. */
+a.bracketCta.bigCta {
+  display: inline-block;
+  align-self: flex-start;
+  box-sizing: border-box;
+  width: 20rem;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  padding: 1rem 1.25rem;
+  font-size: 1rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* A narrow phone: less room at the sides, so the tutorial's badge, name and
+   tag stay on one line. */
+@media (max-width: 420px) {
+  a.bracketCta.bigCta {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+}
+
+/* The step in a round badge: 1 before [ Tutorial ], 2 before [ Creator Tools ] -
+   the tutorials first, the tools after them. A ring in the accent, the number
+   inside; the negative margin keeps both buttons the same height. */
+.stepBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin: -0.3em 0.6em -0.3em 0;
+  border: 2px solid var(--c-accent);
+  border-radius: 50%;
+  box-sizing: border-box;
+  font-size: 0.95em;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--c-accent-hi);
+  vertical-align: middle;
 }
 
 @media (min-width: 560px) {
@@ -1088,16 +1059,35 @@
   }
 
   /* The picture left, the words right, one frame - as the Guide's first card. */
+  /* The picture fills the card's height (decided 2026-12-22): where the words
+     are taller it is cut a little at the sides (cover), the words centred. */
   .opening {
     display: grid;
     grid-template-columns: 2fr 3fr;
-    align-items: center;
+    align-items: stretch;
     margin: 0 0 3rem;
   }
 
   .opening .sectionImage {
+    height: 100%;
+    object-fit: cover;
     border-bottom: 0;
     border-right: 1px solid var(--c-line);
+  }
+
+  .opening .openingText {
+    justify-content: center;
+  }
+
+  /* The Creator Tools section: the other way round, the picture on the right. */
+  .opening.openingFlip {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .openingFlip .sectionImage {
+    order: 2;
+    border-right: 0;
+    border-left: 1px solid var(--c-line);
   }
 
   .openingText {
@@ -1158,11 +1148,14 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  /* Lying across, the words on the left and the picture on the right (decided
+     2026-12-22): the other way round from the 80% card above it. */
   .trioDeeper .sectionImage {
+    order: 2;
     height: 100%;
     object-fit: cover;
     border-bottom: 0;
-    border-right: 1px solid var(--c-line);
+    border-left: 1px solid var(--c-line);
   }
 
   .trioRemember {
@@ -1184,11 +1177,7 @@
 /* Beside the picture the words column is narrow until about 1000px: a slimmer
    picture keeps Tutorial and Creator Tools side by side (with room for a
    desktop scrollbar), and only then the buttons' wider padding. */
-@media (min-width: 900px) and (max-width: 1023px) {
-  .opening {
-    grid-template-columns: 1fr 2fr;
-  }
-}
+
 
 @media (min-width: 1024px) {
   .openingButtons .bracketCta {
@@ -1208,8 +1197,9 @@
   }
 
   .trioDeeper .sectionImage {
+    order: 0;
     height: auto;
-    border-right: 0;
+    border-left: 0;
     border-bottom: 1px solid var(--c-line);
   }
 

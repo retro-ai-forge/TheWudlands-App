@@ -74,17 +74,23 @@ export default function Create() {
           <div className={`${styles.cardText} ${styles.openingText}`}>
             <h2 className={`${h.section} ${h.opening}`}>80% is yours</h2>
             <p className={styles.body}>
-              Every time a wanderer pays to enter your story, 80% goes to your wallet while you write the next one.
-              The other 20% keeps the Wudlands running.
+              When a wanderer pays to enter your story, 80% goes to your wallet. The other 20% keeps the Wudlands
+              running.
             </p>
-            {/* The way in, on the first screen: the tutorial and the tools. */}
+            <p className={styles.body}>
+              Get started by doing the tutorials: short quests that teach you the story editor, each lighting a star
+              in your own sky.
+            </p>
+            {/* The first way in, on the first screen: the tutorial. The Creator Tools have
+                the section after this card. */}
             <div className={styles.openingButtons}>
-              <PcOnlyLink href="/create/tutorial" what="tutorial" className={styles.bracketCta}>
+              <PcOnlyLink href="/create/tutorial" what="tutorial" className={`${styles.bracketCta} ${styles.bigCta}`}>
+                {/* Step 1: the tutorials first, the Creator Tools after them. */}
+                <span className={styles.stepBadge}>
+                  <span className={h.visuallyHidden}>Step </span>1
+                </span>
                 [ Tutorial ]
               </PcOnlyLink>
-              <Link href="/create/tools" className={styles.bracketCta}>
-                [ Creator Tools ]
-              </Link>
             </div>
           </div>
         </div>
@@ -146,6 +152,36 @@ export default function Create() {
                 the next story.
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Creator Tools, a section of its own (decided 2026-12-22), after the three cards
+            (Go deeper, Remember, No way back): the Wudlands Engine's picture (only here, not
+            on Creator Tools), what the tools hold, and a large way in - from 900px the
+            picture on the right, the other way round from the 80% card. */}
+        <div className={`${styles.card} ${styles.opening} ${styles.openingFlip}`}>
+          <Image
+            src="/images/create/wudland-engine.jpg"
+            width={1024}
+            height={1024}
+            sizes="(max-width: 899px) 100vw, 520px"
+            alt="The Wudlands Engine: a harbour city above the engine's glowing core, and beside its name a story map of linked scenes."
+            className={styles.sectionImage}
+          />
+          <div className={`${styles.cardText} ${styles.openingText}`}>
+            <h2 id="creator-tools" className={`${h.section} ${h.opening}`}>Creator Tools</h2>
+            <p className={styles.body}>
+              Finished the tutorials? Here waits all the knowledge behind them, everything the Wudlands engine runs
+              on: the story rules, pictures and their sizes, the Legend your story can move, people who return from
+              earlier tales, skill checks, and the Handbook, level by level.
+            </p>
+            <Link href="/create/tools" className={`${styles.bracketCta} ${styles.bracketCtaLit} ${styles.bigCta}`}>
+              {/* Step 2: after the tutorials. */}
+              <span className={styles.stepBadge}>
+                <span className={h.visuallyHidden}>Step </span>2
+              </span>
+              [ Creator Tools ]
+            </Link>
           </div>
         </div>
 

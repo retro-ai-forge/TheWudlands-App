@@ -2,8 +2,14 @@
    the quest page with their styles (decided 2026-12-10). To be reworked with
    the rest of Creator Tools once every quest exists. */
 
+/* The Handbook: a fold like Your Legend and Echoes above it, so no gap of its
+   own; a link to it stops below the header. */
 .handbook {
-  margin-top: 2.5rem;
+  margin: 0;
+}
+
+.handbookFold {
+  scroll-margin-top: 4rem;
 }
 
 .download {
@@ -277,13 +283,13 @@
 }
 
 /* Every skill: a table from 750px (it scrolls sideways if the fold is narrower), a card per skill below. */
-@media (min-width: 750px) {
+@container (min-width: 700px) {
   .skillCards {
     min-width: 40rem;
   }
 }
 
-@media (max-width: 749px) {
+@container (max-width: 699px) {
   .skillCards thead {
     display: none;
   }
@@ -412,8 +418,8 @@
   display: none;
 }
 
-/* A phone: the calculator's table fits without scrolling, and Creator Tools keeps
-   little room at the sides (only this page: .page and the folds are shared). */
+/* A phone: Creator Tools keeps little room at the sides (only this page: .page
+   and the folds are shared). */
 @media (max-width: 749px) {
   div.toolsPage {
     padding-left: 8px;
@@ -424,7 +430,11 @@
     padding-left: 8px;
     padding-right: 8px;
   }
+}
 
+/* A narrow column - a phone, or a half of the page from 1100px: the calculator's
+   table fits without scrolling. */
+@container (max-width: 699px) {
   .longLabel {
     display: none;
   }
@@ -498,4 +508,190 @@
 .table.itemHelps td:first-child {
   width: 45%;
   white-space: normal;
+}
+
+/* Tools for Creators from 1100px (decided 2026-12-22): two halves on top - the
+   opening words with their initial and what is folded below on the left, "On
+   this page" and the editor button on the right; then the folds in two
+   columns, each under its own engine picture and a few words - writing on the
+   left (Story Guidelines to Optional elements), what stays with the hero on the
+   right (Your Legend, Echoes of the Past, the Handbook). Each fold opens inside
+   its half. Below 1100px one column of 800px in that order. */
+section.toolsSection {
+  max-width: 800px;
+}
+
+/* "On this page": the World page's box (world.toc), small, its folds in two
+   lists - writing and reference. nav. outweighs the box's own margin. */
+nav.toolsToc {
+  margin: 0 0 1.5rem;
+}
+
+.tocGroups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+
+.tocGroup {
+  margin: 0 0 0.4rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+@media (min-width: 1100px) {
+  section.toolsSection {
+    max-width: 1280px;
+  }
+
+  /* The opening words on the left (the first paragraph larger, as the Guide's
+     opening), the contents and the editor button on the right. */
+  .toolsTop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2.5rem;
+    align-items: start;
+    margin-bottom: 2.5rem;
+  }
+
+  .toolsOpening > :first-child {
+    margin-top: 0;
+    font-size: 1.2rem;
+    line-height: 1.75;
+  }
+
+  .toolsOpening > :last-child,
+  .toolsContents > :last-child {
+    margin-bottom: 0;
+  }
+
+  .toolsColumns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  /* Both columns start level, with their pictures. */
+  .toolsColumns > div > :first-child {
+    margin-top: 0;
+  }
+}
+
+/* The words under a column's picture, close to it: what its folds are about. */
+.columnLead {
+  margin: -0.75rem 0 1.5rem;
+}
+
+.columnLead > h2 {
+  margin-top: 0;
+}
+
+/* The columns are what the folds' contents size to (@container above and
+   below), not the screen: one column of 800px below 1100px, half the page
+   from there. Every rule that switches a fold's layout on this page goes by
+   it: the calculator, the skill table, Your Legend's table. */
+.toolsColumns > div {
+  container-type: inline-size;
+}
+
+/* Your Legend's table in Creator Tools: in a wide column a table, each pair
+   of rows framed in gold; in a narrow one each pair a box, the name over what
+   it is, the in-story use under it, quieter. table.legendTable outweighs the
+   shared .table's own phone rules (app/create/page.module.css). */
+@container (min-width: 760px) {
+  table.legendTable thead {
+    display: table-header-group;
+  }
+
+  table.legendTable tbody {
+    display: table-row-group;
+  }
+
+  /* First row of each pair: a gold line above and at the sides. */
+  .statRow:nth-child(odd) td {
+    border-top: 1px solid var(--c-accent);
+  }
+
+  .statRow:nth-child(odd) td:first-child {
+    border-left: 1px solid var(--c-accent);
+  }
+
+  .statRow:nth-child(odd) td:last-child {
+    border-right: 1px solid var(--c-accent);
+  }
+
+  /* Second row of each pair: a gold line below and at the sides. */
+  .statRow:nth-child(even) td {
+    border-bottom: 1px solid var(--c-accent);
+  }
+
+  .statRow:nth-child(even) td:first-child {
+    border-left: 1px solid var(--c-accent);
+  }
+
+  .statRow:nth-child(even) td:last-child {
+    border-right: 1px solid var(--c-accent);
+  }
+
+  /* Middle columns keep their lines. */
+  .statRow td:not(:first-child):not(:last-child) {
+    border-left: 1px solid var(--c-line);
+    border-right: 1px solid var(--c-line);
+  }
+}
+
+@container (max-width: 759px) {
+  table.legendTable thead {
+    display: none;
+  }
+
+  table.legendTable tbody {
+    display: block;
+  }
+
+  .statRow:nth-child(odd),
+  .statRow:nth-child(even) {
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    box-sizing: border-box;
+    border: 1px solid var(--c-accent);
+  }
+
+  .statRow:nth-child(odd) {
+    border-bottom: none;
+    margin: 0;
+  }
+
+  .statRow:nth-child(even) {
+    border-top: 1px solid var(--c-line);
+    margin: 0 0 1.5rem;
+  }
+
+  table.legendTable .statRow td {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    white-space: normal;
+  }
+
+  table.legendTable .statRow td:first-child {
+    margin-bottom: 0.5rem;
+    color: var(--c-accent);
+    font-weight: bold;
+  }
+
+  table.legendTable .statRow td:nth-child(2) {
+    color: var(--c-text);
+  }
+
+  table.legendTable .statRow td:nth-child(3) {
+    margin-top: 0.5rem;
+    color: var(--c-text-2);
+  }
 }

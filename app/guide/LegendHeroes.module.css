@@ -1,0 +1,90 @@
+/* Your Legend on the Guide (LegendHeroes.tsx): two heroes, each a card with its
+   story, the stats page's Legend box and a goal. Good above, evil below: on a
+   phone Wenna above Sedric; from 900px side by side, the honored on the left as
+   the bright names in the bars. The cards take their side's colour, as Create's
+   tower (noble) and pit (crimson). */
+
+.legend {
+  margin: 1.5rem 0;
+}
+
+.intro {
+  max-width: 46rem;
+  text-wrap: pretty;
+}
+
+.heroes {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.hero {
+  padding: 1.1rem;
+  border: 1px solid var(--c-line);
+}
+
+.honored {
+  background: var(--bg-noble);
+}
+
+.feared {
+  background: var(--bg-crimson);
+}
+
+/* Two classes, so the side's colour wins over the heading's own (another
+   module, whose order of loading isn't ours to rely on). */
+.hero .name {
+  margin: 0 0 0.2rem;
+}
+
+.honored .name {
+  color: var(--c-gold);
+}
+
+.feared .name {
+  color: var(--c-blood-hi);
+}
+
+.line {
+  margin: 0 0 0.9rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.story,
+.goal {
+  margin: 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--c-text);
+}
+
+/* The box as on the hero's page, with room above and below. */
+.sheet {
+  margin: 1rem 0;
+}
+
+.goalWord {
+  color: var(--c-accent-hi);
+}
+
+@media (min-width: 700px) {
+  .hero {
+    padding: 1.4rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .legend {
+    margin: 3rem 0;
+  }
+
+  .heroes {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+}

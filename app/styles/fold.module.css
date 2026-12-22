@@ -1,4 +1,4 @@
-/* The website's fold-out sections, one look on every page (Guide, Origins,
+/* The website's fold-out sections, one look on every page (Guide,
    Tutorial, Creator Tools): a <details> with a <summary> row - the name on the
    left in capitals, ▾ on the right (▴ when open) - and the body under a line.
    A heading inside the summary takes the row's look, so the page outline keeps
@@ -12,7 +12,7 @@
    `fold.inner` on a <details> inside another one: quieter, for lists of
    groups (races, professions). `fold.ash` / `fold.crimson` beside
    `fold.fold`: the grey and the red twin, for fold-outs in the middle and low
-   on a page that turns from good to evil (Guide, Origins). */
+   on a page that turns from good to evil (the Guide). */
 
 .fold {
   margin-bottom: 0.6rem;

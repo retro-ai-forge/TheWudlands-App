@@ -18,7 +18,7 @@ export const LEGEND_PAIRS: [string, string][] = [
 ];
 
 /** Level names by their lowest value, highest first, with what each means in
- *  the world (the tutorial's table, Origins' "How far your name carries"). */
+ *  the world (the Handbook's Levels table in Creator Tools). */
 export const LEGEND_LEVELS: { min: number; max: number; name: string; meaning: string }[] = [
   { min: 90, max: 100, name: "legendary", meaning: "Songs, statues, and bounties." },
   { min: 70, max: 89, name: "storied", meaning: "Told in tales far from where it happened." },
@@ -29,8 +29,8 @@ export const LEGEND_LEVELS: { min: number; max: number; name: string; meaning: s
 ];
 
 /** Every Legend name in pair order (bright, then dark): what it is and what it
- *  brings in a story. Origins' "The ten pairs" shows both; Creator Tools' table
- *  for writers only what it brings, and links to Origins for the rest. */
+ *  brings in a story, both in Creator Tools' Your Legend table (the one place for
+ *  them since 2026-12-22; the Guide shows players only two heroes' bars). */
 export const LEGEND_STATS: { stat: string; description: string; storyUse: string }[] = [
   { stat: "Fame",       description: "Known among the common folk as a hero: celebrated, and expected to come whenever they call", storyUse: "Strangers offer aid, villagers share food and secrets; every village in trouble sends for you, and a refusal travels faster than a song" },
   { stat: "Infamy",     description: "A name that clears the road before you: the common folk call it infamy", storyUse: "Crowds part and debts are paid on time, the desperate bring you deeds no hero would touch; honest folk bar their doors and hide their children" },

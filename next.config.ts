@@ -21,7 +21,9 @@ const nextConfig: NextConfig = {
       { source: "/create/review", destination: "/library", permanent: true },
       { source: "/theworld", destination: "/guide", permanent: true },
       { source: "/theworld/ancient", destination: "/create/world#ancient", permanent: true },
-      { source: "/characters", destination: "/guide/origins", permanent: true },
+      { source: "/characters", destination: "/guide", permanent: true },
+      // Origins was folded into the Guide (2026-12-22); its #race, #legend... ids live there.
+      { source: "/guide/origins", destination: "/guide", permanent: true },
     ];
   },
   async rewrites() {

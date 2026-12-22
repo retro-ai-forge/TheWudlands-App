@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-Website fold-outs (`<details>`) all use `app/styles/fold.module.css`: `fold`, `summary`, `body`, `inner` for a fold inside a fold, and `fold.crimson` / `fold.ash` for the red and grey twins. The name stands left in capitals with ▾/▴ on the right, no brackets in the name, no page-local fold styles. Rows inside a fold (a name over its description) are the page's own, such as `.raceEntry` on Origins (`app/guide/origins/characters.module.css`).
+Website fold-outs (`<details>`) all use `app/styles/fold.module.css`: `fold`, `summary`, `body`, `inner` for a fold inside a fold, and `fold.crimson` / `fold.ash` for the red and grey twins. The name stands left in capitals with ▾/▴ on the right, no brackets in the name, no page-local fold styles. Rows inside a fold (a name over its description) are the page's own, such as `.entry` in the Guide's Before the road (`app/guide/HeroFolds.module.css`; Origins was folded into the Guide on 2026-12-22).
 
 The game screens after login keep their earlier look, including the `.accordionItem` / `.accordionHeader` classes in `CharacterTabs.module.css` (used by the crafting view).
 

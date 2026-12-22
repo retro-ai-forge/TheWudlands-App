@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageVersionTag } from "../main/PageVersionTag";
@@ -13,10 +14,16 @@ import LivingPicture from "../main/picture/LivingPicture";
 import { FAME_PATHS, FAME_SIZE } from "./famePaths";
 import { FAME_DOORS, FAME_FLARES } from "./fameLights";
 import Embers from "@/app/main/embers/Embers";
+import LegendHeroes from "./LegendHeroes";
+import HeroFolds from "./HeroFolds";
 
 // The Guide: the road, seen by an adventurer (strategy paper, "Page by page").
 // At most 40 words per section, one picture per topic. The longer world texts
-// live in Create > The World (/create/world), the rules sit under "Rules of the road".
+// live in Create > The World (/create/world). At the end the reference in two fold
+// groups: Before the road (who a hero is at birth, HeroFolds) and Rules of the road.
+// Origins was folded in here on 2026-12-22: its Legend became the two heroes after the
+// map (LegendHeroes), its folds Before the road; what each Legend name means is for
+// writers, in Creator Tools.
 
 const CODE_URL = "https://github.com/retro-ai-forge/TheWudlands-App";
 const SIDE = "(max-width: 899px) 100vw, 520px";
@@ -29,12 +36,11 @@ const SURVIVAL_ROWS = [
   { key: "Retreat", value: (<>Every adventure has a way out. It may cost you something to reach it. Using the <span className={styles.code}>retreat</span> counts as a playthrough.</>) },
 ];
 
-const CHARACTER_ROWS = [
-  { key: "Race", value: "Permanent choice. Each race carries its own strengths, history, and the way the world reads you." },
-  { key: "Professions", value: "Every hero starts with a profession. An older hero may start with two (from 51) or three (from 61)." },
-  { key: "Age & Time", value: "Every adventure adds one to four weeks to your life. Old age accumulates. Life potions exist — but nothing here is free." },
-  { key: "Equipment", value: "Soft carry limits. Exceed them and the weight tells — slower movement, quicker exhaustion." },
+// Race and professions are in Before the road's folds.
+const PARTY_ROWS = [
   { key: "Party", value: "Up to four adventurers. Set a marching order — the front takes threats, the rear gets taken first." },
+  { key: "Equipment", value: "Soft carry limits. Exceed them and the weight tells — slower movement, quicker exhaustion." },
+  { key: "Age & Time", value: "Every adventure adds one to four weeks to your life. Old age accumulates. Life potions exist — but nothing here is free." },
 ];
 
 function Topic({
@@ -66,6 +72,18 @@ function Topic({
 }
 
 export default function Guide() {
+  // A link to a fold (/guide#race, and old /guide/origins#race through the redirect)
+  // opens it and scrolls to it.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const element = document.getElementById(id);
+    if (!(element instanceof HTMLDetailsElement)) return;
+    element.open = true;
+    const timer = window.setTimeout(() => element.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div className={`${styles.page} ${styles.sidesPage}`}>
       <Embers />
@@ -166,6 +184,9 @@ export default function Guide() {
           />
         </div>
 
+        {/* Below the wall of names, two of them up close: a player's view of the Legend. */}
+        <LegendHeroes />
+
         {/* In reading order for a phone: the first call, the rules with their
             fold-outs, the second call. On a wide screen the rules sit on the left
             and the two calls stack on the right. */}
@@ -180,29 +201,61 @@ export default function Guide() {
         </div>
 
         <div className={`${styles.plain} ${styles.closingRules}`}>
-          <div className={`${styles.textCard} ${styles.toneCrimson} ${styles.rulesCard}`}>
-            <h2 id="rules-of-the-road" className={h.section}>Rules of the road</h2>
-            <p className={styles.body}>
-              The rules are below, for when you want them. What a hero is made of: race, trade, body and soul.
-            </p>
-            <Link href="/guide/origins" className={styles.cta}>[ Origins ]</Link>
+          {/* Before the road, in the order soul creation asks it; then the road itself. */}
+          <div className={`${styles.textCard} ${styles.toneCrimson} ${styles.rulesCard} ${styles.birthCard}`}>
+            <div className={styles.birthPicture}>
+              <Image
+                src="/images/character/adventure-group.webp"
+                alt="A sketch on parchment: an elf archer, a minotaur with a great axe on his shoulder and a small bearded wizard reading a map, among a lantern, a potion, a key, a compass, a dagger and an open book."
+                width={600}
+                height={600}
+                sizes="(max-width: 699px) 100vw, 240px"
+                className={styles.sectionImage}
+              />
+            </div>
+            <div className={styles.birthText}>
+              <h2 id="before-the-road" className={`${h.section} ${styles.anchor}`}>Before the road</h2>
+              <p className={styles.body}>
+                You are born with bare hands. Your blood marks you, and your hands learned a trade: one profession, or
+                two or three for an older hero. A class is never given at birth: a story must notice you first.
+              </p>
+            </div>
           </div>
 
-          <details className={`${fold.fold} ${fold.crimson}`}>
+          <HeroFolds />
+
+          <div className={`${styles.textCard} ${styles.toneCrimson} ${styles.rulesCard} ${styles.roadCard}`}>
+            <h2 id="rules-of-the-road" className={`${h.section} ${styles.anchor}`}>Rules of the road</h2>
+            <p className={styles.body}>
+              Once you set out: the company at your side, hunger and blades, and what a story leaves on you. The rules
+              are below, for when you want them.
+            </p>
+          </div>
+
+          <details id="party" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
+            <summary className={fold.summary}>Party, gear and age</summary>
+            <div className={fold.body}>
+              <GuideTable rows={PARTY_ROWS} />
+            </div>
+          </details>
+
+          <details id="survival" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
             <summary className={fold.summary}>Survival and combat</summary>
             <div className={fold.body}>
               <GuideTable rows={SURVIVAL_ROWS} />
             </div>
           </details>
 
-          <details className={`${fold.fold} ${fold.crimson}`}>
-            <summary className={fold.summary}>Character and party</summary>
+          <details id="story-effects" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
+            <summary className={fold.summary}>Story effects</summary>
             <div className={fold.body}>
-              <GuideTable rows={CHARACTER_ROWS} />
+              <p className={styles.body}>
+                Hunger, thirst, cold, blessings: they last while you are inside a story and fade when you leave it.
+              </p>
             </div>
           </details>
 
-          <details className={`${fold.fold} ${fold.crimson}`}>
+          <details id="availability" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
             <summary className={fold.summary}>Availability</summary>
             <div className={fold.body}>
               <p className={styles.body}>
@@ -211,15 +264,6 @@ export default function Guide() {
                 <StatusCountdown status="travelling" initialSeconds={280} showDays />,{" "}
                 <StatusCountdown status="imprisoned" initialSeconds={576} showDays />. Busy heroes can&apos;t start
                 a story until the countdown ends.
-              </p>
-            </div>
-          </details>
-
-          <details className={`${fold.fold} ${fold.crimson}`}>
-            <summary className={fold.summary}>Story effects</summary>
-            <div className={fold.body}>
-              <p className={styles.body}>
-                Hunger, thirst, cold, blessings: they last while you are inside a story and fade when you leave it.
               </p>
             </div>
           </details>

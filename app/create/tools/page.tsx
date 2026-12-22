@@ -10,6 +10,9 @@ import ImageGallery from "../ImageGallery";
 import PcOnlyLink from "../PcOnlyLink";
 import { LEGEND_STATS } from "@/app/lib/legend";
 import Embers from "@/app/main/embers/Embers";
+import { initialParagraph } from "@/app/lib/initialFont";
+// The World page's "On this page" box, its look shared rather than copied.
+import world from "../world/page.module.css";
 import Handbook from "./Handbook";
 import SkillsAndGear from "./SkillsAndGear";
 import hb from "./handbook.module.css";
@@ -35,10 +38,24 @@ const FLIRT_LINES = [
 // Your Legend: ten reputation axes, rows in pairs (the table frames each pair).
 // Every character carries each name in lower case (in stories $lead.mercy),
 // 0-100. Both names of a pair can be used; the engine keeps every pair as one
-// scale, so only one side of it is ever above 0. What each one means is on Origins
-// ("The ten pairs", linked above the table); here only how it plays in a story
-// (app/lib/legend.ts, shared).
+// scale, so only one side of it is ever above 0. Each row says what the name is
+// and how it plays in a story (app/lib/legend.ts). This is the one place for what
+// each name means: the Guide shows players only two heroes' bars (decided 2026-12-22).
 const STORY_STATS = LEGEND_STATS;
+
+// The folds in "On this page": the key ?section= opens, the id a #link opens.
+const WRITING_SECTIONS = [
+  { key: "guidelines", id: "story-guidelines", name: "Story Guidelines" },
+  { key: "romance", id: "romance-and-minne", name: "Romance & Minne" },
+  { key: "writing", id: "story-scenes", name: "Story scenes" },
+  { key: "images", id: "image-sets", name: "Image sets" },
+  { key: "skills", id: "skills-and-gear", name: "Skills and gear" },
+  { key: "elements", id: "optional-elements", name: "Optional elements" },
+];
+const REFERENCE_SECTIONS = [
+  { key: "storyimpact", id: "the-legend", name: "Your Legend" },
+  { key: "echoes", id: "echoes", name: "Echoes of the Past" },
+];
 
 const LEGEND_PREVIEWS = [
   {
@@ -107,14 +124,17 @@ export default function Storyteller() {
   const echoesRef = useRef<HTMLDetailsElement>(null);
   const storyimpactRef = useRef<HTMLDetailsElement>(null);
   const skillsRef = useRef<HTMLDetailsElement>(null);
+  const elementsRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const section = params.get("section");
     if (section) setOpenSection(section);
-    // The Handbook links here with #skills-and-gear, on the same page.
+    // A #link to a fold opens it: "On this page", the Handbook's #skills-and-gear, a shared address.
     const openFromHash = () => {
-      if (window.location.hash === "#skills-and-gear") setOpenSection("skills");
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const found = [...WRITING_SECTIONS, ...REFERENCE_SECTIONS].find((section) => section.id === id);
+      if (found) setOpenSection(found.key);
     };
     openFromHash();
     window.addEventListener("hashchange", openFromHash);
@@ -130,6 +150,7 @@ export default function Storyteller() {
       echoes: echoesRef,
       storyimpact: storyimpactRef,
       skills: skillsRef,
+      elements: elementsRef,
     };
 
     if (openSection && refs[openSection]?.current) {
@@ -141,41 +162,85 @@ export default function Storyteller() {
   return (
     <div className={`${styles.page} ${styles.sidesPage} ${hb.toolsPage}`}>
       <Embers />
-      <section className={styles.guidelines}  style={{ maxWidth: "800px" }}>
+      <section className={`${styles.guidelines} ${hb.toolsSection}`}>
         <h1 className={h.pageTitle}>Tools for Creators</h1>
 
-        <p className={styles.authorIntro}>
-          <strong>Imagine a world, create an immersive experience.</strong> Set its mood, sketch its dangers, map the choices that lead through it.
-          Gather the images that bring it to life.
+        {/* From 1100px two halves on top: the opening words with their initial and what is
+            folded below on the left, "On this page" and the editor button on the right; then
+            the folds in two columns, each under its own engine picture and a few words -
+            writing on the left (Story Guidelines to Optional elements), what stays with the
+            hero on the right (Your Legend, Echoes, the Handbook). The Wudlands Engine picture
+            that opened the page is the Create page's now (2026-12-22), not shown twice. On a
+            phone one column in that order (handbook.module.css, .toolsTop, .toolsColumns). */}
+        <div className={hb.toolsTop}>
+        <div className={hb.toolsOpening}>
+        <p className={`${styles.authorIntro} ${initialParagraph}`}>
+          <strong>Imagine a world, create an immersive experience.</strong> Set its mood, sketch its dangers, map the
+          choices that lead through it and gather the images that bring it to life. Feed it to the Wudlands engine,
+          and wanderers will walk it with their own heroes and carry it with them forever.
         </p>
 
-        <div className={styles.imageFrame}>
-          <img
-            src="/images/create/wudland-engine.jpg"
-            alt="The Wudlands Engine"
-            className={styles.sectionImage}
-          />
+        <p className={styles.body}>
+          Everything you need is folded below: first how to write your tale and dress it in pictures, then what it
+          leaves on the heroes who walk it, and the Handbook, level by level. Open a fold when you need it.
+        </p>
         </div>
 
-
-         <p className={styles.authorIntro}>
-          Feed your vision into the Wudlands engine — and watch it transform
-          into a playable adventure that thousands of wanderers will enter, explore, and carry with them forever.
-          Everything you need to know is below. Open a section when you&apos;re ready.
-        </p>
+        <div className={hb.toolsContents}>
+        <nav className={`${world.toc} ${hb.toolsToc}`} aria-label="On this page">
+          <p className={world.tocTitle}>On this page</p>
+          <div className={hb.tocGroups}>
+            <div>
+              <p className={hb.tocGroup}>Writing</p>
+              <ul className={world.tocList}>
+                {WRITING_SECTIONS.map((section) => (
+                  <li key={section.id}>
+                    <a href={`#${section.id}`} className={world.tocLink} onClick={() => setOpenSection(section.key)}>
+                      {section.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className={hb.tocGroup}>Reference</p>
+              <ul className={world.tocList}>
+                {REFERENCE_SECTIONS.map((section) => (
+                  <li key={section.id}>
+                    <a href={`#${section.id}`} className={world.tocLink} onClick={() => setOpenSection(section.key)}>
+                      {section.name}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  {/* The Handbook opens itself on #handbook (Handbook.tsx); a second click on
+                      the same address fires no hashchange, so open it here too. */}
+                  <a
+                    href="#handbook"
+                    className={world.tocLink}
+                    onClick={() => {
+                      const handbook = document.getElementById("handbook");
+                      if (handbook instanceof HTMLDetailsElement) handbook.open = true;
+                    }}
+                  >
+                    Handbook
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
 
         <div className={styles.ctaRow}>
           <PcOnlyLink href={STORY_EDITOR_URL} what="story editor" newTab className={styles.editorCta}>
             Open full editor
           </PcOnlyLink>
         </div>
+        </div>
+        </div>
 
-        <p className={styles.body}>
-          The sections below define the essential architecture: scenes, choices, images,
-          and story structure — from your first scene to your final ending.
-        </p>
-
-
+        <div className={hb.toolsColumns}>
+        <div>
         <div className={styles.imageFrame}>
           <img
             src="/images/create/engine-beyond.jpg"
@@ -183,21 +248,20 @@ export default function Storyteller() {
             className={styles.sectionImage}
           />
         </div>
+        <div className={hb.columnLead}>
+          <h2 className={h.section}>Write your tale</h2>
+          <p className={styles.body}>
+            Dark, choice-driven fantasy in the spirit of the old gamebooks. Invent monsters, ruins and forbidden magic,
+            anything that serves the story. Every choice leaves a mark, and every tale needs an ending and a way to run.
+          </p>
+        </div>
 
-
-        <details ref={guidelinesRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "guidelines"}>
+        <details id="story-guidelines" ref={guidelinesRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "guidelines"}>
           <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "guidelines" ? null : "guidelines");
           }}>Story Guidelines</summary>
           <div className={fold.body}>
-
-        <p className={styles.body}>
-          The Wudlands is a dark, story-driven fantasy adventure rooted in Fighting Fantasy gamebooks
-          and old-school dungeon crawling. Anyone can contribute a story — invent monsters, ancient ruins,
-          secret factions, forbidden magic, cursed artefacts, and whatever horrors they imagine.
-          The only rule is that everything must serve the story.
-        </p>
 
         <div className={styles.imageFrame}>
           <img
@@ -206,36 +270,6 @@ export default function Storyteller() {
             className={styles.sectionImage}
           />
         </div>
-
-        <p className={styles.body}>
-          No base-building. No permanent home. No safe corner of the world to retreat to.
-          Temporary shelters exist within the story — a cave to weather a storm, a barricaded inn to hold against the night.
-          Survival systems like hunger, thirst, and disease are welcome as long as they create tension, not busywork.
-        </p>
-
-        <p className={styles.body}>
-          Stories do not have to be linear. Build branching paths, narrative loops, and convergent outcomes.
-          What matters is that the story remains playable at every point — no dead ends, no broken loops,
-          no scenes that leave the player stranded.
-        </p>
-
-        <p className={styles.body}>
-          Adventures can depend on one another. Declare prerequisites clearly — they must be completable on their own terms,
-          not exist solely as gates. The chain should feel like a natural progression, not an artificial lock.
-        </p>
-
-        <p className={styles.body}>
-          Every story must include at least one ending and a retreat. When a player is overwhelmed or lost,
-          there must always be a valid path to retreat. A story without a retreat is an incomplete story.
-        </p>
-
-        <p className={styles.body}>
-          If a scene cannot be found, the engine falls back to
-          the <span className={styles.code}>LastResort</span> — a narrative dead end
-          (collapsed tunnel, rockfall, ambush) that ends the story gracefully.
-          A playthrough only counts if it reaches an ending of the main story: a scene that sets <span className={styles.code}>$isEnding</span> to <span className={styles.code}>{`"success"`}</span> or <span className={styles.code}>{`"failure"`}</span>.
-          The <span className={styles.code}>LastResort</span> does not consume one of the three replays.
-        </p>
 
         <table className={styles.table}>
           <thead>
@@ -260,14 +294,6 @@ export default function Storyteller() {
             <tr>
               <td>Choices Matter</td>
               <td>Every significant decision must lead to real consequences. Choices that change nothing undermine the experience.</td>
-            </tr>
-            <tr>
-              <td>Fame</td>
-              <td>The adventurer&apos;s reputation among the common folk — famed heroes earn trust and open doors, while infamous wanderers earn darker renown. Use Fame and Infamy to shape how NPCs react, what they know, and what stories follow the adventurer (see Your Legend).</td>
-            </tr>
-            <tr>
-              <td>Renown</td>
-              <td>How far the adventurer&apos;s reputation has travelled. Low renown means the tales stay local or the adventurer walks in obscurity; high renown means even distant lands have heard them. Creators use this to determine what NPCs already know.</td>
             </tr>
             <tr>
               <td>Story Structure</td>
@@ -296,11 +322,15 @@ export default function Storyteller() {
             <tr>
               <td>Missing Scene Fallback</td>
               <td>If a scene cannot be found, the engine redirects to the story&apos;s <span className={styles.code}>LastResort</span> scene. 
-              It must be marked <span className={styles.code}>{`<<set $isEnding to "lastresort">>`}</span>, which gives the player the run back.</td>
+              It must be marked <span className={styles.code}>{`<<set $isEnding to "lastresort">>`}</span>, which gives the player the run back: only an ending of the main story (<span className={styles.code}>{`"success"`}</span> or <span className={styles.code}>{`"failure"`}</span>) counts as a playthrough.</td>
             </tr>
             <tr>
               <td>Survival</td>
-              <td>Hunger, thirst, exhaustion, wounds, disease, and harsh weather may be used to deepen tension. They must serve the story.</td>
+              <td>Hunger, thirst, exhaustion, wounds, disease, and harsh weather may be used to deepen tension, never as busywork. They must serve the story.</td>
+            </tr>
+            <tr>
+              <td>Shelter</td>
+              <td>No base-building and no safe home inside a story: a cave against the storm or a barricaded inn may hold for a night, never for good.</td>
             </tr>
 
             <tr>
@@ -317,7 +347,7 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <details ref={romanceRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "romance"}>
+        <details id="romance-and-minne" ref={romanceRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "romance"}>
           <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "romance" ? null : "romance");
@@ -327,9 +357,10 @@ export default function Storyteller() {
         {/* ── Story Elements ─────────────────────────────────────── */}
 
         <p className={styles.body}>
-          The Wudlands draws from 1980s and 1990s fantasy fiction — Fighting Fantasy, early D&amp;D modules, the illustrated
-          gamebooks that shaped a generation. That tradition carried gender roles and romantic archetypes common to the era.
-          Players returning to this style will recognise them. They are part of what makes it feel authentic to its roots.
+          The Wudlands draws on the fantasy of the 1980s and 1990s: Fighting Fantasy, early D&amp;D modules, the
+          illustrated gamebooks. Its gender roles and romantic archetypes come with it: mysterious seductresses, lone
+          adventurers, power rooted in class or magic, as <span className={styles.highlight}>vintage atmosphere</span>{" "}
+          with the charm and the limits of its era.
         </p>
 
         <div className={styles.imageFrame}>
@@ -341,29 +372,21 @@ export default function Storyteller() {
         </div>
 
         <p className={styles.body}>
-          Central to medieval fantasy is <span className={styles.highlight}>Minne</span>: the courtly love tradition
-          of the Minnesingers. A wandering hero pledges devotion to a noble lady — often unattainable —
-          and undertakes trials in her name. She holds power through honour, favour, and the withholding of affection.
-          This dynamic recurs throughout The Wudlands. It is atmosphere, not instruction.
+          At its heart lies <span className={styles.highlight}>Minne</span>, the courtly love of the Minnesingers: a
+          wandering hero pledges devotion to a noble lady, often unattainable, and undertakes trials in her name. She
+          holds power through honour, favour and the withholding of affection. It is atmosphere, not instruction.
         </p>
 
         <p className={styles.body}>
-          Content may reflect the gender dynamics and romantic conventions of 80s and 90s fantasy.
-          Mysterious seductresses, lone adventurer archetypes, power imbalances rooted in class or magical allure —
-          presented as <span className={styles.highlight}>vintage atmosphere</span>, the deliberate aesthetic of a genre
-          that carries both charm and the limitations of its era.
-        </p>
-
-        <p className={styles.body}>
-          Romantic storylines may include flirtation, seduction, courtly intrigue, and morally ambiguous power dynamics.
-          Give romance weight — a kiss earned through three nights of danger means more than one handed out freely.
-          Writers who prefer to avoid romance entirely are free to do so.
+          Romance may bring flirtation, seduction, courtly intrigue and morally ambiguous power. Give it weight: a kiss
+          earned through three nights of danger means more than one handed out freely. Writers who prefer no romance
+          are free to leave it out.
         </p>
 
           </div>
         </details>
 
-        <details ref={writingRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "writing"}>
+        <details id="story-scenes" ref={writingRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "writing"}>
           <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "writing" ? null : "writing");
@@ -372,21 +395,23 @@ export default function Storyteller() {
         {/* ── Story Elements ─────────────────────────────────────── */}
         <div className={fold.body}>
           <p className={styles.body}>
-            Every story is a <span className={styles.code}>.twee</span> file defining scenes and choices, plus images that give them visual presence. Submitted stories are listed as unapproved until they pass validation. Once approved, they go live worldwide.
+            Every story is a <span className={styles.code}>.twee</span> file of scenes and choices, with pictures that give
+            them presence. Once submitted it waits seven Days of Grace, in which you can still change it; then a reviewer
+            reads it, and once approved it goes on the shelf.
           </p>
 
-          <p className={styles.body}>
-            Rules: Every ending of the main story sets <span className={styles.code}>{`<<set $isEnding to "success">>`}</span> or <span className={styles.code}>{`"failure"`}</span>, optionally with a name (<span className={styles.code}>{`"success:dragon_slain"`}</span>), and at least one is a success.
-            Every ending except <span className={styles.code}>LastResort</span> is listed once in <span className={styles.code}>StoryInit</span>: <span className={styles.code}>{`<<set $meta_endings to ["success:title:won_baron_title", "failure:ran_away"]>>`}</span>.
-            A <span className={styles.code}>Retreat</span> can be a short story in itself but finally leads to a node with <span className={styles.code}>{`<<set $isEnding to "failure">>`}</span>; only the Run away button opens it, no scene may lead there.
-            The <span className={styles.code}>LastResort</span> must be marked <span className={styles.code}>{`<<set $isEnding to "lastresort">>`}</span>.
-            Every other scene must contain <span className={styles.code}>[[jumpTo]]</span> decisions.
-            A scene with <span className={styles.code}>{`<<set $meta_allowRunAway to false>>`}</span> has no retreat option.
-          </p>
+          <ul className={styles.body}>
+            <li>Every ending of the main story sets <span className={styles.code}>{`<<set $isEnding to "success">>`}</span> or <span className={styles.code}>{`"failure"`}</span>, optionally with a name (<span className={styles.code}>{`"success:dragon_slain"`}</span>), and at least one is a success.</li>
+            <li>Every ending except <span className={styles.code}>LastResort</span> is listed once in <span className={styles.code}>StoryInit</span>: <span className={styles.code}>{`<<set $meta_endings to ["success:title:won_baron_title", "failure:ran_away"]>>`}</span>.</li>
+            <li>A <span className={styles.code}>Retreat</span> can be a short story in itself but finally leads to a node with <span className={styles.code}>{`<<set $isEnding to "failure">>`}</span>; only the Run away button opens it, no scene may lead there.</li>
+            <li>The <span className={styles.code}>LastResort</span> must be marked <span className={styles.code}>{`<<set $isEnding to "lastresort">>`}</span>.</li>
+            <li>Every other scene must contain <span className={styles.code}>[[jumpTo]]</span> decisions.</li>
+            <li>A scene with <span className={styles.code}>{`<<set $meta_allowRunAway to false>>`}</span> has no retreat option.</li>
+          </ul>
         </div>
         </details>
 
-        <details ref={imagesRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "images"}>
+        <details id="image-sets" ref={imagesRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "images"}>
           <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
             setOpenSection(openSection === "images" ? null : "images");
@@ -485,12 +510,8 @@ export default function Storyteller() {
         </p>
 
         <p className={styles.body}>
-          Upload <span className={styles.code}>.jpg, .png</span> or <span className={styles.code}>.webp</span> at any
-          file size: the editor scales each picture to <span className={styles.code}>600 px</span> wide and stores it as
-          a small WebP of about <span className={styles.code}>200 KB</span>. Use at least{" "}
-          <span className={styles.code}>600 × 340 px</span> so it stays sharp.
-          Name files after scene ids (e.g. <span className={styles.code}>ruined-gate.jpg</span>).
-          Dark, painterly, atmospheric — avoid bright renders or photographs. No embedded text.
+          Use at least <span className={styles.code}>600 × 340 px</span> so a picture stays sharp. Dark and painterly,
+          never a bright render or a photograph, and no text painted in.
         </p>
 
         <p className={styles.body}>
@@ -539,7 +560,13 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <div style={{ scrollMarginTop: "4rem", marginTop: "1.5rem", marginBottom: "1.5rem", padding: "1rem 2rem", background: "var(--c-bg)", border: "1px solid var(--c-muted)" }}>
+        {/* What stories may use, and what is still coming: a fold like the others (?section=elements). */}
+        <details id="optional-elements" ref={elementsRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "elements"}>
+          <summary className={fold.summary} onClick={(e) => {
+            e.preventDefault();
+            setOpenSection(openSection === "elements" ? null : "elements");
+          }}>Optional elements</summary>
+          <div className={fold.body}>
           <p className={styles.body}>
             Here you find optional elements to enrich your stories. Only the active
             elements (marked with the <img src="/images/create/feature-active.png" alt="wax seal" title="active" style={{ height: "1.8rem", width: "auto", display: "inline", verticalAlign: "middle", marginLeft: "0.25rem", marginRight: "0.25rem" }} /> wax seal) are available for use in stories.
@@ -648,13 +675,26 @@ export default function Storyteller() {
             </div>
           </div>
 
+          </div>
+        </details>
         </div>
 
-        <img
-          src="/images/create/wudland-engine2.jpg"
-          alt="The Wudlands Engine"
-          style={{ width: "100%", height: "auto", display: "block", border: "1px solid var(--c-muted)", margin: "1.5rem 0", filter: "sepia(0.2) brightness(0.9)" }}
-        />
+        <div>
+        <div className={styles.imageFrame}>
+          <img
+            src="/images/create/wudland-engine2.jpg"
+            alt="The Wudlands Engine"
+            className={styles.sectionImage}
+            style={{ border: "1px solid var(--c-muted)" }}
+          />
+        </div>
+        <div className={hb.columnLead}>
+          <h2 className={h.section}>What stays with the hero</h2>
+          <p className={styles.body}>
+            A tale doesn&apos;t end when it closes. It can move a hero&apos;s Legend, bring back a lover or a rival from
+            an earlier story and test the skills they carry. The Handbook holds every rule, level by level.
+          </p>
+        </div>
 
         <details id="the-legend" ref={storyimpactRef} className={`${fold.fold} ${fold.crimson}`} style={{ scrollMarginTop: "4rem" }} open={openSection === "storyimpact"}>
           <summary className={fold.summary} onClick={(e) => {
@@ -664,32 +704,27 @@ export default function Storyteller() {
           <div className={fold.body}>
 
         <p className={styles.body}>
-          Every decision leaves a permanent mark. Over many adventures each character forms a legend of its own:
-          reputation, bonds and enemies, carried forward into every adventure that follows.
-          Push too hard in one direction and its opposite diminishes into shadow.
+          Every decision leaves a mark that follows the hero from story to story. Ten pairs, a bright side and a dark
+          one: what each name is, and how it plays out in a story.
         </p>
 
-        <p className={styles.body}>
-          What each name means for a hero, bright side and dark, is under{" "}
-          <Link href="/guide/origins#legend-pairs" className={styles.inlineLink}>The ten pairs</Link> on Origins. Here is
-          how each one plays out in a story:
-        </p>
-
-        <table className={styles.table}>
+        <table className={`${styles.table} ${hb.legendTable}`}>
           <thead>
             <tr>
               <th>Stat</th>
+              <th>What it is</th>
               <th>In-story Use</th>
             </tr>
           </thead>
           <tbody>
             {STORY_STATS.map((row, index) => (
-              <tr key={row.stat} data-pair={Math.floor(index / 2)} className={styles.statRow}>
+              <tr key={row.stat} data-pair={Math.floor(index / 2)} className={hb.statRow}>
                 <td className={styles.statName} style={{ whiteSpace: "nowrap" }}>
                   {row.stat}
                   <span className={styles.code} style={{ marginLeft: "0.75rem" }}>{row.stat.toLowerCase()}</span>
                 </td>
-                <td>{row.storyUse}</td>
+                <td>{row.description}.</td>
+                <td>{row.storyUse}.</td>
               </tr>
             ))}
           </tbody>
@@ -815,16 +850,11 @@ export default function Storyteller() {
           <div className={fold.body}>
 
         <p className={styles.body}>
-          Relationships persist across adventures. When your story introduces an <strong>important character</strong> —
-          lord, sorceress, villain, temptress — the platform reaches back into the player&apos;s history.
-          If they have already charmed, scorned, or wronged someone of that standing,
-          those feelings carry forward. If none is found, a new person is added to their history.
-        </p>
-
-        <p className={styles.body}>
-          A figure who adores the player may whisper secrets or step into danger on their behalf.
-          One who despises them may close doors or arrive at the worst possible moment.
-          Lean on generic roles to connect to the broader world. Name your character for a clean slate.
+          Relationships persist across adventures. When your story brings in an <strong>important character</strong> (a
+          lord, a sorceress, a villain, a temptress), the platform looks into the player&apos;s history: someone of that
+          standing they once charmed, scorned or wronged comes back, feelings and all, to whisper secrets or arrive at
+          the worst possible moment. If none is found, a new person joins their history. Lean on generic roles to
+          connect to the wider world; name your character for a clean slate.
         </p>
 
         <p className={styles.body}>
@@ -869,8 +899,8 @@ export default function Storyteller() {
                 The bloodline that defines your character. 
                 Choose <strong>Common, Mystical, Mixed,</strong> or <strong>Giants</strong> — or 
                 specify a particular race like <strong>Tiefling, Human, Goliath </strong> or <strong>Lizardfolk</strong>. Explore the full range 
-                 in <a href="/guide/origins#race" style={{ color: "var(--c-accent)", textDecoration: "underline" }}>
-                 Races</a> on the Characters page.
+                 in <a href="/guide#race" style={{ color: "var(--c-accent)", textDecoration: "underline" }}>
+                 Races</a> in the Guide.
               </td>
             </tr>
             <tr>
@@ -1016,6 +1046,8 @@ export default function Storyteller() {
         </details>
 
         <Handbook />
+        </div>
+        </div>
       </section>
       <PageVersionTag />
     </div>

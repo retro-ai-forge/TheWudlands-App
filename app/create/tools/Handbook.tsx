@@ -25,7 +25,7 @@ interface Level {
   body: React.ReactNode;
 }
 
-// The five levels and none, lowest first (app/lib/legend.ts, shared with Origins).
+// The five levels and none, lowest first (app/lib/legend.ts).
 const LEGEND_BANDS = [...LEGEND_LEVELS].reverse().map((l) => ({
   range: `${l.min}–${l.max}`,
   name: l.name,
@@ -897,12 +897,20 @@ export default function Handbook() {
     return () => window.removeEventListener("hashchange", open);
   }, []);
 
+  // One fold of its own, closed until opened (2026-12-22), crimson as Your Legend and
+  // Echoes above it; a link to #handbook or to anything inside it opens it (reveal).
   return (
-    <div ref={rootRef} id="handbook" className={styles.handbook}>
-      <h2 className={h.section}>Handbook</h2>
-      {LEVELS.map((level, i) => (
-        <LevelSection key={level.id} level={level} index={i} />
-      ))}
+    <div ref={rootRef} className={styles.handbook}>
+      <details id="handbook" className={`${fold.fold} ${fold.crimson} ${styles.handbookFold}`}>
+        <summary className={fold.summary}>
+          <h2>Handbook</h2>
+        </summary>
+        <div className={fold.body}>
+          {LEVELS.map((level, i) => (
+            <LevelSection key={level.id} level={level} index={i} />
+          ))}
+        </div>
+      </details>
     </div>
   );
 }

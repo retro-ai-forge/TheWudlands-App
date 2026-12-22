@@ -295,9 +295,61 @@
   margin-top: 0;
 }
 
-/* Rules of the road: a card like the calls, the fold-outs under it. */
+/* Before the road and Rules of the road: cards like the calls, each with its
+   fold-outs under it. */
 .rulesCard {
   margin-bottom: 1rem;
+}
+
+.rulesCard > :last-child {
+  margin-bottom: 0;
+}
+
+/* The second group keeps clear of the first group's last fold. */
+.roadCard {
+  margin-top: 1.75rem;
+}
+
+/* A section or fold reached by a link (#race, #legend) stops below the header. */
+.anchor {
+  scroll-margin-top: 4rem;
+}
+
+/* Before the road: the adventurers on parchment (square, 2026-12-22) as the
+   cards' pictures: on a phone across the card's whole width above the words,
+   a line under it; from 700px flush on the left beside them, as Know the road,
+   in a narrow column so the card stays about as tall as its words. */
+.textCard.birthCard {
+  display: grid;
+  padding: 0;
+}
+
+.birthPicture {
+  border-bottom: 1px solid var(--c-line);
+}
+
+.birthText {
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.birthText > :last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 700px) {
+  .textCard.birthCard {
+    grid-template-columns: clamp(10rem, 30%, 15rem) 1fr;
+  }
+
+  .birthPicture {
+    border-bottom: 0;
+    border-right: 1px solid var(--c-line);
+  }
+
+  .birthText {
+    align-self: center;
+    padding: 1.4rem;
+  }
 }
 
 /* The two calls at the end, as cards under each other until 900px. */

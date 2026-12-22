@@ -14,6 +14,10 @@
   --name-left: 7.5ch;
   --name-right: 12ch;
   margin: 0;
+  /* The unlit names in the game's parchment (its --c-text), written here so the box
+     looks the same outside the game too: the Guide's two heroes, where the website's
+     amber text made every name look lit. */
+  color: #d4c9a8;
   box-shadow: 0 -1px 0 rgba(168, 153, 104, 0.3), 0 1px 0 rgba(168, 153, 104, 0.3);
 }
 
