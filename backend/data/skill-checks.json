@@ -1,11 +1,19 @@
 {
-  "_comment": "The skill checks a story can ask for (ARCHITECTURE.md \"Skill checks\", planned: nothing rolls them yet). Shown in Creator Tools' Handbook. A skill: what it is for, the two attributes it averages, the item families that help (only the best one carried counts), `harm` what a failure costs the hero (how bad, and which attributes; the points per level in a tier 1 story, least to most, under `harm` above; each tier above adds `harmPerTier` times as much; a fall may kill), `legend` the points the server adds by itself, `genre` a tag the story must have. Never rename an id once a live story uses it. tests/test_skill_checks.py.",
+  "_comment": "The skill checks a story can ask for (ARCHITECTURE.md \"Skill checks\"): rolled by backend/skill_checks.py, which no story calls yet. Shown in Creator Tools (app/create/tools/SkillsAndGear.tsx). A skill: what it is for, the two attributes it averages, the item families that help (only the best one carried counts), `harm` what a failure costs the hero (how bad, and which attributes; the points per level in a tier 1 story, least to most, under `harm` above; each tier above adds `harmPerTier` times as much; gear softens it; a fall may kill), `legend` the points the server adds by itself, `reputation` the Legend that counts for the odds (percent per point), `genre` a tag the story must have, `needsSoul` magic a soulless hero always fails. `odds` in percent: the level, minus `tier` for each story tier above 1, the average of both attributes (only those of a group still above 0), the gear (more in a higher tier, halved for each tier it is below that of the story), between `least` and `most`. Never rename an id once a live story uses it. tests/test_skill_checks.py.",
+  "odds": {
+    "level": {"easy": 80, "fair": 60, "hard": 30, "insane": 5},
+    "tier": 8,
+    "attributes": {"average": 11, "perPoint": 2, "least": -10, "most": 30},
+    "gear": {"most": 25, "perTier": 8, "softens": 0.75},
+    "least": 5,
+    "most": 95
+  },
   "harm": {
     "light": {"easy": [0, 0], "fair": [0, 0], "hard": [0, 1], "insane": [1, 3]},
     "medium": {"easy": [0, 0], "fair": [0, 1], "hard": [1, 3], "insane": [3, 7]},
     "heavy": {"easy": [0, 1], "fair": [1, 3], "hard": [3, 7], "insane": [6, 21]}
   },
-  "harmPerTier": 0.6,
+  "harmPerTier": 1.0,
   "levels": [
     {"id": "easy", "name": "Easy", "meaning": "Most heroes manage it, even with empty hands. Things can still go wrong."},
     {"id": "fair", "name": "Fair", "meaning": "A hero without gear makes it more often than not; the right gear makes it safe."},
@@ -16,12 +24,14 @@
     {
       "name": "Moving",
       "skills": [
-        {"id": "climb", "use": "Walls, cliffs, trees", "attributes": ["migh", "agil"], "gear": ["grappling_hook", "rope", "metal_spikes", "ladder"], "harm": {"size": "heavy", "to": ["agil", "endu"]}},
+        {"id": "climb_up", "use": "Up walls, cliffs, trees", "attributes": ["migh", "agil"], "gear": ["grappling_hook", "metal_spikes", "ladder"], "harm": {"size": "heavy", "to": ["agil", "endu"]}},
+        {"id": "climb_down", "use": "Down into a shaft, off a wall", "attributes": ["agil", "endu"], "gear": ["rope", "chain", "ladder"], "harm": {"size": "heavy", "to": ["agil", "endu"]}},
         {"id": "jump", "use": "Gaps, rooftops, moving carts", "attributes": ["agil", "migh"], "gear": ["rope", "ladder"], "harm": {"size": "heavy", "to": ["agil", "migh"]}},
         {"id": "run", "use": "Chase, flee, beat the closing gate", "attributes": ["endu", "agil"], "gear": ["waterskin", "cloth_leg_armor", "leather_leg_armor"], "harm": {"size": "light", "to": ["endu"]}},
         {"id": "swim", "use": "Rivers, flooded halls", "attributes": ["endu", "migh"], "gear": ["rope", "aquatic_companion", "aquatic_mount"], "harm": {"size": "medium", "to": ["endu"]}},
         {"id": "balance", "use": "Ledges, ropes, ice", "attributes": ["agil", "prec"], "gear": ["chalk", "metal_spikes"], "harm": {"size": "medium", "to": ["agil", "endu"]}},
-        {"id": "tumble", "use": "Acrobatics: rolls, leaps and falls", "attributes": ["agil", "prec"], "gear": ["cloth_chest_armor", "leather_chest_armor"], "harm": {"size": "medium", "to": ["agil", "migh"]}}
+        {"id": "tumble", "use": "Acrobatics: rolls, leaps and falls", "attributes": ["agil", "prec"], "gear": ["cloth_chest_armor", "leather_chest_armor"], "harm": {"size": "medium", "to": ["agil", "migh"]}},
+        {"id": "dodge", "use": "A falling rock, a sprung trap, a blast of fire, an arrow from the dark", "attributes": ["agil", "insi"], "gear": ["wooden_shield", "reinforced_wooden_shield", "metal_shield", "chitin_shield", "ebony_shield", "meteoric_shield", "darksteel_shield"], "harm": {"size": "heavy", "to": ["agil", "endu"]}}
       ]
     },
     {
@@ -29,7 +39,8 @@
       "skills": [
         {"id": "force", "use": "Doors, bars, heavy stones", "attributes": ["migh", "endu"], "gear": ["crowbar", "warhammer", "chain"], "harm": {"size": "medium", "to": ["migh"]}},
         {"id": "endure", "use": "Cold, hunger, pain", "attributes": ["endu", "will"], "gear": ["fur_cloak", "tent", "bedroll", "waterskin"], "harm": {"size": "medium", "to": ["endu"]}},
-        {"id": "drink", "use": "Hold your ale, survive poison", "attributes": ["endu", "will"], "gear": ["hearty_stew", "antidote_potion"], "harm": {"size": "medium", "to": ["endu", "insi"]}},
+        {"id": "drink", "use": "Ale, a drinking contest", "attributes": ["endu", "will"], "gear": ["hearty_stew"], "harm": {"size": "medium", "to": ["endu"]}},
+        {"id": "poison", "use": "Poison, venom, sickness", "attributes": ["endu", "migh"], "gear": ["antidote_potion"], "harm": {"size": "heavy", "to": ["endu", "migh"]}},
         {"id": "escape", "use": "Bonds, grips, tight holes", "attributes": ["agil", "migh"], "gear": ["dagger", "oil"], "harm": {"size": "light", "to": ["prec"]}},
         {"id": "ride", "use": "A mount at full speed", "attributes": ["agil", "pres"], "gear": ["saddle", "bridle"], "harm": {"size": "medium", "to": ["endu", "agil"]}},
         {"id": "steer", "use": "Boats, rafts, carts", "attributes": ["prec", "endu"], "gear": ["rope", "bridle"], "harm": {"size": "light", "to": ["endu"]}},
@@ -45,7 +56,7 @@
         {"id": "trap", "use": "Set a trap or disarm one", "attributes": ["prec", "lore"], "gear": ["monster_trap", "net", "wrench"], "harm": {"size": "heavy", "to": ["prec", "endu"]}},
         {"id": "disguise", "use": "Pass as someone else", "attributes": ["pres", "prec"], "gear": ["mirror", "quilted_cloak"]},
         {"id": "gamble", "use": "Dice, cards, bets", "attributes": ["will", "insi"], "gear": ["hunters_charm", "mirror"]},
-        {"id": "torture", "use": "Break a prisoner, force the truth out", "attributes": ["will", "migh"], "gear": ["manacles", "chain", "dagger"], "harm": {"size": "light", "to": ["will"]}, "legend": {"success": {"cruelty": 2}, "failure": {"cruelty": 2}}, "genre": "gore"}
+        {"id": "torture", "use": "Break a prisoner, force the truth out", "attributes": ["will", "migh"], "gear": ["manacles", "chain", "dagger"], "harm": {"size": "light", "to": ["will"]}, "legend": {"success": {"cruelty": 2}, "failure": {"cruelty": 2}}, "reputation": {"cruelty": 0.2, "mercy": -0.2}, "genre": "gore"}
       ]
     },
     {
@@ -62,11 +73,10 @@
     {
       "name": "Knowledge",
       "skills": [
-        {"id": "decipher", "use": "Runes, codes, old maps", "attributes": ["lore", "insi"], "gear": ["parchment", "candle", "arcane_companion"]},
+        {"id": "decipher", "use": "Runes, codes, old maps, forbidden pages", "attributes": ["lore", "insi"], "gear": ["parchment", "candle", "arcane_companion"], "harm": {"size": "light", "to": ["lore", "insi"]}},
         {"id": "recall", "use": "History, legends, names", "attributes": ["lore", "will"], "gear": ["parchment", "spirit_companion"]},
         {"id": "heal", "use": "Wounds and fever", "attributes": ["lore", "prec"], "gear": ["healing_potion", "antidote_potion"], "legend": {"success": {"mercy": 1}}},
         {"id": "repair", "use": "Bridges, carts, tools", "attributes": ["prec", "migh"], "gear": ["wrench", "axe", "metal_spikes"], "harm": {"size": "light", "to": ["prec"]}},
-        {"id": "pray", "use": "Blessings, seals, the restless dead", "attributes": ["will", "lore"], "gear": ["holy_symbol", "candle", "chalk"], "harm": {"size": "medium", "to": ["will"]}},
         {"id": "write", "use": "Letters, contracts, false papers", "attributes": ["lore", "prec"], "gear": ["quill", "ink", "parchment"]}
       ]
     },
@@ -87,9 +97,19 @@
         {"id": "charm", "use": "Flirt, win a heart", "attributes": ["pres", "insi"], "gear": ["mirror", "quilted_cloak", "fey_companion"], "harm": {"size": "light", "to": ["pres"]}},
         {"id": "comfort", "use": "Show affection, console the grieving", "attributes": ["insi", "pres"], "gear": ["hearty_stew", "quilted_cloak"], "legend": {"success": {"mercy": 1}}},
         {"id": "sense", "use": "Read feelings, catch a lie", "attributes": ["insi", "will"], "gear": ["mirror", "spirit_companion"]},
-        {"id": "resist", "use": "Fear, charm, temptation", "attributes": ["will", "endu"], "gear": ["holy_symbol", "spirit_companion"], "harm": {"size": "medium", "to": ["will", "insi"]}, "legend": {"success": {"courage": 1}}},
+        {"id": "resist", "use": "Fear, temptation, a sweet voice: danger from your own heart", "attributes": ["will", "endu"], "gear": ["holy_symbol", "spirit_companion"], "harm": {"size": "medium", "to": ["will", "insi"]}, "legend": {"success": {"courage": 1}}},
         {"id": "sing", "use": "Songs, tales, a performance", "attributes": ["pres", "endu"], "gear": ["fey_companion", "winged_companion"], "legend": {"success": {"fame": 1}}},
         {"id": "rhyme", "use": "Lyrics, poems, riddles", "attributes": ["lore", "pres"], "gear": ["quill", "parchment"]}
+      ]
+    },
+    {
+      "name": "Magic",
+      "skills": [
+        {"id": "arcana", "use": "The magic a story offers: a scroll, a wand, a rune circle; feel magic, break an enchantment", "attributes": ["lore", "will"], "gear": ["wand", "magic_staff", "mana_potion", "arcane_companion"], "harm": {"size": "heavy", "to": ["will", "lore"]}, "needsSoul": true},
+        {"id": "pray", "use": "Blessings, seals, the restless dead", "attributes": ["will", "lore"], "gear": ["holy_symbol", "candle", "chalk"], "harm": {"size": "medium", "to": ["will"]}, "needsSoul": true},
+        {"id": "ward", "use": "Withstand magic from outside: a spell, a curse, an illusion", "attributes": ["will", "insi"], "gear": ["holy_symbol", "other_charm", "arcane_companion"], "harm": {"size": "heavy", "to": ["will", "insi"]}},
+        {"id": "mind_control", "use": "Keep your own mind: against domination, possession, a voice that commands", "attributes": ["will", "pres"], "gear": ["spirit_companion", "mirror"], "harm": {"size": "medium", "to": ["will", "pres"]}},
+        {"id": "soul_drain", "use": "Hold on to your soul: a wraith's touch, a lich, a cursed relic", "attributes": ["will", "endu"], "gear": ["ghost_charm", "holy_symbol"], "harm": {"size": "heavy", "to": ["will", "insi", "lore", "pres"]}}
       ]
     }
   ]

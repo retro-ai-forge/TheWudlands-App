@@ -1,12 +1,20 @@
-"""The list of skill checks (backend/data/skill-checks.json), shown in Creator
-Tools and read by the server once it rolls them (ARCHITECTURE.md "Skill checks").
-Everything it names must exist: attributes, items, Legend names, genres.
+"""Skill checks (ARCHITECTURE.md "Skill checks").
+
+- The list (backend/data/skill-checks.json), shown in Creator Tools: everything
+  it names must exist - attributes, items, Legend names, genres.
+- The rolling (backend/skill_checks.py): the odds and the harm are those the
+  plan promises, for the average hero of 90 points and for weak and strong ones.
 """
 
 import json
+import random
 import re
 from pathlib import Path
 
+import pytest
+
+from backend import skill_checks
+from backend.condition import group_of
 from backend.items_catalog import _FINAL_CATALOG_FILES
 from backend.legend import LEGEND_KEYS
 
@@ -17,11 +25,11 @@ LEVELS = [level["id"] for level in CHECKS["levels"]]
 ATTRIBUTES = {"migh", "agil", "endu", "prec", "will", "insi", "lore", "pres"}
 
 
-def test_names_are_single_words_that_never_clash():
-    # <<check climb hard ...>>: a skill and a level stand side by side.
+def test_names_need_no_quotes_and_never_clash():
+    # <<check climb_up hard ...>>: a skill and a level stand side by side.
     names = [skill["id"] for skill in SKILLS] + LEVELS
     assert len(names) == len(set(names))
-    assert all(re.fullmatch(r"[a-z]+", name) for name in names)
+    assert all(re.fullmatch(r"[a-z]+(_[a-z]+)?", name) for name in names)
     assert LEVELS == ["easy", "fair", "hard", "insane"]
 
 
@@ -53,6 +61,8 @@ def test_harm_grows_with_its_size_and_the_level():
         if "harm" in skill:
             assert skill["harm"]["size"] in CHECKS["harm"], skill["id"]
             assert skill["harm"]["to"] and set(skill["harm"]["to"]) <= ATTRIBUTES, skill["id"]
+            # It never crosses from Body to Soul.
+            assert len({group_of(attribute) for attribute in skill["harm"]["to"]}) == 1, skill["id"]
 
 
 def test_deeds_and_warnings_name_what_exists():
@@ -68,3 +78,176 @@ def test_deeds_and_warnings_name_what_exists():
     # Trying it is the deed, whatever comes of it, and its readers are warned.
     torture = next(skill for skill in SKILLS if skill["id"] == "torture")
     assert torture["legend"]["success"] == torture["legend"]["failure"] and torture["genre"] == "gore"
+
+
+# --- the rolling ---------------------------------------------------------------
+
+def _hero(attribute=11, *equipment, body=None, **more):
+    """A hero with the same points in every attribute; the average one has 11."""
+    hero = {name: attribute for name in skill_checks.STORY_NAMES.values()}
+    if body is not None:
+        share, rest = divmod(body, 4)
+        names = ("might", "agility", "endurance", "precision")
+        hero.update({name: share + (i < rest) for i, name in enumerate(names)})
+    return {**hero, "equipment": list(equipment), **more}
+
+
+def _odds(hero, tier=1, skill="climb_up"):
+    return [skill_checks.odds(skill, level, tier, hero) for level in LEVELS]
+
+
+def test_the_odds_of_the_plan():
+    assert _odds(_hero()) == [80, 60, 30, 5]
+    assert _odds(_hero(), tier=6) == [40, 20, 5, 5]
+    for tier in range(1, 7):  # the right gear is worth the same in every tier
+        assert _odds(_hero(11, f"ladder_{tier}"), tier) == [95, 85, 55, 30]
+        assert _odds(_hero(17, f"ladder_{tier}"), tier) == [95, 95, 67, 42]
+
+
+def test_gear_counts_once_never_above_the_storys_tier_and_half_for_each_tier_below():
+    def help_(tier, *equipment):
+        return skill_checks.gear_help("climb_up", tier, equipment)
+
+    assert [help_(4, f"grappling_hook_{t}") for t in range(1, 7)] == [0.125, 0.25, 0.5, 1, 1, 1]
+    assert help_(4, "metal_spikes_2", "ladder_3", "grappling_hook_1") == 0.5  # the best one
+    assert help_(4, "grappling_hook_4", "ladder_4", "metal_spikes_4") == 1  # not three times
+    assert help_(4, "crowbar_6", "ladder", "rope_4") == 0  # nothing that helps on the way up
+    assert skill_checks.gear_help("climb_down", 4, ["rope_4"]) == 1
+
+
+def test_only_the_skills_own_attributes_count():
+    weak = _hero(5, might=20, agility=20)
+    assert _odds(weak, skill="climb_up") > _odds(weak, skill="decipher")
+    # Never a sure thing, never without hope.
+    assert _odds(_hero(60, "ladder_6"))[0] == 95 and _odds(_hero(0), tier=6)[3] == 5
+
+
+def test_the_dead_and_the_soulless_use_what_is_left():
+    soulless = _hero(11, will=0, insight=0, lore=0, presence=0)
+    dead = _hero(11, body=0)
+    # resist: Will + Endurance, Endurance alone counts; sneak: Agility + Insight, Insight alone.
+    assert _odds(soulless, skill="resist") == _odds(_hero(), skill="resist") == [80, 60, 30, 5]
+    assert _odds(dead, skill="sneak") == [80, 60, 30, 5]
+    # A skill of the empty group alone: nothing to try it with but 0.
+    assert _odds(soulless, skill="convince") == _odds(_hero(0), skill="convince") == [70, 50, 20, 5]
+    # One attribute at 0 in a living group is no gift: it counts as 0.
+    wounded = _hero(11, agility=0)
+    assert _odds(wounded, skill="sneak") == [70, 50, 20, 5]  # (0 + 11) / 2: the -10 floor
+
+
+def test_magic_needs_a_soul():
+    soulless = _hero(11, "wand_6", "holy_symbol_6", will=0, insight=0, lore=0, presence=0)
+    needs = sorted(skill["id"] for skill in SKILLS if skill.get("needsSoul"))
+    assert needs == ["arcana", "pray"]
+    for skill in needs:
+        assert _odds(soulless, skill=skill) == [0, 0, 0, 0]
+        assert not any(skill_checks.take(skill, "easy", 1, soulless).passed for _ in range(50))
+    # One soul point is enough to try, and a defence against magic is no magic.
+    assert _odds(_hero(11, will=1, insight=0, lore=0, presence=0), skill="arcana")[0] == 70
+    assert _odds(_hero(11, will=0, insight=0, lore=0, presence=0), skill="ward")[0] == 70
+
+
+def test_cruelty_loosens_tongues_and_mercy_does_not():
+    plain, cruel, kind = (_odds(_hero(11, **legend), skill="torture") for legend in ({}, {"cruelty": 50}, {"mercy": 50}))
+    assert [c - p for c, p in zip(cruel, plain)][:3] == [10, 10, 10]
+    assert [k - p for k, p in zip(kind, plain)][:3] == [-10, -10, -10]
+
+
+def _falls(hero, tier, level="insane", skill="climb_up"):
+    """The points of every roll a failure can draw."""
+    class Fixed(random.Random):
+        def randint(self, least, most):
+            return self.points
+    size = CHECKS["harm"][next(s for s in SKILLS if s["id"] == skill)["harm"]["size"]][level]
+    out = []
+    for points in range(size[0], size[1] + 1):
+        rng = Fixed(1)
+        rng.points = points
+        out.append(sum(skill_checks.harm(skill, level, tier, hero, rng).values()))
+    return out
+
+
+def test_a_fall_hurts_more_in_a_higher_tier_and_a_quarter_as_much_with_the_right_gear():
+    tough = _hero(100)
+    bare = [(min(f), max(f)) for f in (_falls(tough, tier) for tier in range(1, 7))]
+    assert bare == [(6, 21), (12, 42), (18, 63), (24, 84), (30, 105), (36, 126)]
+    geared = [(min(f), max(f)) for f in (_falls(_hero(100, f"ladder_{tier}"), tier) for tier in range(1, 7))]
+    assert geared == [(2, 6), (3, 11), (5, 16), (6, 21), (8, 27), (9, 32)]
+
+
+def test_the_prepared_survive_one_fall_and_the_unprepared_often_do_not():
+    def dead(tier, body, *equipment):
+        falls = _falls(_hero(11, *equipment, body=body), tier)
+        return round(100 * sum(points >= body for points in falls) / len(falls))
+
+    assert [dead(tier, 45) for tier in range(1, 7)] == [0, 0, 44, 62, 81, 88]
+    assert [dead(tier, 45, f"ladder_{tier}") for tier in range(1, 7)] == [0] * 6
+    # Decided: a weak hero with tier 1 gear may well die in a tier 3 story.
+    assert dead(3, 25, "ladder_1") == 75
+
+
+def test_harm_hits_the_skills_attributes_first_and_stops_at_an_empty_group():
+    rng = random.Random(3)
+    lost = skill_checks.harm("climb_up", "insane", 1, _hero(40), rng)
+    assert set(lost) == {"agil", "endu"}
+    # A wounded hero: all of Body goes, nothing of Soul.
+    assert skill_checks.harm("climb_up", "insane", 6, _hero(11, body=6), rng) == {"migh": 2, "agil": 2, "endu": 1, "prec": 1}
+    assert skill_checks.harm("trade", "insane", 6, _hero(), rng) == {}
+
+
+class _Roll(random.Random):
+    """Every check rolls this number (0-99); lower than the odds passes."""
+    def __init__(self, roll):
+        super().__init__(7)
+        self.roll = roll
+
+    def randrange(self, *args):
+        return self.roll if args == (100,) else super().randrange(*args)  # the harm's own roll stays a roll
+
+
+def test_taking_a_check():
+    passed = skill_checks.take("climb_up", "hard", 1, _hero(), _Roll(29))
+    assert (passed.passed, passed.odds, passed.harm, passed.legend) == (True, 30, {}, {})
+    failed = skill_checks.take("climb_up", "hard", 1, _hero(), _Roll(30))
+    assert not failed.passed and 3 <= sum(failed.harm.values()) <= 7 and not failed.died
+
+    fallen = skill_checks.take("jump", "insane", 6, _hero(11, body=20), _Roll(99))
+    assert fallen.died and not fallen.lost_soul and sum(fallen.harm.values()) == 20
+    hollow = skill_checks.take("resist", "insane", 6, _hero(1), _Roll(99))
+    assert hollow.lost_soul and not hollow.died
+
+
+def test_a_soul_drain_may_take_the_whole_soul_and_only_the_soul():
+    drained = skill_checks.take("soul_drain", "insane", 3, _hero(3), _Roll(99))
+    assert drained.lost_soul and not drained.died
+    assert set(drained.harm) == {"will", "insi", "lore", "pres"} and sum(drained.harm.values()) == 12
+    # Old magic bites like a fall.
+    assert skill_checks.take("arcana", "insane", 3, _hero(3), _Roll(99)).lost_soul
+    # Poison has a skill of its own: the antidote helps there, not in a drinking contest.
+    assert skill_checks.gear_help("poison", 2, ["antidote_potion_2"]) == 1
+    assert skill_checks.gear_help("drink", 2, ["antidote_potion_2"]) == 0
+
+
+@pytest.mark.parametrize("skill, roll, legend", [
+    ("comfort", 0, {"mercy": 1}), ("comfort", 99, {}), ("steal", 0, {}), ("steal", 99, {"shame": 1}),
+    ("torture", 0, {"cruelty": 2}), ("torture", 99, {"cruelty": 2}), ("climb_up", 0, {}),
+])
+def test_some_deeds_leave_a_mark(skill, roll, legend):
+    assert skill_checks.take(skill, "fair", 1, _hero(), _Roll(roll)).legend == legend
+
+
+def test_every_skill_can_be_tried_at_every_level_and_tier():
+    rng = random.Random(11)
+    for skill in SKILLS:
+        for level in LEVELS:
+            for tier in range(1, 7):
+                result = skill_checks.take(skill["id"], level, tier, _hero(11, f"{skill['gear'][0]}_{tier}"), rng)
+                assert 5 <= result.odds <= 95 and (result.passed or not result.died)
+
+
+def test_the_rolls_follow_the_odds():
+    rng = random.Random(5)
+    passed = sum(skill_checks.take("climb_up", "fair", 1, _hero(), rng).passed for _ in range(4000))
+    assert 0.57 < passed / 4000 < 0.63
+    # Without a given one, the system's own randomness: two hundred rolls never agree.
+    assert len({skill_checks.take("climb_up", "fair", 1, _hero()).passed for _ in range(200)}) == 2

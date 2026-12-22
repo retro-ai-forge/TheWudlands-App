@@ -264,3 +264,180 @@
   color: var(--c-text-3);
   line-height: 1.5;
 }
+
+/* ── Skills and gear (SkillsAndGear.tsx) ── */
+/* A wide table scrolls sideways on a phone instead of squeezing its words. */
+.tableScroll {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+}
+
+.tableScroll > .table {
+  margin-bottom: 0;
+}
+
+.wideTable {
+  min-width: 46rem;
+}
+
+/* Numbers in columns: centred, the row's name left. */
+.numTable td,
+.numTable th {
+  text-align: center;
+}
+
+.numTable td:first-child,
+.numTable th:first-child {
+  text-align: left;
+}
+
+.groupRow td {
+  color: var(--c-accent);
+  background: var(--c-surface-2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Work out a check: pick a tier, an item and a hero. */
+.calc {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--c-muted);
+  background: var(--c-panel);
+}
+
+.choiceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.choiceLabel {
+  min-width: 13rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  color: var(--c-text-3);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.choice {
+  min-width: 2.6rem;
+  padding: 0.3rem 0.5rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9rem;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--c-accent);
+}
+
+.choiceOn {
+  color: var(--c-bg);
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  font-weight: bold;
+}
+
+@media (pointer: coarse) {
+  .choice {
+    min-width: 40px;
+    min-height: 44px;
+    padding: 0 0.25rem;
+  }
+}
+
+.shortLabel {
+  display: none;
+}
+
+/* A phone: the calculator's table fits without scrolling, and Creator Tools keeps
+   little room at the sides (only this page: .page and the folds are shared). */
+@media (max-width: 749px) {
+  div.toolsPage {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .toolsPage details > div {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .longLabel {
+    display: none;
+  }
+
+  .shortLabel {
+    display: inline;
+  }
+
+  .calc {
+    padding: 0.6rem 0.4rem;
+  }
+
+  .calc .numTable th,
+  .calc .numTable td {
+    padding: 0.35rem 0.25rem;
+    font-size: 0.8rem;
+    letter-spacing: 0;
+  }
+
+  .calc .numTable td:first-child {
+    white-space: normal;
+  }
+
+  /* The buttons share their row, so seven fit beside each other at 340px. */
+  .choices {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+
+  .choice {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 2px;
+    font-size: 0.8rem;
+  }
+}
+
+.calcNote {
+  margin: 0.5rem 0 0.75rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--c-text-3);
+}
+
+.sumRow td {
+  border-top: 2px solid var(--c-muted);
+}
+
+/* A bold line between the chance and what a failure costs. */
+.failRow td {
+  border-top: 3px solid var(--c-accent);
+}
+
+.chanceRow td {
+  color: var(--c-accent);
+  font-weight: bold;
+  background: rgba(var(--c-accent-rgb), 0.08);
+}
+
+/* "cut" by the floor or the ceiling, and † where a failure can kill. */
+.cutMark {
+  font-size: 0.8em;
+  font-weight: normal;
+  color: var(--c-text-3);
+}

@@ -11,6 +11,8 @@ import PcOnlyLink from "../PcOnlyLink";
 import { LEGEND_STATS } from "@/app/lib/legend";
 import Embers from "@/app/main/embers/Embers";
 import Handbook from "./Handbook";
+import SkillsAndGear from "./SkillsAndGear";
+import hb from "./handbook.module.css";
 
 // The integrated Twine editor, served under /twine/ in both dev (Next proxies to
 // the vite dev server started by `npm run dev`) and production (static build).
@@ -102,14 +104,21 @@ export default function Storyteller() {
   const romanceRef = useRef<HTMLDetailsElement>(null);
   const writingRef = useRef<HTMLDetailsElement>(null);
   const imagesRef = useRef<HTMLDetailsElement>(null);
-  const exampleRef = useRef<HTMLDetailsElement>(null);
   const echoesRef = useRef<HTMLDetailsElement>(null);
   const storyimpactRef = useRef<HTMLDetailsElement>(null);
+  const skillsRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const section = params.get("section");
     if (section) setOpenSection(section);
+    // The Handbook links here with #skills-and-gear, on the same page.
+    const openFromHash = () => {
+      if (window.location.hash === "#skills-and-gear") setOpenSection("skills");
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
   }, []);
 
   useEffect(() => {
@@ -118,9 +127,9 @@ export default function Storyteller() {
       romance: romanceRef,
       writing: writingRef,
       images: imagesRef,
-      example: exampleRef,
       echoes: echoesRef,
       storyimpact: storyimpactRef,
+      skills: skillsRef,
     };
 
     if (openSection && refs[openSection]?.current) {
@@ -130,7 +139,7 @@ export default function Storyteller() {
     }
   }, [openSection]);
   return (
-    <div className={`${styles.page} ${styles.sidesPage}`}>
+    <div className={`${styles.page} ${styles.sidesPage} ${hb.toolsPage}`}>
       <Embers />
       <section className={styles.guidelines}  style={{ maxWidth: "800px" }}>
         <h1 className={h.pageTitle}>Tools for Creators</h1>
@@ -520,19 +529,13 @@ export default function Storyteller() {
           </div>
         </details>
 
-        <details ref={exampleRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "example"}>
+        <details id="skills-and-gear" ref={skillsRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "skills"}>
           <summary className={fold.summary} onClick={(e) => {
             e.preventDefault();
-            setOpenSection(openSection === "example" ? null : "example");
-          }}>Story example</summary>
+            setOpenSection(openSection === "skills" ? null : "skills");
+          }}>Skills and gear</summary>
           <div className={fold.body}>
-
-        <p className={styles.body}>
-          A minimal story with three scenes: a starting scene, a deeper scene, and a retreat ending.
-          This is the smallest valid structure. Published stories typically contain 60–500 scenes with
-          multiple branching paths and several distinct endings.
-        </p>
-
+            <SkillsAndGear />
           </div>
         </details>
 

@@ -1,45 +1,15 @@
 import styles from "./handbook.module.css";
-import fold from "@/app/styles/fold.module.css";
 import h from "@/app/styles/headings.module.css";
 import checks from "@/backend/data/skill-checks.json";
-import { BODY_ATTRIBUTES, SOUL_ATTRIBUTES } from "@/app/lib/characterOptions";
+import { SKILL_COUNT } from "./SkillsAndGear";
 
-// The Handbook's "Skill checks": what a writer writes, and every skill of the game's own
-// list (backend/data/skill-checks.json, checked by tests/test_skill_checks.py). Planned:
-// ARCHITECTURE.md "Skill checks".
-
-type Skill = {
-  id: string;
-  use: string;
-  attributes: string[];
-  gear: string[];
-  harm?: { size: string; to: string[] };
-  legend?: { success?: Record<string, number>; failure?: Record<string, number> };
-  genre?: string;
-};
-
-const GROUPS = checks.groups as { name: string; skills: Skill[] }[];
-export const SKILL_COUNT = GROUPS.reduce((n, group) => n + group.skills.length, 0);
-
-const ATTRIBUTE_NAMES = new Map([...BODY_ATTRIBUTES, ...SOUL_ATTRIBUTES].map((a) => [a.id, a.name]));
-const attributes = (ids: string[]) => ids.map((id) => ATTRIBUTE_NAMES.get(id) ?? id).join(" and ");
-
-const APOSTROPHES: Record<string, string> = { hunters_charm: "hunter's charm", merchants_scale: "merchant's scale" };
-const gearName = (family: string) => APOSTROPHES[family] ?? family.replace(/_/g, " ");
-
-const points = (changes?: Record<string, number>) =>
-  changes && Object.entries(changes).map(([name, n]) => `+${n} ${name[0].toUpperCase()}${name.slice(1)}`).join(", ");
-
-/** "+1 Mercy when it works", "+2 Cruelty, whatever comes of it", or nothing. */
-function legendText(legend: Skill["legend"]): string | null {
-  const [won, lost] = [points(legend?.success), points(legend?.failure)];
-  if (won && won === lost) return `${won}, whatever comes of it`;
-  return [won && `${won} when it works`, lost && `${lost} when it fails`].filter(Boolean).join(", ") || null;
-}
+// The Handbook's "Skill checks": what a writer writes and what the game does. Every skill,
+// the gear that helps and the numbers: Creator Tools' "Skills and gear" (SkillsAndGear.tsx).
+// Planned: ARCHITECTURE.md "Skill checks".
 
 const CHECK_EXAMPLE = `:: Cliff
 The path ends at a sheer cliff.
-<<check climb hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>
+<<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>
 [[Look for another way->Valley]]`;
 
 const CHECK_SEEN = `The path ends at a sheer cliff.
@@ -89,7 +59,7 @@ export default function SkillChecks() {
         </li>
         <li>
           Two attributes count, and the one best item the hero carries that helps. It counts twice: the check is easier,
-          and a failure hurts less, half as much with the right gear. Gear of your story&apos;s tier or better helps in
+          and a failure hurts less, only a quarter as much with the right gear. Gear of your story&apos;s tier or better helps in
           full; each tier below halves it, so a tier 2 grappling hook in a tier 4 story gives a quarter.
         </li>
         <li>
@@ -114,43 +84,10 @@ export default function SkillChecks() {
         </li>
       </ul>
 
-      <h5 className={`${h.sub} ${h.muted}`}>The {SKILL_COUNT} skills</h5>
-      {GROUPS.map((group) => (
-        <details key={group.name} className={`${fold.fold} ${fold.inner}`}>
-          <summary className={fold.summary}>{group.name} ({group.skills.map((skill) => skill.id).join(", ")})</summary>
-          <div className={fold.body}>
-            <table className={`${styles.table} ${styles.skillTable}`}>
-              <thead>
-                <tr><th>Skill</th><th>What it is for</th></tr>
-              </thead>
-              <tbody>
-                {group.skills.map((skill) => {
-                  const legend = legendText(skill.legend);
-                  return (
-                    <tr key={skill.id}>
-                      <td className={styles.highlight}>{skill.id}</td>
-                      <td>
-                        {skill.use}
-                        <span className={styles.skillFact}>{attributes(skill.attributes)}</span>
-                        <span className={styles.skillFact}>Helps: {skill.gear.map(gearName).join(", ")}</span>
-                        {skill.harm && (
-                          <span className={styles.skillFact}>Failing: {skill.harm.size} harm to {attributes(skill.harm.to)}</span>
-                        )}
-                        {legend && <span className={styles.skillFact}>Legend: {legend}</span>}
-                        {skill.genre && (
-                          <span className={styles.skillFact}>
-                            Only in a story with the genre <span className={styles.code}>{skill.genre}</span>
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      ))}
+      <p className={styles.body}>
+        All {SKILL_COUNT} skills, the attributes and items that count for each, and what a failure costs:{" "}
+        <a href="#skills-and-gear" className={styles.inlineLink}>Skills and gear</a>, higher up on this page.
+      </p>
     </>
   );
 }

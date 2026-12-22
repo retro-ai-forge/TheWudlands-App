@@ -104,26 +104,29 @@ The server steps in only where the story asks it to, with commands the author wr
 
 ### Skill checks (decided 2026-11-21, worked out 2026-12-21)
 
-Skill checks such as jumping or climbing are rolled by the control layer, not by story code. Not built yet; the list of skills is (`backend/data/skill-checks.json`, shown in Creator Tools' Handbook, `SkillChecks.tsx`, `tests/test_skill_checks.py`).
+Skill checks such as jumping or climbing are rolled by the control layer, not by story code. Built so far: the list of skills with all numbers (`backend/data/skill-checks.json`, shown in Creator Tools' "Skills and gear", `SkillsAndGear.tsx`, with the Handbook's "Skill checks" saying how to write one) and the rolling (`backend/skill_checks.py`: the odds, the harm, the deed's Legend; it writes nothing), both tested by `tests/test_skill_checks.py`. Next: the command in stories (story check, engine, editor), then test runs.
 
 - **The writer names** the skill, the level, the button's text and two scenes, the first the success, the second the failure:
 
   ```
-  <<check climb hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>
+  <<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>
   ```
 
   Everything else is the server's: the roll, the harm, the Legend of the deed. The two scenes tell what happened, and may change Legend like any scene. A form in the scene window that writes the line may come later.
 - **The story check enforces:** exactly two scenes that exist, two different ones, neither the scene of the check; a skill and a level from the list. A scene may hold several checks beside its other choices; none inside `<<for>>`.
-- **44 skills in 7 groups** (Moving, Body, Cunning, Wild, Knowledge, Words, Heart), each with two attributes, the item families that help, its harm and its Legend. More may come later; an id is never renamed or removed once a live story uses it. Shooting comes with the fights, magic with the spells.
+- **51 skills in 8 groups** (Moving, Body, Cunning, Wild, Knowledge, Words, Heart, Magic), each with two attributes, the item families that help, its harm and its Legend: 14 use two Body attributes, 18 two Soul attributes, 19 one of each. More may come later; an id is never renamed or removed once a live story uses it. Shooting comes with the fights.
+  - **Magic and the soul** (decided 2026-12-22): `arcana` is the magic a story puts in the hero's hands (a scroll, a wand, a rune circle), not spells of the hero's own, which come later with their own rules ("Later: magic spells"). `ward` withstands a spell, a curse or an illusion, `mind_control` keeps the hero's own mind, `soul_drain` holds on to the soul: its heavy harm may leave a hero soulless. Magic needs a soul (`needsSoul`): a soulless hero always fails `arcana` and `pray` (0%, the one exception to the 5% floor), as "Alive but soulless" decided; defending against magic is no magic. Poison is a skill of its own (the antidote helps there), apart from `drink`; `dodge` takes falling rocks and sprung traps, helped by any shield.
+  - **The dead and the soulless use what is left** (decided 2026-12-22): when a hero's whole Body or whole Soul is at 0, a check counts only the skill's attribute of the other group: a soulless hero resists with Endurance alone, a dead one on a soul adventure sneaks with Insight alone. A skill whose two attributes are both of the empty group is tried with 0 (the -10 floor). One attribute at 0 in a living group still counts as 0, or a hero would roll better with Agility 0 than with 1.
+  - **Dangerous soul skills** (decided 2026-12-22): tampering with old magic (`arcana`) and a curse that gets through (`ward`) do heavy harm to the Soul, like a fall to the Body, and forbidden pages (`decipher`) light harm; an insane check of the kind may leave a hero soulless. Talking, trading and feelings cost nothing but the scene they lead to.
 - **Four levels:** easy, fair, hard, insane. The story's tier comes from `$meta_adventureTier`; the writer never adds it to a check.
 - **The player sees the level** as a badge beside the button's text ("Climb the cliff · HARD"), never the odds, the skill's name or the scenes (this replaces "the player sees only the label" of 2026-11-21).
-- **The story's card shows which skills it tests** (decided 2026-12-21), read from its checks, so players can send the right hero with the right gear: nobody can pack for 44 skills.
+- **The story's card shows which skills it tests** (decided 2026-12-21), read from its checks, so players can send the right hero with the right gear: nobody can pack for 51 skills.
 - **`$picked` takes the check** for the whole party (decided 2026-11-21): the lead at the start, then whoever the player picked with `<<pick_member>>` or in Settings (see "Settings during a story").
 - **Python rolls at the click,** with the hero's current values (`attrNow`, injuries included). The roll is drawn fresh and nothing about it is kept. The engine then enters one of the two scenes.
 - **The odds** (first numbers, to be tuned in test runs; always between 5% and 95%):
-  - The level: easy 80, fair 60, hard 30, insane 5. Each tier of the story above 1 takes 4 away.
+  - The level: easy 80, fair 60, hard 30, insane 5. Each tier of the story above 1 takes 8 away (4 until 2026-12-22).
   - The average of the skill's two attributes: 2 for each point above or below 11 (the average hero: 90 points in all, 45 Body and 45 Soul), from -10 to +30.
-  - The best helpful item the hero carries, only one: 25, plus 4 for each tier of the story above 1. Gear of the story's tier or better gives all of it, never more; each tier below halves it. So the right gear is worth the same in every tier, and old gear soon counts for nothing: in a tier 4 story a tier 4 grappling hook gives 37, a tier 2 one 9.
+  - The best helpful item the hero carries, only one: 25, plus 8 for each tier of the story above 1. Gear of the story's tier or better gives all of it, never more; each tier below halves it. So the right gear is worth the same in every tier, and old gear soon counts for nothing: in a tier 4 story a tier 4 grappling hook gives 49, a tier 2 one 12.
   - Professions don't count at first.
 
   | Hero | easy | fair | hard | insane |
@@ -131,7 +134,7 @@ Skill checks such as jumping or climbing are rolled by the control layer, not by
   | Average, right gear or better | 95 | 85 | 55 | 30 |
   | Strong (17 in both), right gear or better | 95 | 95 | 67 | 42 |
   | Average, no gear, tier 1 | 80 | 60 | 30 | 5 |
-  | Average, no gear, tier 6 | 60 | 40 | 10 | 5 |
+  | Average, no gear, tier 6 | 40 | 20 | 5 | 5 |
 
 - **What a failure costs, skill by skill** (decided 2026-12-21, applied by Python through `condition.apply_loss`): each skill has its size of harm, or none, and the attributes it hits: a fall from a cliff heavy, a lost race light, giving in to fear a loss of Will. The points are rolled between the least and the most. Two scales: the writer's level says how bad this climb is (a house or a volcano's wall), the story's tier how dangerous its world is. In a tier 1 story (first numbers, for heroes with 80 to 104 points in all, 45 of them Body on average; one heals in 20 hours):
 
@@ -141,29 +144,37 @@ Skill checks such as jumping or climbing are rolled by the control layer, not by
   | medium | 0 | 0-1 | 1-3 | 3-7 |
   | heavy | 0-1 | 1-3 | 3-7 | 6-21 |
 
-- **Each tier adds 0.6 times as much** (decided 2026-12-21), rounded up, so tier 6 hurts four times as much as tier 1. A failed climb without gear:
+- **Each tier adds as much again** (decided 2026-12-21 with 0.6 times, doubled 2026-12-22), rounded up, so tier 6 hurts six times as much as tier 1. A failed climb without gear:
 
   | Tier | 1 | 2 | 3 | 4 | 5 | 6 |
   |---|---|---|---|---|---|---|
-  | fair | 1-3 | 2-5 | 3-7 | 3-9 | 4-11 | 4-12 |
-  | hard | 3-7 | 5-12 | 7-16 | 9-20 | 11-24 | 12-28 |
-  | insane | 6-21 | 10-34 | 14-47 | 17-59 | 21-72 | 24-84 |
+  | fair | 1-3 | 2-6 | 3-9 | 4-12 | 5-15 | 6-18 |
+  | hard | 3-7 | 6-14 | 9-21 | 12-28 | 15-35 | 18-42 |
+  | insane | 6-21 | 12-42 | 18-63 | 24-84 | 30-105 | 36-126 |
 
-- **Gear softens the failure too** (decided 2026-12-21): the same item that raises the odds lowers the harm. Gear of the story's tier or better halves it, each tier below halves that help: 25% less, then about 12%.
+- **Gear softens the failure too** (decided 2026-12-21): the same item that raises the odds lowers the harm. Gear of the story's tier or better takes three quarters off (half until 2026-12-22), each tier below halves that help: 38% less, then about 19%.
 - **A failure can kill** (decided 2026-12-21: dead heroes, to be revived later, are part of the game): no roll of its own, the hero dies when Body reaches 0, as everywhere. The rule the numbers must keep: with the right gear an unhurt average hero survives any single fall, in every tier; the unprepared often don't. How many insane falls in 100 kill:
 
   | Tier | 1 | 2 | 3 | 4 | 5 | 6 |
   |---|---|---|---|---|---|---|
-  | Average hero (45 Body), no gear | 0 | 0 | 6 | 38 | 56 | 62 |
+  | Average hero (45 Body), no gear | 0 | 0 | 44 | 62 | 81 | 88 |
   | Average hero, right gear | 0 | 0 | 0 | 0 | 0 | 0 |
-  | Weak hero (25 Body), right gear | 0 | 0 | 0 | 25 | 44 | 56 |
-  | Average hero, half hurt already, right gear | 0 | 0 | 12 | 38 | 56 | 69 |
+  | Weak hero (25 Body), right gear | 0 | 0 | 0 | 0 | 12 | 31 |
+  | Average hero, half hurt already, right gear | 0 | 0 | 0 | 0 | 31 | 44 |
 
-  A weak hero with tier 1 gear who tries an insane climb in a tier 3 story dies in about half the tries, as it should be (decided 2026-12-21).
+  A weak hero with tier 1 gear who tries an insane climb in a tier 3 story dies in three tries of four (about half before 2026-12-22), as it should be (decided 2026-12-21).
+
+  **Higher tiers are for the prepared** (decided 2026-12-22, setting A): a beginner wandered through a tier 5 story with easy and fair checks, so the tier now takes 8 from the odds instead of 4, harm grows by as much again per tier instead of 0.6, and the right gear takes three quarters of it off instead of half. A hero with gear of the story's tier keeps the same odds in every tier and is safer than before. Simulated, 5 checks (climb up fair, jump easy, swim fair, dodge hard, poison fair), an average hero, how many in 100 die:
+
+  | Tier | 1 | 2 | 3 | 4 | 5 | 6 |
+  |---|---|---|---|---|---|---|
+  | Before, tier 1 gear | 0 | 0 | 0 | 0 | 2 | 13 |
+  | Now, tier 1 gear | 0 | 0 | 0 | 6 | 47 | 71 |
+  | Now, gear of the story's tier | 0 | 0 | 0 | 0 | 0 | 0 |
 
   Harm to Body stops at 0 and never spills into Soul (`place_point` would). The platform tells the death itself, on a small screen of its own, and then the failure scene plays for the others; the rest is "When characters die". **Not live before a way back exists** ("Dead is never the end" under "When characters die"): until then a dead hero is lost.
 - **Deeds with a Legend of their own** (decided 2026-12-21, the points first numbers): the server gives them to the hero who took the check: 1 Mercy for comfort and heal, 1 Wildkin for tame, 1 Courage for resist, 1 Fame for sing, each when it works; 1 Shame for steal and lie when they fail (caught); 2 Cruelty for torture, whatever comes of it. Only deeds that mean the same in every story: praying may be faith or heresy, a threat may save a village. They are the platform's own points, apart from the story's two pairs and its 10 points; a deed counts once per run, in a free story once per hero ever (see "Legend and story points").
-- **Torture** also reads the hero's Legend: Cruelty helps, Mercy hinders (how much is open). A story that uses it must have the genre `gore`.
+- **Torture** also reads the hero's Legend: 1% more for every 5 points of Cruelty, 1% less for every 5 of Mercy (first numbers). A story that uses it must have the genre `gore`.
 - **Trying again** (proposed 2026-12-21): a check can be tried once per run, or a story that leads back to it would let players click until it works. What a player sees who comes back to it is open.
 - **A tier set too low** makes a story's checks easier and its falls softer, so what a story gives (finds, rewards) has to follow its tier too.
 - **In the editor** a placeholder offers **Pass** / **Fail** buttons, so authors can test both branches.
@@ -197,7 +208,7 @@ Only Python changes characters (an injury from a failed skill check, a consequen
   - **Friends bring them back:** a story made for it lets in at least one living hero and the dead one, and its success revives them.
   - **A soul adventure:** a story only the dead may enter, alone, for the hero without friends (23 of 25 players have a single hero in the beta, and a free login has one soul slot). There the dead can act, but with Body at 0 they have only their Soul: a check on two Soul attributes works as ever, one that needs Body is close to hopeless. The soulless can't enter: they have nothing left to walk there with.
   - **Dead and soulless, two steps back:** friends enter a story with the dead hero and win the soul back (or a story's ending gives back both). With the soul the hero is only dead, and may walk the soul adventure alone, or be rescued.
-  - **Alive but soulless:** the hero goes on adventures like anyone (decided 2026-12-21), with Soul at 0 in every check and no magic, and may find their own soul again one day: any story may give it back to them, alone or with friends.
+  - **Alive but soulless:** the hero goes on adventures like anyone (decided 2026-12-21), with Soul at 0 in every check (a skill that also takes a Body attribute counts that one alone, see "Skill checks") and no magic, and may find their own soul again one day: any story may give it back to them, alone or with friends.
   - **Another player's hero helps:** later, with several wallets in one adventure (see "Open decisions").
 - **The story's ending names what it gives back** (how is still to design): the soul, or life, or both; and life as alive, or as undead or vampire where the story allows it. The server sets it, never the story. A hero who fails there stays dead and may try again.
 - **Still open for the way back:** how a revived hero is changed (nothing decided beyond the birth sign below); whether such a story needs at least the tier the hero died in, or an easy one would make death mean nothing; that one soul adventure is the platform's own and free, so nobody has to pay to get a hero back; and what a player's only hero does when dead and soulless, with no friend to win the soul back (rare: a living soulless hero can still look for it) - at least a soul adventure shouldn't take the last Soul point (proposed: its harm stops at 1).
@@ -723,7 +734,7 @@ Next:
 |---|---|
 | Story stack rules | See the table under "The story stack" |
 | How a story is marked as a side story | A story setting (such as `$meta_kind`), with the environments it fits; its chance set by the platform at approval |
-| Skill check and fight commands | For the checks, worked out 2026-12-21 (see "Skill checks"): the first soul adventure and how an ending names the status a hero comes back with (see "Dead is never the end"; needed before checks go live), what a player sees on coming back to a check already tried, how much Cruelty and Mercy count for torture, and the numbers after the first test runs. For the fights: their syntax and odds; the predefined tags; the editor placeholders. Decided 2026-12-18, built right after test runs: **one hero takes a check for the party**: only they must pass, and the others then follow more easily (the story tells how). **The player picks who, in the scene, before clicking the check's button** (such as "Jump check: hard"): someone is always picked, at first the lead, then the last one chosen, and the player can change it there. Open whether the settings menu still needs "who takes the checks" |
+| Skill check and fight commands | For the checks, worked out 2026-12-21 (see "Skill checks"): the first soul adventure and how an ending names the status a hero comes back with (see "Dead is never the end"; needed before checks go live), what a player sees on coming back to a check already tried, and the numbers after the first test runs. For the fights: their syntax and odds; the predefined tags; the editor placeholders. Decided 2026-12-18, built right after test runs: **one hero takes a check for the party**: only they must pass, and the others then follow more easily (the story tells how). **The player picks who, in the scene, before clicking the check's button** (such as "Jump check: hard"): someone is always picked, at first the lead, then the last one chosen, and the player can change it there. Open whether the settings menu still needs "who takes the checks" |
 | Radio look for `<<pick_member>>` | Radio buttons with the names plus a go-on button, for a pick that sits next to other choices in the scene (such as "use the rope"); only buttons until then. `<<pick_member>>` comes with the checks (decided 2026-12-18): with it the author lets only one character go on to the next scene, the one the player picks. Open whether the others then wait outside the story (left out of `$char` until the party meets again) or stay in its party, with only `$picked` acting |
 | The undead (`vampire`, `undead`) | How a character is turned: only Python, through a predefined consequence tag or a story setting such as "here the dying rise as vampires", never story code. Whether it can be undone. Special rules for the undead (healing, Soul, light), later |
 | Entry rules beyond the life state | Whether the may-enter and may-not-enter lists also take races, race groups, professions or birthsigns (such as a story only for dwarves) |
