@@ -113,12 +113,13 @@ function CheckCalculator() {
       <Choices label="Story tier" options={TIERS} value={tier} onChange={setTier} name={(t) => `T${t}`} />
       <Choices label="Best item that helps" options={ITEM_TIERS} value={itemTier} onChange={setItemTier} firstColumn={1}
         name={(t) => (t === 0 ? "none" : `T${t}`)} />
-      <Choices label="The hero's two attributes" options={HEROES.map((h) => h.attribute)} value={attribute}
+      <Choices label="The hero's attributes" options={HEROES.map((h) => h.attribute)} value={attribute}
         onChange={setAttribute} name={(a) => `${a}`}
         worthless={(a) => (ODDS.attributes.perPoint * (a - ODDS.attributes.average) > ODDS.attributes.most
           ? `No better than ${ODDS.attributes.average + ODDS.attributes.most / ODDS.attributes.perPoint}: the hero adds at most +${ODDS.attributes.most}` : null)} />
       <p className={styles.calcNote}>
-        {heroName === "average" ? "An" : "A"} {heroName} hero: {attribute} on average in the skill&apos;s two attributes, about {body} Body points.{" "}
+        {heroName === "average" ? "An" : "A"} {heroName} hero: {attribute} in the check&apos;s attribute, or on average in a skill&apos;s two, about {body} Body
+        points.{" "}
         {itemTier === 0
           ? "No item that helps."
           : `The item gives ${share === 1 ? "all" : share === 0.5 ? "half" : `1/${1 / share}`} of its help and takes ${Math.round(100 * ODDS.gear.softens * share)}% of the harm off.`}
@@ -215,8 +216,9 @@ export default function SkillsAndGear() {
     <>
       <p className={styles.body}>
         A hook in steady hands makes a cliff fair; a curse finds the hero who left the charm at home. Every check weighs
-        the hero who takes it: two of their attributes, and the one best item they carry that helps. You choose the
-        skill and how hard it is; the game rolls when the player clicks.
+        the hero who takes it: two of their attributes, and the one best item they carry that helps. An attribute check
+        weighs one attribute alone, and nothing they carry helps. You choose the skill and how hard it is; the game
+        rolls when the player clicks.
       </p>
 
       <h5 className={`${h.sub} ${h.muted}`}>How the chance is made</h5>
@@ -229,21 +231,25 @@ export default function SkillsAndGear() {
           <strong>Your story&apos;s tier:</strong> {ODDS.tier} less for every tier above 1.
         </li>
         <li>
-          <strong>The hero:</strong> the average of the skill&apos;s two attributes as they are now, wounds included.{" "}
+          <strong>The hero:</strong> the average of the skill&apos;s two attributes as they are now, wounds included,
+          or the one attribute of an attribute check.{" "}
           {ODDS.attributes.perPoint} more for every point above {ODDS.attributes.average}, {ODDS.attributes.perPoint} less
           for every point below; never more than +{ODDS.attributes.most}, never less than {ODDS.attributes.least}.
         </li>
         <li>
           <strong>The best item that helps:</strong> of the story&apos;s tier or better {ODDS.gear.most}, plus{" "}
           {ODDS.gear.perTier} for every tier above 1, so the right gear makes up for the tier exactly. Each tier the item
-          is below the story halves it. Only one item counts, however many the hero carries.
+          is below the story halves it. Only one item counts, however many the hero carries. No item helps an
+          attribute check: there the hero stands with empty hands, in every tier.
         </li>
         <li>
           <strong>Never below {ODDS.least}% and never above {ODDS.most}%:</strong> nothing is certain, nothing hopeless.
         </li>
         <li>
           <strong>The dead and the soulless:</strong> when a hero&apos;s whole Body or whole Soul is gone, only the
-          skill&apos;s attribute of the other half counts. Magic needs a soul: a soulless hero always fails{" "}
+          skill&apos;s attribute of the other half counts. Harm that finds its half already gone takes{" "}
+          {checks.otherHalf === 0.5 ? "half" : `${checks.otherHalf} times`} as much from the other: a curse that finds no
+          soul tears at the body. Magic needs a soul: a soulless hero always fails{" "}
           {GROUPS.flatMap((group) => group.skills).filter((skill) => skill.needsSoul).map((skill) => skill.id).join(" and ")}.
         </li>
       </ul>
@@ -251,7 +257,8 @@ export default function SkillsAndGear() {
       <h5 className={`${h.sub} ${h.muted}`}>Work out a check</h5>
       <p className={styles.body}>
         Pick your story&apos;s tier, the best item the hero carries for the skill, and how strong the hero is. Every item a
-        skill lists helps the same; only its tier counts. Each tier above 1 makes a failure hurt as much again.
+        skill lists helps the same; only its tier counts. For an attribute check, pick none. Each tier above 1 makes a
+        failure hurt as much again.
       </p>
       <CheckCalculator />
 
@@ -286,7 +293,7 @@ export default function SkillsAndGear() {
                           {skill.needsSoul && <span className={styles.skillFact}>Needs a soul</span>}
                         </td>
                         <td data-label="Attributes">{attributeNames(skill.attributes)}</td>
-                        <td data-label="Helps">{skill.gear.map(gearName).join(", ")}</td>
+                        <td data-label="Helps">{skill.gear.length ? skill.gear.map(gearName).join(", ") : "nothing: the hero alone"}</td>
                         <td data-label="Failing">{skill.harm ? `${skill.harm.size}: ${attributeNames(skill.harm.to)}` : "nothing"}</td>
                       </tr>
                     );

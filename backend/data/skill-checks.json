@@ -1,5 +1,5 @@
 {
-  "_comment": "The skill checks a story can ask for (ARCHITECTURE.md \"Skill checks\"): rolled by backend/skill_checks.py, which no story calls yet. Shown in Creator Tools (app/create/tools/SkillsAndGear.tsx). A skill: what it is for, the two attributes it averages, the item families that help (only the best one carried counts), `harm` what a failure costs the hero (how bad, and which attributes; the points per level in a tier 1 story, least to most, under `harm` above; each tier above adds `harmPerTier` times as much; gear softens it; a fall may kill), `legend` the points the server adds by itself, `reputation` the Legend that counts for the odds (percent per point), `genre` a tag the story must have, `needsSoul` magic a soulless hero always fails. `odds` in percent: the level, minus `tier` for each story tier above 1, the average of both attributes (only those of a group still above 0), the gear (more in a higher tier, halved for each tier it is below that of the story), between `least` and `most`. Never rename an id once a live story uses it. tests/test_skill_checks.py.",
+  "_comment": "The skill checks a story can ask for (ARCHITECTURE.md \"Skill checks\"): rolled by backend/skill_checks.py, which no story calls yet. Shown in Creator Tools (app/create/tools/SkillsAndGear.tsx). A skill: what it is for, the two attributes it averages, the item families that help (only the best one carried counts); an attribute check (the group Attributes) is a skill of one attribute that no item helps; `harm` what a failure costs the hero (how bad, and which attributes; the points per level in a tier 1 story, least to most, under `harm` above; each tier above adds `harmPerTier` times as much; gear softens it; a fall may kill; harm that finds its half already at 0, a soulless hero's or a dead one's, takes `otherHalf` times as much from the other half), `legend` the points the server adds by itself, `reputation` the Legend that counts for the odds (percent per point), `genre` a tag the story must have, `needsSoul` magic a soulless hero always fails. `odds` in percent: the level, minus `tier` for each story tier above 1, the average of both attributes (only those of a group still above 0), the gear (more in a higher tier, halved for each tier it is below that of the story), between `least` and `most`. Never rename an id once a live story uses it. tests/test_skill_checks.py.",
   "odds": {
     "level": {"easy": 80, "fair": 60, "hard": 30, "insane": 5},
     "tier": 8,
@@ -14,6 +14,7 @@
     "heavy": {"easy": [0, 1], "fair": [1, 3], "hard": [3, 7], "insane": [6, 21]}
   },
   "harmPerTier": 1.0,
+  "otherHalf": 0.5,
   "levels": [
     {"id": "easy", "name": "Easy", "meaning": "Most heroes manage it, even with empty hands. Things can still go wrong."},
     {"id": "fair", "name": "Fair", "meaning": "A hero without gear makes it more often than not; the right gear makes it safe."},
@@ -21,6 +22,19 @@
     {"id": "insane", "name": "Insane", "meaning": "Even a strong hero with the right gear fails more often than not."}
   ],
   "groups": [
+    {
+      "name": "Attributes",
+      "skills": [
+        {"id": "might", "use": "Strength alone: lift the gate, hold the door shut, win an arm-wrestle", "attributes": ["migh"], "gear": [], "harm": {"size": "medium", "to": ["migh", "endu"]}},
+        {"id": "agility", "use": "Quick and supple: catch what falls, snatch the key first, bend out of reach", "attributes": ["agil"], "gear": [], "harm": {"size": "light", "to": ["agil"]}},
+        {"id": "endurance", "use": "Hold out: hold your breath, stay awake, march on through the night", "attributes": ["endu"], "gear": [], "harm": {"size": "medium", "to": ["endu"]}},
+        {"id": "precision", "use": "A steady hand: thread the needle, a careful cut, a still aim", "attributes": ["prec"], "gear": [], "harm": {"size": "light", "to": ["prec"]}},
+        {"id": "will", "use": "Hold firm: keep your nerve, keep your word, say no", "attributes": ["will"], "gear": [], "harm": {"size": "light", "to": ["will"]}},
+        {"id": "insight", "use": "Wisdom: a hunch, what does not fit, the moment to keep quiet", "attributes": ["insi"], "gear": []},
+        {"id": "lore", "use": "Knowledge: what a sign means, an old name, how a thing works", "attributes": ["lore"], "gear": []},
+        {"id": "presence", "use": "Be noticed: stand out in a crowd, hold every eye, be remembered", "attributes": ["pres"], "gear": []}
+      ]
+    },
     {
       "name": "Moving",
       "skills": [
@@ -31,6 +45,7 @@
         {"id": "swim", "use": "Rivers, flooded halls", "attributes": ["endu", "migh"], "gear": ["rope", "aquatic_companion", "aquatic_mount"], "harm": {"size": "medium", "to": ["endu"]}},
         {"id": "balance", "use": "Ledges, ropes, ice", "attributes": ["agil", "prec"], "gear": ["chalk", "metal_spikes"], "harm": {"size": "medium", "to": ["agil", "endu"]}},
         {"id": "tumble", "use": "Acrobatics: rolls, leaps and falls", "attributes": ["agil", "prec"], "gear": ["cloth_chest_armor", "leather_chest_armor"], "harm": {"size": "medium", "to": ["agil", "migh"]}},
+        {"id": "squeeze", "use": "Through a crack, a narrow chimney, between bars, without panic", "attributes": ["agil", "will"], "gear": ["oil"], "harm": {"size": "light", "to": ["endu", "agil"]}},
         {"id": "dodge", "use": "A falling rock, a sprung trap, a blast of fire, an arrow from the dark", "attributes": ["agil", "insi"], "gear": ["wooden_shield", "reinforced_wooden_shield", "metal_shield", "chitin_shield", "ebony_shield", "meteoric_shield", "darksteel_shield"], "harm": {"size": "heavy", "to": ["agil", "endu"]}}
       ]
     },
@@ -42,7 +57,7 @@
         {"id": "endure", "use": "Cold, hunger, pain", "attributes": ["endu", "will"], "gear": ["fur_cloak", "tent", "bedroll", "waterskin"], "harm": {"size": "medium", "to": ["endu"]}},
         {"id": "drink", "use": "Ale, a drinking contest", "attributes": ["endu", "will"], "gear": ["hearty_stew"], "harm": {"size": "medium", "to": ["endu"]}},
         {"id": "poison", "use": "Poison, venom, sickness", "attributes": ["endu", "migh"], "gear": ["antidote_potion"], "harm": {"size": "heavy", "to": ["endu", "migh"]}},
-        {"id": "escape", "use": "Bonds, grips, tight holes", "attributes": ["agil", "migh"], "gear": ["dagger", "oil"], "harm": {"size": "light", "to": ["prec"]}},
+        {"id": "escape", "use": "Bonds, grips, a net", "attributes": ["agil", "migh"], "gear": ["dagger", "oil"], "harm": {"size": "light", "to": ["prec"]}},
         {"id": "ride", "use": "A mount at full speed", "attributes": ["agil", "pres"], "gear": ["steed_mount", "beast_mount", "exotic_mount", "saddle", "bridle"], "harm": {"size": "medium", "to": ["endu", "agil"]}},
         {"id": "steer", "use": "Boats, rafts, carts", "attributes": ["prec", "endu"], "gear": ["rope", "bridle", "aquatic_charm"], "harm": {"size": "light", "to": ["endu"]}},
         {"id": "subdue", "use": "Overpower someone and take them alive", "attributes": ["migh", "agil"], "gear": ["rope", "net", "manacles"], "harm": {"size": "medium", "to": ["migh", "endu"]}}

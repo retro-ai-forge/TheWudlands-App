@@ -58,7 +58,9 @@ export default function SkillChecks() {
           One hero takes the check for the party: the one the player chose, or the lead.
         </li>
         <li>
-          Two attributes count, and the one best item the hero carries that helps. It counts twice: the check is easier,
+          Two attributes count, and the one best item the hero carries that helps. An attribute check, such as{" "}
+          <span className={styles.code}>might</span> or <span className={styles.code}>lore</span>, tests one attribute
+          alone, and no item helps. The item counts twice: the check is easier,
           and a failure hurts less, only a quarter as much with the right gear. Gear of your story&apos;s tier or better helps in
           full; each tier below halves it, so a tier 2 grappling hook in a tier 4 story gives a quarter.
         </li>

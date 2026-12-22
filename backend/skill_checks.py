@@ -27,6 +27,7 @@ _GEAR = _ODDS["gear"]
 _ATTRIBUTES = _ODDS["attributes"]
 _HARM = _DATA["harm"]
 _HARM_PER_TIER = _DATA["harmPerTier"]
+_OTHER_HALF = _DATA["otherHalf"]
 
 LEVELS = tuple(level["id"] for level in _DATA["levels"])
 SKILLS = {skill["id"]: skill for group in _DATA["groups"] for skill in group["skills"]}
@@ -71,15 +72,16 @@ def _attributes_that_count(skill_id: str, hero: dict) -> list:
     return alive or SKILLS[skill_id]["attributes"]
 
 
-def _soulless(hero: dict) -> bool:
-    return all(math.floor(hero.get(STORY_NAMES[a], 0)) <= 0 for a in ATTR_GROUPS["soul"])
+def _empty(hero: dict, group: str) -> bool:
+    """The whole half is at 0: "soul" for the soulless, "body" for the dead."""
+    return all(math.floor(hero.get(STORY_NAMES[a], 0)) <= 0 for a in ATTR_GROUPS[group])
 
 
 def odds(skill_id: str, level: str, tier: int, hero: dict) -> int:
     """The chance to pass, in percent: 0 for magic a soulless hero tries,
     otherwise between the least and the most."""
     skill = SKILLS[skill_id]
-    if skill.get("needsSoul") and _soulless(hero):
+    if skill.get("needsSoul") and _empty(hero, "soul"):
         return 0
     counted = _attributes_that_count(skill_id, hero)
     average = sum(hero.get(STORY_NAMES[a], 0) for a in counted) / len(counted)
@@ -96,7 +98,10 @@ def odds(skill_id: str, level: str, tier: int, hero: dict) -> int:
 def harm(skill_id: str, level: str, tier: int, hero: dict, rng: random.Random) -> dict:
     """The points a failure takes, by attribute: rolled, more in a higher tier,
     less with gear that helps. They hit the skill's own attributes, then others
-    of the same group, and stop when the group is empty: a fall takes no Soul."""
+    of the same group, and stop when the group is empty: the blow that kills
+    takes no Soul. A half that was empty before passes the blow on, at half
+    strength: a curse that finds no soul tears at the body, a fall in the world
+    of the dead at the soul."""
     of = SKILLS[skill_id].get("harm")
     if not of:
         return {}
@@ -105,11 +110,16 @@ def harm(skill_id: str, level: str, tier: int, hero: dict, rng: random.Random) -
         * (1 + _HARM_PER_TIER * (tier - 1))
         * (1 - _GEAR["softens"] * gear_help(skill_id, tier, hero.get("equipment") or ()))
     )
-    group = ATTR_GROUPS[group_of(of["to"][0])]
+    half, to = group_of(of["to"][0]), of["to"]
+    if _empty(hero, half):
+        half = "soul" if half == "body" else "body"
+        to = ATTR_GROUPS[half]
+        points *= _OTHER_HALF
+    group = ATTR_GROUPS[half]
     left = {a: math.floor(hero.get(STORY_NAMES[a], 0)) for a in group}
     lost: dict = {}
     for _ in range(math.ceil(round(points, 6))):
-        open_to = [a for a in of["to"] if left[a] > 0] or [a for a in group if left[a] > 0]
+        open_to = [a for a in to if left[a] > 0] or [a for a in group if left[a] > 0]
         if not open_to:
             break
         hit = rng.choice(open_to)
