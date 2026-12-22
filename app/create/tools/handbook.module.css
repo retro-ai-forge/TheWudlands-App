@@ -276,8 +276,54 @@
   margin-bottom: 0;
 }
 
-.wideTable {
-  min-width: 46rem;
+/* Every skill: a table from 750px (it scrolls sideways if the fold is narrower), a card per skill below. */
+@media (min-width: 750px) {
+  .skillCards {
+    min-width: 40rem;
+  }
+}
+
+@media (max-width: 749px) {
+  .skillCards thead {
+    display: none;
+  }
+
+  .skillCards,
+  .skillCards tbody,
+  .skillCards tr,
+  .skillCards td {
+    display: block;
+    width: 100%;
+  }
+
+  .skillCards tr {
+    margin-bottom: 0.6rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--c-line);
+    background: var(--c-surface);
+  }
+
+  .table.skillCards td,
+  .table.skillCards td:first-child {
+    padding: 0.1rem 0;
+    border: none;
+    white-space: normal;
+  }
+
+  .skillCards td:first-child {
+    font-weight: bold;
+  }
+
+  /* The label in its own column, so a long value wraps beside it, not under it. */
+  .table.skillCards td[data-label] {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+  }
+
+  .skillCards td[data-label]::before {
+    content: attr(data-label);
+    color: var(--c-text-3);
+  }
 }
 
 /* Numbers in columns: centred, the row's name left. */
@@ -307,29 +353,29 @@
 }
 
 .choiceRow {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 14rem auto;
   align-items: center;
   gap: 0.4rem 0.75rem;
   margin-bottom: 0.6rem;
 }
 
 .choiceLabel {
-  min-width: 13rem;
   font-family: "Courier New", Courier, monospace;
   font-size: 0.85rem;
   color: var(--c-text-3);
 }
 
+/* Seven columns in every row: "none" (a little wider), then T1-T6. */
 .choices {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 3.6rem repeat(6, 2.9rem);
   gap: 0.3rem;
 }
 
 .choice {
-  min-width: 2.6rem;
-  padding: 0.3rem 0.5rem;
+  min-width: 0;
+  padding: 0.3rem 0.2rem;
   font-family: "Courier New", Courier, monospace;
   font-size: 0.9rem;
   color: var(--c-text);
@@ -342,6 +388,13 @@
   border-color: var(--c-accent);
 }
 
+/* A hero past the cap: grey, it adds nothing more. */
+.choiceWorthless {
+  color: var(--c-text-3);
+  border-style: dashed;
+  opacity: 0.55;
+}
+
 .choiceOn {
   color: var(--c-bg);
   background: var(--c-accent);
@@ -351,9 +404,7 @@
 
 @media (pointer: coarse) {
   .choice {
-    min-width: 40px;
     min-height: 44px;
-    padding: 0 0.25rem;
   }
 }
 
@@ -397,16 +448,17 @@
     white-space: normal;
   }
 
-  /* The buttons share their row, so seven fit beside each other at 340px. */
+  /* The label above its buttons, the seven columns as wide as the box. */
+  .choiceRow {
+    grid-template-columns: 1fr;
+  }
+
   .choices {
-    width: 100%;
-    flex-wrap: nowrap;
+    grid-template-columns: minmax(0, 1.35fr) repeat(6, minmax(0, 1fr));
     gap: 3px;
   }
 
   .choice {
-    flex: 1 1 auto;
-    min-width: 0;
     padding: 0 2px;
     font-size: 0.8rem;
   }
@@ -440,4 +492,10 @@
   font-size: 0.8em;
   font-weight: normal;
   color: var(--c-text-3);
+}
+
+/* The items that help: a long item name wraps instead of widening the table. */
+.table.itemHelps td:first-child {
+  width: 45%;
+  white-space: normal;
 }

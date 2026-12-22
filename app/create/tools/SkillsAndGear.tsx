@@ -5,7 +5,9 @@ import styles from "./handbook.module.css";
 import h from "@/app/styles/headings.module.css";
 import fold from "@/app/styles/fold.module.css";
 import checks from "@/backend/data/skill-checks.json";
+import creation from "@/backend/data/character-creation-rules.json";
 import { BODY_ATTRIBUTES, SOUL_ATTRIBUTES } from "@/app/lib/characterOptions";
+import { storyItemGroups } from "./storyItems";
 
 // Creator Tools' "Skills and gear": how the game rolls a skill check, and every skill of the
 // game's own list (backend/data/skill-checks.json, checked by tests/test_skill_checks.py).
@@ -60,19 +62,25 @@ const HEROES = [
   { attribute: 9, name: "typical" },
   { attribute: ODDS.attributes.average, name: "average" },
   { attribute: 17, name: "strong" },
-  { attribute: 26, name: "top" },
+  { attribute: 26, name: "very strong" },
+  { attribute: 35, name: "top" },
 ];
 
-function Choices<T extends number>({ label, options, value, onChange, name }: {
-  label: string; options: T[]; value: T; onChange: (v: T) => void; name: (v: T) => string;
+/** One row of buttons on the calculator's grid of seven columns: "none" alone in the first, the tiers
+ *  T1-T6 in the other six, so T1 stands above T1 and above the weakest hero. */
+function Choices<T extends number>({ label, options, value, onChange, name, firstColumn = 2, worthless }: {
+  label: string; options: T[]; value: T; onChange: (v: T) => void; name: (v: T) => string; firstColumn?: number;
+  worthless?: (v: T) => string | null;
 }) {
   return (
     <div className={styles.choiceRow} role="group" aria-label={label}>
       <span className={styles.choiceLabel}>{label}</span>
       <span className={styles.choices}>
-        {options.map((option) => (
+        {options.map((option, i) => (
           <button key={option} type="button" aria-pressed={option === value}
-            className={`${styles.choice} ${option === value ? styles.choiceOn : ""}`} onClick={() => onChange(option)}>
+            style={i === 0 ? { gridColumnStart: firstColumn } : undefined} title={worthless?.(option) ?? undefined}
+            className={`${styles.choice} ${option === value ? styles.choiceOn : ""} ${worthless?.(option) ? styles.choiceWorthless : ""}`}
+            onClick={() => onChange(option)}>
             {name(option)}
           </button>
         ))}
@@ -97,15 +105,18 @@ function CheckCalculator() {
   const share = gearShare(itemTier, tier);
   const item = round(fullGear(tier) * share);
   const hero = round(heroBonus(attribute));
-  const body = attribute * 4;
+  const heroCut = hero !== ODDS.attributes.perPoint * (attribute - ODDS.attributes.average);
+  const body = Math.min(attribute * 4, creation.group.max); // a Body holds at most 100
   const heroName = HEROES.find((h) => h.attribute === attribute)?.name;
   return (
     <div className={styles.calc}>
       <Choices label="Story tier" options={TIERS} value={tier} onChange={setTier} name={(t) => `T${t}`} />
-      <Choices label="Best item that helps" options={ITEM_TIERS} value={itemTier} onChange={setItemTier}
+      <Choices label="Best item that helps" options={ITEM_TIERS} value={itemTier} onChange={setItemTier} firstColumn={1}
         name={(t) => (t === 0 ? "none" : `T${t}`)} />
       <Choices label="The hero's two attributes" options={HEROES.map((h) => h.attribute)} value={attribute}
-        onChange={setAttribute} name={(a) => `${a}`} />
+        onChange={setAttribute} name={(a) => `${a}`}
+        worthless={(a) => (ODDS.attributes.perPoint * (a - ODDS.attributes.average) > ODDS.attributes.most
+          ? `No better than ${ODDS.attributes.average + ODDS.attributes.most / ODDS.attributes.perPoint}: the hero adds at most +${ODDS.attributes.most}` : null)} />
       <p className={styles.calcNote}>
         {heroName === "average" ? "An" : "A"} {heroName} hero: {attribute} on average in the skill&apos;s two attributes, about {body} Body points.{" "}
         {itemTier === 0
@@ -120,7 +131,7 @@ function CheckCalculator() {
           <tbody>
             <tr><td><Label full="Danger level" short="Danger" /></td>{LEVELS.map((level) => <td key={level}>{LEVEL_ODDS[level]}</td>)}</tr>
             <tr><td><Label full={`Story tier ${tier}`} short={`Story T${tier}`} /></td>{LEVELS.map((level) => <td key={level}>{signed(-ODDS.tier * (tier - 1))}</td>)}</tr>
-            <tr><td><Label full={`Hero's attribute average: ${attribute}`} short={`Attr: ${attribute}`} /></td>{LEVELS.map((level) => <td key={level}>{signed(hero)}</td>)}</tr>
+            <tr><td><Label full={`Hero's attribute average: ${attribute}`} short={`Attr: ${attribute}`} /></td>{LEVELS.map((level) => <td key={level}>{signed(hero)}{heroCut && <span className={styles.cutMark}> cut</span>}</td>)}</tr>
             <tr><td>{itemTier === 0 ? "No item" : <Label full={`Item tier ${itemTier}`} short={`Item T${itemTier}`} />}</td>{LEVELS.map((level) => <td key={level}>{signed(item)}</td>)}</tr>
             <tr className={styles.sumRow}>
               <td>Sum</td>
@@ -176,16 +187,28 @@ const reputationText = (reputation: Record<string, number>) =>
     .map(([name, percent]) => `${capital(name)}: 1% ${percent > 0 ? "more" : "less"} for every ${Math.round(1 / Math.abs(percent))} points`)
     .join("; ");
 
-/** Every item family that helps, with the skills it helps, A to Z. */
-const ITEMS = (() => {
+/** Every item family that helps, with the skills it helps, by the Handbook's kinds
+ *  (storyItems.ts), A to Z in each; a family no kind knows goes under "Other". */
+const ITEM_GROUPS = (() => {
   const helps = new Map<string, string[]>();
   for (const group of GROUPS) {
     for (const skill of group.skills) {
       for (const family of skill.gear) helps.set(family, [...(helps.get(family) ?? []), skill.id]);
     }
   }
-  return [...helps.entries()].sort(([a], [b]) => gearName(a).localeCompare(gearName(b)));
+  const byName = (a: string, b: string) => gearName(a).localeCompare(gearName(b));
+  const groups = storyItemGroups()
+    .map((group) => ({
+      heading: group.heading,
+      items: group.items.map((item) => item.familyId).filter((family) => helps.has(family)).sort(byName),
+    }))
+    .filter((group) => group.items.length > 0);
+  const placed = new Set(groups.flatMap((group) => group.items));
+  const other = [...helps.keys()].filter((family) => !placed.has(family)).sort(byName);
+  if (other.length) groups.push({ heading: "Other", items: other });
+  return groups.map((group) => ({ ...group, items: group.items.map((family) => [family, helps.get(family)!] as const) }));
 })();
+const ITEM_COUNT = ITEM_GROUPS.reduce((n, group) => n + group.items.length, 0);
 
 export default function SkillsAndGear() {
   return (
@@ -233,61 +256,69 @@ export default function SkillsAndGear() {
       <CheckCalculator />
 
       <h5 className={`${h.sub} ${h.muted}`}>The {SKILL_COUNT} skills</h5>
-      <div className={styles.tableScroll}>
-        <table className={`${styles.table} ${styles.skillTable} ${styles.wideTable}`}>
-          <thead>
-            <tr><th>Skill</th><th>What it is for</th><th>Attributes</th><th>Items that help</th><th>Failing</th></tr>
-          </thead>
-          <tbody>
-            {GROUPS.map((group) => [
-              <tr key={group.name} className={styles.groupRow}>
-                <td colSpan={5}>{group.name}</td>
-              </tr>,
-              ...group.skills.map((skill) => {
-                const legend = legendText(skill.legend);
-                return (
-                  <tr key={skill.id}>
-                    <td className={styles.highlight}>{skill.id}</td>
-                    <td>
-                      {skill.use}
-                      {legend && <span className={styles.skillFact}>Legend: {legend}</span>}
-                      {skill.reputation && <span className={styles.skillFact}>{reputationText(skill.reputation)}</span>}
-                      {skill.genre && (
-                        <span className={styles.skillFact}>
-                          Only in a story with the genre <span className={styles.code}>{skill.genre}</span>
-                        </span>
-                      )}
-                      {skill.needsSoul && <span className={styles.skillFact}>Needs a soul</span>}
-                    </td>
-                    <td>{attributeNames(skill.attributes)}</td>
-                    <td>{skill.gear.map(gearName).join(", ")}</td>
-                    <td>{skill.harm ? `${skill.harm.size}: ${attributeNames(skill.harm.to)}` : "nothing"}</td>
-                  </tr>
-                );
-              }),
-            ])}
-          </tbody>
-        </table>
-      </div>
+      {GROUPS.map((group) => (
+        <details key={group.name} className={`${fold.fold} ${fold.inner}`}>
+          <summary className={fold.summary}>
+            {group.name} ({group.skills.length}): {group.skills.map((skill) => skill.id).join(", ")}
+          </summary>
+          <div className={fold.body}>
+            {/* A table on a wide screen, one card per skill on a phone (handbook.module.css .skillCards). */}
+            <div className={styles.tableScroll}>
+              <table className={`${styles.table} ${styles.skillTable} ${styles.skillCards}`}>
+                <thead>
+                  <tr><th>Skill</th><th>What it is for</th><th>Attributes</th><th>Items that help</th><th>Failing</th></tr>
+                </thead>
+                <tbody>
+                  {group.skills.map((skill) => {
+                    const legend = legendText(skill.legend);
+                    return (
+                      <tr key={skill.id}>
+                        <td className={styles.highlight}>{skill.id}</td>
+                        <td>
+                          {skill.use}
+                          {legend && <span className={styles.skillFact}>Legend: {legend}</span>}
+                          {skill.reputation && <span className={styles.skillFact}>{reputationText(skill.reputation)}</span>}
+                          {skill.genre && (
+                            <span className={styles.skillFact}>
+                              Only in a story with the genre <span className={styles.code}>{skill.genre}</span>
+                            </span>
+                          )}
+                          {skill.needsSoul && <span className={styles.skillFact}>Needs a soul</span>}
+                        </td>
+                        <td data-label="Attributes">{attributeNames(skill.attributes)}</td>
+                        <td data-label="Helps">{skill.gear.map(gearName).join(", ")}</td>
+                        <td data-label="Failing">{skill.harm ? `${skill.harm.size}: ${attributeNames(skill.harm.to)}` : "nothing"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      ))}
 
-      <details className={`${fold.fold} ${fold.inner}`}>
-        <summary className={fold.summary}>Items and the skills they help ({ITEMS.length})</summary>
-        <div className={fold.body}>
-          <table className={`${styles.table} ${styles.skillTable}`}>
-            <thead>
-              <tr><th>Item</th><th>Helps with</th></tr>
-            </thead>
-            <tbody>
-              {ITEMS.map(([family, skills]) => (
-                <tr key={family}>
-                  <td>{gearName(family)}</td>
-                  <td className={styles.highlight}>{skills.join(", ")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+      <h5 className={`${h.sub} ${h.muted}`}>The {ITEM_COUNT} items that help</h5>
+      {ITEM_GROUPS.map((group) => (
+        <details key={group.heading} className={`${fold.fold} ${fold.inner}`}>
+          <summary className={fold.summary}>{group.heading} ({group.items.length})</summary>
+          <div className={fold.body}>
+            <table className={`${styles.table} ${styles.skillTable} ${styles.itemHelps}`}>
+              <thead>
+                <tr><th>Item</th><th>Helps with</th></tr>
+              </thead>
+              <tbody>
+                {group.items.map(([family, skills]) => (
+                  <tr key={family}>
+                    <td>{gearName(family)}</td>
+                    <td className={styles.highlight}>{skills.join(", ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ))}
     </>
   );
 }
