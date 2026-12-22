@@ -38,12 +38,13 @@
       "name": "Body",
       "skills": [
         {"id": "force", "use": "Doors, bars, heavy stones", "attributes": ["migh", "endu"], "gear": ["crowbar", "warhammer", "chain"], "harm": {"size": "medium", "to": ["migh"]}},
+        {"id": "carry", "use": "Haul a load, a chest or a wounded friend over a distance", "attributes": ["migh", "endu"], "gear": ["backpack", "saddlepack", "cart"], "harm": {"size": "medium", "to": ["endu", "migh"]}},
         {"id": "endure", "use": "Cold, hunger, pain", "attributes": ["endu", "will"], "gear": ["fur_cloak", "tent", "bedroll", "waterskin"], "harm": {"size": "medium", "to": ["endu"]}},
         {"id": "drink", "use": "Ale, a drinking contest", "attributes": ["endu", "will"], "gear": ["hearty_stew"], "harm": {"size": "medium", "to": ["endu"]}},
         {"id": "poison", "use": "Poison, venom, sickness", "attributes": ["endu", "migh"], "gear": ["antidote_potion"], "harm": {"size": "heavy", "to": ["endu", "migh"]}},
         {"id": "escape", "use": "Bonds, grips, tight holes", "attributes": ["agil", "migh"], "gear": ["dagger", "oil"], "harm": {"size": "light", "to": ["prec"]}},
-        {"id": "ride", "use": "A mount at full speed", "attributes": ["agil", "pres"], "gear": ["saddle", "bridle"], "harm": {"size": "medium", "to": ["endu", "agil"]}},
-        {"id": "steer", "use": "Boats, rafts, carts", "attributes": ["prec", "endu"], "gear": ["rope", "bridle"], "harm": {"size": "light", "to": ["endu"]}},
+        {"id": "ride", "use": "A mount at full speed", "attributes": ["agil", "pres"], "gear": ["steed_mount", "beast_mount", "exotic_mount", "saddle", "bridle"], "harm": {"size": "medium", "to": ["endu", "agil"]}},
+        {"id": "steer", "use": "Boats, rafts, carts", "attributes": ["prec", "endu"], "gear": ["rope", "bridle", "aquatic_charm"], "harm": {"size": "light", "to": ["endu"]}},
         {"id": "subdue", "use": "Overpower someone and take them alive", "attributes": ["migh", "agil"], "gear": ["rope", "net", "manacles"], "harm": {"size": "medium", "to": ["migh", "endu"]}}
       ]
     },
@@ -65,7 +66,7 @@
         {"id": "search", "use": "Hidden doors, clues, buried things", "attributes": ["insi", "prec"], "gear": ["glass_lantern", "torch", "shovel"]},
         {"id": "watch", "use": "Spot an ambush, keep the night guard", "attributes": ["insi", "will"], "gear": ["spyglass", "winged_companion", "signal_whistle"]},
         {"id": "track", "use": "Follow a trail", "attributes": ["insi", "endu"], "gear": ["hunters_charm", "glass_lantern", "critter_companion"]},
-        {"id": "navigate", "use": "Find the way, read the stars", "attributes": ["lore", "insi"], "gear": ["starlight_catcher", "spyglass", "hourglass"], "harm": {"size": "light", "to": ["endu"]}},
+        {"id": "navigate", "use": "Find the way, read the stars", "attributes": ["lore", "insi"], "gear": ["starlight_catcher", "spyglass", "hourglass", "flying_charm"], "harm": {"size": "light", "to": ["endu"]}},
         {"id": "tame", "use": "Calm a beast or win it over", "attributes": ["pres", "will"], "gear": ["bridle", "critter_companion", "jerky"], "harm": {"size": "medium", "to": ["migh", "endu"]}, "legend": {"success": {"wildkin": 1}}},
         {"id": "shelter", "use": "Make camp, light a fire in a storm", "attributes": ["endu", "lore"], "gear": ["tinderbox", "tent", "firewood"], "harm": {"size": "light", "to": ["endu"]}}
       ]
@@ -86,7 +87,7 @@
         {"id": "convince", "use": "Win someone over with reasons", "attributes": ["pres", "lore"], "gear": ["parchment", "holy_symbol"]},
         {"id": "trade", "use": "Haggle, judge what a thing is worth, spot a fake", "attributes": ["insi", "pres"], "gear": ["merchants_scale"]},
         {"id": "lie", "use": "Bluff, tell a false story", "attributes": ["pres", "will"], "gear": ["parchment", "fey_companion"], "legend": {"failure": {"shame": 1}}},
-        {"id": "threaten", "use": "Scare someone into it", "attributes": ["migh", "pres"], "gear": ["battle_axe", "greatsword", "manacles"]},
+        {"id": "threaten", "use": "Scare someone into it", "attributes": ["migh", "pres"], "gear": ["battle_axe", "greatsword", "manacles", "beast_mount", "exotic_mount", "dark_companion"]},
         {"id": "command", "use": "Lead, rally a crowd", "attributes": ["pres", "migh"], "gear": ["signal_whistle", "sword"]},
         {"id": "gossip", "use": "Rumours and tavern talk", "attributes": ["pres", "insi"], "gear": ["cloth_cloak", "critter_companion"]}
       ]
