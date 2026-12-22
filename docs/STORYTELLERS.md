@@ -67,7 +67,7 @@ The four numbers are `x y width height` as fractions (0–1) of the picture, and
 
 ## Story Tags
 
-Your story's genres tell players what kind of tale awaits. List 1 to 5 of them in `StoryInit`, each once, such as `<<set $meta_genres to ["adventure", "mystery"]>>`. Only the genres below count; any other word is refused when you submit. Twine's own story and scene tags aren't read, so use them as you like for sorting your library.
+Your story's genres tell players what kind of tale awaits. List 1 to 5 of them in `StoryInit`, each once, such as `<<set $meta_genres to ["adventure", "mystery"]>>`. The first one picks its star's region on the star map. Only the genres below count; any other word is refused when you submit. Twine's own story and scene tags aren't read, so use them as you like for sorting your library.
 
 Each genre has its own icon (`/icons/tag-<name>.png`), shown on the back of your story's cover. The Library lists every genre with what it stands for, in the same groups as here:
 

@@ -218,7 +218,8 @@ const LEVELS: Level[] = [
               {" "}and <span className={styles.code}>$meta_author</span> in <span className={styles.code}>StoryInit</span>. In <span className={styles.code}>$meta_genres</span>, list 1 to 5
               genres from the{" "}
               <Link href="/library#story-tags" className={styles.inlineLink}>genre list</Link> that fit your
-              story, like <span className={styles.code}>{`['adventure', 'island']`}</span>.
+              story, like <span className={styles.code}>{`['adventure', 'island']`}</span>. The first one picks its
+              star&apos;s region on the star map.
             </li>
             <li>Write: replace the scenes with your own and add as many as your story needs.</li>
             <li>Submit: Will upload the story to the Days of Grace. You have 7 days to make changes and reset the timer. Once the timer expires, the story will be reviewed.</li>

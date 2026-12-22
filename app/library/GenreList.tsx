@@ -66,9 +66,8 @@ export default function GenreList() {
     <div id={STORY_TAGS_ANCHOR} className={styles.list}>
       <h2 className={h.section}>Story Tags</h2>
       <p className={styles.intro}>
-        Tell players what kind of tale awaits: every story lists 1 to 5 of the genres below in its
-        StoryInit, like <span className={styles.code}>{`<<set $meta_genres to ["adventure", "mystery"]>>`}</span>.
-        Open a group and tap a genre to read what it stands for. Twine&apos;s own story and scene tags stay yours: they aren&apos;t shown here.
+        Tell players what kind of tale awaits: add 1 to 5 of the genres below to the StoryInit scene, like <span className={styles.code}>{`<<set $meta_genres to ["adventure", "mystery"]>>`}</span>.
+        The first one picks its star&apos;s region on the star map.
       </p>
       {storyGenres.categories.map((c) => (
         <Group key={c.title} title={c.title} genres={c.genres} />
