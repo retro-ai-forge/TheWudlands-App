@@ -1,8 +1,9 @@
 """Story genres: the curated list (data/story-genres.json), in groups.
 
 A story names 1 to 5 of them in its $meta_genres (the backend/story_rules package); other
-words are refused, "other" is the catch-all. The Library reads the same file for
-its "Story Tags" list (app/library/GenreList.tsx).
+words are refused, "other" is the catch-all. The Create page reads the same file for
+its "Story Tags" (app/create/StoryTags.tsx), the Library for what a genre on a
+cover's back stands for (app/library/StoryMarks.tsx).
 """
 
 import json

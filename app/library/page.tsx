@@ -6,7 +6,6 @@ import { PageVersionTag } from "../main/PageVersionTag";
 import { useWallet } from "../main/WalletProvider";
 import h from "@/app/styles/headings.module.css";
 import { CoverMosaic, OpenCoverProvider, useHoldCard, type Cover } from "./CoverMosaic";
-import GenreList, { STORY_TAGS_ANCHOR } from "./GenreList";
 import Shelf from "./Shelf";
 import styles from "./page.module.css";
 import { Countdown, shortAddress, StateWord, storyCover, storyTitle, type StoryDoc } from "./StoryCover";
@@ -644,14 +643,11 @@ export default function ReviewStatus() {
     return () => clearTimeout(id);
   }, [entries, now]);
 
-  // The genre list appears once the queue has loaded, after the browser has
-  // already looked for a #story-tags target: scroll to it then.
-  const loaded = entries !== null;
+  // The Story Tags moved to the Create page (2026-12-23): an old link to
+  // /library#story-tags goes on to them there.
   useEffect(() => {
-    if (loaded && window.location.hash === `#${STORY_TAGS_ANCHOR}`) {
-      document.getElementById(STORY_TAGS_ANCHOR)?.scrollIntoView();
-    }
-  }, [loaded]);
+    if (window.location.hash === "#story-tags") window.location.replace("/create#story-tags");
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -769,8 +765,6 @@ export default function ReviewStatus() {
         })()}
 
         {rejected.length > 0 && <RejectedList entries={rejected} />}
-
-        {entries !== null && <GenreList />}
 
         <div style={{ marginTop: "2.5rem" }}>
           <Link

@@ -217,7 +217,7 @@ const LEVELS: Level[] = [
               Double click the story to open it and change <span className={styles.code}>$meta_title</span>, <span className={styles.code}>$meta_description</span>
               {" "}and <span className={styles.code}>$meta_author</span> in <span className={styles.code}>StoryInit</span>. In <span className={styles.code}>$meta_genres</span>, list 1 to 5
               genres from the{" "}
-              <Link href="/library#story-tags" className={styles.inlineLink}>genre list</Link> that fit your
+              <Link href="/create#story-tags" className={styles.inlineLink}>genre list</Link> that fit your
               story, like <span className={styles.code}>{`['adventure', 'island']`}</span>. The first one picks its
               star&apos;s region on the star map.
             </li>

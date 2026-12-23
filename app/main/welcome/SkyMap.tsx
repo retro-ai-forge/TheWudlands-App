@@ -73,13 +73,15 @@ const TICKS = Array.from({ length: 144 }, (_, i) => {
 }).join("");
 
 /** The night ground, the Milky Way, the dashed ecliptic and the small stars - one picture,
- *  which on the big map turns; the rim with its numbers stays. Drawn once. */
-const Field = memo(function Field({ disc }: { disc: number }) {
+ *  which on the big map turns; the rim with its numbers stays. Drawn once. Also the Create
+ *  page's Story Tags (app/create/GenreSky.tsx: `bare`, only the ground and the small stars),
+ *  which needs a `sky-ground-<disc>` gradient. */
+export const Field = memo(function Field({ disc, bare }: { disc: number; bare?: boolean }) {
   return (
     <>
       <circle cx={R} cy={R} r={RIM} fill={`url(#sky-ground-${disc})`} />
-      <MilkyWay disc={disc} />
-      <path d={path(ecliptic(disc))} className={styles.ecliptic} />
+      {!bare && <MilkyWay disc={disc} />}
+      {!bare && <path d={path(ecliptic(disc))} className={styles.ecliptic} />}
       {FIELD[disc].map((s, i) => (
         <circle key={i} cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(2)} className={styles.star} opacity={s.bright.toFixed(2)} />
       ))}
@@ -92,17 +94,19 @@ const Field = memo(function Field({ disc }: { disc: number }) {
 const figureLook = (f: Figure) => (f.size >= 2 ? "grey" : f.opening < 0 ? "pre" : f.size === 1 ? "middle" : "large");
 const STAR_SIZE = { large: [2.1, 1.5], middle: [1.6, 1.2], pre: [1.5, 1.15], grey: [1, 0.85] } as const;
 
-/** A disc's figures as the player's sky shows them now; `turning`: its ground and small stars are a layer of their own (Field). */
-const Ground = memo(function Ground({ disc, figures: all, turning }: { disc: number; figures: Figure[]; turning?: boolean }) {
+/** A disc's figures as the player's sky shows them now; `turning`: its ground and small stars are a layer of their own (Field);
+ *  `faint`: the figures dimmed, behind what lies on them, and `bare`: the ring round the edge without its ticks and
+ *  degrees, for words written there (both the Create page's Story Tags). */
+export const Ground = memo(function Ground({ disc, figures: all, turning, faint, bare }: { disc: number; figures: Figure[]; turning?: boolean; faint?: boolean; bare?: boolean }) {
   const figures = all.filter((f) => f.disc === disc);
   return (
     <>
       {!turning && <Field disc={disc} />}
       <circle cx={R} cy={R} r={RIM} fill="none" className={styles.rim} />
       <circle cx={R} cy={R} r={DISC + 1} className={styles.innerRim} />
-      <path d={TICKS} className={styles.innerRim} />
+      {!bare && <path d={TICKS} className={styles.innerRim} />}
       {/* Degrees round the edge, and the hemisphere's letter in the corner: they only look good. */}
-      {Array.from({ length: 36 }, (_, i) => (
+      {!bare && Array.from({ length: 36 }, (_, i) => (
         <text key={i} x={R} y={R - DISC - 8.5} transform={`rotate(${i * 10} ${R} ${R})`} className={styles.degree}>{i * 10}</text>
       ))}
       <text x="30" y="47" className={styles.hemisphere}>{disc ? "S" : "N"}</text>
@@ -110,7 +114,7 @@ const Ground = memo(function Ground({ disc, figures: all, turning }: { disc: num
         <circle cx={R} cy={R} r={CORE_RADIUS * DISC} />
         {REGIONS.map((g, i) => g.disc === disc && g.from !== null && <path key={g.group} d={path(border(i))} />)}
       </g>
-      {figures.map((f) => <FigureDrawing key={f.key} figure={f} />)}
+      {figures.map((f) => <FigureDrawing key={f.key} figure={f} opacity={faint ? 0.4 : undefined} />)}
     </>
   );
 });
@@ -519,8 +523,9 @@ function SkyKey() {
   );
 }
 
-/** The sky before any opening: what the small map shows. */
-const START = skyFigures();
+/** The sky before any opening, as every player starts with it: what the small map shows,
+ *  and the Create page's Story Tags. */
+export const START = skyFigures();
 
 // The small map's two discs overlap by this much of the drawing's width.
 const THUMB_OVERLAP = 70;

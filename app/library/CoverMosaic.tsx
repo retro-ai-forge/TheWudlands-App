@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
+  createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
   type CSSProperties, type MouseEvent, type ReactNode, type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import styles from "./CoverMosaic.module.css";
-import { CharDots, DurationTube, GENRE_IDS, genreLabel } from "./StoryMarks";
+import { CharDots, DurationTube, GENRE_DESCS, GENRE_IDS, genreLabel } from "./StoryMarks";
 
 // The Library's covers, one look for all of it: Coming soon (ComingSoon.tsx), On
 // the shelf (Shelf.tsx), Days of Grace and Before the Reviewers (page.tsx).
@@ -109,7 +109,7 @@ const FILLER_TEXT_MIN = 0.6;
 
 // Right from the first drawing, not corrected after it: a mosaic that starts with
 // two columns is a thousand pixels taller for a moment, and a link to a place below
-// it (/library#story-tags) lands wrong.
+// it lands wrong.
 const WIDE = "(min-width: 700px)";
 const onWidth = (changed: () => void) => {
   const wide = window.matchMedia(WIDE);
@@ -389,6 +389,51 @@ function OpenCard({ cover, from, onClose }: { cover: Cover; from: DOMRect; onClo
 
 export const label = genreLabel;
 
+/** A story's genres on its back: a tap on one shows what it stands for under
+ *  them (2026-12-23), a second tap or another genre closes it. The card stays
+ *  open (a button on it never closes it). */
+function GenreTags({ genres }: { genres: string[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const infoId = useId();
+  const shown = open && GENRE_DESCS[open] ? open : null;
+  return (
+    <span className={styles.genreBlock}>
+      <span className={styles.genres}>
+        {genres.map((g) =>
+          GENRE_IDS.has(g) ? (
+            <button
+              key={g}
+              type="button"
+              className={`${styles.genre} ${styles.genreButton} ${g === open ? styles.genreOpen : ""}`}
+              aria-expanded={g === open}
+              aria-controls={infoId}
+              onClick={() => setOpen(g === open ? null : g)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- tiny fixed icons */}
+              <img src={`/icons/tag-${g}.png`} alt="" className={styles.genreIcon} />
+              {label(g)}
+            </button>
+          ) : (
+            // An old submission may hold a word that is no genre: no icon, nothing to tell.
+            <span key={g} className={styles.genre}>{label(g)}</span>
+          ),
+        )}
+      </span>
+      <span id={infoId} aria-live="polite" className={styles.genreInfoPlace}>
+        {shown && (
+          <span className={styles.genreInfo}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
+            <img src={`/icons/tag-${shown}.png`} alt="" className={styles.genreInfoIcon} />
+            <span>
+              <strong className={styles.genreInfoName}>{label(shown)}</strong> {GENRE_DESCS[shown]}
+            </span>
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
 /** The back of every card: the cover again, then the story's details. */
 export function CardBack({
   cover,
@@ -451,18 +496,7 @@ export function CardBack({
           ))}
         </span>
       )}
-      <span className={styles.genres}>
-        {genres.map((g) => (
-          <span key={g} className={styles.genre}>
-            {/* An old submission may hold a word that is no genre: no icon for it. */}
-            {GENRE_IDS.has(g) && (
-              // eslint-disable-next-line @next/next/no-img-element -- tiny fixed icons
-              <img src={`/icons/tag-${g}.png`} alt="" className={styles.genreIcon} />
-            )}
-            {label(g)}
-          </span>
-        ))}
-      </span>
+      <GenreTags genres={genres} />
       {text && <span className={styles.text}>{text}</span>}
       {children}
       <span className={styles.backStamp}>{stamp}</span>

@@ -1,0 +1,204 @@
+/* The Story Tags on the star map (GenreSky.tsx): the two discs, under each other on a
+   phone and side by side from 760px; each genre a button lying on its region. Sizes go
+   with the disc's width (cqw), so the genres keep their places on every screen. */
+
+.discs {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 760px) {
+  .discs {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.discPlace {
+  min-width: 0;
+}
+
+.disc {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.disc svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The ground and the small stars (no Milky Way or ecliptic here): one turn in 7 minutes, the north disc
+   against the clock, the south with it - as on the big map (SkyMap.module.css). Resting
+   while the map is out of sight or the tab hidden (.still), never with less motion. */
+.turning {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: turn 420s linear infinite reverse;
+}
+
+.turning.south {
+  animation-direction: normal;
+}
+
+.still .turning {
+  animation-play-state: paused;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turning {
+    animation: none;
+  }
+}
+
+/* Positioned, so it lies above the turning layer. The regions' borders stronger than on
+   the big map: here they are what one reads (SkyMap.module.css .border). */
+.base {
+  position: relative;
+  --border-width: 1.1;
+  --border-opacity: 0.85;
+}
+
+/* A region's name: old book type in the ring round the disc (the centre's lower in its
+   circle). */
+.region {
+  font-family: var(--font-initial), "IM Fell English", Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-anchor: middle;
+  fill: var(--c-paper);
+  fill-opacity: 0.9;
+  stroke: var(--c-noble-lo);
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+
+.region.centre {
+  font-size: 14px;
+}
+
+/* In the ring the names are gold, as the degrees they stand for. */
+.region:not(.centre) {
+  fill: var(--c-gold);
+  stroke: none;
+}
+
+/* A genre on its region: its icon, its name under it. */
+.tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3cqw;
+  margin: 0;
+  padding: 0.6cqw;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 2.4cqw;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--c-paper-hi);
+  background: none;
+  border: 0;
+  border-radius: var(--r-box);
+  cursor: pointer;
+}
+
+/* Its name away from the middle of the disc (a curved region's upper half). */
+.tag.up {
+  flex-direction: column-reverse;
+}
+
+.icon {
+  width: 8cqw;
+  height: 8cqw;
+  filter: drop-shadow(0 0 0.6cqw rgba(var(--c-bg-rgb), 0.9));
+}
+
+.name {
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--c-noble-lo), 0 0 3px var(--c-noble-lo), 0 0 6px var(--c-noble-lo);
+}
+
+/* Hovered and open: no frame, a round glow behind the icon (its padding widens the
+   circle, the negative margin keeps the icon in place), the name in amber. */
+.tag:hover,
+.tag.open {
+  color: var(--c-accent-hi);
+}
+
+.tag:hover .icon,
+.tag.open .icon {
+  /* The padding round the icon, not taken from it (the site counts it in otherwise). */
+  box-sizing: content-box;
+  padding: 3cqw;
+  margin: -3cqw;
+  border-radius: 50%;
+}
+
+.tag:hover .icon {
+  background: radial-gradient(circle closest-side, rgba(var(--c-accent-rgb), 0.3) 0%, rgba(var(--c-accent-rgb), 0.1) 55%, transparent 100%);
+}
+
+.tag.open .icon {
+  background: radial-gradient(circle closest-side, rgba(var(--c-accent-hi-rgb), 0.65) 0%, rgba(var(--c-accent-rgb), 0.28) 45%, rgba(var(--c-accent-rgb), 0.08) 75%, transparent 100%);
+}
+
+/* The keyboard's place keeps its outline (a tap or a click doesn't show it). */
+.tag:focus-visible {
+  outline: 2px solid var(--c-accent-hi);
+  outline-offset: 1px;
+}
+
+/* A narrow disc (a phone): the icons alone, larger to tap; the name comes with the text. */
+@container (max-width: 379px) {
+  .name {
+    display: none;
+  }
+
+  .icon {
+    width: 10cqw;
+    height: 10cqw;
+  }
+}
+
+/* What the tapped genre stands for, under its disc. */
+.info {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+}
+
+.infoIcon {
+  flex: none;
+  width: 60px;
+  height: 60px;
+}
+
+.infoText {
+  margin: 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--c-text);
+}
+
+.infoName {
+  margin-right: 0.35em;
+  color: var(--c-accent-hi);
+}

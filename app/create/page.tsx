@@ -8,6 +8,7 @@ import h from "@/app/styles/headings.module.css";
 import PcOnlyLink from "./PcOnlyLink";
 import DungeonMap from "./DungeonMap";
 import HelpCard from "./HelpCard";
+import StoryTags from "./StoryTags";
 import RotatingLine from "./RotatingLine";
 import { initialParagraph } from "@/app/lib/initialFont";
 import Embers from "@/app/main/embers/Embers";
@@ -270,6 +271,10 @@ export default function Create() {
             </div>
           </div>
         </div>
+
+        {/* Story Tags, the genres a story may name (moved from the Library 2026-12-23),
+            before the Creator Tools. */}
+        <StoryTags />
 
         {/* Creator Tools, a section of its own (decided 2026-12-22), after Honored or feared
             and before the dungeon map (moved there 2026-12-23; first after the 80% card, then

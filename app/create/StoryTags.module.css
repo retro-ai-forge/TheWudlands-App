@@ -1,0 +1,48 @@
+/* "Story Tags" on the Create page (StoryTags.tsx): one card, grey (ash) - a genre
+   can be good or evil - the words, then the star map with the genres on it
+   (GenreSky.module.css). */
+
+.card {
+  margin: 2.5rem 0;
+  padding: 1.1rem;
+  border: 1px solid var(--c-line);
+  background: var(--bg-ash);
+  /* Below the page header when a link leads here. */
+  scroll-margin-top: 4rem;
+}
+
+.title {
+  margin-top: 0;
+}
+
+.intro {
+  margin: 0 0 1.25rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+  color: var(--c-text);
+}
+
+/* As on the Guide and Create pages. */
+.code {
+  padding: 0.1em 0.35em;
+  color: var(--c-accent);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  /* Its box goes on where the line breaks. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (min-width: 700px) {
+  .card {
+    padding: 1.4rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .card {
+    padding: 1.5rem 2rem;
+  }
+}

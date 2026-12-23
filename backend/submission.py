@@ -645,8 +645,8 @@ def _check_twine_syntax(doc: dict) -> dict:
     if rules.genres is None and not rules.genres_seen:
         hint = " ($meta_genre needs an s: $meta_genres)" if _re.search(r"\$meta_genre\b", init_text) else ""
         report.errors.append(
-            "StoryInit must list the story's genres, 1 to 5 from the Story Tags list in the "
-            f"Library, like {story_rules.GENRES_EXAMPLE}" + hint
+            "StoryInit must list the story's genres, 1 to 5 from the Story Tags list on the "
+            f"Create page, like {story_rules.GENRES_EXAMPLE}" + hint
         )
 
     # The editor keeps the Story Stylesheet and Story JavaScript in storyData,

@@ -11,6 +11,12 @@ const gold = "var(--c-muted)";
  *  have an icon, /icons/tag-{id}.png. An old submission may hold another word. */
 export const GENRE_IDS = new Set(storyGenres.categories.flatMap((c) => c.genres.map((g) => g.id)));
 
+/** What each genre stands for (the same file): shown when a genre on a card's
+ *  back is tapped, and in the Story Tags on the Create page. */
+export const GENRE_DESCS: Record<string, string> = Object.fromEntries(
+  storyGenres.categories.flatMap((c) => c.genres.map((g) => [g.id, g.desc])),
+);
+
 /** A genre id as a word: "horror" is "Horror". */
 export const genreLabel = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
 

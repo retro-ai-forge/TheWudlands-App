@@ -181,7 +181,7 @@ async def _meta_text(address, state, check, story_id):
 
 
 async def _meta_genres(address, state, check, story_id):
-    """$meta_genres lists 1 to 5 genres from the Library's Story Tags, the
+    """$meta_genres lists 1 to 5 genres from the Story Tags on the Create page, the
     writer's own choice rather than the template's two, and passes the check."""
     doc, problems = await _real_story(address, state, story_id)
     if problems:
@@ -193,7 +193,7 @@ async def _meta_genres(address, state, check, story_id):
     listed = re.findall(r"[\"']([^\"']*)[\"']", m.group(1)) if m else []
     if listed == TEMPLATE_GENRES:
         return ["$meta_genres still lists the template's \"adventure\" and \"island\". Pick the genres of your "
-                "story from the Library's Story Tags - 1 to 5."], _story_view(doc), {}
+                "story from the Story Tags on the Create page - 1 to 5."], _story_view(doc), {}
     return [], _story_view(doc), {"story": doc["storyId"]}
 
 

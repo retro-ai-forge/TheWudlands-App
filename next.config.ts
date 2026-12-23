@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   },
   // Pages moved by the website rework (strategy paper, "New site map"): old
   // links and search results land on the new address. Permanent (308), so a
-  // #fragment such as #story-tags survives in the browser.
+  // #fragment such as /guide/origins#race survives in the browser.
   async redirects() {
     return [
       { source: "/create/review", destination: "/library", permanent: true },

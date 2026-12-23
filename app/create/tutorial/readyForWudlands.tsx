@@ -169,7 +169,7 @@ export const READY: Record<string, TutorialText> = {
             <p className={styles.body}>
               {code("$meta_genres")} tells players what kind of story it is - the Library sorts by it, and a
               story&apos;s star lands in the sky region of its first genre. Pick 1 to 5 from the{" "}
-              {away("/library#story-tags", "Library's Story Tags")}:
+              {away("/create#story-tags", "Story Tags on the Create page")}:
             </p>
             <p className={styles.body}>{code('<<set $meta_genres to ["travel", "survival"]>>')}</p>
             <p className={styles.body}>

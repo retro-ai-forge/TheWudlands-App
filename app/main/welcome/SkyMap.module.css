@@ -284,11 +284,13 @@
   stroke-dasharray: 6 5;
 }
 
+/* The regions' dotted borders; the Create page's Story Tags draw them stronger
+   (--border-width, --border-opacity in app/create/GenreSky.module.css). */
 .border {
   fill: none;
   stroke: var(--c-gold);
-  stroke-width: 0.6;
-  stroke-opacity: 0.5;
+  stroke-width: var(--border-width, 0.6);
+  stroke-opacity: var(--border-opacity, 0.5);
   stroke-dasharray: 1.5 3.5;
 }
 

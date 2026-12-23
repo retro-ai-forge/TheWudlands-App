@@ -195,6 +195,12 @@ const turned = (lat: number) => (twist * (core - lat)) / core;
 /** The circle in the centre of a disc, as a radius. */
 export const CORE_RADIUS = (90 - core) / 90;
 
+/** The longitude a curved region's middle has at this latitude (it turns toward the rim):
+ *  where the Create page's Story Tags lay a group's genres. */
+export function regionMiddle(region: number, lat: number): number {
+  return REGIONS[region].from! + 60 + turned(lat);
+}
+
 /** Where a region's sky is counted (its Roman numeral): the centre's middle, a curved
  *  region's middle near the rim. */
 export function countAt(region: number): Point {
