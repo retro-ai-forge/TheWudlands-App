@@ -1,0 +1,54 @@
+/* The Guide's sky card picture (SkyCard.tsx): one disc of the sky of souls where the
+   other cards have their square picture, a line under it as theirs. */
+
+.card {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6%;
+  border-bottom: 1px solid var(--c-line);
+  box-sizing: border-box;
+}
+
+.disc {
+  position: relative;
+  width: 100%;
+}
+
+.disc svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The ground, the Milky Way and the small stars: one turn in 7 minutes against the
+   clock, as the big map's north disc (SkyMap.module.css). Resting while unseen or the
+   tab hidden (.still), never with less motion. */
+.turning {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: turn 420s linear infinite reverse;
+}
+
+.still .turning {
+  animation-play-state: paused;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turning {
+    animation: none;
+  }
+}
+
+/* Positioned, so it lies above the turning layer. */
+.base {
+  position: relative;
+}

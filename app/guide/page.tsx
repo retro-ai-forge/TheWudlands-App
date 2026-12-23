@@ -14,6 +14,7 @@ import { FAME_DOORS, FAME_FLARES } from "./fameLights";
 import Embers from "@/app/main/embers/Embers";
 import LegendHeroes from "./LegendHeroes";
 import HeroFolds from "./HeroFolds";
+import SkyCard from "./SkyCard";
 
 // The Guide: the road, seen by an adventurer (strategy paper, "Page by page").
 // At most 40 words per section, one picture per topic. The longer world texts
@@ -23,14 +24,15 @@ import HeroFolds from "./HeroFolds";
 // (LegendHeroes), its folds the hero's; what each Legend name means is for writers, in
 // Creator Tools.
 
-const CODE_URL = "https://github.com/retro-ai-forge/TheWudlands-App";
 const SIDE = "(max-width: 899px) 100vw, 520px";
 
 function Topic({
-  src, alt, flip = false, priority = false, lead = false, width = 1024, height = 1024, tone, children,
+  src, alt, picture, flip = false, priority = false, lead = false, width = 1024, height = 1024, tone, children,
 }: {
-  src: string;
-  alt: string;
+  src?: string;
+  alt?: string;
+  /** In place of the picture: a drawing of its own (the sky card's star map). */
+  picture?: React.ReactNode;
   flip?: boolean;
   /** The first picture on the page: loaded at once, not lazily. */
   priority?: boolean;
@@ -47,7 +49,7 @@ function Topic({
   return (
     <div className={`${styles.topic} ${flip ? styles.topicFlip : ""} ${lead ? styles.opening : ""} ${tone === "ash" ? styles.toneAsh : ""}`}>
       <div className={styles.topicPicture}>
-        <Image src={src} width={width} height={height} sizes={SIDE} priority={priority} alt={alt} className={styles.sectionImage} />
+        {picture ?? <Image src={src!} width={width} height={height} sizes={SIDE} priority={priority} alt={alt ?? ""} className={styles.sectionImage} />}
       </div>
       <div className={styles.topicText}>{children}</div>
     </div>
@@ -119,13 +121,13 @@ export default function Guide() {
           </p>
         </Topic>
 
-        <Topic src="/images/theworld/the-world-eternal.jpg" alt="The Wudlands Eternal Record" tone="ash">
-          <h2 className={h.section}>Legend follows you</h2>
+        {/* Stars you light (decided 2026-12-23; was "Legend follows you", which the Legend
+            below says again): the sky of souls, one of its discs turning in place of a picture. */}
+        <Topic picture={<SkyCard />} tone="ash">
+          <h2 className={h.section}>Stars you light</h2>
           <p className={styles.body}>
-            Fame, infamy and the people you met travel with you from story to story. Written in the eternal ledger
-            and{" "}
-            <Link href={CODE_URL} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>open source</Link>,
-            your legend can outlive any one server.
+            Every story you live lights a star in your sky: gold for a triumph, silver if you lived through it,
+            red if you fell. Fill a constellation with gold and a gift awaits you.
           </p>
         </Topic>
 
@@ -137,6 +139,8 @@ export default function Guide() {
           </p>
         </Topic>
 
+        {/* Forged together: shared works, and the time work takes - a busy hero's countdowns
+            (moved here from On the road, 2026-12-23). */}
         <Topic
           src="/images/theworld/forged-together.jpg"
           alt="Builders of every folk haul chains, beams and stone to raise a bridge across a chasm"
@@ -144,8 +148,10 @@ export default function Guide() {
         >
           <h2 className={h.section}>Forged together</h2>
           <p className={styles.body}>
-            Some deeds need many hands: a bridge over the chasm, a ship for the sky, the old mines reopened. Only
-            proven builders may carry such works into later stories.
+            Some deeds, like a bridge over the chasm, need many hands, and all take time:{" "}
+            <StatusCountdown status="crafting" initialSeconds={45} /> and{" "}
+            <StatusCountdown status="travelling" initialSeconds={280} showDays />. A busy hero starts no story till
+            it ends.
           </p>
         </Topic>
 
@@ -170,14 +176,13 @@ export default function Guide() {
         {/* Below the wall of names, two of them up close: a player's view of the Legend. */}
         <LegendHeroes />
 
-        {/* Rules of the road's card (Keep your heroes closes it), On the road's card, then the
-            hero's fold-outs: from 900px all across the whole page. */}
+        {/* Rules of the road's card (Keep your heroes closes it), the hero's fold-outs - what
+            you chose at birth - then On the road's card: from 900px all across the page. */}
         <div className={styles.closing}>
 
           {/* Rules of the road, one card (decided 2026-12-23, Before the road and Rules of the
               road were two): what you choose at birth, the weeks of a year, how to keep your heroes. From 900px
-              across the whole width, a large picture as Know the road's; On the road and the
-              hero's folds under it. */}
+              across the whole width; the hero's folds under it, then On the road. */}
           <div id="before-the-road" className={`${styles.textCard} ${styles.toneCrimson} ${styles.birthCard} ${styles.closingRulesCard} ${styles.anchor}`}>
             <div className={styles.birthPicture}>
               <Image
@@ -185,7 +190,7 @@ export default function Guide() {
                 alt="A sketch on parchment: an elf archer, a minotaur with a great axe on his shoulder and a small bearded wizard reading a map, among a lantern, a potion, a key, a compass, a dagger and an open book."
                 width={600}
                 height={600}
-                sizes="(max-width: 699px) 100vw, (max-width: 899px) 240px, 520px"
+                sizes="(max-width: 699px) 100vw, (max-width: 899px) 240px, 384px"
                 className={styles.sectionImage}
               />
             </div>
@@ -211,10 +216,15 @@ export default function Guide() {
             </div>
           </div>
 
-          {/* On the road, a card of its own under the rules (decided 2026-12-23; Party, gear
-              and age, Fights and the way out and the rules card's hunger and countdowns were
-              three folds): the words on the left, the party's rear taken first on the right.
-              The weeks and age are in the rules card; choices are the whole Guide's. */}
+        <div className={`${styles.plain} ${styles.closingRules}`}>
+          <HeroFolds />
+        </div>
+
+          {/* On the road, a card of its own, last on the page under the hero's folds (decided
+              2026-12-23; Party, gear and age, Fights and the way out and the rules card's
+              hunger and countdowns were three folds): the words on the left, the party's rear
+              taken first on the right; "Not your ending?" closes the Guide. The weeks and age
+              are in the rules card; choices are the whole Guide's. */}
           <div id="on-the-road" className={`${styles.textCard} ${styles.toneCrimson} ${styles.roadCard} ${styles.anchor}`}>
             <div className={styles.roadPicture}>
               <Image
@@ -222,14 +232,15 @@ export default function Guide() {
                 alt="An ink drawing: a warrior with sword and shield leads an archer and a wizard down a forest path; behind them a hairy hand reaches out of a hollow tree and snatches the dwarf at the rear by his pack."
                 width={600}
                 height={600}
-                sizes="(max-width: 899px) 100vw, 28rem"
+                sizes="(max-width: 699px) 100vw, (max-width: 899px) 240px, 384px"
                 className={styles.sectionImage}
               />
             </div>
             <div className={styles.roadText}>
               {/* The words open with "On the road" in the large initial, so the heading is
                   there for the outline only. Party, gear, survival and fights are one
-                  paragraph; Busy and Not your ending? keep their own (2026-12-23). */}
+                  paragraph, Not your ending? its own; Busy went to the Forged together card
+                  (2026-12-23). */}
               <h2 className={h.visuallyHidden}>On the road</h2>
               <p className={`${styles.body} ${initialParagraph}`}>
                 On the road you travel up to four together, in marching order: the front takes the threats, the
@@ -238,24 +249,14 @@ export default function Guide() {
                 adventure has a way out but leaves a mark on you, and taking the{" "}
                 <span className={styles.code}>retreat</span> counts as a playthrough.
               </p>
-              <p className={styles.body}>
-                <strong>Busy.</strong> A busy hero starts no story until the countdown ends:{" "}
-                <StatusCountdown status="crafting" initialSeconds={45} />,{" "}
-                <StatusCountdown status="travelling" initialSeconds={280} showDays />,{" "}
-                <StatusCountdown status="imprisoned" initialSeconds={576} showDays />.
-              </p>
               {/* Not your ending? Was a card of its own beside the rules (until 2026-12-23). */}
               <p className={styles.body}>
-                <strong>Not your ending?</strong> Write your own: the editor is free, and once reviewed, your tale
-                joins the Library.
+                <strong>Not your ending?</strong> Write your own, and let other players live it. The editor is
+                free, and once reviewed, your tale joins the Library.
               </p>
               <Link href="/create" className={styles.cta}>[ Write your own ]</Link>
             </div>
           </div>
-
-        <div className={`${styles.plain} ${styles.closingRules}`}>
-          <HeroFolds />
-        </div>
         </div>
 
       </section>

@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import h from "@/app/styles/headings.module.css";
 import g from "./page.module.css";
 import styles from "./LegendHeroes.module.css";
 import { LegendBars } from "@/app/main/welcome/character-preview/LegendBars";
+import { initialParagraph } from "@/app/lib/initialFont";
 
 // Your Legend on the Guide, as a player meets it (decided 2026-12-22, moved here from
 // Origins): two invented heroes, each with the stats page's own Legend box (LegendBars,
@@ -41,27 +43,37 @@ const HEROES = [
 export default function LegendHeroes() {
   return (
     <section id="legend" className={`${styles.legend} ${g.anchor}`}>
-      <h2 className={h.section}>Your Legend</h2>
-      {/* Two short teasers, each framed (decided 2026-12-22): what the Legend is, and that
-          growing either way shapes how the world meets you. Side by side from 900px. */}
-      <div className={styles.teasers}>
-        <div className={styles.teaser}>
-          <h3 className={`${h.sub} ${styles.teaserTitle}`}>Bound to your soul</h3>
-          <p className={styles.teaserText}>
-            The road remembers. Every deed is written into your Legend, bound to your hero&apos;s soul and kept with
-            them: it goes into every story, read before you have said a word. Gifts from the
-            stars you light may change.
-          </p>
+      {/* One card (decided 2026-12-23; two framed teasers before): the Eternal Record's
+          picture on the left - on top on a phone - and on the right, without headings, what
+          the Legend is, opening with a large L, and that growing either way shapes how the
+          world meets you. */}
+      <div className={styles.card}>
+        <div className={styles.picture}>
+          <Image
+            src="/images/theworld/the-world-eternal.jpg"
+            alt="The Eternal Record: an open ledger - deeds on one page, reputation as the world reads it on the other - bound in glowing chains above a town at night, a cloaked wanderer looking up at it."
+            width={1024}
+            height={1024}
+            sizes="(max-width: 699px) 100vw, 384px"
+            className={styles.image}
+          />
         </div>
-        <div className={styles.teaser}>
-          <h3 className={`${h.sub} ${styles.teaserTitle}`}>Honored or feared</h3>
+        <div className={styles.cardText}>
+          {/* The words open with "Legend" in the large initial, as Rules of the road and On
+              the road do, so the heading is there for the outline only (2026-12-23). */}
+          <h2 className={h.visuallyHidden}>Your Legend</h2>
+          <p className={`${styles.teaserText} ${initialParagraph}`}>
+            Legend is what the road remembers. Every deed is written into it, bound to your hero&apos;s soul and kept
+            with them: it goes into every story, read before you have said a word. Gifts from the stars you light
+            may change. Choose your path wisely.
+          </p>
           <p className={styles.teaserText}>
-            Climb toward honor or learn the dark arts: both shape how the world meets you. The honored find open
-            gates and allies, the feared see crowds part and the desperate bring their dark work and better wine.
+            Climb toward honor or learn the dark arts: either way your Legend shapes how the world meets you. The
+            honored find open gates and allies, the feared see crowds part and the desperate bring their dark work
+            and better wine.
           </p>
         </div>
       </div>
-      <p className={`${g.body} ${styles.intro}`}>Two wanderers, as their hero page shows them:</p>
 
       <div className={styles.heroes}>
         {HEROES.map((hero) => (

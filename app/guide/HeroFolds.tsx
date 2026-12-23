@@ -132,8 +132,7 @@ export default function HeroFolds() {
               everywhere. Four attributes make up each half.
             </p>
             <p className={styles.note}>
-              Might and Endurance decide what you can carry: 10 + (Might + Endurance) / 3, for what you wear, your
-              backpack and all in it. Up to 130% of that you are encumbered, beyond it crushed.
+              Might and Endurance decide what you can carry.
             </p>
             {([
               ["Body", BODY_ATTRIBUTES],

@@ -151,7 +151,7 @@ const FATAL = [2.1, 1, 1.75, 1.1, 3.4, 1.1, 1.75, 1];
 
 /** A story's star (gold, silver, "ran" silver with a black dot, red, grey) or a hero's own:
  *  "living" grey, "dead" red, "ring" once deleted (gone). Gold and silver only for stories. */
-type Look = "silver" | "gold" | "ran" | "dead" | "gone" | "ring" | "living";
+export type Look = "silver" | "gold" | "ran" | "dead" | "gone" | "ring" | "living";
 /** The looks with a glow of their own, and its gradient (sky-<name>): the others stay plain. */
 const HALO: Partial<Record<Look, "silver" | "gold" | "dead">> = { silver: "silver", gold: "gold", ran: "silver", dead: "dead" };
 const LOOK: Record<StoryState, Look> = { success: "gold", alive: "silver", ran: "ran", died: "dead", gone: "gone", others: "silver" };
@@ -179,7 +179,9 @@ function FadeLine({ id, a, b, from, to, className }: { id: string; a: Point; b: 
   );
 }
 
-function Star({ kind, at: p, faint, awake, small }: { kind: Look; at: Point; faint: boolean; awake: boolean; small?: boolean }) {
+/** A story's or a hero's star; also the Guide's sky card (app/guide/SkyCard.tsx), which needs the
+ *  sky-silver, sky-gold and sky-dead gradients for the glows. */
+export function Star({ kind, at: p, faint, awake, small }: { kind: Look; at: Point; faint: boolean; awake: boolean; small?: boolean }) {
   const [x, y] = px(p);
   const look = `${styles.life} ${faint ? styles.faint : ""} ${awake ? styles.awake : ""}`;
   if (kind === "ring") {

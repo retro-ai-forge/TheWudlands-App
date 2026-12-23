@@ -238,12 +238,13 @@
    background (--bg-noble): one per row on a phone, two from 700px, three from
    1100px, so the picture-beside-text zigzag never shows. The first card, Know
    the road, stands alone above them (.opening): from 700px its picture is beside
-   the text. The map stays at content width; from 900px the end puts the rules
-   beside the two calls. */
+   the text. The map stays at content width. Cards side by side share one height
+   (stretch, 2026-12-23): the tallest card's words set it, the others keep a little
+   room under theirs. */
 .cards {
   display: grid;
   gap: 1.25rem;
-  align-items: start;
+  align-items: stretch;
   margin: 1.5rem 0 2rem;
 }
 
@@ -333,8 +334,12 @@
 }
 
 @media (min-width: 700px) {
+  .closing {
+    --closing-picture: clamp(10rem, 30%, 15rem);
+  }
+
   .textCard.birthCard {
-    grid-template-columns: clamp(10rem, 30%, 15rem) 1fr;
+    grid-template-columns: var(--closing-picture) 1fr;
   }
 
   .birthPicture {
@@ -353,11 +358,17 @@
   }
 }
 
-/* From 900px the card runs across the page: the picture two fifths of it, as
-   Know the road's, the words larger from 1200px. */
+/* From 900px the card runs across the page, the words larger from 1200px. Its
+   picture and On the road's are one size (--closing-picture, decided 2026-12-23):
+   from 700px a narrow column (as here before), from 900px 38% of the card, at most
+   24rem - from 1300px a square of 384px each. */
 @media (min-width: 900px) {
+  .closing {
+    --closing-picture: clamp(18rem, 38%, 24rem);
+  }
+
   .textCard.birthCard {
-    grid-template-columns: 2fr 3fr;
+    grid-template-columns: var(--closing-picture) 1fr;
   }
 
   .birthText {
@@ -389,10 +400,12 @@
 
 /* On the road's card (2026-12-23, a fold before): an ink drawing on white, laid on old
    paper (--c-paper, multiplied: the white takes the beige, the ink stays dark), so it
-   sits with the parchment. On a phone across the card above the words, 4:3 (it crops
-   only the empty paper above and below); from 900px on the right, as tall as the words
-   (out of the row's height, so they alone set it), the whole drawing on its paper - the
-   column's paper above and below it is the same, so the sheet looks one. */
+   sits with the parchment. The same size as the rules card's picture (decided
+   2026-12-23): on a phone a square across the card above the words; from 700px on the
+   right in the same column as the adventurers on the left (--closing-picture), at least
+   a square and as tall as the words (out of the row's height, so they alone set it),
+   the whole drawing on its paper - the column's paper above and below it is the same,
+   so the sheet looks one. */
 .textCard.roadCard {
   display: grid;
   padding: 0;
@@ -407,7 +420,7 @@
 }
 
 .roadPicture .sectionImage {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   filter: none;
   mix-blend-mode: multiply;
@@ -418,14 +431,8 @@
 }
 
 @media (min-width: 700px) {
-  .roadText {
-    padding: 1.4rem;
-  }
-}
-
-@media (min-width: 900px) {
   .textCard.roadCard {
-    grid-template-columns: 1fr clamp(18rem, 38%, 28rem);
+    grid-template-columns: 1fr var(--closing-picture);
   }
 
   .roadPicture {
@@ -433,6 +440,15 @@
     position: relative;
     border-bottom: 0;
     border-left: 1px solid var(--c-line);
+  }
+
+  /* At least a square, as the rules card's picture: where the words are shorter the
+     card grows to it. A padding in % of its own width (aspect-ratio would widen the
+     column where the words are taller). */
+  .roadPicture::before {
+    content: "";
+    display: block;
+    padding-top: 100%;
   }
 
   .roadPicture .sectionImage {
@@ -446,6 +462,12 @@
 
   .roadText {
     align-self: center;
+    padding: 1.4rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .roadText {
     padding: 1.5rem 2rem;
   }
 }
@@ -513,7 +535,7 @@
 @media (min-width: 900px) {
   /* Rules of the road's card, On the road's and the folds, all across the whole width
      (decided 2026-12-23: Keep your heroes closes the first card, Not your ending? the
-     second). */
+     second, which comes last, under the folds). */
   .closing {
     margin: 3rem 0;
   }
@@ -523,8 +545,9 @@
     margin: 0 0 1.25rem;
   }
 
+  /* Its last fold keeps 0.6rem under it: together the cards' 1.25rem before On the road. */
   .closing > .closingRules {
-    margin: 0;
+    margin: 0 0 0.65rem;
   }
 
   /* Larger, and narrow enough for three lines: as tall as the initial. */

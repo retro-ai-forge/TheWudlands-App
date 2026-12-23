@@ -8,38 +8,40 @@
   margin: 1.5rem 0;
 }
 
-/* What the Legend is and where it leads: two framed teasers, ash as the grey
-   middle of the page (neither side is the wrong one); side by side from 900px. */
-.teasers {
+/* What the Legend is and where it leads: one card (2026-12-23, two framed teasers
+   before), ash as the grey middle of the page (neither side is the wrong one). The
+   Eternal Record's picture on top on a phone; from 700px on the left, filling the
+   card's height (cut from the right where the words are taller), from 900px as wide
+   as the rules card's; its two parts one under the other on the right. */
+.card {
   display: grid;
-  gap: 1.25rem;
-  align-items: stretch;
   margin: 0 0 1.5rem;
-}
-
-.teaser {
-  padding: 1.1rem;
   border: 1px solid var(--c-line);
   background: var(--bg-ash);
 }
 
-/* Two classes, so the margin wins over the heading module's own. */
-.teaser .teaserTitle {
-  margin: 0 0 0.5rem;
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid var(--c-line);
+  filter: sepia(0.2) brightness(0.95);
+}
+
+.cardText {
+  padding: 1rem 1.1rem 1.2rem;
 }
 
 .teaserText {
-  margin: 0;
+  margin: 0 0 1.25rem;
   font-family: "Courier New", Courier, monospace;
   font-size: 0.95rem;
   line-height: 1.7;
   color: var(--c-text);
 }
 
-/* The line before the two heroes. */
-.intro {
-  max-width: 46rem;
-  text-wrap: pretty;
+.cardText > :last-child {
+  margin-bottom: 0;
 }
 
 .heroes {
@@ -102,8 +104,25 @@
 }
 
 @media (min-width: 700px) {
-  .hero,
-  .teaser {
+  .hero {
+    padding: 1.4rem;
+  }
+
+  .card {
+    grid-template-columns: 2fr 3fr;
+  }
+
+  /* Cut from the right: the picture's own title, "The Eternal Record", stands on its left. */
+  .image {
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+    border-bottom: 0;
+    border-right: 1px solid var(--c-line);
+  }
+
+  .cardText {
+    align-self: center;
     padding: 1.4rem;
   }
 }
@@ -113,9 +132,28 @@
     margin: 3rem 0;
   }
 
-  .heroes,
-  .teasers {
+  .heroes {
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
+  }
+
+  /* As wide as the pictures of Rules of the road and On the road (at most 24rem). */
+  .card {
+    grid-template-columns: clamp(18rem, 38%, 24rem) 1fr;
+  }
+
+  .cardText {
+    padding: 1.5rem 2rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .cardText {
+    padding: 2rem 3rem;
+  }
+
+  .teaserText {
+    font-size: 1.05rem;
+    line-height: 1.75;
   }
 }

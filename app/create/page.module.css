@@ -564,9 +564,11 @@
    letter is a large book initial (initialParagraph, app/lib/initialFont.ts).
    On a phone full lines, plain wrapping: balance - and Chrome's pretty, which
    evens out the last few lines - ended lines short and left a gap on the right
-   at 340px (checked 320-430px: no word alone on the last line). "Welcome,
-   storyteller." stands on its own line there (.phoneBreak); from 900px the
-   lines run on (pretty, .createWide .welcome). */
+   at 340px. Its end is "some remember." (2026-12-23; "all will&nbsp;remember."
+   left the line before it short at 330-358px and 413-430px): "remember." still
+   stands alone at 330-339px and 417-430px, full lines from 340 to 416px.
+   "Welcome, storyteller." stands on its own line on a phone (.phoneBreak); from
+   900px the lines run on (pretty, .createWide .welcome). */
 .welcome {
   text-wrap: wrap;
 }

@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import styles from "./page.module.css";
 
 // A character's busy status with a live countdown, as the game shows it
-// (moved from the former The World page into the Guide; in the fold On the road since 2026-12-23).
+// (moved from the former The World page into the Guide; in the Forged together card since 2026-12-23).
 const DONE_WORD: Record<string, string> = { crafting: "ready", travelling: "arrived", imprisoned: "released" };
+// The word before the countdown: short, as the Guide's Forged together card lists them (2026-12-23).
+const LABEL: Record<string, string> = { crafting: "craft", travelling: "travel", imprisoned: "prison" };
 
 export default function StatusCountdown({
   status,
@@ -35,7 +37,7 @@ export default function StatusCountdown({
   // One piece on a line: "imprisoned [00d 00:09:29]" never breaks inside its brackets.
   return (
     <span className={statusClass} style={{ whiteSpace: "nowrap" }}>
-      {status} [<span style={{ fontVariantNumeric: "tabular-nums" }}>
+      {LABEL[status] ?? status} [<span style={{ fontVariantNumeric: "tabular-nums" }}>
         {(showDays || days > 0) && `${String(days).padStart(2, "0")}d `}
         {String(hours).padStart(2, "0")}:{String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
       </span>]
