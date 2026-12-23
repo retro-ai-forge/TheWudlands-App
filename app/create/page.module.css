@@ -907,6 +907,31 @@
   background: var(--bg-ash);
 }
 
+/* Honored or feared's heading and words: where the three cards stand in one column
+   (below 900px) a card of their own above them, ash as the choice's card (they speak
+   for both sides), so the words keep a card's edge on a phone too (2026-12-23). From
+   900px on the page, as before. */
+@media (max-width: 899px) {
+  .sidesIntro {
+    margin-top: 2.5rem;
+    padding: 1rem 1.1rem 1.2rem;
+    border: 1px solid var(--c-line);
+    background: var(--bg-ash);
+  }
+
+  .sidesIntro > :first-child {
+    margin-top: 0;
+  }
+
+  .sidesIntro > :last-child {
+    margin-bottom: 0;
+  }
+
+  .sidesIntro + .sides {
+    margin-top: 1.25rem;
+  }
+}
+
 .sideFeared {
   background: var(--bg-crimson);
 }

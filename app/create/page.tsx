@@ -206,13 +206,17 @@ export default function Create() {
           </div>
         </div>
 
-        <h2 id="honored-or-feared" className={h.section}>Honored or feared</h2>
-        <p className={`${styles.body} ${styles.reading}`}>
-          Every choice that moves a hero&apos;s{" "}
-          <Link href="/create/tools?section=storyimpact" className={styles.inlineLink}>Legend</Link> is a valid choice,
-          in either direction. Mercy or cruelty, loyalty or treachery: each forms the character who makes it. Never write
-          the dark road as the wrong answer.
-        </p>
+        {/* On the page above the cards; in a card of its own where they stand in one
+            column (below 900px, .sidesIntro). */}
+        <div className={styles.sidesIntro}>
+          <h2 id="honored-or-feared" className={h.section}>Honored or feared</h2>
+          <p className={`${styles.body} ${styles.reading}`}>
+            Every choice that moves a hero&apos;s{" "}
+            <Link href="/create/tools?section=storyimpact" className={styles.inlineLink}>Legend</Link> is a valid choice,
+            in either direction. Mercy or cruelty, loyalty or treachery: each forms the character who makes it. Never write
+            the dark road as the wrong answer.
+          </p>
+        </div>
 
         {/* The tower, the choice and the pit: three cards in a row from 1100px (the
             book cropped square like the other two); 900-1099px the tower beside the pit,
