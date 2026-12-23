@@ -46,7 +46,6 @@ const STORY_STATS = LEGEND_STATS;
 // The folds in "On this page": the key ?section= opens, the id a #link opens.
 const WRITING_SECTIONS = [
   { key: "guidelines", id: "story-guidelines", name: "Story Guidelines" },
-  { key: "romance", id: "romance-and-minne", name: "Romance & Minne" },
   { key: "writing", id: "story-scenes", name: "Story scenes" },
   { key: "images", id: "image-sets", name: "Image sets" },
   { key: "skills", id: "skills-and-gear", name: "Skills and gear" },
@@ -118,7 +117,6 @@ export default function Storyteller() {
   }, []);
 
   const guidelinesRef = useRef<HTMLDetailsElement>(null);
-  const romanceRef = useRef<HTMLDetailsElement>(null);
   const writingRef = useRef<HTMLDetailsElement>(null);
   const imagesRef = useRef<HTMLDetailsElement>(null);
   const echoesRef = useRef<HTMLDetailsElement>(null);
@@ -144,7 +142,6 @@ export default function Storyteller() {
   useEffect(() => {
     const refs: { [key: string]: React.RefObject<HTMLDetailsElement | null> } = {
       guidelines: guidelinesRef,
-      romance: romanceRef,
       writing: writingRef,
       images: imagesRef,
       echoes: echoesRef,
@@ -332,6 +329,16 @@ export default function Storyteller() {
               <td>Shelter</td>
               <td>No base-building and no safe home inside a story: a cave against the storm or a barricaded inn may hold for a night, never for good.</td>
             </tr>
+            <tr>
+              <td>Romance</td>
+              <td>
+                Optional. Give it weight: a kiss earned through three nights of danger means more than one handed out
+                freely. <Link href="/create#story-tags" className={styles.inlineLink}>Tag it</Link>{" "}
+                <span className={styles.code}>romance</span> or <span className={styles.code}>love</span>, and{" "}
+                <span className={styles.code}>erotic</span> for adult content (18+ only). The courtly kind,{" "}
+                <Link href="/create/world#minne" className={styles.inlineLink}>Minne</Link>, is on the World page.
+              </td>
+            </tr>
 
             <tr>
               <td>Creative Freedom</td>
@@ -343,45 +350,6 @@ export default function Storyteller() {
             </tr>
           </tbody>
         </table>
-
-          </div>
-        </details>
-
-        <details id="romance-and-minne" ref={romanceRef} className={fold.fold} style={{ scrollMarginTop: "4rem" }} open={openSection === "romance"}>
-          <summary className={fold.summary} onClick={(e) => {
-            e.preventDefault();
-            setOpenSection(openSection === "romance" ? null : "romance");
-          }}>Romance &amp; Minne</summary>
-          <div className={fold.body}>
-
-        {/* ── Story Elements ─────────────────────────────────────── */}
-
-        <p className={styles.body}>
-          The Wudlands draws on the fantasy of the 1980s and 1990s: Fighting Fantasy, early D&amp;D modules, the
-          illustrated gamebooks. Its gender roles and romantic archetypes come with it: mysterious seductresses, lone
-          adventurers, power rooted in class or magic, as <span className={styles.highlight}>vintage atmosphere</span>{" "}
-          with the charm and the limits of its era.
-        </p>
-
-        <div className={styles.imageFrame}>
-          <img
-            src="/images/create/minne.jpg"
-            alt="A knight kneels before a noble lady in a candlelit castle hall — courtly love in the tradition of Minne."
-            className={`${styles.sectionImage} ${styles.imageNoFilter}`}
-          />
-        </div>
-
-        <p className={styles.body}>
-          At its heart lies <span className={styles.highlight}>Minne</span>, the courtly love of the Minnesingers: a
-          wandering hero pledges devotion to a noble lady, often unattainable, and undertakes trials in her name. She
-          holds power through honour, favour and the withholding of affection. It is atmosphere, not instruction.
-        </p>
-
-        <p className={styles.body}>
-          Romance may bring flirtation, seduction, courtly intrigue and morally ambiguous power. Give it weight: a kiss
-          earned through three nights of danger means more than one handed out freely. Writers who prefer no romance
-          are free to leave it out.
-        </p>
 
           </div>
         </details>
@@ -407,6 +375,11 @@ export default function Storyteller() {
             <li>The <span className={styles.code}>LastResort</span> must be marked <span className={styles.code}>{`<<set $isEnding to "lastresort">>`}</span>.</li>
             <li>Every other scene must contain <span className={styles.code}>[[jumpTo]]</span> decisions.</li>
             <li>A scene with <span className={styles.code}>{`<<set $meta_allowRunAway to false>>`}</span> has no retreat option.</li>
+            <li>
+              Warn the player clearly before they enter a part of the story without Run away, be it one scene or several
+              in a row: a threat spoken aloud, the signs of an ambush, a door that will not open again. The last scene
+              before it still offers Run away, their last chance to take it or to prepare.
+            </li>
           </ul>
         </div>
         </details>
