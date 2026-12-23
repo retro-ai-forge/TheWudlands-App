@@ -49,10 +49,10 @@ const WORLD_CARDS = [
 // Where it comes from (moved from the World page 2026-12-23): Gavun of Wud and his
 // company, and the books and games the Wudlands grew from.
 const LEGENDS = [
-  { href: "https://gavunwud.com", src: "/images/theworld/gavun-wud-black.png", alt: "Gavun the Wud", name: "Gavun of Wud" },
-  { href: "https://x.com/gavunwud", src: "/images/theworld/20260609_084229.jpg", alt: "Dark Lord of Polkadut", name: "Slayer of Polkadut" },
-  { href: "https://linktr.ee/gavunwud", src: "/images/theworld/20260609_084240.jpg", alt: "The Beyr Slayr", name: "The Beyr Slayr" },
-  { href: "https://www.youtube.com/@gavunwud", src: "/images/theworld/20260609_084257.jpg", alt: "Warlord of the Wud", name: "Warlord of the Wud" },
+  { href: "https://gavunwud.com", src: "/images/create/gavun-wud-black.png", alt: "Gavun the Wud", name: "Gavun of Wud" },
+  { href: "https://x.com/gavunwud", src: "/images/create/gavun-slayer-of-polkadut.jpg", alt: "Dark Lord of Polkadut", name: "Slayer of Polkadut" },
+  { href: "https://linktr.ee/gavunwud", src: "/images/create/gavun-beyr-slayr.jpg", alt: "The Beyr Slayr", name: "The Beyr Slayr" },
+  { href: "https://www.youtube.com/@gavunwud", src: "/images/create/gavun-warlord-of-the-wud.jpg", alt: "Warlord of the Wud", name: "Warlord of the Wud" },
 ];
 
 const INSPIRATIONS = [

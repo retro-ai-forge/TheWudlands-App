@@ -501,4 +501,4 @@ No trade covers everything it needs. Foraging finds plenty of some raw materials
 
 An interactive tool to explore all crafting recipes, search by item name or ingredient, and see detailed breakdowns of raw materials needed. Download to enlarge.
 
-![Crafting Recipes](/public/craft/crafting-image.jpg)
+![Crafting Recipes](/docs/crafting/crafting-image.jpg)

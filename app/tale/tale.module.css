@@ -222,7 +222,7 @@
 }
 
 /* The menu's frame, the whole height of the screen (2026-12-20), with a
-   silver vine in each corner (public/images/play, 2026-12-19). It never
+   silver vine in each corner (public/images/tale, 2026-12-19). It never
    scrolls, so the vines stay in its corners; only the body inside does. Measured on all four at 250 px: the leaf clusters reach
    0.308 of the picture's size into a corner, so 0.37 of it at the top and
    bottom clears them; below and above that, the stems along the sides reach
@@ -242,10 +242,10 @@
   border: 0;
   border-right: 1px solid var(--c-line);
   background:
-    url("/images/play/playtest-upper-left.png") left top / var(--corner) no-repeat,
-    url("/images/play/playtest-upper-right.png") right top / var(--corner) no-repeat,
-    url("/images/play/playtest-lower-left.png") left bottom / var(--corner) no-repeat,
-    url("/images/play/playtest-lower-right.png") right bottom / var(--corner) no-repeat,
+    url("/images/tale/playtest-upper-left.png") left top / var(--corner) no-repeat,
+    url("/images/tale/playtest-upper-right.png") right top / var(--corner) no-repeat,
+    url("/images/tale/playtest-lower-left.png") left bottom / var(--corner) no-repeat,
+    url("/images/tale/playtest-lower-right.png") right bottom / var(--corner) no-repeat,
     var(--c-panel);
 }
 

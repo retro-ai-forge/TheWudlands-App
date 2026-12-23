@@ -1,6 +1,6 @@
 import type { Glow } from "@/app/main/picture/PictureGlows";
 
-// The places on the Minne picture (public/images/guide/affection.jpg) that
+// The places on the Minne picture (public/images/create/affection.jpg) that
 // light up now and then (app/main/picture/PictureGlows.tsx), in the picture's
 // pixels: centre and radii of an ellipse over the opening. rgb is the colour of
 // each place's own light, sampled from the picture (the brightest sixth of its

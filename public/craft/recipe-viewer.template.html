@@ -912,9 +912,6 @@ function formatFamilyIdLabel(id) {
     .join(" ");
 }
 
-// Same fallback InventoryTab.tsx's ItemDetailPopup uses when an item has no
-// icon of its own.
-const FALLBACK_ITEM_ICON = "/images/items/xxx.png";
 
 // When embedded (see "?embedded=1" above), the popup is mounted onto the
 // embedding page's own document rather than this iframe's - otherwise it's
@@ -975,11 +972,13 @@ function showItemPopup(famId, tier) {
   const tierBadge = el("span", "itemPopupTierBadge");
   tierBadge.appendChild(tierIconNode(tier));
   card.appendChild(tierBadge);
-  const img = document.createElement("img");
-  img.src = t.icon || FALLBACK_ITEM_ICON;
-  img.alt = t.name;
-  img.className = "itemPopupImg";
-  card.appendChild(img);
+  if (t.icon) {
+    const img = document.createElement("img");
+    img.src = t.icon;
+    img.alt = t.name;
+    img.className = "itemPopupImg";
+    card.appendChild(img);
+  }
   card.appendChild(el("h3", "itemPopupName", t.name));
   card.appendChild(el("p", "itemPopupDescription", t.description || ""));
   if (props.gatheringBonuses && props.gatheringBonuses.length) {

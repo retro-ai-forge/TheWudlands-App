@@ -211,7 +211,7 @@ export default function TheWorld() {
             style={{ "--map-w": AFFECTION_SIZE.width, "--map-h": AFFECTION_SIZE.height } as CSSProperties}
           >
             <LivingPicture
-              src="/images/guide/affection.jpg"
+              src="/images/create/affection.jpg"
               width={AFFECTION_SIZE.width}
               height={AFFECTION_SIZE.height}
               sizes="(max-width: 899px) 100vw, 640px"

@@ -2440,8 +2440,8 @@
 }
 
 /* Shared "no real art yet" placeholder (see inventory/ItemIcon.tsx's ItemIcon
-   component) - a dark tile with a spinning ring instead of
-   FALLBACK_ITEM_ICON's own generic picture, across every real-item icon
+   component) - a dark tile with a spinning ring for an item with no icon,
+   across every real-item icon
    context (grid tile, equip slot, popup) - always composes with that
    context's own sizing class (.itemGridImg/.equipSlotIcon/.itemPopupImg),
    never used alone. Resource tiles (ResourceTiles) never go through

@@ -50,7 +50,7 @@ export default function LegendHeroes() {
       <div className={styles.card}>
         <div className={styles.picture}>
           <Image
-            src="/images/theworld/the-world-eternal.jpg"
+            src="/images/guide/the-world-eternal.jpg"
             alt="The Eternal Record: an open ledger - deeds on one page, reputation as the world reads it on the other - bound in glowing chains above a town at night, a cloaked wanderer looking up at it."
             width={1024}
             height={1024}

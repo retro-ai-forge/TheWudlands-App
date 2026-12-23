@@ -21,19 +21,19 @@ interface LandingViewProps {
 const STEPS = [
   {
     num: "1",
-    icon: "/icons/front-1.jpg",
+    icon: "/images/landing/front-1.jpg",
     title: "Step into the world",
     text: "Make a hero and pick a story.",
   },
   {
     num: "2",
-    icon: "/icons/front-2.jpg",
+    icon: "/images/landing/front-2.jpg",
     title: "Make choices that matter",
     text: "Read the scene, decide, and live with what happens.",
   },
   {
     num: "3",
-    icon: "/icons/front-3.jpg",
+    icon: "/images/landing/front-3.jpg",
     title: "Your legend follows you",
     text: "Your hero and their legend go on to the next story.",
   },

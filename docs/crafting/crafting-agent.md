@@ -5,6 +5,9 @@ folder) is organized, plus the backend/frontend conventions that go with
 it. Follow this when adding or regenerating recipes so the diagram stays
 readable as it grows and the live app actually reflects what's drawn.
 
+`crafting-image.jpg` beside it is made from `recipes.drawio.xml` (shown in
+`docs/PLAYERS.md`, on GitHub only): make it again after the diagram changes.
+
 This file intentionally holds only durable rules and reusable patterns,
 not a change log - the diagram, `backend/data/*.json`, and
 `recipe-viewer.html` are themselves the source of truth for what currently

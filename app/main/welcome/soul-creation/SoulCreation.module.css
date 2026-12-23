@@ -4,7 +4,7 @@
   z-index: 1000;
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.7)),
-    url("/pattern/tile.jpg");
+    url("/images/soul-creation/tile.jpg");
   background-repeat: repeat;
   overflow: hidden;
 }

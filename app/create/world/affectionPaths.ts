@@ -1,4 +1,4 @@
-// Made by scripts/trace_picture_paths.py from public/images/guide/affection.jpg -
+// Made by scripts/trace_picture_paths.py from public/images/create/affection.jpg -
 // run it again after the picture changes, don't edit by hand. Each arrow from
 // tail to head as x, y pairs in the picture's pixels.
 export const AFFECTION_SIZE = { width: 1000, height: 878 };

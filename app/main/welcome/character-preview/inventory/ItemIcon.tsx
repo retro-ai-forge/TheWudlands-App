@@ -1,19 +1,10 @@
 // An item's picture, and the icons of the places an item can move to.
 import styles from "../CharacterTabs.module.css";
 
-// No dedicated art yet for every item family - most still fall back to
-// this generic placeholder (matches item-inventory-properties.json's own
-// former family-level default before per-tier art started landing there).
-// Exported so BodyTab's equip-slot icons fall back to the exact same
-// placeholder instead of duplicating the path.
-const FALLBACK_ITEM_ICON = "/images/items/xxx.png";
-
 /** Every icon-rendering spot (ItemGrid's tile, BodyTab's equip slot,
- * ItemDetailPopup's larger image) shares this: a family with no real art
- * yet (icon missing, or still FALLBACK_ITEM_ICON's own generic image)
- * shows a dark "art coming soon" placeholder with a spinning loading ring
- * instead of that generic picture, rather than every call site
- * duplicating the same check.
+ * ItemDetailPopup's larger image) shares this: an item with no icon
+ * shows a dark "art coming soon" placeholder with a spinning loading ring,
+ * rather than every call site duplicating the same check.
  *
  * The ring is a real SVG (viewBox-centered `<circle>`), not a CSS
  * border-trick div - a border-trick ring's usual centering technique
@@ -40,7 +31,7 @@ export function ItemIcon({
   className: string;
   style?: React.CSSProperties;
 }) {
-  if (!icon || icon === FALLBACK_ITEM_ICON) {
+  if (!icon) {
     return (
       <div role="img" aria-label={alt} className={`${className} ${styles.itemIconLoading}`} style={style}>
         <svg viewBox="0 0 32 32" className={styles.itemIconLoadingSpinner} aria-hidden="true">

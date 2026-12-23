@@ -8,7 +8,7 @@ The Wudlands brings writers and players together in a dark fantasy world. Writer
 
 ## For Players
 
-![The World Eternal](/public/images/theworld/the-world-eternal.jpg)
+![The World Eternal](/public/images/guide/the-world-eternal.jpg)
 
 Create a character from race, birthsign and up to three professions, craft weapons, armour and tools (heroes need each other's workshops), trade by barter, and send your heroes into stories where every choice counts and there is no way back. Ten soul slots await: the first is free, the others open by what your wallet holds. Start with a free login and no wallet at all, and take your heroes to a wallet when you are ready.
 
@@ -28,7 +28,7 @@ Write branching adventures in [Twine](https://twinery.org/), built into the site
 
 ## For Developers
 
-![Engine Architecture](/public/images/dev-section/engine.jpg)
+![Engine Architecture](/docs/images/engine.jpg)
 
 A Next.js site and a FastAPI backend on Google Firestore, with the real SugarCube story format running in engines of their own, so story code never runs where the game's data is. Polkadot wallets log in by signature, and a free key login made in the browser brings newcomers from web2 to web3; revenue and player progress will be copied to the Polkadot ledger.
 

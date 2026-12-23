@@ -1,6 +1,6 @@
 # The Wudlands — Developer's guide
 
-![Engine Architecture](/public/images/dev-section/engine.jpg)
+![Engine Architecture](/docs/images/engine.jpg)
 
 The Wudlands brings writers and players together. Writers make interactive stories in Twine, and 80% of what players pay for them goes to the writer. Players make characters, craft, and send them on adventures whose stories change them. This guide is the developers' map: what is built, where the code lives, the database rules, login, a story's way from the editor to an adventure, and the tests. To run the project locally, see [SETUP.md](../SETUP.md).
 
@@ -24,7 +24,7 @@ The Wudlands brings writers and players together. Writers make interactive stori
 | [QUESTS.md](QUESTS.md) | the writing quests (tutorials): what is built and what comes next |
 | [STORY-RULES.md](STORY-RULES.md) | what a story may contain: the story check's rules, written for writers |
 | [STORYTELLERS.md](STORYTELLERS.md), [PLAYERS.md](PLAYERS.md) | the guides for writers and for players |
-| [balance/](balance/), [crafting-agent.md](../public/craft/crafting-agent.md) | balance notes; how the crafting diagram is made |
+| [balance/](balance/), [crafting-agent.md](crafting/crafting-agent.md) | balance notes; how the crafting diagram is made |
 | [APP_INTEGRATION_HEADLESS.md](../twinejs-integrated/APP_INTEGRATION_HEADLESS.md) | how the editor fits into the app, and the story engine |
 | [CLAUDE.md](../CLAUDE.md) | working rules and conventions, for people and AI agents |
 
@@ -364,7 +364,7 @@ Revenue and player progress will be copied from Firestore to the ledger from tim
 ## Tools
 
 - **[Twine](https://twinery.org/):** the free, open-source tool writers use for branching stories, built into the site as our editor.
-- **[draw.io](https://www.drawio.com/):** the crafting diagrams ([crafting-agent.md](../public/craft/crafting-agent.md)).
+- **[draw.io](https://www.drawio.com/):** the crafting diagrams ([crafting-agent.md](crafting/crafting-agent.md)).
 - **AI tools for text and pictures:** [ChatGPT](https://platform.openai.com/chat) for text, and [OpenAI's image generation](https://platform.openai.com/playground/images) with transparency for pictures, both pay per request.
 - **[GitHub](https://github.com/)** for version control, **[Google Cloud Run](https://cloud.google.com/run)** for hosting, **[Firestore](https://cloud.google.com/firestore)** for data.
 - **[Polkadot.js](https://polkadot.js.org/)** and the wallets built on it for login, and later payments.

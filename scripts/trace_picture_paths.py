@@ -1,6 +1,6 @@
 """Trace the painted arrows of a picture into paths a spark can travel.
 
-The World page's Minne map (public/images/guide/affection.jpg) and the Guide's
+The World page's Minne map (public/images/create/affection.jpg) and the Guide's
 map of names (public/images/guide/fame.jpg) have glowing choice lines;
 app/main/picture/PathSparks.tsx sends a spark along them. This script finds
 those lines in the picture itself: for every arrow, given its tail, a few
@@ -90,7 +90,7 @@ FAME_ARROWS: list[list[tuple[int, int]]] = [
 
 # name: (picture, paths file, export prefix, arrows)
 PICTURES = {
-    "affection": ("public/images/guide/affection.jpg", "app/create/world/affectionPaths.ts", "AFFECTION", AFFECTION_ARROWS),
+    "affection": ("public/images/create/affection.jpg", "app/create/world/affectionPaths.ts", "AFFECTION", AFFECTION_ARROWS),
     "fame": ("public/images/guide/fame.jpg", "app/guide/famePaths.ts", "FAME", FAME_ARROWS),
 }
 

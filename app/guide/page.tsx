@@ -93,7 +93,7 @@ export default function Guide() {
 
         {/* On a wide screen the topics become cards, three in a row. */}
         <div className={styles.cards}>
-        <Topic src="/images/theworld/the-world-adventures.jpg" alt="The Wudlands Adventures" flip>
+        <Topic src="/images/guide/the-world-adventures.jpg" alt="The Wudlands Adventures" flip>
           <h2 className={h.section}>A universe of tales</h2>
           <p className={styles.body}>
             Every story here has its own author and its own flavour: dark fantasy, court intrigue, a vampire&apos;s
@@ -101,7 +101,7 @@ export default function Guide() {
           </p>
         </Topic>
 
-        <Topic src="/images/theworld/the-world-locked.jpg" alt="The Wudlands Locked Gates">
+        <Topic src="/images/guide/the-world-locked.jpg" alt="The Wudlands Locked Gates">
           <h2 className={h.section}>Locked gates</h2>
           <p className={styles.body}>
             Some stories open only after another one. Live through what lies before you, see it to its end without
@@ -109,7 +109,7 @@ export default function Guide() {
           </p>
         </Topic>
 
-        <Topic src="/images/theworld/the-world-awaits.jpg" alt="The Wudlands Await" flip>
+        <Topic src="/images/guide/the-world-awaits.jpg" alt="The Wudlands Await" flip>
           <h2 className={h.section}>Death is not the end</h2>
           <p className={styles.body}>
             You start <span className={styles.statusAlive}>alive</span>, but may end up{" "}
@@ -131,7 +131,7 @@ export default function Guide() {
           </p>
         </Topic>
 
-        <Topic src="/images/theworld/the-world-price.jpg" alt="The Wudlands Price of Play" flip tone="ash">
+        <Topic src="/images/guide/the-world-price.jpg" alt="The Wudlands Price of Play" flip tone="ash">
           <h2 className={h.section}>What it costs</h2>
           <p className={styles.body}>
             Some stories are free, some give you one free try. Others ask a small price for three runs, like a seat
@@ -142,7 +142,7 @@ export default function Guide() {
         {/* Forged together: shared works, and the time work takes - a busy hero's countdowns
             (moved here from On the road, 2026-12-23). */}
         <Topic
-          src="/images/theworld/forged-together.jpg"
+          src="/images/guide/forged-together.jpg"
           alt="Builders of every folk haul chains, beams and stone to raise a bridge across a chasm"
           tone="ash"
         >
@@ -186,7 +186,7 @@ export default function Guide() {
           <div id="before-the-road" className={`${styles.textCard} ${styles.toneCrimson} ${styles.birthCard} ${styles.closingRulesCard} ${styles.anchor}`}>
             <div className={styles.birthPicture}>
               <Image
-                src="/images/character/adventure-group.webp"
+                src="/images/guide/adventure-group.webp"
                 alt="A sketch on parchment: an elf archer, a minotaur with a great axe on his shoulder and a small bearded wizard reading a map, among a lantern, a potion, a key, a compass, a dagger and an open book."
                 width={600}
                 height={600}
@@ -228,7 +228,7 @@ export default function Guide() {
           <div id="on-the-road" className={`${styles.textCard} ${styles.toneCrimson} ${styles.roadCard} ${styles.anchor}`}>
             <div className={styles.roadPicture}>
               <Image
-                src="/images/character/on-the-road.webp"
+                src="/images/guide/on-the-road.webp"
                 alt="An ink drawing: a warrior with sword and shield leads an archer and a wizard down a forest path; behind them a hairy hand reaches out of a hollow tree and snatches the dwarf at the rear by his pack."
                 width={600}
                 height={600}
