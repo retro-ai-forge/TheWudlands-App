@@ -20,7 +20,7 @@ Create a character from race, birthsign and up to three professions, craft weapo
 
 ![The Wudlands Engine](/public/images/create/wudland-engine.jpg)
 
-Write branching adventures in [Twine](https://twinery.org/), built into the site: scenes, choices, pictures and endings, no coding required. Twenty-three quests teach the editor step by step, each earning a star for your heroes' sky. A story that passes the check and the review goes live for every player, and its writer gets 80% of what players pay for it (payments are coming).
+Write branching adventures in [Twine](https://twinery.org/), built into the site: scenes, choices, pictures and endings, no coding required. [Twenty-three quests](https://thewudlands.eu/create/tutorial) teach the editor step by step, each earning a star for your heroes' sky. A story that passes the check and the review goes live for every player, and its writer gets 80% of what players pay for it (payments are coming).
 
 **[Read the Storyteller's Guide &rarr;](docs/STORYTELLERS.md)** · [The story rules](docs/STORY-RULES.md)
 

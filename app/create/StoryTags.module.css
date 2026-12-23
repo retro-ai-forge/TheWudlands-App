@@ -35,6 +35,14 @@
   box-decoration-break: clone;
 }
 
+/* Up to 450px a thinner edge, as the page's (page.module.css .createPage): the star
+   maps take the room (GenreSky.module.css). */
+@media (max-width: 450px) {
+  .card {
+    padding: 1.1rem 0.75rem;
+  }
+}
+
 @media (min-width: 700px) {
   .card {
     padding: 1.4rem;

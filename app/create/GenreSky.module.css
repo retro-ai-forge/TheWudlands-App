@@ -7,6 +7,14 @@
   gap: 1.5rem;
 }
 
+/* Up to 450px the maps reach into the card's edge, to 0.5rem from its line: on a
+   phone every bit of width makes them larger (StoryTags.module.css .card). */
+@media (max-width: 450px) {
+  .discs {
+    margin-inline: -0.25rem;
+  }
+}
+
 @media (min-width: 760px) {
   .discs {
     grid-template-columns: 1fr 1fr;
@@ -170,6 +178,41 @@
   .icon {
     width: 10cqw;
     height: 10cqw;
+  }
+
+  /* Now and then one name over the middle of its icon (GenreSky.tsx HINT_EVERY): larger
+     than on a wide disc, on a dark ground, fading in and out; above the other tags. */
+  .tag.hint {
+    z-index: 1;
+  }
+
+  .tag.hint .name {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.15em 0.45em;
+    font-size: max(11px, 3.6cqw);
+    background: rgba(var(--c-bg-rgb), 0.75);
+    border-radius: var(--r-box);
+    pointer-events: none;
+    animation: hint 2.8s ease-in-out both;
+  }
+}
+
+@keyframes hint {
+  0% {
+    opacity: 0;
+  }
+
+  15%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }
 

@@ -138,6 +138,14 @@
   }
 }
 
+/* The Guide only (not the wallet guide sharing .page): up to 450px the cards come
+   closer to the screen's edges, 0.5rem instead of 1rem, as on Create (2026-12-23). */
+@media (max-width: 450px) {
+  .page.guidePage {
+    padding-inline: 0.5rem;
+  }
+}
+
 /* "Get Nova Wallet" on Keep your heroes (a .cta), its note beside it - under it
    on a narrow phone. */
 .novaRow {

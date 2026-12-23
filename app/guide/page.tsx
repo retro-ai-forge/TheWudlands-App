@@ -70,7 +70,7 @@ export default function Guide() {
   }, []);
 
   return (
-    <div className={`${styles.page} ${styles.sidesPage}`}>
+    <div className={`${styles.page} ${styles.sidesPage} ${styles.guidePage}`}>
       <Embers />
       <section className={`${styles.guidelines} ${styles.wide}`}>
 

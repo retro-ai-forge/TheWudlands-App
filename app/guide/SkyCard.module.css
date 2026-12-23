@@ -1,12 +1,13 @@
 /* The Guide's sky card picture (SkyCard.tsx): one disc of the sky of souls where the
-   other cards have their square picture, a line under it as theirs. */
+   other cards have their square picture, a line under it as theirs. The disc fills
+   the square up to a thin edge (2.5%; 6% until 2026-12-23). */
 
 .card {
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6%;
+  padding: 2.5%;
   border-bottom: 1px solid var(--c-line);
   box-sizing: border-box;
 }

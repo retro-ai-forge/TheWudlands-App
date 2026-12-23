@@ -1,6 +1,6 @@
 # The Wudlands — Player's Guide
 
-Welcome, adventurer. In the Wudlands your heroes live the stories writers make: you create characters, craft their gear, trade with other players and send your heroes on adventures where every choice counts and there is no way back. It is inspired by the Fighting Fantasy gamebooks of Steve Jackson and Ian Livingstone, Lone Wolf, UltraQuest, EverQuest and Dungeon Crawl Classics.
+Welcome, adventurer. In the Wudlands your heroes live the stories writers make: you create characters, craft their gear, trade with other players and send your heroes on adventures where every choice counts and there is no way back. It is inspired by the Fighting Fantasy gamebooks of Steve Jackson and Ian Livingstone, Lone Wolf, Graphic Novel Adventures, UltraQuest, EverQuest and Dungeon Crawl Classics.
 
 Character creation, crafting and the market are open now; adventures open to every player once the story engine's control layer is built.
 

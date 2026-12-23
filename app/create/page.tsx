@@ -59,6 +59,7 @@ const INSPIRATIONS = [
   { href: "https://www.fightingfantasy.com/", name: "Fighting Fantasy" },
   { href: "https://boardgamegeek.com/boardgame/199723/ultraquest-gold-ruhm-und-ehre", name: "UltraQuest" },
   { href: "https://www.projectaon.org/en/Main/Home", name: "Lone Wolf Saga" },
+  { href: "https://vanrydergames.com/collections/gna", name: "Graphic Novel Adventures" },
   { href: "https://www.everquest.com/home", name: "EverQuest" },
   { href: "https://goodman-games.com/dungeon-crawl-classics-rpg/", name: "Dungeon Crawl Classics" },
   { href: "https://en.wikipedia.org/wiki/Steve_Jackson_(British_game_designer)", name: "Steve Jackson" },
@@ -68,7 +69,7 @@ const INSPIRATIONS = [
 
 export default function Create() {
   return (
-    <div className={`${styles.page} ${styles.sidesPage}`}>
+    <div className={`${styles.page} ${styles.sidesPage} ${styles.createPage}`}>
       <Embers />
       <section className={`${styles.guidelines} ${styles.createWide}`}>
         <h1 className={h.pageTitle}>Make them remember</h1>

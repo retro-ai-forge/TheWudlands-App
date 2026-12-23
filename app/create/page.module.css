@@ -481,6 +481,15 @@
   }
 }
 
+/* Create only (not the pages sharing .page): up to 450px the cards come closer to
+   the screen's edges, 0.5rem instead of 1rem, so there is more room inside - for
+   the star maps of the Story Tags above all (2026-12-23). */
+@media (max-width: 450px) {
+  .page.createPage {
+    padding-inline: 0.5rem;
+  }
+}
+
 /* ── Author intro: welcoming 3-step overview for non-technical writers ── */
 .authorIntro {
   font-family: "Courier New", Courier, monospace;
@@ -962,6 +971,55 @@
 
 .wudCard:hover .wudName {
   color: var(--c-accent);
+}
+
+/* Up to 348px two Legends no longer fit side by side (from 349px they sit two by
+   two; with the page's thinner edge up to 450px, .createPage): instead of four rows
+   they step down in a zigzag, left and right, each one half beside the one before -
+   about 300px shorter. Under 309px the two longest names take two lines, under 294px
+   (a folded phone) the pictures shrink, so nothing touches the next picture. */
+@media (max-width: 348px) {
+  .wudSection {
+    padding-inline: 0.5rem;
+  }
+
+  .wudGrid {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    max-width: 18rem;
+    margin: 0 auto;
+  }
+
+  .wudCard:nth-child(odd) {
+    align-self: flex-start;
+  }
+
+  .wudCard:nth-child(even) {
+    align-self: flex-end;
+  }
+
+  .wudCard + .wudCard {
+    margin-top: -68px;
+  }
+}
+
+@media (max-width: 308px) {
+  .wudName {
+    max-width: 7rem;
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 293px) {
+  .wudIcon {
+    width: 110px;
+    height: 110px;
+  }
+
+  .wudCard + .wudCard {
+    margin-top: -58px;
+  }
 }
 
 /* A section reached by a link (#legends, #inspirations) stops below the header. */

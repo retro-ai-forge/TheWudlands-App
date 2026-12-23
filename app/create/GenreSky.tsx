@@ -20,7 +20,7 @@ import styles from "./GenreSky.module.css";
 // lie on the regions as buttons (icon, and its name where there is room), the regions' names
 // in the ring round the disc; a tap shows what
 // one stands for under its disc. On a phone the discs stand under each other and the names
-// give way to the icons alone.
+// give way to the icons alone, one now and then shown over its icon (HINT_EVERY).
 
 type Genre = { id: string; desc: string };
 const GROUPS: Record<string, Genre[]> = Object.fromEntries(storyGenres.categories.map((c) => [c.title, c.genres]));
@@ -78,11 +78,43 @@ const path = (points: Point[]) => `M${points.map(at).join("L")}`;
 const share = (v: number) => `${Math.round(((R + v * DISC) / (2 * R)) * 10000) / 100}%`;
 const percent = ([x, y]: Point) => ({ left: share(x), top: share(y) });
 
-function Disc({ disc, open, onOpen }: { disc: number; open: string | null; onOpen: (id: string | null) => void }) {
+// On a narrow disc the genres' names give way to their icons (GenreSky.module.css): now and
+// then one, picked at random, shows its name over its icon for a moment, so a writer sees
+// that the icons answer a tap (2026-12-23). One every HINT_EVERY ms on each disc, the south
+// disc half that later; only while the disc is seen, until the first tap, never with
+// reduced motion.
+const HINT_EVERY = 7000;
+// The widest disc whose names are hidden: as the container query there.
+const NARROW = 379;
+
+function Disc({ disc, open, onOpen, hints }: { disc: number; open: string | null; onOpen: (id: string | null) => void; hints: boolean }) {
   const infoId = useId();
   const box = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => (box.current ? watchSeen(box.current, setSeen) : undefined), []);
+  const [hint, setHint] = useState<string | null>(null);
+  const lastHint = useRef<string | null>(null);
+  useEffect(() => {
+    if (!seen || !hints || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ids = REGIONS.filter((g) => g.disc === disc).flatMap((g) => (GROUPS[g.group] ?? []).map((genre) => genre.id));
+    const pick = () => {
+      if (!box.current || box.current.clientWidth > NARROW) return;
+      // Never the same twice in a row: its class would stay and its name not come again.
+      const others = ids.filter((id) => id !== lastHint.current);
+      lastHint.current = others[Math.floor(Math.random() * others.length)];
+      setHint(lastHint.current);
+    };
+    let every: number | undefined;
+    const first = window.setTimeout(() => {
+      pick();
+      every = window.setInterval(pick, HINT_EVERY);
+    }, 1500 + disc * (HINT_EVERY / 2));
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(every);
+    };
+  }, [seen, hints, disc]);
+  const hinted = hints ? hint : null;
   const regions = REGIONS.map((g, i) => ({ ...g, index: i })).filter((g) => g.disc === disc);
   const shown = regions.flatMap((g) => GROUPS[g.group] ?? []).find((genre) => genre.id === open);
   return (
@@ -118,7 +150,7 @@ function Disc({ disc, open, onOpen }: { disc: number; open: string | null; onOpe
                   key={genre.id}
                   type="button"
                   // The name away from the middle: above the icon in a curved region's upper half.
-                  className={`${styles.tag} ${g.from !== null && spots[i][1] < 0 ? styles.up : ""} ${genre.id === open ? styles.open : ""}`}
+                  className={`${styles.tag} ${g.from !== null && spots[i][1] < 0 ? styles.up : ""} ${genre.id === open ? styles.open : ""} ${genre.id === hinted ? styles.hint : ""}`}
                   style={percent(spots[i])}
                   title={genreLabel(genre.id)}
                   aria-expanded={genre.id === open}
@@ -151,10 +183,16 @@ function Disc({ disc, open, onOpen }: { disc: number; open: string | null; onOpe
 
 export default function GenreSky() {
   const [open, setOpen] = useState<string | null>(null);
+  // After the first tap the writer knows: no more names shown by themselves.
+  const [tapped, setTapped] = useState(false);
+  const onOpen = (id: string | null) => {
+    setOpen(id);
+    setTapped(true);
+  };
   return (
     <div className={`${sky.sky} ${styles.discs} ${bookFont} ${scriptFont.variable}`}>
       {[0, 1].map((disc) => (
-        <Disc key={disc} disc={disc} open={open} onOpen={setOpen} />
+        <Disc key={disc} disc={disc} open={open} onOpen={onOpen} hints={!tapped} />
       ))}
     </div>
   );
