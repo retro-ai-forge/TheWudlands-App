@@ -37,12 +37,32 @@ const TAGLINES = [
   "Some doors should stay closed. You hold the key.",
 ]
 
-// In the order of the World page itself.
+// In the order of the World page itself (the Wud Legends and where the world comes
+// from are on this page since 2026-12-23).
 const WORLD_CARDS = [
-  { href: "/create/world#legends", title: "The Wud Legends", line: "Gavun of Wud and his company." },
-  { href: "/create/world#inspirations", title: "Where it comes from", line: "The books and games the Wudlands grew from." },
-  { href: "/create/world#minne", title: "Minne", line: "Love, admiration and fame in the Wudlands." },
+  { href: "/create/world#minne", title: "Minne", line: "Love, admiration and the reaching." },
+  { href: "/create/world#favour", title: "Fame and favour", line: "A name that arrives before you do." },
   { href: "/create/world#ancient", title: "The Ancient Background", line: "Twenty chapters of history every story can lean on." },
+];
+
+// Where it comes from (moved from the World page 2026-12-23): Gavun of Wud and his
+// company, and the books and games the Wudlands grew from.
+const LEGENDS = [
+  { href: "https://gavunwud.com", src: "/images/theworld/gavun-wud-black.png", alt: "Gavun the Wud", name: "Gavun of Wud" },
+  { href: "https://x.com/gavunwud", src: "/images/theworld/20260609_084229.jpg", alt: "Dark Lord of Polkadut", name: "Slayer of Polkadut" },
+  { href: "https://linktr.ee/gavunwud", src: "/images/theworld/20260609_084240.jpg", alt: "The Beyr Slayr", name: "The Beyr Slayr" },
+  { href: "https://www.youtube.com/@gavunwud", src: "/images/theworld/20260609_084257.jpg", alt: "Warlord of the Wud", name: "Warlord of the Wud" },
+];
+
+const INSPIRATIONS = [
+  { href: "https://www.fightingfantasy.com/", name: "Fighting Fantasy" },
+  { href: "https://boardgamegeek.com/boardgame/199723/ultraquest-gold-ruhm-und-ehre", name: "UltraQuest" },
+  { href: "https://www.projectaon.org/en/Main/Home", name: "Lone Wolf Saga" },
+  { href: "https://www.everquest.com/home", name: "EverQuest" },
+  { href: "https://goodman-games.com/dungeon-crawl-classics-rpg/", name: "Dungeon Crawl Classics" },
+  { href: "https://en.wikipedia.org/wiki/Steve_Jackson_(British_game_designer)", name: "Steve Jackson" },
+  { href: "https://en.wikipedia.org/wiki/Ian_Livingstone", name: "Ian Livingstone" },
+  { href: "https://gavunwud.com", name: "the GAVUN WUD meme" },
 ];
 
 export default function Create() {
@@ -92,6 +112,35 @@ export default function Create() {
                 [ Tutorial ]
               </PcOnlyLink>
             </div>
+          </div>
+        </div>
+
+        {/* Where it comes from, after the 80% card (moved from the World page 2026-12-23):
+            the Wud Legends where a picture would be - on top on a phone, from 900px on the
+            right of the words, the other way round from the 80% card. */}
+        <div className={`${styles.card} ${styles.opening} ${styles.openingFlip}`}>
+          <section id="legends" className={`${styles.wudSection} ${styles.anchor}`} aria-label="The Wud Legends">
+            <p className={styles.wudTitle}>— The Wud Legends —</p>
+            <div className={styles.wudGrid}>
+              {LEGENDS.map((l) => (
+                <Link key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={styles.wudCard}>
+                  <Image src={l.src} alt={l.alt} width={80} height={80} className={styles.wudIcon} />
+                  <span className={styles.wudName}>{l.name}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+          <div className={`${styles.cardText} ${styles.openingText}`}>
+            <h2 id="inspirations" className={`${h.section} ${h.opening} ${styles.anchor}`}>Where it comes from</h2>
+            <p className={styles.body}>
+              The Wudlands grew from the old choice-based books and games:{" "}
+              {INSPIRATIONS.map((i, n) => (
+                <span key={i.href + i.name}>
+                  <Link href={i.href} target="_blank" rel="noopener noreferrer" className={styles.inlineLink}>{i.name}</Link>
+                  {n < INSPIRATIONS.length - 2 ? ", " : n === INSPIRATIONS.length - 2 ? " and " : "."}
+                </span>
+              ))}
+            </p>
           </div>
         </div>
 
@@ -152,36 +201,6 @@ export default function Create() {
                 the next story.
               </p>
             </div>
-          </div>
-        </div>
-
-        {/* Creator Tools, a section of its own (decided 2026-12-22), after the three cards
-            (Go deeper, Remember, No way back): the Wudlands Engine's picture (only here, not
-            on Creator Tools), what the tools hold, and a large way in - from 900px the
-            picture on the right, the other way round from the 80% card. */}
-        <div className={`${styles.card} ${styles.opening} ${styles.openingFlip}`}>
-          <Image
-            src="/images/create/wudland-engine.jpg"
-            width={1024}
-            height={1024}
-            sizes="(max-width: 899px) 100vw, 520px"
-            alt="The Wudlands Engine: a harbour city above the engine's glowing core, and beside its name a story map of linked scenes."
-            className={styles.sectionImage}
-          />
-          <div className={`${styles.cardText} ${styles.openingText}`}>
-            <h2 id="creator-tools" className={`${h.section} ${h.opening}`}>Creator Tools</h2>
-            <p className={styles.body}>
-              Finished the tutorials? Here waits all the knowledge behind them, everything the Wudlands engine runs
-              on: the story rules, pictures and their sizes, the Legend your story can move, people who return from
-              earlier tales, skill checks, and the Handbook, level by level.
-            </p>
-            <Link href="/create/tools" className={`${styles.bracketCta} ${styles.bracketCtaLit} ${styles.bigCta}`}>
-              {/* Step 2: after the tutorials. */}
-              <span className={styles.stepBadge}>
-                <span className={h.visuallyHidden}>Step </span>2
-              </span>
-              [ Creator Tools ]
-            </Link>
           </div>
         </div>
 
@@ -249,6 +268,37 @@ export default function Create() {
                 Doors close, but the desperate come looking, and dark rites open.
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Creator Tools, a section of its own (decided 2026-12-22), after Honored or feared
+            and before the dungeon map (moved there 2026-12-23; first after the 80% card, then
+            after the three cards): the Wudlands Engine's picture (only here, not on Creator
+            Tools), what the tools hold, and a large way in - from 900px the picture on the
+            right, the other way round from the 80% card. Low on the page, so crimson. */}
+        <div className={`${styles.card} ${styles.opening} ${styles.openingFlip} ${styles.cardCrimson}`}>
+          <Image
+            src="/images/create/wudland-engine.jpg"
+            width={1024}
+            height={1024}
+            sizes="(max-width: 899px) 100vw, 520px"
+            alt="The Wudlands Engine: a harbour city above the engine's glowing core, and beside its name a story map of linked scenes."
+            className={styles.sectionImage}
+          />
+          <div className={`${styles.cardText} ${styles.openingText}`}>
+            <h2 id="creator-tools" className={`${h.section} ${h.opening}`}>Creator Tools</h2>
+            <p className={styles.body}>
+              Finished the tutorials? Here waits all the knowledge behind them, everything the Wudlands engine runs
+              on: the story rules, pictures and their sizes, the Legend your story can move, people who return from
+              earlier tales, skill checks, and the Handbook, level by level.
+            </p>
+            <Link href="/create/tools" className={`${styles.bracketCta} ${styles.bracketCtaLit} ${styles.bigCta}`}>
+              {/* Step 2: after the tutorials. */}
+              <span className={styles.stepBadge}>
+                <span className={h.visuallyHidden}>Step </span>2
+              </span>
+              [ Creator Tools ]
+            </Link>
           </div>
         </div>
 

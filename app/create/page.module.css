@@ -741,7 +741,7 @@
 
 @media (min-width: 600px) {
   .worldCards {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -852,6 +852,11 @@
   background: var(--bg-noble);
 }
 
+/* The Creator Tools card, after the pit: low on the page, where it has turned red. */
+.card.cardCrimson {
+  background: var(--bg-crimson);
+}
+
 .card .sectionImage {
   border-bottom: 1px solid var(--c-line);
 }
@@ -899,6 +904,67 @@
    phone; from 900px on the left with the 80% and the way in beside it. */
 .opening {
   margin: 0 0 2rem;
+}
+
+/* Where it comes from (moved from the World page 2026-12-23): the Wud Legends take
+   the picture's place - on top on a phone with a line under them, from 900px on the
+   right (.openingFlip, below), two by two. */
+.wudSection {
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid var(--c-line);
+  text-align: center;
+}
+
+.wudTitle {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--c-gold);
+  margin: 0 0 1.5rem;
+}
+
+.wudGrid {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.wudCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.wudIcon {
+  width: 130px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--c-muted);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.wudCard:hover .wudIcon {
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0.5rem rgba(var(--c-accent-rgb), 0.4);
+}
+
+.wudName {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--c-text-2);
+  transition: color 0.2s;
+}
+
+.wudCard:hover .wudName {
+  color: var(--c-accent);
+}
+
+/* A section reached by a link (#legends, #inspirations) stops below the header. */
+.anchor {
+  scroll-margin-top: 4rem;
 }
 
 /* The way in under the 80% card's words (and the Creator Tools section's): the
@@ -1090,6 +1156,24 @@ a.bracketCta.bigCta {
     border-left: 1px solid var(--c-line);
   }
 
+  /* Where it comes from: the Legends on the right, two by two, in the middle. */
+  .openingFlip .wudSection {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem;
+    border-bottom: 0;
+    border-left: 1px solid var(--c-line);
+  }
+
+  .wudGrid {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    gap: 1.5rem 2.5rem;
+  }
+
   .openingText {
     padding: 1.5rem 2rem;
   }
@@ -1240,9 +1324,6 @@ a.bracketCta.bigCta {
     grid-column: 3;
   }
 
-  .createWide .worldCards {
-    grid-template-columns: repeat(4, 1fr);
-  }
 }
 
 @media (min-width: 1200px) {

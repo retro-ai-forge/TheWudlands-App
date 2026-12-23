@@ -49,14 +49,15 @@ export default function LegendHeroes() {
           <h3 className={`${h.sub} ${styles.teaserTitle}`}>Bound to your soul</h3>
           <p className={styles.teaserText}>
             The road remembers. Every deed is written into your Legend, bound to your hero&apos;s soul and kept with
-            them: it goes into every story, read before you have said a word.
+            them: it goes into every story, read before you have said a word. Gifts from the
+            stars you light may change.
           </p>
         </div>
         <div className={styles.teaser}>
           <h3 className={`${h.sub} ${styles.teaserTitle}`}>Honored or feared</h3>
           <p className={styles.teaserText}>
-            Climb toward honor or sink toward fear: both shape how the world meets you. The honored find open gates
-            and allies, the feared see crowds part and the desperate bring their dark work. Neither side is wrong.
+            Climb toward honor or learn the dark arts: both shape how the world meets you. The honored find open
+            gates and allies, the feared see crowds part and the desperate bring their dark work and better wine.
           </p>
         </div>
       </div>

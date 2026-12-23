@@ -295,8 +295,7 @@
   margin-top: 0;
 }
 
-/* Before the road and Rules of the road: cards like the calls, each with its
-   fold-outs under it. */
+/* Rules of the road: a card like the calls, its fold-outs under it. */
 .rulesCard {
   margin-bottom: 1rem;
 }
@@ -305,20 +304,17 @@
   margin-bottom: 0;
 }
 
-/* The second group keeps clear of the first group's last fold. */
-.roadCard {
-  margin-top: 1.75rem;
-}
 
 /* A section or fold reached by a link (#race, #legend) stops below the header. */
 .anchor {
   scroll-margin-top: 4rem;
 }
 
-/* Before the road: the adventurers on parchment (square, 2026-12-22) as the
-   cards' pictures: on a phone across the card's whole width above the words,
+/* Rules of the road's card: the adventurers on parchment (square, 2026-12-22) as
+   the cards' pictures: on a phone across the card's whole width above the words,
    a line under it; from 700px flush on the left beside them, as Know the road,
-   in a narrow column so the card stays about as tall as its words. */
+   in a narrow column, filling the card's height (cut a little at the sides where
+   the words are taller). */
 .textCard.birthCard {
   display: grid;
   padding: 0;
@@ -346,25 +342,122 @@
     border-right: 1px solid var(--c-line);
   }
 
+  .birthPicture .sectionImage {
+    height: 100%;
+    object-fit: cover;
+  }
+
   .birthText {
     align-self: center;
     padding: 1.4rem;
   }
 }
 
-/* The two calls at the end, as cards under each other until 900px. */
-.closing > .textCard {
-  margin: 1.5rem 0;
+/* From 900px the card runs across the page: the picture two fifths of it, as
+   Know the road's, the words larger from 1200px. */
+@media (min-width: 900px) {
+  .textCard.birthCard {
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .birthText {
+    padding: 1.5rem 2rem;
+  }
 }
 
-/* The rules card and its fold-outs: as wide as the cards around them. */
+@media (min-width: 1200px) {
+  .birthText {
+    padding: 2rem 3.5rem;
+  }
+
+  .birthText .body {
+    font-size: 1.2rem;
+    line-height: 1.75;
+  }
+}
+
+/* The two cards and the fold-outs: as wide as the cards around them. */
+.closing > .closingRulesCard,
+.closing > .roadCard {
+  margin-bottom: 1rem;
+}
+
 .closing > .closingRules {
   max-width: none;
   margin: 1.5rem 0;
 }
 
-/* One column: the cards' buttons stack under each other, so they share one
-   width - the longest label's (Keep your heroes), narrower on a small phone. */
+/* On the road's card (2026-12-23, a fold before): an ink drawing on white, laid on old
+   paper (--c-paper, multiplied: the white takes the beige, the ink stays dark), so it
+   sits with the parchment. On a phone across the card above the words, 4:3 (it crops
+   only the empty paper above and below); from 900px on the right, as tall as the words
+   (out of the row's height, so they alone set it), the whole drawing on its paper - the
+   column's paper above and below it is the same, so the sheet looks one. */
+.textCard.roadCard {
+  display: grid;
+  padding: 0;
+}
+
+.roadPicture {
+  overflow: hidden;
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-paper);
+  /* On the paper and the drawing together, so they stay one colour. */
+  filter: brightness(0.92);
+}
+
+.roadPicture .sectionImage {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  filter: none;
+  mix-blend-mode: multiply;
+}
+
+.roadText {
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+@media (min-width: 700px) {
+  .roadText {
+    padding: 1.4rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .textCard.roadCard {
+    grid-template-columns: 1fr clamp(18rem, 38%, 28rem);
+  }
+
+  .roadPicture {
+    order: 2;
+    position: relative;
+    border-bottom: 0;
+    border-left: 1px solid var(--c-line);
+  }
+
+  .roadPicture .sectionImage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+
+  .roadText {
+    align-self: center;
+    padding: 1.5rem 2rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .roadText {
+    padding: 2rem 3.5rem;
+  }
+}
+
+/* One column: the closing buttons (Keep your heroes, Write your own) share one
+   width - the longest label's, narrower on a small phone. */
 @media (max-width: 899px) {
   .closing .cta {
     display: block;
@@ -418,42 +511,20 @@
 }
 
 @media (min-width: 900px) {
+  /* Rules of the road's card, On the road's and the folds, all across the whole width
+     (decided 2026-12-23: Keep your heroes closes the first card, Not your ending? the
+     second). */
   .closing {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 1.5rem 3rem;
-    align-items: start;
     margin: 3rem 0;
   }
 
-  .closing > .plain,
-  .closing > .textCard {
+  .closing > .closingRulesCard,
+  .closing > .roadCard {
+    margin: 0 0 1.25rem;
+  }
+
+  .closing > .closingRules {
     margin: 0;
-    max-width: none;
-  }
-
-  /* The rules run down the left beside both calls; the last row takes up what
-     they are longer, so the calls keep close together. */
-  .closing {
-    grid-template-rows: auto auto 1fr;
-    row-gap: 1.25rem;
-  }
-
-  .closingRules {
-    grid-column: 1;
-    grid-row: 1 / span 3;
-  }
-
-  .closingSide {
-    grid-column: 2;
-  }
-
-  .closingSideTop {
-    grid-row: 1;
-  }
-
-  .closingSideBottom {
-    grid-row: 2;
   }
 
   /* Larger, and narrow enough for three lines: as tall as the initial. */

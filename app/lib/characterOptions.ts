@@ -1,24 +1,25 @@
-// Canonical character creation option lists — shared between the /characters
-// lore page and the in-game Soul Creation wizard so both stay in sync.
+// Canonical character creation option lists — shared between the Guide's folds
+// (app/guide/HeroFolds.tsx) and the in-game Soul Creation wizard so both stay in sync.
+// The genders' descriptions are shown only in the Guide (shortened 2026-12-23).
 
 export const GENDERS = [
   {
     id: "m",
     symbol: "◇",
     name: "Male",
-    description: "The world was long written for you. Maidens steal glances from behind castle walls. A princess may slip away from her escort just to speak with you. A noblewoman lowers her guard in ways she would never admit at court. The Guildmistress of a powerful order may find reasons to summon you privately. The innkeeper's daughter remembers your name long after you have gone. Desire finds you before you look for it. The rest writes itself.",
+    description: "The world was long written for you. A princess slips away from her escort just to speak with you, and the innkeeper's daughter remembers your name long after you have gone. Desire finds you before you look for it. The rest writes itself.",
   },
   {
     id: "d",
     symbol: "◈",
     name: "Diverse",
-    description: "Neither bound nor defined. You walk between the old lines and the world must decide how to read you — sometimes it cannot. Most adventures open their gates to you, though some stories are written for a specific kind of soul: a tale of seduction built for a man, a rivalry that only burns between women, an intimacy that demands one or the other. Those doors will be closed to you. D is the widest path through the Wudlands — but not every path was cut for it.",
+    description: "Neither bound nor defined: the world must decide how to read you, and sometimes it cannot. Most gates open to you, but not all: a seduction built for a man or a rivalry that only burns between women stays closed. The widest path through the Wudlands, though not every path was cut for it.",
   },
   {
     id: "f",
     symbol: "◆",
     name: "Female",
-    description: "Beauty and will are their own kind of power. A prince loses composure the moment you enter the hall. A dark baron with iron arms may discover, to his own surprise, that he wants to protect something. Pirates invite you aboard as an equal — sometimes as more. Marriage opens rivers, land deeds, harbor rights and trading ships. Some doors old tradition bars to others open quietly for you — and some men tear them off their hinges just to follow.",
+    description: "Beauty and will are their own kind of power. A prince loses composure the moment you enter the hall. Pirates invite you aboard as an equal, sometimes as more. And some men would tear doors off their hinges just to follow you.",
   },
 ];
 

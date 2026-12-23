@@ -1,6 +1,22 @@
-/* Before the road's fold-outs on the Guide (HeroFolds.tsx): the shared folds
+/* The hero's fold-outs in the Guide's Rules of the road (HeroFolds.tsx): the shared folds
    (app/styles/fold.module.css), here only the rows inside them - a name over
    its description - and the blueprints' keys. Moved from Origins 2026-12-22. */
+
+/* Two columns of three from 900px: race, gender, body and soul on the left, profession,
+   blueprints, classes on the right; on a phone one after the other, in that order. */
+@media (min-width: 900px) {
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1.25rem;
+    align-items: start;
+  }
+}
+
+/* A column may shrink below its widest row (a long blueprint name wraps). */
+.column {
+  min-width: 0;
+}
 
 /* The text at the top of a fold. */
 .intro {

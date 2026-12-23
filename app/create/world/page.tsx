@@ -14,7 +14,7 @@ import Embers from "@/app/main/embers/Embers";
 
 export const metadata: Metadata = pageMetadata({
   title: "The World",
-  description: "The world behind the stories of the Wudlands: the Wud Legends, the books it grew from, the art of Minne, and the ancient history that still shapes every road.",
+  description: "The world behind the stories of the Wudlands: the art of Minne, fame and courtly games, and the ancient history that still shapes every road.",
   path: "/create/world",
 });
 
@@ -101,24 +101,6 @@ const SECTIONS = [
   },
 ];
 
-const LEGENDS = [
-  { href: "https://gavunwud.com", src: "/images/theworld/gavun-wud-black.png", alt: "Gavun the Wud", name: "Gavun of Wud" },
-  { href: "https://x.com/gavunwud", src: "/images/theworld/20260609_084229.jpg", alt: "Dark Lord of Polkadut", name: "Slayer of Polkadut" },
-  { href: "https://linktr.ee/gavunwud", src: "/images/theworld/20260609_084240.jpg", alt: "The Beyr Slayr", name: "The Beyr Slayr" },
-  { href: "https://www.youtube.com/@gavunwud", src: "/images/theworld/20260609_084257.jpg", alt: "Warlord of the Wud", name: "Warlord of the Wud" },
-];
-
-const INSPIRATIONS = [
-  { href: "https://www.fightingfantasy.com/", name: "Fighting Fantasy" },
-  { href: "https://boardgamegeek.com/boardgame/199723/ultraquest-gold-ruhm-und-ehre", name: "UltraQuest" },
-  { href: "https://www.projectaon.org/en/Main/Home", name: "Lone Wolf Saga" },
-  { href: "https://www.everquest.com/home", name: "EverQuest" },
-  { href: "https://goodman-games.com/dungeon-crawl-classics-rpg/", name: "Dungeon Crawl Classics" },
-  { href: "https://en.wikipedia.org/wiki/Steve_Jackson_(British_game_designer)", name: "Steve Jackson" },
-  { href: "https://en.wikipedia.org/wiki/Ian_Livingstone", name: "Ian Livingstone" },
-  { href: "https://gavunwud.com", name: "the GAVUN WUD meme" },
-];
-
 // A chapter's address on the page (#the-first-rising-of-the-world), from its
 // title without the number, so a link names the chapter it opens.
 function chapterId(title: string): string {
@@ -138,10 +120,10 @@ function chapterTone(i: number): string {
 
 // Top to bottom from good to evil: each entry's gem goes from night blue
 // through grey to blood red (.gemList in page.module.css).
+// The Wud Legends and where the world comes from moved to Create (2026-12-23).
 const CONTENTS = [
-  { href: "#legends", name: "The Wud Legends" },
-  { href: "#inspirations", name: "Where it comes from" },
   { href: "#minne", name: "Love, admiration and the art of Minne" },
+  { href: "#favour", name: "Fame, favour and courtly games" },
   { href: "#ancient", name: "The Ancient Background: twenty chapters" },
 ];
 
@@ -157,8 +139,8 @@ export default function TheWorld() {
         {/* From 900px the contents left, the opening words right. */}
         <div className={`${styles.pair} ${styles.pairFlip}`}>
           <p className={`${styles.body} ${initialParagraph}`}>
-            Everything an author needs to know about the world their story is set in: where it comes from, what it
-            loves, and what happened here long before any hero arrived.
+            Everything an author needs to know about the world their story is set in: what it loves, and what
+            happened here long before any hero arrived.
           </p>
 
           <nav className={styles.toc} aria-label="On this page">
@@ -179,39 +161,29 @@ export default function TheWorld() {
           </nav>
         </div>
 
-        {/* One card, as the Guide's Know the road: the Wud Legends on top on a
-            phone; from 900px where the world comes from left, the Legends right. */}
-        <div className={`${styles.pair} ${styles.pairFlip} ${styles.originCard}`}>
-          <section id="legends" className={`${styles.wudSection} ${styles.anchor}`}>
-            <p className={styles.wudTitle}>— The Wud Legends —</p>
-            <div className={styles.wudGrid}>
-              {LEGENDS.map((l) => (
-                <Link key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={styles.wudCard}>
-                  <Image src={l.src} alt={l.alt} width={80} height={80} className={styles.wudIcon} />
-                  <span className={styles.wudName}>{l.name}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          <div className={styles.originText}>
-            <h2 id="inspirations" className={`${h.section} ${h.opening} ${styles.anchor}`}>Where it comes from</h2>
-            <p className={styles.body}>
-              The Wudlands grew from the old choice-based books and games:{" "}
-              {INSPIRATIONS.map((i, n) => (
-                <span key={i.href + i.name}>
-                  <Link href={i.href} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>{i.name}</Link>
-                  {n < INSPIRATIONS.length - 2 ? ", " : n === INSPIRATIONS.length - 2 ? " and " : "."}
-                </span>
-              ))}
-            </p>
+        {/* Minne and Favour as the Guide's cards (decided 2026-12-23): one frame each on
+            the noble background, the picture on top on a phone with a line under it; from
+            900px the picture flush beside the words - the map left, the lady right. Where
+            it comes from and the Wud Legends moved to Create the same day. */}
+        <div className={`${styles.pair} ${styles.frameCard}`}>
+          {/* The map lives: a spark travels its choice lines one after another, now
+              and then a door lights up, and the magic in her hand flickers. Never cut:
+              its lights sit where the picture's own shape puts them. */}
+          <div className={styles.framePicture}>
+            <LivingPicture
+              src="/images/guide/affection.jpg"
+              width={AFFECTION_SIZE.width}
+              height={AFFECTION_SIZE.height}
+              sizes="(max-width: 899px) 100vw, 640px"
+              alt="Two lovers embrace at the heart of a dark story map, glowing paths leading out to towers, gates, caves and an inn - love and destiny, a choice that echoes beyond time."
+              className={styles.pathPicture}
+              imageClassName={styles.sectionImage}
+              paths={AFFECTION_PATHS}
+              doors={AFFECTION_DOORS}
+              flares={AFFECTION_FLARES}
+            />
           </div>
-        </div>
-
-        {/* From 900px the words beside the pictures: the map left, the lady right;
-            the heading with its words, as on the Guide and Create. */}
-        <div className={`${styles.pair} ${styles.pairFlip}`}>
-          <div>
+          <div className={styles.frameText}>
             <h2 id="minne" className={`${h.section} ${styles.anchor}`}>Love, admiration and the art of Minne</h2>
             <p className={styles.body}>
               Gold buys a bed. Scars prove you survived. But neither will get you through a locked gate
@@ -223,23 +195,20 @@ export default function TheWorld() {
               That is the point. The reaching is the thing.
             </p>
           </div>
-          {/* The map lives: a spark travels its choice lines one after another, now
-              and then a door lights up, and the magic in her hand flickers. */}
-          <LivingPicture
-            src="/images/guide/affection.jpg"
-            width={AFFECTION_SIZE.width}
-            height={AFFECTION_SIZE.height}
-            sizes="(max-width: 899px) 100vw, 640px"
-            alt="Two lovers embrace at the heart of a dark story map, glowing paths leading out to towers, gates, caves and an inn - love and destiny, a choice that echoes beyond time."
-            className={styles.pathPicture}
-            imageClassName={styles.sectionImage}
-            paths={AFFECTION_PATHS}
-            doors={AFFECTION_DOORS}
-            flares={AFFECTION_FLARES}
-          />
         </div>
-        <div className={styles.pair}>
-          <div>
+
+        <div className={`${styles.pair} ${styles.pairFlip} ${styles.frameCard}`}>
+          <div className={`${styles.framePicture} ${styles.frameFill}`}>
+            <Image
+              src="/images/create/minne.jpg"
+              width={1536}
+              height={1024}
+              sizes="(max-width: 899px) 100vw, 640px"
+              alt="A noble lady sits at ease in a sunlit castle hall while a cloaked warrior kneels before her - courtly love in the tradition of Minne."
+              className={styles.sectionImage}
+            />
+          </div>
+          <div className={styles.frameText}>
             <h2 id="favour" className={`${h.section} ${styles.anchor}`}>Fame, favour and courtly games</h2>
             <p className={styles.body}>
               What opens a door is a name that arrived before you did. Your fame tells them what kind of person stands on
@@ -252,14 +221,6 @@ export default function TheWorld() {
               belongs to the story.
             </p>
           </div>
-          <Image
-            src="/images/create/minne.jpg"
-            width={1536}
-            height={1024}
-            sizes="(max-width: 899px) 100vw, 640px"
-            alt="A noble lady sits at ease in a sunlit castle hall while a cloaked warrior kneels before her - courtly love in the tradition of Minne."
-            className={styles.sectionImage}
-          />
         </div>
 
         <h2 id="ancient" className={`${h.section} ${styles.anchor}`}>The Ancient Background</h2>

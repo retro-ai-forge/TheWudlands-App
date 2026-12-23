@@ -6,8 +6,6 @@ import Link from "next/link";
 import { PageVersionTag } from "../main/PageVersionTag";
 import styles from "./page.module.css";
 import h from "@/app/styles/headings.module.css";
-import fold from "@/app/styles/fold.module.css";
-import GuideTable from "./GuideTable";
 import StatusCountdown from "./StatusCountdown";
 import { initialParagraph } from "@/app/lib/initialFont";
 import LivingPicture from "../main/picture/LivingPicture";
@@ -19,29 +17,14 @@ import HeroFolds from "./HeroFolds";
 
 // The Guide: the road, seen by an adventurer (strategy paper, "Page by page").
 // At most 40 words per section, one picture per topic. The longer world texts
-// live in Create > The World (/create/world). At the end the reference in two fold
-// groups: Before the road (who a hero is at birth, HeroFolds) and Rules of the road.
-// Origins was folded in here on 2026-12-22: its Legend became the two heroes after the
-// map (LegendHeroes), its folds Before the road; what each Legend name means is for
-// writers, in Creator Tools.
+// live in Create > The World (/create/world). At the end the reference: Rules of the road,
+// one card, On the road's card, then the hero's folds (HeroFolds) (2026-12-23). Origins was
+// folded into the Guide on 2026-12-22: its Legend became the two heroes after the map
+// (LegendHeroes), its folds the hero's; what each Legend name means is for writers, in
+// Creator Tools.
 
 const CODE_URL = "https://github.com/retro-ai-forge/TheWudlands-App";
 const SIDE = "(max-width: 899px) 100vw, 520px";
-
-const SURVIVAL_ROWS = [
-  { key: "Choices", value: "Every decision carries weight. The story remembers what you did — and what you chose not to." },
-  { key: "Survival", value: "Hunger, thirst, cold, disease — push too hard and your hands will shake at the wrong moment." },
-  { key: "Combat", value: "Not every fight is one you are meant to win. Knowing when to run is as valuable as knowing when to stand." },
-  { key: "Shelter", value: "Between stories your hero lives at home. On the road, some places let you make camp and rest." },
-  { key: "Retreat", value: (<>Every adventure has a way out. It may cost you something to reach it. Using the <span className={styles.code}>retreat</span> counts as a playthrough.</>) },
-];
-
-// Race and professions are in Before the road's folds.
-const PARTY_ROWS = [
-  { key: "Party", value: "Up to four adventurers. Set a marching order — the front takes threats, the rear gets taken first." },
-  { key: "Equipment", value: "Soft carry limits. Exceed them and the weight tells — slower movement, quicker exhaustion." },
-  { key: "Age & Time", value: "Every adventure adds one to four weeks to your life. Old age accumulates. Life potions exist — but nothing here is free." },
-];
 
 function Topic({
   src, alt, flip = false, priority = false, lead = false, width = 1024, height = 1024, tone, children,
@@ -187,94 +170,91 @@ export default function Guide() {
         {/* Below the wall of names, two of them up close: a player's view of the Legend. */}
         <LegendHeroes />
 
-        {/* In reading order for a phone: the first call, the rules with their
-            fold-outs, the second call. On a wide screen the rules sit on the left
-            and the two calls stack on the right. */}
+        {/* Rules of the road's card (Keep your heroes closes it), On the road's card, then the
+            hero's fold-outs: from 900px all across the whole page. */}
         <div className={styles.closing}>
-        <div className={`${styles.plain} ${styles.textCard} ${styles.toneCrimson} ${styles.closingSide} ${styles.closingSideTop}`}>
-          <h2 className={h.section}>Not your ending?</h2>
-          <p className={styles.body}>
-            Write your own, and let other players live it. The editor is free, and once reviewed, your tale joins
-            the Library.
-          </p>
-          <Link href="/create" className={styles.cta}>[ Write your own ]</Link>
-        </div>
 
-        <div className={`${styles.plain} ${styles.closingRules}`}>
-          {/* Before the road: who a hero is at birth; then the road itself. */}
-          <div className={`${styles.textCard} ${styles.toneCrimson} ${styles.rulesCard} ${styles.birthCard}`}>
+          {/* Rules of the road, one card (decided 2026-12-23, Before the road and Rules of the
+              road were two): what you choose at birth, the weeks of a year, how to keep your heroes. From 900px
+              across the whole width, a large picture as Know the road's; On the road and the
+              hero's folds under it. */}
+          <div id="before-the-road" className={`${styles.textCard} ${styles.toneCrimson} ${styles.birthCard} ${styles.closingRulesCard} ${styles.anchor}`}>
             <div className={styles.birthPicture}>
               <Image
                 src="/images/character/adventure-group.webp"
                 alt="A sketch on parchment: an elf archer, a minotaur with a great axe on his shoulder and a small bearded wizard reading a map, among a lantern, a potion, a key, a compass, a dagger and an open book."
                 width={600}
                 height={600}
-                sizes="(max-width: 699px) 100vw, 240px"
+                sizes="(max-width: 699px) 100vw, (max-width: 899px) 240px, 520px"
                 className={styles.sectionImage}
               />
             </div>
             <div className={styles.birthText}>
-              <h2 id="before-the-road" className={`${h.section} ${styles.anchor}`}>Before the road</h2>
-              <p className={styles.body}>
-                You are born with bare hands. Your blood marks you, and your hands learned a trade: one profession, or
-                two or three for an older hero. A class is never given at birth: a story must notice you first.
+              {/* The words open with "Rules of the road" in the large initial, as On the road's
+                  card, so the heading is there for the outline only (2026-12-23). */}
+              <h2 id="rules-of-the-road" className={`${h.visuallyHidden} ${styles.anchor}`}>Rules of the road</h2>
+              <p className={`${styles.body} ${initialParagraph}`}>
+                Rules of the road begin at birth: you choose race and gender, age, the trades your hands learned,
+                body and soul, a birth sign. Then you set out with bare hands, and a class waits until a story
+                notices you.
               </p>
+              <p className={styles.body}>
+                A hero has 52 adventure weeks a year. Each story takes one to four of them and ages the hero as much;
+                with none left, they wait for their next year.
+              </p>
+              {/* Keep your heroes was a card of its own beside the folds (until 2026-12-23). */}
+              <p id="keep-your-heroes" className={`${styles.body} ${styles.anchor}`}>
+                <strong>Make it eternal.</strong> A free login holds your heroes while you return within 30
+                days; bind them to a wallet and they are yours for good.
+              </p>
+              <Link href="/guide/wallet" className={styles.cta}>[ Keep your heroes ]</Link>
             </div>
           </div>
 
-          <HeroFolds />
-
-          <div className={`${styles.textCard} ${styles.toneCrimson} ${styles.rulesCard} ${styles.roadCard}`}>
-            <h2 id="rules-of-the-road" className={`${h.section} ${styles.anchor}`}>Rules of the road</h2>
-            <p className={styles.body}>
-              Once you set out: the company at your side, hunger and blades, and what a story leaves on you. The rules
-              are below, for when you want them.
-            </p>
-          </div>
-
-          <details id="party" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
-            <summary className={fold.summary}>Party, gear and age</summary>
-            <div className={fold.body}>
-              <GuideTable rows={PARTY_ROWS} />
+          {/* On the road, a card of its own under the rules (decided 2026-12-23; Party, gear
+              and age, Fights and the way out and the rules card's hunger and countdowns were
+              three folds): the words on the left, the party's rear taken first on the right.
+              The weeks and age are in the rules card; choices are the whole Guide's. */}
+          <div id="on-the-road" className={`${styles.textCard} ${styles.toneCrimson} ${styles.roadCard} ${styles.anchor}`}>
+            <div className={styles.roadPicture}>
+              <Image
+                src="/images/character/on-the-road.webp"
+                alt="An ink drawing: a warrior with sword and shield leads an archer and a wizard down a forest path; behind them a hairy hand reaches out of a hollow tree and snatches the dwarf at the rear by his pack."
+                width={600}
+                height={600}
+                sizes="(max-width: 899px) 100vw, 28rem"
+                className={styles.sectionImage}
+              />
             </div>
-          </details>
-
-          <details id="survival" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
-            <summary className={fold.summary}>Survival and combat</summary>
-            <div className={fold.body}>
-              <GuideTable rows={SURVIVAL_ROWS} />
-            </div>
-          </details>
-
-          <details id="story-effects" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
-            <summary className={fold.summary}>Story effects</summary>
-            <div className={fold.body}>
-              <p className={styles.body}>
-                Hunger, thirst, cold, blessings: they last while you are inside a story and fade when you leave it.
+            <div className={styles.roadText}>
+              {/* The words open with "On the road" in the large initial, so the heading is
+                  there for the outline only. Party, gear, survival and fights are one
+                  paragraph; Busy and Not your ending? keep their own (2026-12-23). */}
+              <h2 className={h.visuallyHidden}>On the road</h2>
+              <p className={`${styles.body} ${initialParagraph}`}>
+                On the road you travel up to four together, in marching order: the front takes the threats, the
+                rear is taken first. Carry too much and you slow down and tire sooner. Hunger, thirst and cold
+                follow you through a story and fade when you leave it. Not every fight is meant to be won: every
+                adventure has a way out but leaves a mark on you, and taking the{" "}
+                <span className={styles.code}>retreat</span> counts as a playthrough.
               </p>
-            </div>
-          </details>
-
-          <details id="availability" className={`${fold.fold} ${fold.crimson} ${styles.anchor}`}>
-            <summary className={fold.summary}>Availability</summary>
-            <div className={fold.body}>
               <p className={styles.body}>
-                A hero is <span className={styles.statusFree}>ready now</span> or busy for a while:{" "}
+                <strong>Busy.</strong> A busy hero starts no story until the countdown ends:{" "}
                 <StatusCountdown status="crafting" initialSeconds={45} />,{" "}
                 <StatusCountdown status="travelling" initialSeconds={280} showDays />,{" "}
-                <StatusCountdown status="imprisoned" initialSeconds={576} showDays />. Busy heroes can&apos;t start
-                a story until the countdown ends.
+                <StatusCountdown status="imprisoned" initialSeconds={576} showDays />.
               </p>
+              {/* Not your ending? Was a card of its own beside the rules (until 2026-12-23). */}
+              <p className={styles.body}>
+                <strong>Not your ending?</strong> Write your own: the editor is free, and once reviewed, your tale
+                joins the Library.
+              </p>
+              <Link href="/create" className={styles.cta}>[ Write your own ]</Link>
             </div>
-          </details>
-        </div>
+          </div>
 
-        <div className={`${styles.plain} ${styles.textCard} ${styles.toneCrimson} ${styles.closingSide} ${styles.closingSideBottom}`}>
-          <h2 id="keep-your-heroes" className={h.section}>Keep your heroes</h2>
-          <p className={styles.body}>
-            A free login is kept while you visit within 30 days. A wallet keeps your heroes for good.
-          </p>
-          <Link href="/guide/wallet" className={styles.cta}>[ Keep your heroes ]</Link>
+        <div className={`${styles.plain} ${styles.closingRules}`}>
+          <HeroFolds />
         </div>
         </div>
 

@@ -201,17 +201,7 @@
   }
 }
 
-/* The Wud Legends, the inspirations and Minne (from the former The World page). */
-.externalLink {
-  color: var(--c-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.externalLink:hover {
-  color: var(--c-accent-hi);
-}
-
+/* Minne and the favour (from the former The World page). */
 .sectionImage {
   width: 100%;
   margin: 2rem 0;
@@ -229,88 +219,42 @@
   margin: 0;
 }
 
-.wudSection {
-  margin: 2.5rem auto;
-  text-align: center;
-}
-
-/* "Where it comes from" as the Guide's first card (Know the road, .opening in
-   app/guide/page.module.css): one frame on the noble background, the Wud
-   Legends where the picture would be - on top on a phone, right of the words
-   from 900px - a line between them, the words larger. */
-.originCard {
+/* Minne and Favour as the Guide's cards (decided 2026-12-23): one frame on the noble
+   background (high on the page, above the first noble chapters); the
+   picture on top with a line under it, the words padded under it. From 900px beside
+   each other (below). */
+.frameCard {
   margin: 2.5rem 0;
   border: 1px solid var(--c-line);
   background: var(--bg-noble);
 }
 
-.originCard .wudSection {
-  margin: 0;
-  padding: 1.5rem 1rem;
+.framePicture {
   border-bottom: 1px solid var(--c-line);
 }
 
-.originText {
+.framePicture .pathPicture,
+.framePicture .sectionImage {
+  margin: 0;
+}
+
+.frameText {
   padding: 1rem 1.1rem 1.2rem;
 }
 
-.originText > :last-child {
+.frameText > :last-child {
   margin-bottom: 0;
 }
 
-.wudTitle {
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  color: var(--c-gold);
-  margin-bottom: 1.5rem;
-}
-
-.wudGrid {
-  display: flex;
-  justify-content: center;
-  gap: 2rem;
-  flex-wrap: wrap;
-}
-
-.wudCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  text-decoration: none;
-}
-
-.wudIcon {
-  width: 130px;
-  height: 130px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid var(--c-muted);
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.wudCard:hover .wudIcon {
-  border-color: var(--c-accent);
-  box-shadow: 0 0 0.5rem rgba(var(--c-accent-rgb), 0.4);
-}
-
-.wudName {
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  color: var(--c-text-2);
-  transition: color 0.2s;
-}
-
-.wudCard:hover .wudName {
-  color: var(--c-accent);
+.frameText h2 {
+  margin-top: 0;
 }
 
 /* Wide screens (decided 2026-12-05), as the Guide and Create: 1080px wide from
    900px, 1280px from 1200px. Two by two, each row the other way round: the
-   contents left and the opening words right, where the world comes from left
-   and the Wud Legends right, the map left and Minne's words right, Minne's
-   words left and the lady right (.pairFlip puts a pair's second part, in
-   phone order, on the left), and the Ancient Background's
+   contents left and the opening words right, the map left and Minne's words
+   right, the favour words left and the lady right (.pairFlip puts a pair's
+   second part, in phone order, on the left), and the Ancient Background's
    chapters as boxes, two in a row, reading left to right - night blue, ash,
    then crimson down the page (chapterTone in page.tsx). On a phone it all stays
    one column. */
@@ -340,37 +284,43 @@
     order: -1;
   }
 
-  .pair.originCard {
+
+  /* The cards' picture flush on its side, a line between it and the words. The
+     map keeps its whole shape (its lights sit by it), in the middle of its side;
+     the lady fills her side's height, cut at the sides where the words are
+     taller, as the Guide's cards. */
+  .pair.frameCard {
     gap: 0;
     align-items: stretch;
   }
 
-  .originCard .wudSection {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 1.5rem;
+  .framePicture {
+    align-self: center;
     border-bottom: 0;
+  }
+
+  .frameCard:not(.pairFlip) .framePicture {
+    border-right: 1px solid var(--c-line);
+  }
+
+  .frameCard.pairFlip .framePicture {
     border-left: 1px solid var(--c-line);
   }
 
-  .originText {
+  .framePicture.frameFill {
+    align-self: stretch;
+  }
+
+  .frameFill .sectionImage {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .frameText {
     align-self: center;
     padding: 1.5rem 2rem;
   }
 
-  .originText .body {
-    font-size: 1.1rem;
-    line-height: 1.7;
-  }
-
-  /* The four Legends two by two in their half. */
-  .pair .wudGrid {
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    justify-content: center;
-    gap: 1.5rem 2.5rem;
-  }
 
   .chapters {
     display: grid;
@@ -415,18 +365,6 @@
     max-width: 1280px;
   }
 
-  .pair.originCard {
-    grid-template-columns: 3fr 2fr;
-  }
-
-  .originText {
-    padding: 2rem 3rem;
-  }
-
-  .originText .body {
-    font-size: 1.2rem;
-    line-height: 1.75;
-  }
 
   .tocColumns {
     columns: 3;
