@@ -209,7 +209,7 @@
   display: block;
 }
 
-/* The living Minne map (LivingPicture): its frame takes the picture's place
+/* The living map of paths (LivingPicture, by Fame and favour since 2026-12-23): its frame takes the picture's place
    and margin, the sparks and glows lie exactly over the picture. */
 .pathPicture {
   margin: 2rem 0;
@@ -252,8 +252,8 @@
 
 /* Wide screens (decided 2026-12-05), as the Guide and Create: 1080px wide from
    900px, 1280px from 1200px. Two by two, each row the other way round: the
-   contents left and the opening words right, the map left and Minne's words
-   right, the favour words left and the lady right (.pairFlip puts a pair's
+   contents left and the opening words right, the lady left and Minne's words
+   right, the favour words left and the map right (.pairFlip puts a pair's
    second part, in phone order, on the left), and the Ancient Background's
    chapters as boxes, two in a row, reading left to right - night blue, ash,
    then crimson down the page (chapterTone in page.tsx). On a phone it all stays
@@ -285,10 +285,9 @@
   }
 
 
-  /* The cards' picture flush on its side, a line between it and the words. The
-     map keeps its whole shape (its lights sit by it), in the middle of its side;
-     the lady fills her side's height, cut at the sides where the words are
-     taller, as the Guide's cards. */
+  /* The cards' picture flush on its side, a line between it and the words. Both
+     fill their side's height, cut at the sides where the words are taller, as
+     the Guide's cards: the lady by object-fit, the map as a whole (.frameMap). */
   .pair.frameCard {
     gap: 0;
     align-items: stretch;
@@ -314,6 +313,33 @@
   .frameFill .sectionImage {
     height: 100%;
     object-fit: cover;
+  }
+
+  /* The living map fills its side's height too (2026-12-23), but is never cut by
+     object-fit: its sparks and glows lie over the whole picture by its own shape.
+     So the whole living picture grows: its side is at least the map's shape at the
+     side's width (::before), taller where the words are; the map then takes that
+     height, keeps its shape from its middle, and the side cuts what reaches past
+     it - the lights grow with it and keep their places. */
+  .framePicture.frameMap {
+    position: relative;
+    align-self: stretch;
+    overflow: hidden;
+  }
+
+  .frameMap::before {
+    content: "";
+    display: block;
+    padding-top: calc(100% * var(--map-h) / var(--map-w));
+  }
+
+  .frameMap .pathPicture {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    aspect-ratio: var(--map-w) / var(--map-h);
+    transform: translateX(-50%);
   }
 
   .frameText {

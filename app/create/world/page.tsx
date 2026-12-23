@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { pageMetadata } from "../../lib/seo";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +9,8 @@ import LivingPicture from "../../main/picture/LivingPicture";
 import { AFFECTION_PATHS, AFFECTION_SIZE } from "./affectionPaths";
 import { AFFECTION_DOORS, AFFECTION_FLARES } from "./affectionLights";
 import styles from "./page.module.css";
+// The code and link look of the Create page's text (one check in the Favour card).
+import c from "../page.module.css";
 import h from "@/app/styles/headings.module.css";
 import { initialParagraph } from "@/app/lib/initialFont";
 import Embers from "@/app/main/embers/Embers";
@@ -97,7 +100,7 @@ const SECTIONS = [
   },
   {
     title: "20. Red Bloom Beneath",
-    text: "Ore has always been scarce in the Wudlands, for as long as the dwarves remember. Every vein was fought over, and the miners followed the thin seams ever deeper, until the lowest shafts reached down toward the anchors of Za-Ruth’s world-chains. There the miners found a seam of rust that was warm to the touch. It was not rust. It was the Red Bloom, a slow and patient growth of the underworld that feeds on forged metal and on the strength of those who carry it. It crept upward along the ore veins, crumbling picks to red dust and gnawing at lamps and chain, and miners who slept beside it woke weaker every morning, as if something had fed on them in the night. So the miners walked away. Because iron only feeds the Bloom, the last of them sealed the entrances with stone, salt and oak, and never came back. Today most pitheads are forgotten, swallowed by bramble and birch, their names lost from every map. Yet the Bloom has a cunning of its own: where it hungers, it raises veins of ore so bright and pure that no honest seam compares. Hermit dwarves who never left the underground claim to know which mines the Bloom has abandoned, and sell that knowledge to travellers for a price. Whether such a map leads to a fortune or to a vein laid out as bait, no one can tell until they are already below. Those who go anyway rub their tools with salt each night, and never sleep where the stone feels warm.",
+    text: "Ore has always been scarce in the Wudlands. The dwarves fought over every vein and followed the thin seams ever deeper, until their lowest shafts reached toward the anchors of Za-Ruth’s world-chains. There they found a seam of rust, warm to the touch. It was not rust. It was the Red Bloom, a slow growth of the underworld that feeds on forged metal and on the strength of those who carry it. It crept up the ore veins, crumbling picks to red dust, and miners who slept beside it woke weaker every morning. Because iron only feeds the Bloom, the last of them sealed the entrances with stone, salt and oak, and never came back. Today most pitheads lie forgotten under bramble and birch. Yet the Bloom has a cunning of its own: where it hungers, it raises veins of ore so bright that no honest seam compares. Hermit dwarves who never left the underground sell maps of the mines it has abandoned, but whether such a map leads to a fortune or to bait, no one knows until they are below. Those who go anyway rub their tools with salt each night, and never sleep where the stone feels warm.",
   },
 ];
 
@@ -163,13 +166,50 @@ export default function TheWorld() {
 
         {/* Minne and Favour as the Guide's cards (decided 2026-12-23): one frame each on
             the noble background, the picture on top on a phone with a line under it; from
-            900px the picture flush beside the words - the map left, the lady right. Where
-            it comes from and the Wud Legends moved to Create the same day. */}
+            900px the picture flush beside the words - the lady left, the map right. Where
+            it comes from and the Wud Legends moved to Create the same day. Sorted the same
+            day: Minne holds all of love (the longing, then romance's choices) by the lady
+            and her kneeling knight, Favour your name, the court's games and the Legend
+            check by the living map of paths. */}
         <div className={`${styles.pair} ${styles.frameCard}`}>
+          <div className={`${styles.framePicture} ${styles.frameFill}`}>
+            <Image
+              src="/images/create/minne.jpg"
+              width={1536}
+              height={1024}
+              sizes="(max-width: 899px) 100vw, 640px"
+              alt="A noble lady sits at ease in a sunlit castle hall while a cloaked warrior kneels before her - courtly love in the tradition of Minne."
+              className={styles.sectionImage}
+            />
+          </div>
+          <div className={styles.frameText}>
+            <h2 id="minne" className={`${h.section} ${styles.anchor}`}>Love, admiration and the art of Minne</h2>
+            <p className={styles.body}>
+              Gold buys a bed. Scars prove you survived. But neither will get you through a locked gate
+              when the woman who holds the key has decided she is not interested.
+            </p>
+            <p className={styles.body}>
+              They call it <strong>Minne</strong>: knights who crossed mountains for a single moment of favour
+              from someone who probably was not even watching. A noble lady behind a castle wall, a matriarch who
+              runs a merchant city, an enchantress who has not looked twice at anyone in a century: all unreachable
+              in their own way. That is the point. The reaching is the thing.
+            </p>
+            <p className={styles.body}>
+              Flirtation, seduction, a vow sworn on a stair at midnight: none of it simple. What you pursue is your
+              choice, but the choice, once made, belongs to the story.
+            </p>
+          </div>
+        </div>
+
+        <div className={`${styles.pair} ${styles.pairFlip} ${styles.frameCard}`}>
           {/* The map lives: a spark travels its choice lines one after another, now
-              and then a door lights up, and the magic in her hand flickers. Never cut:
-              its lights sit where the picture's own shape puts them. */}
-          <div className={styles.framePicture}>
+              and then a door lights up, and the magic in her hand flickers. From 900px
+              it fills its side's height, the lights growing with it (.frameMap; its
+              shape for the CSS in --map-w and --map-h). */}
+          <div
+            className={`${styles.framePicture} ${styles.frameMap}`}
+            style={{ "--map-w": AFFECTION_SIZE.width, "--map-h": AFFECTION_SIZE.height } as CSSProperties}
+          >
             <LivingPicture
               src="/images/guide/affection.jpg"
               width={AFFECTION_SIZE.width}
@@ -184,41 +224,21 @@ export default function TheWorld() {
             />
           </div>
           <div className={styles.frameText}>
-            <h2 id="minne" className={`${h.section} ${styles.anchor}`}>Love, admiration and the art of Minne</h2>
-            <p className={styles.body}>
-              Gold buys a bed. Scars prove you survived. But neither will get you through a locked gate
-              when the woman who holds the key has decided she is not interested.
-            </p>
-            <p className={styles.body}>
-              They call it <strong>Minne</strong>. Knights who crossed mountains for a single moment of favour
-              from someone who probably would not even be watching. All unreachable in their own way.
-              That is the point. The reaching is the thing.
-            </p>
-          </div>
-        </div>
-
-        <div className={`${styles.pair} ${styles.pairFlip} ${styles.frameCard}`}>
-          <div className={`${styles.framePicture} ${styles.frameFill}`}>
-            <Image
-              src="/images/create/minne.jpg"
-              width={1536}
-              height={1024}
-              sizes="(max-width: 899px) 100vw, 640px"
-              alt="A noble lady sits at ease in a sunlit castle hall while a cloaked warrior kneels before her - courtly love in the tradition of Minne."
-              className={styles.sectionImage}
-            />
-          </div>
-          <div className={styles.frameText}>
             <h2 id="favour" className={`${h.section} ${styles.anchor}`}>Fame, favour and courtly games</h2>
             <p className={styles.body}>
-              What opens a door is a name that arrived before you did. Your fame tells them what kind of person stands on
-              their doorstep. Your notoriety tells them whether to call for dinner or for the guard. Infamy is not so
-              different from being admired. It simply arrives with better wine and more nervous smiles.
+              Your name arrives before you do. Fame tells a house what kind of person stands on its doorstep; notoriety
+              tells it whether to set another place at dinner or call for the guard. Infamy is only admiration with
+              more nervous smiles.
             </p>
             <p className={styles.body}>
-              Flirtation, courtly games, seduction — none of it simple. A lady&apos;s favour can open a city gate or hand
-              your enemies exactly the leverage they needed. What you pursue is your choice — but the choice, once made,
-              belongs to the story.
+              At court, favour is the coin. A lady&apos;s nod can seat you at the high table or hand your enemies exactly
+              the leverage they needed, and every smile across the hall is a move in someone&apos;s game.
+            </p>
+            <p className={styles.body}>
+              Your story can test both: every hero carries fame and favour, infamy and disgrace in their{" "}
+              <Link href="/create/tools?section=storyimpact" className={c.inlineLink}>Legend</Link>, each from 0 to 100,
+              and <span className={c.code}>{"<<if $lead.favour gte 30>>"}</span> decides whether the lady receives
+              them or has them shown out.
             </p>
           </div>
         </div>
