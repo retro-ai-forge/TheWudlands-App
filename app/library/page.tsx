@@ -765,22 +765,6 @@ export default function ReviewStatus() {
         })()}
 
         {rejected.length > 0 && <RejectedList entries={rejected} />}
-
-        <div style={{ marginTop: "2.5rem" }}>
-          <Link
-            href="/create"
-            style={{
-              fontFamily: mono,
-              color: gold,
-              textDecoration: "none",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              fontSize: "0.85rem",
-            }}
-          >
-            &larr; Back to Create
-          </Link>
-        </div>
         </OpenCoverProvider>
       </section>
       <PageVersionTag />
