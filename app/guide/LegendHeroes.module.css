@@ -8,6 +8,35 @@
   margin: 1.5rem 0;
 }
 
+/* What the Legend is and where it leads: two framed teasers, ash as the grey
+   middle of the page (neither side is the wrong one); side by side from 900px. */
+.teasers {
+  display: grid;
+  gap: 1.25rem;
+  align-items: stretch;
+  margin: 0 0 1.5rem;
+}
+
+.teaser {
+  padding: 1.1rem;
+  border: 1px solid var(--c-line);
+  background: var(--bg-ash);
+}
+
+/* Two classes, so the margin wins over the heading module's own. */
+.teaser .teaserTitle {
+  margin: 0 0 0.5rem;
+}
+
+.teaserText {
+  margin: 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--c-text);
+}
+
+/* The line before the two heroes. */
 .intro {
   max-width: 46rem;
   text-wrap: pretty;
@@ -73,7 +102,8 @@
 }
 
 @media (min-width: 700px) {
-  .hero {
+  .hero,
+  .teaser {
     padding: 1.4rem;
   }
 }
@@ -83,7 +113,8 @@
     margin: 3rem 0;
   }
 
-  .heroes {
+  .heroes,
+  .teasers {
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
   }

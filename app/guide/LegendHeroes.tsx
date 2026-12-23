@@ -42,11 +42,25 @@ export default function LegendHeroes() {
   return (
     <section id="legend" className={`${styles.legend} ${g.anchor}`}>
       <h2 className={h.section}>Your Legend</h2>
-      <p className={`${g.body} ${styles.intro}`}>
-        The road remembers. Every decision steers your Legend, toward honored or toward feared, and the next story
-        reads it before you have said a word. Neither side is the wrong one. Two wanderers, as their hero page shows
-        them:
-      </p>
+      {/* Two short teasers, each framed (decided 2026-12-22): what the Legend is, and that
+          growing either way shapes how the world meets you. Side by side from 900px. */}
+      <div className={styles.teasers}>
+        <div className={styles.teaser}>
+          <h3 className={`${h.sub} ${styles.teaserTitle}`}>Bound to your soul</h3>
+          <p className={styles.teaserText}>
+            The road remembers. Every deed is written into your Legend, bound to your hero&apos;s soul and kept with
+            them: it goes into every story, read before you have said a word.
+          </p>
+        </div>
+        <div className={styles.teaser}>
+          <h3 className={`${h.sub} ${styles.teaserTitle}`}>Honored or feared</h3>
+          <p className={styles.teaserText}>
+            Climb toward honor or sink toward fear: both shape how the world meets you. The honored find open gates
+            and allies, the feared see crowds part and the desperate bring their dark work. Neither side is wrong.
+          </p>
+        </div>
+      </div>
+      <p className={`${g.body} ${styles.intro}`}>Two wanderers, as their hero page shows them:</p>
 
       <div className={styles.heroes}>
         {HEROES.map((hero) => (

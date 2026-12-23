@@ -14,9 +14,9 @@ import {
   SOUL_ATTRIBUTES,
 } from "@/app/lib/characterOptions";
 
-// Before the road, on the Guide: who a hero is at birth, in the order soul creation asks
-// it (race, gender, profession, body and soul, blueprints), then the class a story may
-// grant later. Moved here from Origins (decided 2026-12-22), the texts shortened; old
+// Before the road, on the Guide: who a hero is at birth - race, gender, body and soul,
+// profession, blueprints (body and soul moved up after gender, 2026-12-23) - then the
+// class a story may grant later. Moved here from Origins (decided 2026-12-22), the texts shortened; old
 // /guide/origins#race links land here (next.config.ts, the Guide's hash effect).
 
 // GET /api/auth/profession-blueprints - lore/reference data, not player-specific:
@@ -123,33 +123,6 @@ export default function HeroFolds() {
         </div>
       </details>
 
-      <details id="profession" className={FOLD}>
-        <summary className={fold.summary}>Profession</summary>
-        <div className={fold.body}>
-          <p className={styles.intro}>
-            Before the road there was a trade, and your hands still know it: a blacksmith how iron behaves, a hunter
-            the forest floor. Every hero starts with one profession; one who starts older with two (from 51) or three
-            (from 61).
-          </p>
-          {Object.entries(professionsByCategory).map(([category, professions]) => (
-            <details key={category} className={`${fold.fold} ${fold.inner}`}>
-              <summary className={fold.summary}>{professionCategoryLabel(category)}</summary>
-              <div className={styles.entries}>
-                {professions.map((profession) => (
-                  <div key={profession.id} className={styles.entry}>
-                    <p className={styles.entryName}>{profession.name}</p>
-                    <p className={styles.entryText}>{profession.description}</p>
-                    {professionRawFamiliesLabel(profession.id) && (
-                      <p className={styles.raws}>Raw materials: {professionRawFamiliesLabel(profession.id)}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </details>
-          ))}
-        </div>
-      </details>
-
       <details id="attributes" className={FOLD}>
         <summary className={fold.summary}>Body and soul</summary>
         <div className={fold.body}>
@@ -172,6 +145,33 @@ export default function HeroFolds() {
                   <div key={attr.id} className={styles.entry}>
                     <p className={styles.entryName}>{attr.name}</p>
                     <p className={styles.entryText}>{attr.description}</p>
+                  </div>
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
+      </details>
+
+      <details id="profession" className={FOLD}>
+        <summary className={fold.summary}>Profession</summary>
+        <div className={fold.body}>
+          <p className={styles.intro}>
+            Before the road there was a trade, and your hands still know it: a blacksmith how iron behaves, a hunter
+            the forest floor. Every hero starts with one profession; one who starts older with two (from 51) or three
+            (from 61).
+          </p>
+          {Object.entries(professionsByCategory).map(([category, professions]) => (
+            <details key={category} className={`${fold.fold} ${fold.inner}`}>
+              <summary className={fold.summary}>{professionCategoryLabel(category)}</summary>
+              <div className={styles.entries}>
+                {professions.map((profession) => (
+                  <div key={profession.id} className={styles.entry}>
+                    <p className={styles.entryName}>{profession.name}</p>
+                    <p className={styles.entryText}>{profession.description}</p>
+                    {professionRawFamiliesLabel(profession.id) && (
+                      <p className={styles.raws}>Raw materials: {professionRawFamiliesLabel(profession.id)}</p>
+                    )}
                   </div>
                 ))}
               </div>

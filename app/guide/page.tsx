@@ -201,7 +201,7 @@ export default function Guide() {
         </div>
 
         <div className={`${styles.plain} ${styles.closingRules}`}>
-          {/* Before the road, in the order soul creation asks it; then the road itself. */}
+          {/* Before the road: who a hero is at birth; then the road itself. */}
           <div className={`${styles.textCard} ${styles.toneCrimson} ${styles.rulesCard} ${styles.birthCard}`}>
             <div className={styles.birthPicture}>
               <Image
