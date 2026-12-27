@@ -416,6 +416,10 @@ async def ensure_indexes() -> None:
     await db.twine_review.create_index("storyId")
     await db.twine_review.create_index("status")
 
+    # The shelf's small entries of live stories: an author's free one is looked
+    # up on submit (submission._other_free_story, one free story in total).
+    await db.twine_shelf.create_index("address")
+
     # Rejected submissions: one minimal doc per rejection, listed newest first.
     await db.twine_rejected.create_index("rejectedAt")
 

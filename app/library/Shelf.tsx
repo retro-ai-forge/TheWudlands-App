@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import storyGenres from "../../backend/data/story-genres.json";
 import ComingSoon from "./ComingSoon";
 import { CoverMosaic, label } from "./CoverMosaic";
-import { storyCover, type StoryDoc } from "./StoryCover";
+import { OwnStoryLink, toolsBox } from "./OwnStoryLink";
+import { PriceUpgrade } from "./PriceUpgrade";
+import { storyCover, storyTitle, type StoryDoc } from "./StoryCover";
 import styles from "./Shelf.module.css";
 
 // "On the shelf" (strategy paper, Library): every live story as a cover that
@@ -24,7 +26,8 @@ type Price = "all" | "free" | "paid";
 // Genre order and labels from the curated list the submit check uses.
 const GENRE_ORDER: string[] = storyGenres.categories.flatMap((c) => c.genres.map((g) => g.id));
 
-export default function Shelf() {
+/** `me`: the signed-in wallet, whose own stories get their way into the editor. */
+export default function Shelf({ me }: { me?: string }) {
   const [stories, setStories] = useState<LiveStory[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [genre, setGenre] = useState<string>("all");
@@ -64,8 +67,26 @@ export default function Shelf() {
       stamp: "On the shelf",
       eager: true,
       facts: [["Runs", s.plays]],
+      // Its writer's tools; a tap beside them must not close the card (CoverMosaic).
+      more: me !== undefined && me === s.address ? (
+        <div style={toolsBox} data-keep-open>
+          <OwnStoryLink storyId={s.storyId} />
+          <PriceUpgrade
+            storyId={s.storyId}
+            title={storyTitle(s)}
+            access={s.metadata?.meta_access}
+            onUpgraded={(access) =>
+              setStories((all) =>
+                all && all.map((one) =>
+                  one.storyId === s.storyId ? { ...one, metadata: { ...one.metadata, meta_access: access } } : one,
+                ),
+              )
+            }
+          />
+        </div>
+      ) : undefined,
     })),
-    [shown],
+    [shown, me],
   );
 
   // The coming stories show under the live ones, and on their own while none is live.

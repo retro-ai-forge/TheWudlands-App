@@ -393,12 +393,15 @@ def _collect_image_refs(passages) -> set:
 
 
 async def _other_free_story(db, address: str, story_id: str) -> Optional[dict]:
-    """Another story of this author's already in the queue as free, if any.
+    """Another free story of this author's, waiting for review or live, if any.
 
-    Each author may have one free story ($meta_access 'free'). Resubmitting that
-    same story is fine; a rejected story leaves the queue (twine_rejected), so it
-    doesn't count. A practice story ($meta_quest true, `quest` on its entry) is
-    never the free story.
+    Each author may have one free story ($meta_access 'free') in total
+    (2026-12-27; before, one in the queue at a time): Approve moves a story out
+    of the queue, so the live ones are looked up on the shelf (twine_shelf, its
+    small entries, never the stories' text). Resubmitting that same story is
+    fine; a rejected story leaves the queue (twine_rejected), so it doesn't
+    count. A practice story ($meta_quest true, `quest` on its entry) is never
+    the free story, and never live.
     """
     cursor = db.twine_review.find(
         {
@@ -411,7 +414,14 @@ async def _other_free_story(db, address: str, story_id: str) -> Optional[dict]:
     async for doc in cursor:
         if not doc.get("quest"):
             return doc
-    return None
+    return await db.twine_shelf.find_one(
+        {
+            "address": address,
+            "storyId": {"$ne": story_id},
+            "metadata.meta_access": "free",
+        },
+        {"storyId": 1, "name": 1, "metadata.meta_title": 1},
+    )
 
 
 def _story_cover(passages) -> Optional[str]:
@@ -1208,8 +1218,8 @@ async def _story_store_problems(db, owner: str, story_id: str, passages: list, i
         if other:
             title = (other.get("metadata") or {}).get("meta_title") or other.get("name") or other["storyId"]
             errors.append(
-                f"You already have a free story ('{title}') — each author may submit "
-                "one free story. Set $meta_access to 'trial' or 'paid'."
+                f"You already have a free story ('{title}') — each author may have "
+                "one free story, waiting for review or live. Set $meta_access to 'trial' or 'paid'."
             )
     errors.extend(_missing_image_problems(owner, story_id, passages, image_stage))
     return errors

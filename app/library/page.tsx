@@ -6,6 +6,7 @@ import { PageVersionTag } from "../main/PageVersionTag";
 import { useWallet } from "../main/WalletProvider";
 import h from "@/app/styles/headings.module.css";
 import { CoverMosaic, OpenCoverProvider, useHoldCard, type Cover } from "./CoverMosaic";
+import { editorLink, OwnStoryLink, toolsBox } from "./OwnStoryLink";
 import Shelf from "./Shelf";
 import styles from "./page.module.css";
 import { Countdown, shortAddress, StateWord, storyCover, storyTitle, type StoryDoc } from "./StoryCover";
@@ -135,17 +136,6 @@ function RejectedList({ entries }: { entries: RejectedEntry[] }) {
 
 type ReviewOutcome = "approved" | "rejected";
 
-// On the card's back, dark under them: the states' colours read on the cloth of
-// a story without a picture too.
-const toolsBox: React.CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "0.7rem",
-  padding: "0.7rem",
-  border: `1px dashed ${gold}`,
-  background: "rgba(var(--c-bg-rgb), 0.7)",
-  cursor: "auto",
-};
 const actionRow: React.CSSProperties = {
   display: "flex",
   flexWrap: "wrap",
@@ -322,18 +312,6 @@ function ReviewActions({
     </>
   );
 }
-
-// Reviewers open a submission in the story editor to test-play it: the editor
-// keeps it as a local review copy (twinejs-integrated src/routes/review-load).
-const editorLink: React.CSSProperties = {
-  alignSelf: "flex-start",
-  fontFamily: mono,
-  color: gold,
-  fontSize: "0.8rem",
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
-  textDecoration: "none",
-};
 
 const waitColor = "#d08a3a";
 const noteColor = "var(--c-text-3)";
@@ -544,8 +522,12 @@ function PressTools({
           {(reviewer || mine) && (
             <PlayOnServer entry={entry} mine={mine} reviewer={reviewer} graceOver={reviewable} />
           )}
+          {mine && <OwnStoryLink storyId={entry.storyId} />}
           {reviewer && (
             <>
+              {/* Reviewers open a submission in the story editor to test-play it: the
+                  editor keeps it as a local review copy (twinejs-integrated
+                  src/routes/review-load). */}
               <a
                 href={`/twine/#/review/${encodeURIComponent(entry.address)}/${encodeURIComponent(entry.storyId)}`}
                 target="_blank"
@@ -690,7 +672,7 @@ export default function ReviewStatus() {
         {/* The header bar already names the page (as on the Guide): the headline is for screen readers. */}
         <h1 className={h.visuallyHidden}>Library</h1>
         <h2 className={h.section} style={{ marginTop: 0 }}>On the shelf</h2>
-        <Shelf />
+        <Shelf me={me} />
         <h2 className={h.section}>At the press</h2>
         <p style={{ fontFamily: mono, color: "var(--c-text-2)", fontSize: "0.95rem", lineHeight: 1.7, marginBottom: "1.5rem" }}>
           Herein lie all tales submitted for judgement. Each is granted seven days&rsquo; grace — revise as you will, and the hourglass turns anew. When the last grain falls, the tale passes to the reviewers.

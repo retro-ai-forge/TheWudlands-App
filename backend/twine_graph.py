@@ -83,6 +83,24 @@ def _link_target(body: str) -> str:
 _IMG_LINK_RE = _re.compile(r"\[[<>]?img\[[^\]]*\]\[([^\]]+?)\]", _re.IGNORECASE)
 
 
+def _set_value_match(text: str, name: str):
+    """The first `<<set $name to VALUE>>` (or `= VALUE`) in a passage's text,
+    VALUE as group 1: the one _extract_set_value reads and replace_set_value
+    rewrites."""
+    return _re.search(rf"<<set\s+\${_re.escape(name)}(?:\s+to\s+|\s*=(?!=)\s*)(.+?)>>", text, _re.DOTALL)
+
+
+def replace_set_value(text: str, name: str, value: str):
+    """`text` with the value of its first `<<set $name to VALUE>>` written as
+    the string `value` in double quotes; None when the variable isn't set
+    there. Used where the platform changes what the story says, such as a
+    live story's price (routes/reviews.py upgrade_live_access)."""
+    m = _set_value_match(text, name)
+    if not m:
+        return None
+    return f'{text[:m.start(1)]}"{value}"{text[m.end(1):]}'
+
+
 def _extract_set_value(text: str, name: str):
     """Return the value of `<<set $name to VALUE>>` (or `= VALUE`) from a passage's text.
 
@@ -90,7 +108,7 @@ def _extract_set_value(text: str, name: str):
     coerced to numbers; anything else is returned as the raw expression. Returns
     None if the variable is not set.
     """
-    m = _re.search(rf"<<set\s+\${_re.escape(name)}(?:\s+to\s+|\s*=(?!=)\s*)(.+?)>>", text, _re.DOTALL)
+    m = _set_value_match(text, name)
     if not m:
         return None
     raw = m.group(1).strip()

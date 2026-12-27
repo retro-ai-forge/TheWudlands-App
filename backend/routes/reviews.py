@@ -19,6 +19,7 @@ from backend.submission import (
     _QUEST_VAR,
     _check_twine_syntax,
     _collect_image_refs,
+    _extract_storyinit_metadata,
     _grace_end,
     _is_quest,
     _missing_image_problems,
@@ -34,7 +35,7 @@ from backend.submission import (
     _warning_lines,
     _without_test_characters,
 )
-from backend.twine_graph import TEST_CHARACTERS_PASSAGE
+from backend.twine_graph import TEST_CHARACTERS_PASSAGE, replace_set_value
 
 router = APIRouter(prefix="/api/auth", tags=["reviews"])
 
@@ -335,6 +336,85 @@ async def list_live_stories():
         doc["cover"] = twine_images.served_cover(doc.get("storyId", ""), doc.pop("coverImage", None))
         stories.append(doc)
     return stories
+
+
+# A live story's price only goes up, one step at a time (decided 2026-12-27).
+_NEXT_ACCESS = {"free": "trial", "trial": "paid"}
+
+
+class AccessUpgrade(BaseModel):
+    to: str = Field(..., max_length=8, description="The next price: 'trial' for a free story, 'paid' for a trial one")
+
+
+def _with_access(passages: list, access: str) -> Optional[list]:
+    """The passages with their StoryInit's `$meta_access` line saying `access`;
+    None when StoryInit doesn't set it there."""
+    found = False
+    out = []
+    for passage in passages:
+        if passage.get("name") == "StoryInit" and not found:
+            text = replace_set_value(passage.get("text", ""), "meta_access", access)
+            if text is None:
+                return None
+            out.append({**passage, "text": text})
+            found = True
+        else:
+            out.append(passage)
+    return out if found else None
+
+
+@router.post("/me/twine-live/{story_id}/access")
+async def upgrade_live_access(
+    story_id: str, payload: AccessUpgrade, address: str = Depends(get_current_address)
+):
+    """Its author raises a live story's price one step (2026-12-27): free to
+    trial, trial to paid, never back (the Library's shelf card). The story is
+    the one place for it: the `$meta_access` line in StoryInit is rewritten in
+    the live story - as played, and the writer's own text where it is kept -
+    and its metadata and shelf entry follow from that line, in one
+    transaction. The next run reads it; a run under way keeps its snapshot.
+    Each change is recorded in `accessChanges`. 409 when the price isn't the
+    one below `to` (changed meanwhile, or a second click)."""
+    db = get_database()
+    now = datetime.now(timezone.utc).isoformat()
+
+    async def upgrade() -> Optional[str]:
+        live = await db.twine_live.find_one(
+            {"_id": story_id},
+            {"address": 1, "passages": 1, "sourcePassages": 1, "metadata.meta_access": 1},
+        )
+        if not live:
+            raise HTTPException(status_code=404, detail="This story isn't live")
+        if live.get("address") != address:
+            raise HTTPException(status_code=403, detail="Only its author raises a story's price")
+        was = (live.get("metadata") or {}).get("meta_access")
+        if _NEXT_ACCESS.get(was) != payload.to:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Its price is {was}: it only goes up one step at a time, never back",
+            )
+        played = _with_access(live.get("passages") or [], payload.to)
+        source = live.get("sourcePassages")
+        own = _with_access(source, payload.to) if source else played
+        said = _extract_storyinit_metadata(own or [], ["meta_access"]).get("meta_access")
+        if played is None or own is None or said != payload.to:
+            raise HTTPException(status_code=409, detail="Its StoryInit doesn't set $meta_access")
+        changed = {"passages": played, "metadata.meta_access": said}
+        if source:
+            changed["sourcePassages"] = own
+        result = await db.twine_live.update_one(
+            {"_id": story_id, "metadata.meta_access": was},
+            {"$set": changed, "$push": {"accessChanges": {"by": address, "at": now, "from": was, "to": said}}},
+        )
+        if result.modified_count != 1:
+            return None
+        await db.twine_shelf.update_one({"_id": story_id}, {"$set": {"metadata.meta_access": said}})
+        return said
+
+    access = await run_in_transaction(upgrade)
+    if access is None:
+        raise HTTPException(status_code=409, detail="Its price changed meanwhile - please try again")
+    return {"ok": True, "storyId": story_id, "access": access}
 
 
 async def _sweep_quest_submissions(db) -> int:

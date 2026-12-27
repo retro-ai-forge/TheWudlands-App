@@ -102,6 +102,8 @@ All four sections (Coming soon, On the shelf, Days of Grace, Before the Reviewer
 
 A writer's story is `StoryCover.tsx`: the picture its StoryInit names, the short wallet in the lower middle, the days-of-grace countdown in green in the top middle ("In review" after them), "Quest" across a practice story. No title on a picture: writers paint it on. Without a picture, a drawn 600 x 900 cover with the title and "[placeholder]", its muted colour (`--c-cloth-1` to `-8`) picked by the story's id. The notes are all 0.95rem, line height 1.7: the Guide's card text. On a card's back each genre is a button: a tap shows what it stands for under the genres (`GenreTags` in `CoverMosaic.tsx`, the texts from `story-genres.json` via `GENRE_DESCS`), a second tap closes it, the card stays open (2026-12-23). The Story Tags moved to the Create page the same day; an old `/library#story-tags` link goes on to `/create#story-tags`. Reviewers' buttons and what they do: `docs/DEVELOPERS.md` "A story's way: editor, submit, review, live".
 
+A writer's own cards carry their tools at the end of the back (2026-12-27, `OwnStoryLink.tsx`): **Open in editor** on their waiting and live stories, and on a live free or trial story **Upgrade to trial** or **Upgrade to paid** (`PriceUpgrade.tsx`). That button asks inline first, like Approve and Reject: one line says what the price means for players and that it never goes back.
+
 ### Keep your heroes (`/guide/wallet`)
 
 The device box noble, Moving your key crimson (`.textCard`, `.toneCrimson`; its tabs outlined like `.cta`, the open one lit).
