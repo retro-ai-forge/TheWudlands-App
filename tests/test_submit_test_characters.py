@@ -114,9 +114,12 @@ async def test_the_test_party_is_stored_as_its_own_field(db, storage):
     # there is a test party, and nothing more of it; in its 7 days of grace
     # its author may play it.
     assert result["owner"] == AUTHOR and result["hasTestParty"] is True
+    # The bar counts down to the end of the 7 days, as the submit's answer says.
+    grace_ends = (datetime.fromisoformat(entry["lastUpdate"]) + timedelta(days=7)).isoformat()
+    assert result["graceEnds"] == grace_ends and grace_ends.endswith("+00:00")
     assert await get_own_submission(STORY, address=AUTHOR) == {
         "owner": AUTHOR, "storyId": STORY, "submitted": True, "hasTestParty": True,
-        "graceOver": False, "mayTest": True, "reviewChanges": None, "live": False,
+        "graceOver": False, "graceEnds": grace_ends, "mayTest": True, "reviewChanges": None, "live": False,
     }
     listed = next(d for d in await list_twine_reviews() if d["address"] == AUTHOR and d["storyId"] == STORY)
     assert listed["hasTestParty"] is True
@@ -147,7 +150,7 @@ async def test_a_story_not_waiting_for_review_is_not_submitted(db, storage):
     await _working_copy(db)
     assert await get_own_submission(STORY, address=AUTHOR) == {
         "owner": AUTHOR, "storyId": STORY, "submitted": False, "hasTestParty": False,
-        "graceOver": False, "mayTest": False, "reviewChanges": None, "live": False,
+        "graceOver": False, "graceEnds": None, "mayTest": False, "reviewChanges": None, "live": False,
     }
     await submit_twine_story_for_review(STORY, address=AUTHOR)
     await db.twine_review.update_one({"address": AUTHOR, "storyId": STORY}, {"$set": {"status": "approved"}})
@@ -171,13 +174,15 @@ async def test_a_party_without_its_scene_is_no_test_party(db, storage):
 async def test_after_the_7_days_only_reviewers_play_it(db, storage):
     await _working_copy(db)
     await submit_twine_story_for_review(STORY, address=AUTHOR)
+    submitted = datetime.now(timezone.utc) - timedelta(days=8)
     await db.twine_review.update_one(
         {"address": AUTHOR, "storyId": STORY},
-        {"$set": {"lastUpdate": (datetime.now(timezone.utc) - timedelta(days=8)).isoformat()}},
+        {"$set": {"lastUpdate": submitted.isoformat()}},
     )
 
     mine = await get_own_submission(STORY, address=AUTHOR)
     assert (mine["hasTestParty"], mine["graceOver"], mine["mayTest"]) == (True, True, False)
+    assert mine["graceEnds"] == (submitted + timedelta(days=7)).isoformat()
     # An author who reviews too still may.
     await db.roles.insert_one({"address": AUTHOR, "roles": ["reviewer"]})
     assert (await get_own_submission(STORY, address=AUTHOR))["mayTest"] is True

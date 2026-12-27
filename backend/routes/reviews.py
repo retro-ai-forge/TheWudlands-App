@@ -19,6 +19,7 @@ from backend.submission import (
     _QUEST_VAR,
     _check_twine_syntax,
     _collect_image_refs,
+    _grace_end,
     _is_quest,
     _missing_image_problems,
     _played_story,
@@ -165,6 +166,8 @@ async def submit_twine_story_for_review(
         "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"],
         # For the editor's Play on server link (/tale/test/{owner}/{storyId}).
         "owner": address, "hasTestParty": _stored_test_party(test_party) is not None,
+        # The submit bar counts down to it ("5 days left").
+        "graceEnds": _grace_end(now).isoformat(),
     }
 
 
@@ -174,6 +177,7 @@ async def get_own_submission(story_id: str, address: str = Depends(get_editor_ad
     whether its 7 days of grace are over: the editor's submit bar shows Play on
     server while the author may play it (mayTest) - in those 7 days, while they
     may still change it; after them only reviewers do (test_runs._may_start).
+    `graceEnds`: when those 7 days end, for the bar's countdown;
     `reviewChanges`: what reviewers changed in it that its author hasn't loaded;
     `live`: the story is live, so its author can load that version."""
     db = get_database()
@@ -190,6 +194,7 @@ async def get_own_submission(story_id: str, address: str = Depends(get_editor_ad
         "submitted": submitted,
         "hasTestParty": submitted and _stored_test_party(entry) is not None,
         "graceOver": grace_over,
+        "graceEnds": _grace_end(entry["lastUpdate"]).isoformat() if submitted else None,
         "mayTest": submitted and (not grace_over or await roles.is_reviewer(address)),
         "reviewChanges": _review_changes(entry, entry.get("authorLoaded")) if submitted else None,
         # The shelf's small entry, not the whole live story.

@@ -1110,6 +1110,11 @@ def _warning_lines(result: dict) -> List[str]:
 _REVIEW_WINDOW = timedelta(days=7)
 
 
+def _grace_end(last_update: str) -> datetime:
+    """When the 7 days of grace of a submission made at `last_update` end."""
+    return datetime.fromisoformat(last_update) + _REVIEW_WINDOW
+
+
 def _review_window_closed(review_doc: Optional[dict], now: datetime) -> bool:
     """True once a submitted story's 7-day window has run out.
 
@@ -1119,7 +1124,7 @@ def _review_window_closed(review_doc: Optional[dict], now: datetime) -> bool:
     """
     if not review_doc or review_doc.get("status") != "submitted":
         return False
-    return now >= datetime.fromisoformat(review_doc["lastUpdate"]) + _REVIEW_WINDOW
+    return now >= _grace_end(review_doc["lastUpdate"])
 
 
 # A story that passed review is live. Its author never resubmits it: changes go
