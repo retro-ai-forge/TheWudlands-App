@@ -160,6 +160,23 @@ async def test_reviewer_saves_an_edit_after_the_week(db, storage):
     assert [e["scenes"] for e in entry["reviewEdits"]][1:] == [["Start"]]
 
 
+async def test_the_review_bar_knows_when_the_saved_version_can_be_played(db, storage):
+    # Play on server in the reviewer's bar: only with a stored test party, never sent itself.
+    await _submission(db)
+    opened = await get_twine_review_story(AUTHOR, STORY, address=REVIEWER)
+    assert opened["hasTestParty"] is False and "testCharacters" not in opened
+
+    saved = await save_twine_review(AUTHOR, STORY, _edited(), address=REVIEWER)
+    assert saved["hasTestParty"] is True
+    opened = await get_twine_review_story(AUTHOR, STORY, address=REVIEWER)
+    assert opened["hasTestParty"] is True and "testCharacters" not in opened
+
+    without = _edited("No party now [[End]]", baseEdit=saved["edit"])
+    without.passages = [p for p in without.passages if p.name != "TestCharacters"]
+    assert (await save_twine_review(AUTHOR, STORY, without, address=REVIEWER))["hasTestParty"] is False
+    assert (await get_twine_review_story(AUTHOR, STORY, address=REVIEWER))["hasTestParty"] is False
+
+
 async def test_approving_publishes_the_edited_version(db, storage):
     await _submission(db)
     await save_twine_review(AUTHOR, STORY, _edited(), address=REVIEWER)

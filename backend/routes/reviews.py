@@ -561,18 +561,22 @@ async def get_twine_review_story(
     stage. privateMeta isn't sent. testCharactersScene is the submission's
     TestCharacters scene as it was written (text, tags, place, size), which
     the editor puts back unchanged; a submission without one gets none. `edit`
-    names the reviewers' last change, which Save review sends back."""
+    names the reviewers' last change, which Save review sends back.
+    `hasTestParty`: the stored version can be played on the server (the
+    review bar's Play on server); the party itself isn't sent."""
     if not await roles.is_reviewer(address):
         raise HTTPException(status_code=403, detail="Reviewer or admin only")
     db = get_database()
     review = await db.twine_review.find_one(
         {"address": owner, "storyId": story_id},
-        {"_id": 0, "storyId": 1, "name": 1, "ifid": 1, "storyData": 1,
-         "passages": 1, "testCharactersScene": 1, "lastUpdate": 1, "status": 1, "editedAt": 1},
+        {"_id": 0, "storyId": 1, "name": 1, "ifid": 1, "storyData": 1, "passages": 1,
+         "testCharacters": 1, "testCharactersScene": 1, "lastUpdate": 1, "status": 1, "editedAt": 1},
     )
     if not review:
         raise HTTPException(status_code=404, detail="Review submission not found")
     edit = review.pop("editedAt", None)
+    has_test_party = _stored_test_party(review) is not None
+    review.pop("testCharacters", None)
     # Stored as it was submitted, so possibly before a rule existed: the editor
     # shows the problems and keeps Test and Play off for the copy until a Save
     # review passes (twinejs-integrated src/util/review-copies.ts). The
@@ -585,6 +589,7 @@ async def get_twine_review_story(
         "held": check["held"],
         "hasCode": check["hasCode"],
         "edit": edit,
+        "hasTestParty": has_test_party,
         # Until then its author may submit again, and is asked before that
         # replaces a reviewer's change.
         "graceOver": _review_window_closed(review, datetime.now(timezone.utc)),
@@ -750,7 +755,9 @@ async def save_twine_review(
     if not await run_in_transaction(save):
         raise HTTPException(status_code=409, detail="The submission changed meanwhile - please save again")
     return {"ok": True, "owner": owner, "storyId": story_id, "status": "submitted", "edit": now,
-            "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"]}
+            "warnings": _warning_lines(result), "held": result["held"], "hasCode": result["hasCode"],
+            # The saved version can be played on the server (the review bar's Play on server).
+            "hasTestParty": _stored_test_party(edit) is not None}
 
 
 async def _submission_for_images(owner: str, story_id: str, address: str) -> dict:
