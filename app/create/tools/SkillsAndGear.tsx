@@ -118,7 +118,7 @@ function CheckCalculator() {
         worthless={(a) => (ODDS.attributes.perPoint * (a - ODDS.attributes.average) > ODDS.attributes.most
           ? `No better than ${ODDS.attributes.average + ODDS.attributes.most / ODDS.attributes.perPoint}: the hero adds at most +${ODDS.attributes.most}` : null)} />
       <p className={styles.calcNote}>
-        {heroName === "average" ? "An" : "A"} {heroName} hero: {attribute} in the check&apos;s attribute, or on average in a skill&apos;s two, about {body} Body
+        {heroName === "average" ? "An" : "A"} {heroName} hero: {attribute} in the check&apos;s attribute, or on average in a skill&apos;s two, about {body} Body/Soul
         points.{" "}
         {itemTier === 0
           ? "No item that helps."
