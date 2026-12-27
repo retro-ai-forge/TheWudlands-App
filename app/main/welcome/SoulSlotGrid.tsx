@@ -114,8 +114,8 @@ export function SoulSlotGrid({
 }: {
   onCreate: (slotNumber: number) => void;
   /** `openCrafting` is true when the clicked slot was showing an active
-   * crafting timer - the caller jumps straight to the Inventory tab's
-   * character Crafting section instead of the default Stats page. */
+   * crafting timer - the character opens on its crafting page, with the
+   * recipe viewer, instead of the default Stats page. */
   onViewCharacter: (characterId: string, options?: { openCrafting?: boolean }) => void;
   characters: SlotCharacterPreview[];
 }) {

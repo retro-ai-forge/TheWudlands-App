@@ -89,7 +89,6 @@ export function CharacterPreview({
   onDeleted,
   onPortraitSaved,
   onPlayerDataUpdated,
-  initialTab = "stats",
   openCraftingSectionByDefault = false,
 }: {
   character: SlotCharacterSummary;
@@ -98,16 +97,19 @@ export function CharacterPreview({
   onPortraitSaved: (character: SlotCharacterSummary) => void;
   /** Called with the fresh roster/vault/pool after a resource/tool transfer on the Vault tab. */
   onPlayerDataUpdated?: (data: RawPlayerData) => void;
-  /** Which page to open on - e.g. restoring from a link that sent the player
-   * away to a full page (like the recipe viewer) and back. */
-  initialTab?: TabKey;
   /** Opens the crafting page right away, for a soul slot click that came
-   * in with an active timer showing. */
+   * in with an active timer showing - where the character can craft: at
+   * home, or at the camp while resting. Leaving it goes to that home or
+   * camp, as when the workbench was opened there. */
   openCraftingSectionByDefault?: boolean;
 }) {
   const { setHidden: setHeaderHidden } = useHeaderVisibility();
   const inAdventure = character.availability.inAdventure;
-  const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
+  // Resting at a camp on an adventure: set by the adventure, never by this page.
+  const resting = !!character.availability.resting;
+  // Crafting works at home, or at the camp while resting (backend/crafting.py).
+  const openOnCrafting = openCraftingSectionByDefault && (!inAdventure || resting);
+  const [activeTab, setActiveTab] = useState<TabKey>(openOnCrafting ? "home" : "stats");
   // Opened via the home button on the Body tab (see BodyTab.tsx's
   // onOpenHome) - replaces the normal per-tab content below the name
   // heading rather than being its own TABS entry, and (like the Vault
@@ -117,7 +119,7 @@ export function CharacterPreview({
   // The crafting page, opened from the workbench in the home camp -
   // shown instead of the home view while true, back to it on exit.
   // Opened straight away when the soul slot clicked was busy crafting.
-  const [showCrafting, setShowCrafting] = useState(openCraftingSectionByDefault && !inAdventure);
+  const [showCrafting, setShowCrafting] = useState(openOnCrafting);
   // The trade market page, opened from the home's selection bar with the
   // goods picked there (empty = just browsing). Home only, never on an
   // adventure (backend.market refuses it too).
@@ -125,8 +127,6 @@ export function CharacterPreview({
   const showMarket = marketSelection !== null && !inAdventure;
   // A full page shown in place of the tabs' content (crafting, market).
   const showPage = showCrafting || showMarket;
-  // Resting at a camp on an adventure: set by the adventure, never by this page.
-  const resting = !!character.availability.resting;
 
   // Lazy-loaded supplemental data — fetched on demand the first time the
   // relevant view is opened (null until then), and reloaded in place after
@@ -140,7 +140,14 @@ export function CharacterPreview({
   const [campData, dropCampData] = useStorageData(`/api/auth/me/characters/${character.id}/camp`, needsCamp, storageVersion);
   const [vaultData] = useStorageData("/api/auth/me/vault", activeTab === "vault", storageVersion);
 
+  // When the character leaves for an adventure, rests or comes back home while
+  // this page is open: off the pages that are gone. Only on a real change, not
+  // when the page opens (or React's Strict Mode runs this twice), so a page it
+  // opens on, such as the home under the crafting page, stays.
+  const lastPlace = useRef({ inAdventure, resting });
   useEffect(() => {
+    if (lastPlace.current.inAdventure === inAdventure && lastPlace.current.resting === resting) return;
+    lastPlace.current = { inAdventure, resting };
     if (inAdventure && !resting && activeTab === "home") {
       setActiveTab("stories");
     }
@@ -159,7 +166,7 @@ export function CharacterPreview({
       setShowCrafting(false);
       setMarketSelection(null);
     }
-  }, [inAdventure, resting, dropCampData]);
+  }, [inAdventure, resting, activeTab, dropCampData]);
 
   const handlePlayerDataUpdated = useCallback((data: RawPlayerData) => {
     setStorageVersion((version) => version + 1);

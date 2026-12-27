@@ -468,7 +468,7 @@
 }
 
 /* The "Vital" row's value - same colors as the vital status words on the
-   guide and world pages (app/guide, app/theworld page.module.css). */
+   Guide (app/guide/page.module.css). */
 .vitalAlive      { color: #66bb6a; font-weight: bold; }
 .vitalDead       { color: #000000; background-color: #ffffff; font-weight: bold; padding: 0 0.3em; border-radius: 2px; }
 .vitalVampire    { color: #757575; font-weight: bold; }

@@ -8,7 +8,7 @@ import { useSound } from "../SoundProvider";
 import { FeedbackForm } from "./FeedbackForm";
 import { SkyMap } from "./SkyMap";
 import { SoulCreation } from "./soul-creation/SoulCreation";
-import { CharacterPreview, type TabKey } from "./character-preview/CharacterPreview";
+import { CharacterPreview } from "./character-preview/CharacterPreview";
 import type { SlotCharacterSummary, SlotCharacterPreview } from "./types";
 import Embers from "@/app/main/embers/Embers";
 
@@ -67,12 +67,8 @@ export function WelcomeView() {
   // map of all heroes. The grid stays, hidden behind the map: its look-ups (balances,
   // NFTs) and its unlock animation shouldn't run again.
   const [showing, setShowing] = useState<"slots" | "sky">("slots");
-  // Which tab CharacterPreview should open on - only meaningful alongside
-  // viewingCharacter, set when restoring from a ?character=&tab= URL below.
-  const [viewingTab, setViewingTab] = useState<TabKey>("stats");
-  // Set alongside viewingTab="vault" when the soul slot clicked to get
-  // here was showing an active crafting timer - jumps straight to the
-  // Vault tab's character crafting section instead of just the tab.
+  // True when the soul slot clicked to get here was showing an active
+  // crafting timer: the character opens on its crafting page.
   const [viewingOpenCrafting, setViewingOpenCrafting] = useState(false);
 
   // Applies a fresh full roster snapshot (returned by transfer endpoints)
@@ -118,13 +114,7 @@ export function WelcomeView() {
 
   // Fetch one character's full data and open the preview.
   const openCharacter = async (characterId: string, options?: { openCrafting?: boolean }) => {
-    if (options?.openCrafting) {
-      setViewingTab("vault");
-      setViewingOpenCrafting(true);
-    } else {
-      setViewingTab("stats");
-      setViewingOpenCrafting(false);
-    }
+    setViewingOpenCrafting(!!options?.openCrafting);
     setLoadingCharacter(true);
     try {
       const res = await fetch(`/api/auth/me/characters/${characterId}/full`, { credentials: "include" });
@@ -136,29 +126,6 @@ export function WelcomeView() {
       setLoadingCharacter(false);
     }
   };
-
-  // Restores the exact character/tab a player left from, e.g. via the
-  // Inventory tab's link out to the recipe viewer's own full page - that
-  // page returns here with ?character=<id>&tab=<tab> once the roster has
-  // loaded, since the character being linked to has to actually exist in
-  // it. The URL is cleared right after so a later refresh doesn't keep
-  // re-opening the same character.
-  const VALID_TABS: TabKey[] = ["stats", "body", "home", "vault", "stories"];
-  useEffect(() => {
-    if (previews === null) return;
-    const params = new URLSearchParams(window.location.search);
-    const characterId = params.get("character");
-    const tabParam = params.get("tab");
-    if (!characterId) return;
-    const match = previews.find((c) => c.characterId === characterId);
-    if (match) {
-      const tab = VALID_TABS.includes(tabParam as TabKey) ? (tabParam as TabKey) : "stats";
-      openCharacter(characterId, { openCrafting: tab === "vault" });
-      setViewingTab(tab);
-    }
-    window.history.replaceState(null, "", window.location.pathname);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previews]);
 
   if (creatingSlot !== null) {
     return (
@@ -176,7 +143,6 @@ export function WelcomeView() {
     return (
       <CharacterPreview
         character={viewingCharacter}
-        initialTab={viewingTab}
         openCraftingSectionByDefault={viewingOpenCrafting}
         onPlayerDataUpdated={applyPlayerData}
         onClose={() => {

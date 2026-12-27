@@ -497,8 +497,8 @@ No trade covers everything it needs. Foraging finds plenty of some raw materials
 - Posting and accepting offers needs a wallet login; a free login can look but not trade.
 - You can't accept your own offers. Blueprints can't be traded.
 
-## Crafting Recipe Viewer
+## Crafting Diagram
 
-An interactive tool to explore all crafting recipes, search by item name or ingredient, and see detailed breakdowns of raw materials needed. Download to enlarge.
+The crafting recipes drawn as one map: which raw materials and tools make which item. Download it to enlarge. To search the recipes by item or ingredient, use the recipe viewer in the game, on the Trappings page of character creation and on a character's crafting page. The viewer always shows the current recipes; the diagram may lag behind.
 
-![Crafting Recipes](/docs/crafting/crafting-image.jpg)
+![Crafting diagram](/docs/crafting/crafting-image.jpg)

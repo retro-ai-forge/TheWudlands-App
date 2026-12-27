@@ -11,8 +11,8 @@ from typing import Dict, Optional
 
 from backend.legend import default_legend
 
-# Valid values in Character.vital_status, per the "Vital Status" lore
-# section on the world page (app/theworld/page.tsx).
+# Valid values in Character.vital_status, as the Guide names them
+# (app/guide/page.tsx).
 VITAL_STATUSES = (
     "alive", "dead", "vampire", "soulless",
     "magicless", "cursed", "petrified", "incorporal",

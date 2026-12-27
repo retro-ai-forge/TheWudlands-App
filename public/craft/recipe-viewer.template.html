@@ -30,9 +30,6 @@
     font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
     font-size: 14px;
     padding: 24px;
-    /* Extra room at the bottom so the fixed .backlink button never sits on
-       top of the last row of content. */
-    padding-bottom: 72px;
   }
   h1 {
     font-size: 18px;
@@ -175,8 +172,7 @@
      stacked column here instead, and padding shrinks to leave more room for
      content. */
   @media (max-width: 480px) {
-    body { padding: 10px 8px; padding-bottom: 64px; font-size: 13px; }
-    .backlink { bottom: 10px; right: 10px; padding: 6px 12px; }
+    body { padding: 10px 8px; font-size: 13px; }
     .toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
     select, input[type="text"], .recipePickerButton { min-width: 0; width: 100%; }
     .recipePickerList { order: 0; }
@@ -401,7 +397,7 @@
   .itemPopupLegendTable .tag.missing { border-color: #c85555; color: #c85555; }
   .toollist { display: flex; flex-wrap: wrap; gap: 6px; }
   /* A read-only preview of the item-detail popup the player sees in their
-     own vault (character-preview/InventoryTab.tsx's ItemDetailPopup) -
+     own vault (character-preview/inventory/ItemDetailPopup.tsx) -
      opened by clicking the Recipe Tree's root row (see .row.root.hasPopup
      above). Nothing here is a real owned instance, so a tracked item always
      reads as new (mounts/companions: health good) and every action button
@@ -531,31 +527,9 @@
     height: 42px;
     image-rendering: pixelated;
   }
-  /* Fixed to the corner (not inline at the top) so it stays reachable
-     regardless of scroll position, same convention the game itself uses for
-     its own corner buttons. */
-  .backlink {
-    position: fixed;
-    bottom: 16px;
-    right: 16px;
-    z-index: 10;
-    display: inline-block;
-    background: var(--panel);
-    border: 1px solid var(--accent);
-    border-radius: 20px;
-    color: var(--accent);
-    text-decoration: none;
-    font-size: 13px;
-    padding: 8px 16px;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-  }
-  .backlink:hover { color: #e8c778; border-color: #e8c778; }
 </style>
 </head>
 <body>
-  <a class="backlink" id="backLink" href="/">&larr; Back to Character</a>
-
   <div class="listFilters" id="listFilters" role="radiogroup" aria-label="Show recipes" hidden>
     <label><input type="radio" name="listFilter" value="all" checked> All</label>
     <label><input type="radio" name="listFilter" value="free"> Free</label>
@@ -653,10 +627,11 @@ function burnLine(famId, tier) {
   return null;
 }
 
-// Passed by the character preview's Inventory tab as ?inv=<json>, mapping
-// item id -> quantity owned. Absent (null) when this page is opened on its
-// own (bookmarked, no character context) - the raw-materials table falls
-// back to showing plain needed quantities in that case.
+// Passed by Soul Creation's Trappings step as ?inv=<json>, mapping
+// item id -> quantity owned. Absent (null) on the crafting page, which posts
+// it instead (the "recipe-viewer:update" listener at the end), and when this
+// page is opened on its own - the raw-materials table then shows plain
+// needed quantities until a post arrives.
 function readInventoryFromQuery() {
   try {
     const raw = new URLSearchParams(window.location.search).get("inv");
@@ -840,21 +815,8 @@ function flattenIngredients(ingredients) {
   return out;
 }
 
-// Passed alongside ?inv= as the exact page (character + tab) the player
-// left from - e.g. "/?character=<id>&tab=inventory" - so "Back" can return
-// there directly instead of just going up to the bare welcome page. Without
-// one (e.g. embedded in an iframe, like the Soul Creation wizard's Trappings
-// step), there's nowhere meaningful to send the player back to, so the
-// button is hidden entirely rather than showing something that wouldn't work.
-const returnUrl = new URLSearchParams(window.location.search).get("return");
-if (returnUrl) {
-  document.getElementById("backLink").href = returnUrl;
-} else {
-  document.getElementById("backLink").style.display = "none";
-}
-
 // Passed as "?embedded=1" by pages that inline this in an iframe (Soul
-// Creation's Trappings step, the character preview's Inventory tab) - their
+// Creation's Trappings step, the crafting page's CraftingView.tsx) - their
 // own fold/summary already labels the section, so this page's own <h1> and
 // subtitle would just be a redundant second headline stacked right under it.
 if (new URLSearchParams(window.location.search).get("embedded")) {
@@ -886,7 +848,7 @@ function tierIconNode(tier) {
   img.draggable = false;
   return img;
 }
-// Mirrors character-preview/InventoryTab.tsx's formatSlotLabel - no
+// Mirrors character-preview/inventory/labels.tsx's formatSlotLabel - no
 // dedicated hand icon asset exists here either, so a hand slot renders as
 // just the ✋ glyph (no "Left"/"Right" text at all), mirrored horizontally
 // for "Right Hand" so the two read as a mirrored pair rather than two
@@ -901,7 +863,7 @@ function formatSlotLabel(slot) {
   return span;
 }
 
-// Mirrors InventoryTab.tsx's formatResourceLabel - "ore" -> "Ore",
+// Mirrors inventory/labels.tsx's formatResourceLabel - "ore" -> "Ore",
 // "monster_part" -> "Monster Part", used for the popup's "Helps gather: "
 // line (raw material family ids have no per-family display name catalog
 // of their own, just underscore-separated category ids like this).
@@ -960,7 +922,7 @@ function showItemPopup(famId, tier) {
   const overlay = el("div", "itemPopupOverlay");
   // Closes on a click anywhere - including inside the card itself (the
   // image, name, description, meta row) - except on a button, same as
-  // InventoryTab.tsx's ItemDetailPopup. Every button here is always
+  // inventory/ItemDetailPopup.tsx. Every button here is always
   // disabled anyway (see below), so this exception is mostly moot in
   // practice, but kept for parity in case that ever changes.
   overlay.addEventListener("click", (e) => {
@@ -2203,15 +2165,10 @@ if (select.options.length) {
   render(select.value, currentTier());
 }
 
-// Prefer returning to exactly where the player came from (the character
-// preview page they clicked this link from) - the backlink is hidden
-// entirely above when there's no returnUrl, so there's nothing further to
-// wire up here.
-
 // Live updates from an embedding page (the Soul Creation wizard's
 // Trappings step, where picking a raw material or blueprint shouldn't blow
 // away whatever recipe/tier the player was already looking at in here; and
-// InventoryTab.tsx's own Crafting Recipe Viewer, which uses this for its
+// the crafting page (CraftingView.tsx), which uses this for its
 // very FIRST bootstrap send too, not just later updates - the iframe's own
 // src carries no inv/tools/blueprints data at all now, since a character
 // who's learned a lot of blueprints (or owns a lot of distinct resources)
@@ -2231,7 +2188,7 @@ window.addEventListener("message", (event) => {
   inventory = msg.inv ?? null;
   document.querySelector("#rawTotals thead th:last-child").textContent = inventory ? "owned/needed" : "";
   document.querySelector("#materialsTotals thead th:last-child").textContent = inventory ? "owned/needed" : "";
-  // Only InventoryTab.tsx's own embed ever sends this (a "final"-category
+  // Only the crafting page's embed sends this (a "final"-category
   // ingredient, e.g. iron_ration's jerky, lives here rather than in
   // `inventory`) - Soul Creation's Trappings step has never had a reason
   // to, so this simply stays null there, same as before itemBalances
