@@ -18,7 +18,6 @@ import fold from "@/app/styles/fold.module.css";
 import h from "@/app/styles/headings.module.css";
 import { plaqueFont } from "@/app/lib/plaqueFont";
 import { ACCESS_LABELS, CharDots, DurationTube, GENRE_IDS, genreLabel, TierValue } from "@/app/library/StoryMarks";
-import { HoldButton } from "./HoldButton";
 import { MenuDial, type DialItem } from "./MenuDial";
 import { RESUBMITTED, type TaleHero, type TaleStory, type TaleVariable, type TestRunView } from "./testRun";
 import styles from "./tale.module.css";
@@ -230,15 +229,16 @@ export function TaleMenu({
           {view.resubmitted && (
             <div className={styles.deeds}>
               <p className={styles.notice}>{RESUBMITTED}</p>
-              {/* Only here mid-run: this run plays an older version of the story. */}
-              <HoldButton
-                label="Restart"
-                ariaLabel="Restart: hold to start again"
+              {/* Only here mid-run: this run plays an older version of the story.
+                  A plain tap (2026-12-27): it only starts the new version. */}
+              <button
+                type="button"
                 className={`${PLAQUE} ${styles.plaqueShort}`}
-                fillClassName={styles.plaqueHoldFill}
-                onConfirm={onStartAgain}
+                onClick={onStartAgain}
                 disabled={busy}
-              />
+              >
+                Restart
+              </button>
             </div>
           )}
         </div>

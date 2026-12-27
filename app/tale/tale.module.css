@@ -424,12 +424,6 @@
   min-width: 7.5rem;
 }
 
-/* A hold button as a plaque: blood fills it while it is held (HoldButton;
-   two classes, so it wins over .holdFill wherever that stands). */
-.holdFill.plaqueHoldFill {
-  background: linear-gradient(90deg, rgba(var(--c-blood-rgb), 0.3), rgba(var(--c-blood-hi-rgb), 0.55));
-}
-
 /* --- The menu's buttons on one band, like a compass's (MenuDial.tsx,
    2026-12-20): Break | Flee | Close | Pause. Only the word in the plaque
    window in the middle acts; three quarters of each neighbouring button show
@@ -1088,7 +1082,7 @@ button.varRow:focus-visible {
   -webkit-touch-callout: none;
 }
 
-/* The end screen's look; the menu's are plaques (.plaque, .plaqueHoldFill). */
+/* The end screen's look; the menu's are plaques (.plaque, the dial's .dialHoldFill). */
 .hold {
   min-height: 44px;
   padding: 0.5rem 1rem;
