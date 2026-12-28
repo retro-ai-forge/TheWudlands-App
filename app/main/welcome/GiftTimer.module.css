@@ -1,15 +1,13 @@
-/* The gifts' corner on the star map (GiftTimer.tsx): upper right over the discs, gold on
-   the sky's night blue; a tap opens a few lines below it. */
+/* The chips in the star map's corner (GiftTimer.tsx, QuestStarsWaiting.tsx): gold on
+   the sky's night blue; a tap opens a few lines below one. */
 
+/* The corner itself (upper right over the discs, the gifts' chip above the quest stars')
+   is SkyMap.module.css .corner; each chip with its lines is a .spot in it. */
 .spot {
-  position: absolute;
-  top: 0.25rem;
-  right: 0.25rem;
-  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  max-width: min(18rem, calc(100% - 0.5rem));
+  max-width: 100%;
 }
 
 .chip {

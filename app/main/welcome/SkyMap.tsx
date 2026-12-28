@@ -12,6 +12,7 @@ import { tutorialStarLabel } from "@/app/lib/tutorials";
 import { constellationName } from "@/app/lib/gifts";
 import { useAmbientLoop } from "../useAmbientLoop";
 import { GiftTimer } from "./GiftTimer";
+import { QuestStarsWaiting } from "./QuestStarsWaiting";
 import { DISC, MilkyWay, R, RIM } from "./MilkyWayDrawing";
 import styles from "./SkyMap.module.css";
 
@@ -1049,8 +1050,14 @@ export function SkyMap({ hero, version, full, large, children }: {
           {opening ? OPEN_TEXT : notice ?? ""}
         </div>
         {/* The gifts waiting (a key account: how long it keeps them) - over the whole screen and
-            on the sky of all heroes, not on the small map below a hero's stats. */}
-        {(full || !hero) && <GiftTimer version={version} onHeroMap={!!hero} />}
+            on the sky of all heroes; the quest stars waiting only on the sky of all heroes (a
+            hero's own map has the claim card). */}
+        {(full || !hero) && (
+          <div className={styles.corner}>
+            <GiftTimer version={version} onHeroMap={!!hero} />
+            {!hero && <QuestStarsWaiting canGive={!!sky?.heroes.some((s) => s.state === "alive")} />}
+          </div>
+        )}
         {children}
       </div>
       {sky && sky.heroes.length > 0 && (

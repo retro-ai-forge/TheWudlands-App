@@ -31,7 +31,7 @@ The quests bring new writers and contributors in by doing. Each quest is one tas
 ### Stars and the wallet line
 
 - **Stars:** only a whole quest earns something: its star (`starAt`, named by `starTitle`).
-  - The star stays off the star maps until a hero claims it. On a living hero's full-screen star map, a card offers the waiting stars (`QuestStarClaim.tsx`, `POST /me/tutorials/claim`).
+  - The star stays off the star maps until a hero claims it. On a living hero's full-screen star map, a card offers the waiting stars (`QuestStarClaim.tsx`, `POST /me/tutorials/claim`); the sky of all heroes shows how many wait and where to give them (`QuestStarsWaiting.tsx`).
   - Claimed stars go into that hero's Uncharted region as gold story stars (`sky.record`, story id `tutorial-<id>`).
   - Never rename a quest's id once players have its star.
 - **The wallet line:** Quests 1-23 need no wallet and submit nothing.

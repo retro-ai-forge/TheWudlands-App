@@ -686,6 +686,12 @@ export const EASY_PEASY: Record<string, TutorialText> = {
               and long words show at once whether they fit.
             </p>
             <p className={styles.body}>
+              Does the story fill only the upper left corner, small, with scrollbars? That is the browser, not
+              your story: in the bar above the page choose <strong>Responsive</strong>, set the zoom to{" "}
+              <strong>100%</strong> (not Fit to window) and <strong>DPR</strong> to <strong>1</strong> (no DPR there?
+              the bar&apos;s <strong>⋮</strong> › Add device pixel ratio).
+            </p>
+            <p className={styles.body}>
               Or drag the story&apos;s tab out of the browser into a window of its own and make it narrow.
               Press {btn("Quest check")}.
             </p>
