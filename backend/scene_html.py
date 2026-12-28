@@ -44,10 +44,10 @@ MAX_HTML_CHARS = 256 * 1024
 
 _TAGS = frozenset({
     "a", "abbr", "article", "aside", "b", "bdi", "bdo", "blockquote", "br", "button", "caption", "center",
-    "cite", "code", "col", "colgroup", "dd", "del", "dfn", "div", "dl", "dt", "em", "figcaption", "figure",
+    "cite", "code", "col", "colgroup", "dd", "del", "details", "dfn", "div", "dl", "dt", "em", "figcaption", "figure",
     "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "i", "img", "input", "ins", "kbd", "label",
     "li", "mark", "ol", "optgroup", "option", "p", "pre", "q", "rp", "rt", "ruby", "s", "samp", "section",
-    "select", "small", "span", "strong", "sub", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "time",
+    "select", "small", "span", "strong", "sub", "summary", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "time",
     "tr", "u", "ul", "var", "wbr",
 })
 _VOID = frozenset({"br", "col", "hr", "img", "input", "wbr"})
@@ -70,7 +70,11 @@ _ATTRIBUTES = {
     "img": frozenset({"src", "alt"}),
     "input": frozenset({"type", "checked"}),
     "option": frozenset({"selected"}),
+    # A table cell spanning columns or rows (accepted since 2026-12-28): whole numbers only.
+    "td": frozenset({"colspan", "rowspan"}),
+    "th": frozenset({"colspan", "rowspan"}),
 }
+_SPAN = re.compile(r"[1-9][0-9]?\Z")
 _EVERY_TAG = frozenset({"class", "data-choice", "data-input"})
 _CLASS = re.compile(r"[A-Za-z0-9_-]+\Z")
 _PLACE = re.compile(r"\d{1,4}\Z")
@@ -195,6 +199,12 @@ class _Cleaner(HTMLParser):
                 self.findings.add(True, f"input type {kind or 'text'}")
                 return
             kept.append(("type", kind))
+        for span in ("colspan", "rowspan"):
+            if span in allowed and given.get(span) is not None:
+                if _SPAN.match(given[span]):
+                    kept.append((span, given[span]))
+                else:
+                    self.findings.add(True, f"{span}={given[span]!r} on <{tag}>")
         for flag in ("checked", "selected"):
             if flag in allowed and flag in given:
                 kept.append((flag, None))

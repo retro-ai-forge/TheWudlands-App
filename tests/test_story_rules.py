@@ -303,7 +303,7 @@ def test_meta_values_are_set_in_story_init():
         ("<<option \"a\">>", "goes inside <<listbox>>"),
         ("a <b c", "isn't complete"),
         ("<<set $x to 1", "isn't closed"),
-        ("<em>x</em> <marquee>y</marquee>", "<marquee> isn't accepted"),
+        ("<em>x</em> <marquee>y</marquee>", "<marquee> isn't in these rules, so the reviewer decides"),
         ('<div class="a;b">x</div>', "a class is"),
     ],
 )
@@ -500,6 +500,11 @@ def test_test_characters_scene_is_not_read_as_a_scene():
         ('p { background-image: image-set("https://example.org/a.png" 1x); }', "image-set()"),
         ("p { background: \\75rl(https://example.org/a.png); }", "backslash"),
         ("</style><script>alert(1)</script>", "< isn't accepted"),
+        # An id selector with !important would beat the platform's rules: a
+        # picture's clickable areas, a check's marks.
+        ("#passages img { display: none !important; }", "!important"),
+        ("p { color: red ! IMPORTANT; }", "!important"),
+        ("p { color: red !/* */important; }", "!important"),
     ],
 )
 def test_stylesheet_rules(css, expected):

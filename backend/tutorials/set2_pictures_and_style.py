@@ -190,9 +190,11 @@ async def _cover_set(address, state, check, story_id):
 
 # ── Clickable pictures (quest 10) ──
 
-# <<area x y width height [[link]]>> as the editor's hotspot editor writes it
-# (twinejs-integrated src/util/hotspots.ts AREA_RE); the areas lie on the scene's first picture.
-_AREA = re.compile(r"<<area\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+\[\[([^\]]*)\]\]\s*>>")
+# <<area x y width height [[link]] "class">> as the editor's hotspot editor writes it, the
+# class optional (twinejs-integrated src/util/hotspots.ts AREA_RE); the areas lie on the
+# scene's first picture.
+_AREA = re.compile(r"<<area\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+\[\[([^\]]*)\]\]"
+                   r"(?:\s+(?:\"([^\"]*)\"|'([^']*)'))?\s*>>")
 # The editor writes two decimals: a little slack for an area drawn to the picture's edge.
 AREA_SLACK = story_rules.AREA_SLACK
 
@@ -355,6 +357,47 @@ async def _side_by_side(address, state, check, story_id):
             f"Add: {ROW_CSS.replace('.row', '.' + name)}"], _story_view(doc), {}
 
 
+# An area with a class of its own, styled in the Story Stylesheet (Glowing Areas, 2026-12-28).
+AREA_GLOW_EXAMPLE = '<<area 0.10 0.20 0.30 0.40 [[Courtyard]] "glow">>'
+AREA_GLOW_CSS = ".glow { border-radius: 6px; box-shadow: 0 0 8px 2px rgba(255, 225, 150, 0.35); }"
+
+
+async def _styled_area(address, state, check, story_id):
+    """A scene's <<area>> carries a class of its own that the Story Stylesheet
+    styles, and the checks accept scene and stylesheet."""
+    doc, images, problems = await _picture_story(address, state, story_id)
+    if problems:
+        return problems, doc and _story_view(doc), {}
+    css = _CSS_COMMENT.sub("", _stylesheet(doc))
+    with_areas = None  # the first scene with areas, with a class or without
+    classed = None  # the first area's class
+    for passage in doc.get("passages") or []:
+        text = passage.get("text") or ""
+        for m in _AREA.finditer(text):
+            with_areas = with_areas or passage
+            name = m.group(6) or m.group(7)
+            if not name:
+                continue
+            classed = classed or name
+            if re.search(r"\." + re.escape(name) + r"(?![\w-])", css):
+                scene = passage.get("name", "")
+                problems = _picture_problems(scene, text, images) + _stylesheet_problems(_stylesheet(doc))
+                if problems:
+                    return problems, _story_view(doc), {}
+                findings = story_rules.check_scene(scene, text)
+                if findings:
+                    return _findings_answer(scene, findings, ai=False), _story_view(doc), {}
+                return [], _story_view(doc), {"story": doc["storyId"]}
+    if with_areas is None:
+        return ["No scene has a clickable area yet. Show a picture on its own at the top of a scene, click "
+                "Hotspot and drag a box on it, as in Quest 10."], _story_view(doc), {}
+    if classed is None:
+        return [f"The areas in {with_areas.get('name', '')} have no class yet. In the Hotspot window, type glow "
+                f"into the class field beside one: the editor writes {AREA_GLOW_EXAMPLE}"], _story_view(doc), {}
+    return [f"The Story Stylesheet has no rule for .{classed} yet, so the area stays invisible. Add: "
+            f"{AREA_GLOW_CSS.replace('.glow', '.' + classed)}"], _story_view(doc), {}
+
+
 async def _no_broken_links(address, state, check, story_id):
     """No scene leads to a scene that doesn't exist (what Story > Details counts as broken links)."""
     doc, problems = await _tutorial_story(address, state, story_id)
@@ -460,6 +503,49 @@ async def _own_inset(address, state, check, story_id):
     return await _stylesheet_step(address, state, story_id, test)
 
 
+# A fold-out that gives way to its text, the Wudlands' <<linkreplace>> (Reveal on a Click, 2026-12-28).
+_DETAILS = re.compile(r"<details\b([^>]*)>(.*?)</details\s*>", re.I | re.S)
+_SUMMARY = re.compile(r"<summary\b[^>]*>(.*?)</summary\s*>(.*)", re.I | re.S)
+_CLASS_ATTRIBUTE = re.compile(r"class\s*=\s*\"([\w\s-]+)\"", re.I)
+_TAG = re.compile(r"<[^>]*>")
+REVEAL_EXAMPLE = '<details class="reveal"><summary>Examine the altar</summary>Old blood has dried in its grooves.</details>'
+REVEAL_CSS = (".reveal summary { list-style: none; color: #68d; cursor: pointer; } "
+              ".reveal summary::-webkit-details-marker { display: none; } .reveal[open] summary { display: none; }")
+
+
+async def _reveal_text(address, state, check, story_id):
+    """A scene holds a fold-out with a class of its own, words to click in its
+    <summary> and text after it; the Story Stylesheet has a rule for the class,
+    and the checks accept scene and stylesheet."""
+    def test(doc, css):
+        first = None  # what the first fold-out still lacks
+        for passage in doc.get("passages") or []:
+            text = passage.get("text") or ""
+            for m in _DETAILS.finditer(text):
+                attribute = _CLASS_ATTRIBUTE.search(m.group(1))
+                classes = attribute.group(1).split() if attribute else []
+                summary = _SUMMARY.search(m.group(2))
+                words = _TAG.sub("", summary.group(1)).strip() if summary else ""
+                shown = _TAG.sub("", summary.group(2)).strip() if summary else ""
+                if not classes:
+                    problem = ('Give the fold-out a class of your own, such as <details class="reveal">, so the '
+                               "Story Stylesheet can make it a link.")
+                elif not words:
+                    problem = "Start the fold-out with the words to click: <summary>Examine the altar</summary>."
+                elif not shown:
+                    problem = "Write the text it reveals after </summary>, before </details>."
+                elif not any(_names_class(sel, set(classes)) for sel, _body in _css_rules(css)):
+                    problem = (f"The Story Stylesheet has no rule for .{classes[0]} yet, so players see a fold-out "
+                               f"with a triangle. Add: {REVEAL_CSS.replace('.reveal', '.' + classes[0])}")
+                else:
+                    name = passage.get("name", "")
+                    findings = story_rules.check_scene(name, text)
+                    return _findings_answer(name, findings, ai=False) if findings else []
+                first = first or problem
+        return [first or f"No scene reveals text on a click yet. Write in a scene: {REVEAL_EXAMPLE}"]
+    return await _stylesheet_step(address, state, story_id, test)
+
+
 async def _fancy_css(address, state, check, story_id):
     """A rule for .passage or a class a scene uses with a first letter or line,
     capitals, letter spacing or a shadow."""
@@ -484,10 +570,12 @@ CHECKS = {
     "hotspots": _hotspots,
     "ownLook": _own_look,
     "sideBySide": _side_by_side,
+    "styledArea": _styled_area,
     "noBrokenLinks": _no_broken_links,
     "noScript": _no_script,
     "fontSize": _font_size,
     "gutterZero": _gutter_zero,
     "ownInset": _own_inset,
+    "revealText": _reveal_text,
     "fancyCss": _fancy_css,
 }

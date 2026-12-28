@@ -43,8 +43,8 @@ SPECIAL SCENES AND ENDINGS
 - Every story has a Retreat scene (where the player's Run away button leads; nothing links to it; only failure endings) and LastResort, which sets <<set $isEnding to "lastresort">>. Retreat may lead on to more scenes.
 
 PICTURES AND LAYOUT
-- Pictures only from the story's uploaded Images: [img[gate.webp]], a picture as a link: [img[gate.webp][Gate]], a clickable area on the scene's picture: <<area 0.10 0.20 0.30 0.40 [[Gate]]>>.
-- HTML tags: p br div span b strong i em u s small h1 h2 h3 ul ol li blockquote hr label, only with class="...". CSS goes in the Story Stylesheet, without url(...) or @import.
+- Pictures only from the story's uploaded Images: [img[gate.webp]], a picture as a link: [img[gate.webp][Gate]], a clickable area on the scene's picture: <<area 0.10 0.20 0.30 0.40 [[Gate]]>>, or with a class of its own for the Story Stylesheet: <<area 0.10 0.20 0.30 0.40 [[Gate]] "glow">>.
+- HTML tags: p br div span b strong i em u s small mark sup sub h1-h6 ul ol li dl dt dd blockquote hr label figure figcaption table caption thead tbody tfoot tr th td details summary, only with class="..." (table cells also colspan and rowspan). CSS goes in the Story Stylesheet, without url(...), @import or !important.
 - Notes for the writer: <!-- like this -->, never inside << >>.
 - Never put a command or HTML tag inside another command's << >> or a tag's < >. The one exception: a [[link]] inside <<button>>, <<link>> and <<area>>.
 
@@ -52,7 +52,7 @@ NEVER WRITE
 - JavaScript: <<script>>, <<run>>, <script>, onclick or any on... attribute, anything in the Story JavaScript.
 - SugarCube's system: State, Config, Engine, Story, Save, UI, Dialog, setup, window, eval, Function, fetch.
 - Anything from outside: web addresses, <a>, href, <img>, <iframe>, url(...), @import.
-- Typing (<<textbox>>, <<numberbox>>), timers (<<timed>>, <<repeat>>), sound, <<replace>>, <<append>>, <<linkreplace>>, <<back>>, <<return>>, <<goto>> outside a button or link, a <<set>> on $char or $lead other than Legend, $isEnding set to true or false.
+- Typing (<<textbox>>, <<numberbox>>), timers (<<timed>>, <<repeat>>), sound, <<replace>>, <<append>>, <<linkreplace>> (for text revealed on a click use <details class="reveal"><summary>Examine the altar</summary>Old blood.</details> instead), <<back>>, <<return>>, <<goto>> outside a button or link, a <<set>> on $char or $lead other than Legend, $isEnding set to true or false.
 
 ANSWER
 Give me the scenes as Twee: each scene starts with a line :: SceneName, then its text, so I can copy them into Twine one by one. A short example of the style:

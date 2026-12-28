@@ -258,6 +258,7 @@ Every shown value appears as plain text, exactly as stored.
 [img[gate.webp][Gate]]
 <<area 0.10 0.20 0.30 0.40 [[Gate]]>>
 <<area 0.55 0.20 0.45 0.80 [[Climb the wall->WallTop]]>>
+<<area 0.10 0.70 0.30 0.20 [[Well]] "glow">>
 ```
 
 - Destinations are always written out: a scene name, never a variable.
@@ -278,6 +279,7 @@ Not accepted:
 - Images are uploaded files from the story's Images list, written as the plain file name: a name of letters, digits, `_` and `-`, then `.webp`, `.png` or `.jpg`, like `[img[gate_open.webp]]`. No folders, web addresses, `data:` images, variables or tooltips (`[img[text|file]]`), and every image must be uploaded before you submit. An image may sit inside `<<if>>` to show it only sometimes; put its `<<area>>` lines in the same branch. The clickable areas always belong to the top-most picture of the scene.
 - Nothing else may show a picture: no `<img>`, `<svg>`, `<picture>` or media tags, no `src=`, and no `url(...)` or `@import` in styles. Scenes tagged `Twine.image` aren't accepted.
 - `<<area>>` makes a clickable area on the scene's image (the first one, if there are several). The editor's hotspot tool writes these lines at the end of the scene: x, y, width and height as fractions of the image size with two decimals, then the link. A label that differs from the scene name is written as `[[Label->Scene]]`. Players never get that label: the platform reports a tap on an area without its text, so areas may share a text with each other or with a link.
+- An area may take a class of your own after its link, in quotes, like `"glow"` (decided 2026-12-28): one word of up to 40 letters, digits, `-` and `_`, starting with a letter, written by the Hotspot window's class field. Style it in the Story Stylesheet like any class of yours - a glow, a frame, a pulse - since areas are otherwise invisible to players. The look is yours, the place and size the platform's: the area stays where it was drawn, can't be moved, hidden or made unclickable, and its animations stand still for players who turn motion down. The platform's names (`passage`, `error-view`, `wud-...`) are refused.
 - An area lies on the picture: a scene with `<<area>>` shows a picture, and each area stays inside it - x and y from 0, width and height above 0, x + width and y + height at most 1 (0.01 more is accepted, as two rounded numbers may add up past the edge). An area off the picture or a scene without one is refused.
 
 Not accepted:
@@ -286,6 +288,9 @@ Not accepted:
 <<area 0.10 0.20 0.30 0.40 [[Gate]]>>
 [img[gate.webp]] <<area 0.80 0.20 0.30 0.40 [[Gate]]>>
 [img[gate.webp]] <<area 0.10 0.20 0 0.40 [[Gate]]>>
+[img[gate.webp]] <<area 0.10 0.20 0.30 0.40 [[Gate]] "wud-hotspot">>
+[img[gate.webp]] <<area 0.10 0.20 0.30 0.40 [[Gate]] "two words">>
+[img[gate.webp]] <<area 0.10 0.20 0.30 0.40 [[Gate]] glow>>
 ```
 
 ### Buttons
@@ -476,13 +481,24 @@ The road winds north.
 
 ## HTML
 
-Allowed tags: `p`, `br`, `div`, `span`, `b`, `strong`, `i`, `em`, `u`, `s`, `small`, `h1` to `h3`, `ul`, `ol`, `li`, `blockquote`, `hr`, `label`. The only attribute is `class`; style things in the story stylesheet. The classes `passage` and `error-view`, classes starting with `wud-`, and the ids `passages`, `story` and `ui-...` are the platform's and refused: the engine finds the scene, its clickable image areas and its error box by them. Not allowed: links (`<a>`), images (`<img>`, use `[img[...]]`), forms and inputs, `<script>`, `<style>`, `<iframe>`, and any `on...` attribute. HTML comments (`<!-- -->`) are fine in scene text, but not inside a command.
+Allowed tags: `p`, `br`, `div`, `span`, `b`, `strong`, `i`, `em`, `u`, `s`, `small`, `mark`, `sup`, `sub`, `h1` to `h6`, `ul`, `ol`, `li`, `dl`, `dt`, `dd`, `blockquote`, `hr`, `label`, `figure`, `figcaption`, tables (`table`, `caption`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`) and fold-outs (`details`, `summary`; the tags after `label` accepted since 2026-12-28). The only attribute is `class`, and on a table cell also `colspan` and `rowspan`, a whole number from 1 to 99; style things in the story stylesheet. A fold-out opens and closes in the player's browser without a click to the server, and what it holds is in the page before it opens: no secrets in it. With a class of your own and three rules in the stylesheet it becomes a link that gives way to its text, as SugarCube's `<<linkreplace>>` would: `.reveal summary { list-style: none; color: #68d; cursor: pointer; }`, `.reveal summary::-webkit-details-marker { display: none; }` and `.reveal[open] summary { display: none; }` (Quest 12, Reveal on a Click).
+
+```
+<h4>The pack</h4>
+<table class="pack"><tr><th>Item</th><th>Weight</th></tr><tr><td>Rope</td><td>2</td></tr><tr><td colspan="2">Carried by the lead</td></tr></table>
+<figure class="panel">[img[gate.webp]]<figcaption>The old gate</figcaption></figure>
+<details><summary>The letter</summary>Meet me at the mill when the <mark>third</mark> bell rings.</details>
+<dl><dt>Rope</dt><dd>Fifty feet, frayed at one end.</dd></dl>
+H<sub>2</sub>O, the 3<sup>rd</sup> day
+```
+
+Other tags and attributes are notes: the story is accepted, and the reviewer decides. The classes `passage` and `error-view`, classes starting with `wud-`, and the ids `passages`, `story` and `ui-...` are the platform's and refused: the engine finds the scene, its clickable image areas and its error box by them. Not allowed: links (`<a>`), images (`<img>`, use `[img[...]]`), forms and inputs, `<script>`, `<style>`, `<iframe>`, and any `on...` attribute. HTML comments (`<!-- -->`) are fine in scene text, but not inside a command.
 
 ## Stylesheet
 
-Any normal CSS is fine. Not allowed: `url(...)`, `image-set(...)`, `image(...)`, `cross-fade(...)`, `element(...)`, `@import`, `@font-face`, `@namespace`, `expression(...)`, `behavior`, `-moz-binding` and `javascript:`, because they load things from outside the story or run code; also backslash escapes (they can hide the words above) and `<`. The story is shown in its own frame, so its styles can't change the rest of the app.
+Any normal CSS is fine. Not allowed: `url(...)`, `image-set(...)`, `image(...)`, `cross-fade(...)`, `element(...)`, `@import`, `@font-face`, `@namespace`, `expression(...)`, `behavior`, `-moz-binding` and `javascript:`, because they load things from outside the story or run code; also backslash escapes (they can hide the words above), `<`, and `!important` (decided 2026-12-27): the platform's own rules must always win. Its defaults give way without it to a rule of yours that is at least as specific: `.passage img` or `.row img` beats the default for pictures, a plain `img` doesn't. The story is shown in its own frame, so its styles can't change the rest of the app.
 
-The platform insets the text 20px from both edges, and pictures span the full width. Change the inset, from 0 to 48px, with `:root { --scene-gutter: 0px; }` (0 puts the text flush with the edges); you need no `.passage` padding or `.passage img` rules for it. A picture with clickable areas always spans the full width and fills its frame exactly, so the areas stay on it; plain pictures you may lay out with your own classes, such as two side by side: `<div class="row">[img[a.webp]][img[b.webp]]</div>` with `.row { display: flex; gap: 8px; }` and `.row img { width: 50%; margin: 0; }`. You may style the scene itself with `.passage` (also `#passages` and `#story`), except its side padding, which follows `--scene-gutter`. The platform's buttons (Run away, Settings) are drawn outside the story's frame, so no style reaches them. Refused are the platform's parts inside the scene: the clickable image areas (`.wud-...`), the error box (`.error-view`), SugarCube's side bar (`#ui-...`), and selectors on `[data-passage]`, `[data-tags]`, `[class...]` or `[id...]`, which could reach them too.
+The platform insets the text 20px from both edges, and pictures span the full width. Change the inset, from 0 to 48px, with `:root { --scene-gutter: 0px; }` (0 puts the text flush with the edges); you need no `.passage` padding or `.passage img` rules for it. A picture with clickable areas always spans the full width and fills its frame exactly, so the areas stay on it; plain pictures you may lay out with your own classes, such as two side by side: `<div class="row">[img[a.webp]][img[b.webp]]</div>` with `.row { display: flex; gap: 8px; }` and `.row img { width: 50%; margin: 0; }`. You may style the scene itself with `.passage` (also `#passages` and `#story`), except its side padding, which follows `--scene-gutter`. The platform's buttons (Run away, Settings) are drawn outside the story's frame, so no style reaches them. Refused are the platform's parts inside the scene: the clickable image areas (`.wud-...`; give an area a class of your own to style it, see "Links and images"), the error box (`.error-view`), SugarCube's side bar (`#ui-...`), and selectors on `[data-passage]`, `[data-tags]`, `[class...]` or `[id...]`, which could reach them too.
 
 ## Story name and tags
 
@@ -517,7 +533,7 @@ What each one weighs is explained in "How the check decides".
 | `<<goto $target>>`, `[[Go|$target]]`, `<<include $where>>` | Destination built from a variable | Waits | Written-out scene names, or a random jump (see Random jumps) |
 | `<<goto "Scene">>` outside a button or link | Scene jumps on its own | Waits | A link or button |
 | `<<timed>>`, `<<repeat>>`, `<<type>>`, audio | Needs a live browser | Waits | - |
-| `<<linkreplace>>`, `<<append>>`, `<<replace>>` and similar | Changes the page without a new scene | Waits | A link to a new scene |
+| `<<linkreplace>>`, `<<append>>`, `<<replace>>` and similar | Changes the page without a new scene | Waits | A link to a new scene; for text alone, a fold-out (see HTML) |
 | `<<back>>`, `<<return>>` | The server controls the way back | Waits | A link |
 | `<<set $list to [...]>>` outside `StoryInit` | Lists are created in one place | Waits | Create it in `StoryInit` |
 | `<<set $meta_mercy += 3>>` | Legend belongs to each character | Waits | `<<set $lead.mercy += 3>>` |

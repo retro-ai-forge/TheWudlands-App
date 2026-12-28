@@ -160,3 +160,25 @@ def test_what_the_story_check_accepts_is_never_unexpected():
     assert findings.differences == ["<dialog>", "<title>"] and not findings.unexpected
     # Tags the check refuses outright are unexpected.
     assert _found('<div><frame src="x"></div>').unexpected == ["<frame>"]
+
+
+def test_tables_fold_outs_and_an_areas_own_class_reach_the_player():
+    # Accepted since 2026-12-28: cell spans as whole numbers, <details> fold-outs,
+    # and a class of the writer's own on a clickable area (its place stays rebuilt).
+    html = (
+        '<div class="passage"><table class="stats"><tr><th colspan="2">Pack</th></tr>'
+        '<tr><td rowspan="2">Rope</td><td colspan="x" width="9">2</td></tr></table>'
+        '<details><summary>The letter</summary>Meet me at the mill.</details>'
+        '<span class="wud-hotspots" style="position:relative;display:inline-block;line-height:0">'
+        '<img src="gate.webp"><a class="wud-hotspot glow" data-choice="0" '
+        'style="position:absolute;box-sizing:border-box;left:10%;top:20%;width:30%;height:40%"></a></span></div>'
+    )
+    findings = scene_html.Findings()
+    assert scene_html.clean(html, _url, findings) == (
+        '<div class="passage"><table class="stats"><tr><th colspan="2">Pack</th></tr>'
+        '<tr><td rowspan="2">Rope</td><td>2</td></tr></table>'
+        '<details><summary>The letter</summary>Meet me at the mill.</details>'
+        '<span class="wud-hotspots" style="position:relative;display:inline-block;line-height:0">'
+        '<img src="https://storage.example/review/gate.webp"><a class="wud-hotspot glow" data-choice="0" '
+        'style="position:absolute;box-sizing:border-box;left:10%;top:20%;width:30%;height:40%"></a></span></div>'
+    )

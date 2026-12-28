@@ -902,6 +902,22 @@ async def test_the_story_tab_quest_reads_the_stylesheet_details_and_javascript(d
     styled = look + " .row { display: flex; gap: 8px; } .row img { width: 50%; margin: 0; }"
     assert (await check("side-by-side", {**row, "name": "Bridge"}, css=styled))["credited"]
 
+    # Glowing Areas: an area with a class of its own, styled in the Story Stylesheet.
+    area = "[img[left.webp]]\nThe tower.\n<<area 0.10 0.20 0.30 0.40 [[Gate]]"
+    assert "No scene has a clickable area" in (await check("glowing-areas", css=styled))["problems"][0]
+    plain = await check("glowing-areas", {"name": "Tower", "text": area + ">>"}, css=styled)
+    assert "have no class yet" in plain["problems"][0]
+    tower = {"name": "Tower", "text": area + ' "glow">>'}
+    unstyled = await check("glowing-areas", tower, css=styled)
+    assert unstyled["problems"][0].startswith("The Story Stylesheet has no rule for .glow yet")
+    taken = await check("glowing-areas", {"name": "Tower", "text": area + ' "wud-hotspot">>'},
+                        css=styled + " .wud-hotspot { box-shadow: 0 0 8px red; }")
+    assert "platform's part" in taken["problems"][0]
+    glow = styled + " .glow { border-radius: 6px; box-shadow: 0 0 8px 2px rgba(255, 225, 150, 0.35); }"
+    forced = await check("glowing-areas", tower, css=glow.replace("6px;", "6px !important;"))
+    assert "!important" in forced["problems"][0]
+    assert (await check("glowing-areas", tower, css=glow))["credited"]
+
     broken = await check("details", {"name": "Bridge", "text": "[[Ledge]] [[Gate]]"})
     assert broken["problems"][:2] == ["Your story has 1 broken link. Fix each: make the scene, point the link at "
                                       "one that exists, or remove it.", 'Bridge leads to "Ledge", which doesn\'t exist.']
@@ -936,6 +952,21 @@ async def test_the_text_quest_reads_font_size_inset_and_ornament(db):
     assert "platform's part" in platform["problems"][0]
     assert (await check("own-inset", "@media (min-width: 600px) { .text { padding: 0 48px; } }", text))["credited"]
     await _earn("new-lines", tutorial=T12)
+
+    # Reveal on a Click: a fold-out with a class of its own that the stylesheet makes a link.
+    reveal = '<details class="reveal"><summary>Examine the altar</summary>Old blood.</details>'
+    looks = ".reveal summary { list-style: none; } .reveal[open] summary { display: none; }"
+    assert "No scene reveals text" in (await check("reveal", looks))["problems"][0]
+    bare = await check("reveal", looks, "<details><summary>Look</summary>Blood.</details>")
+    assert "Give the fold-out a class" in bare["problems"][0]
+    wordless = await check("reveal", looks, '<details class="reveal"><summary> </summary>Blood.</details>')
+    assert "words to click" in wordless["problems"][0]
+    empty = await check("reveal", looks, '<details class="reveal"><summary>Look</summary> </details>')
+    assert "text it reveals" in empty["problems"][0]
+    assert "no rule for .reveal" in (await check("reveal", ".other { color: red; }", reveal))["problems"][0]
+    forced = await check("reveal", looks.replace("none;", "none !important;"), reveal)
+    assert "!important" in forced["problems"][0]
+    assert (await check("reveal", looks, reveal))["credited"]
 
     opening = '<p class="opening">Long ago.</p>'
     assert "No fancy rule yet" in (await check("fancy", ".opening { color: red; }", opening))["problems"][0]

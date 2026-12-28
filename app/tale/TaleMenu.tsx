@@ -9,7 +9,8 @@
 // where the story allows it) and Break (the thread) are held, Pause goes to the
 // Library and the run waits. Flee and Break end the run, and its end offers
 // End; only a run whose story was resubmitted meanwhile offers Restart here,
-// beside that notice. Who takes the checks comes with the checks.
+// beside that notice. No "who takes the checks": each check names who tries
+// (2026-12-27, ARCHITECTURE.md "Skill checks").
 // Its frame has a silver vine in each corner, and its buttons are night-blue
 // plaques in silver frames with one word each (2026-12-19; tale.module.css).
 

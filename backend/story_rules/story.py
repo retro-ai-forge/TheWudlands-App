@@ -55,6 +55,15 @@ _CSS_REFUSED = (
      "image-set(), image(), cross-fade() and element() could load a picture from outside the story"),
     (re.compile(r"\\"), "backslash escapes aren't accepted - write the character itself"),
     (re.compile(r"<"), "< isn't accepted in a stylesheet"),
+    # The platform's own rules come after the story's with !important (the
+    # editor's wudlands-runtime.ts). A story's !important with an id selector
+    # (#passages img) would beat them, so none at all (decided 2026-12-27): the
+    # platform's defaults come first, without !important, and give way to a rule
+    # at least as specific (.row img, not img, beats .passage img).
+    # CSS allows spaces and comments between ! and important.
+    (re.compile(r"!(?:\s|/\*.*?\*/)*important", re.I | re.S),
+     "!important isn't accepted, so the platform's own rules always win - a selector at least as "
+     "specific as the default beats it without, such as .passage img or .row img instead of img"),
     # The platform's parts of the page: a story can't hide or move the
     # clickable image areas, the error box or SugarCube's side bar, nor reach
     # them by attribute ([class*=wud]).

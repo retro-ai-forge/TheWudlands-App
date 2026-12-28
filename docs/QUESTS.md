@@ -87,8 +87,8 @@ Above each quest is its constellation (`TutorialConstellation.tsx`): one figure 
 |---|---|---|---|
 | 9 | Pictures | Upload a Picture · Show It in Start · The Card Shows It · A Picture as a Link · The Cover | Painted the Gate |
 | 10 | Click a Picture | Draw an Area · Two Ways On · See the Outlines · On a Phone | Opened the Picture |
-| 11 | The Story Tab | Your Own Look · Side by Side · Story Details · Find and Replace · No JavaScript | Dressed the Story |
-| 12 | Text and Width | Font Size · Flush to the Edge · Your Own Inset · New Lines · Fancy CSS | Set the Type |
+| 11 | The Story Tab | Your Own Look · Side by Side · Glowing Areas · Story Details · Find and Replace · No JavaScript | Dressed the Story |
+| 12 | Text and Width | Font Size · Flush to the Edge · Your Own Inset · New Lines · Reveal on a Click · Fancy CSS | Set the Type |
 | 13 | Both Ways | Two Pairs · Remember, Don't Copy · Four Journeys | Crossed Paths |
 | 14 | Round and Round | A Ring of Scenes · Count the Rounds · Out or Never | Walked the Ring |
 | 15 | Dice and Danger | Roll the Dice · Roll on a Click · Fate Decides · Harder Each Time | Rolled the Bones |
@@ -123,6 +123,9 @@ Above each quest is its constellation (`TutorialConstellation.tsx`): one figure 
 8. **Build order:** Quests 1-23 first, since none needs the server engine. Set 4 needs only the templates; Set 5 waits for the engine (ARCHITECTURE.md, "Order of work").
 9. **The test party quest** (2026-12-10): one hero, then a party of 2-3, then one hero with Legend values, as the three steps of Quest 20. Typing a valid hero by hand is hard, so the quest gives one to copy (`testHero` in `tutorials.json`). Since 2026-12-19 the starter template brings him in its `TestCharacters` scene, so a new story can be played on the server once submitted; the first step then only asks a scene to read him, and still gives him to copy to a story without the scene. A later idea: "Copy as test character" on a hero's stats page.
 10. **The wallet line** (2026-12-11): sets of 8, 8 and 7, so Quests 1-23 need no wallet and use the Quest check only, and Set 4 on needs one. A key account holds at most 3 gifts of the sky and gives at most 16 quest stars (above).
+
+11. **Glowing Areas** (2026-12-28): a step of Quest 11, after Side by Side, not a quest of its own, so no quest number, set size or constellation star moves (those who finished Quest 11 find the new step open, with no second star). The writer gives a clickable area a class of their own in the Hotspot window (`<<area ... [[Courtyard]] "glow">>`) and styles it in the Story Stylesheet; it opens with a tale told in pictures alone, pointing to the Graphic Novel Adventures books for ideas, as the Create page's "Where it comes from" does.
+12. **Reveal on a Click** (2026-12-28): a step of Quest 12, before Fancy CSS, for the same reasons. A `<details>` fold-out with a class of the writer's own, styled in three rules into a link that gives way to its text: the Wudlands' `<<linkreplace>>`, opened in the player's browser with no click to the server. What it holds is in the page before it opens, so secrets go in the next scene. SugarCube's `<<linkreplace>>` itself stays refused for now (it would need its text ready when the scene opens, so no commands inside); it may be taken in later if stories from elsewhere keep waiting on it.
 
 **Open:**
 

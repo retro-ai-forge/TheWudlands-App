@@ -93,7 +93,13 @@ NON_SCENE_TAGS = REFUSED_TAGS | REFUSED_MEDIA_TAGS | {"twine.image"}
 ALLOWED_HTML_TAGS = frozenset({
     "p", "br", "div", "span", "b", "strong", "i", "em", "u", "s", "small",
     "h1", "h2", "h3", "ul", "ol", "li", "blockquote", "hr", "label",
+    # Accepted outright since 2026-12-28 (notes before): inert, and the server's
+    # cleaning keeps them (backend/scene_html.py _TAGS, details and summary too).
+    "h4", "h5", "h6", "sup", "sub", "mark", "dl", "dt", "dd", "figure", "figcaption",
+    "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "details", "summary",
 })
+# colspan and rowspan on a table cell: a whole number (the cleanings keep only that).
+TABLE_SPAN_RE = re.compile(r"[1-9][0-9]?")
 # Reported by submission._image_rule_errors ("could load a picture from
 # outside the story"), so not again here.
 _MEDIA_TAGS = frozenset({
@@ -492,3 +498,7 @@ PLATFORM_HTML = (
 )
 PLATFORM_CLASS_RE = re.compile(r"passage|wud-[\w-]*|error-view", re.I)
 PLATFORM_ID_RE = re.compile(r"passages|story|ui-[\w-]*", re.I)
+# A class of the writer's own on an <<area>>, for the story stylesheet (decided
+# 2026-12-28): one word, a letter first. The editor (twinejs-integrated
+# src/util/hotspots.ts AREA_CLASS_RE) and its runtime keep the same rule.
+AREA_CLASS_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,39}")

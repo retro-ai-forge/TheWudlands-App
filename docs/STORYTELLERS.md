@@ -65,6 +65,15 @@ Under the hood each region is one `<<area>>` line placed beneath the picture:
 
 The four numbers are `x y width height` as fractions (0–1) of the picture, and every region must lie on it. The `[[...]]` is an ordinary link, so a hotspot counts as a real choice: its target is checked on submit and it keeps a scene from being a dead end. Players never see the label: they tap the picture, and the platform reports the tap without its text. Keep regions to two or three per picture so choices stay clear.
 
+Players see only the picture, so the regions are invisible until you give them a look. Type a class of your own into the class field beside a region, such as `glow`; the editor writes it after the link, `<<area 0.55 0.20 0.45 0.80 [[Climb the wall->wallTop]] "glow">>`, and you style it in the Story Stylesheet:
+
+```
+.glow { border-radius: 6px; box-shadow: 0 0 8px 2px rgba(255, 225, 150, 0.35); animation: glow 4s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 18px 6px rgba(255, 225, 150, 0.6); } }
+```
+
+The look is yours, the region's place and size stay the platform's, and its animations stand still for players who turn motion down. A tale told in pictures alone, where every choice is a spot on the panel, works like the Graphic Novel Adventures books. Quest 11's Glowing Areas walks through it.
+
 ## Story Tags
 
 Your story's genres tell players what kind of tale awaits. List 1 to 5 of them in `StoryInit`, each once, such as `<<set $meta_genres to ["adventure", "mystery"]>>`. The first one picks its star's region on the star map. Only the genres below count; any other word is refused when you submit. Twine's own story and scene tags aren't read, so use them as you like for sorting your library.

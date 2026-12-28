@@ -225,6 +225,41 @@ export const STORYTELLER: Record<string, TutorialText> = {
           </>
         ),
       },
+      "glowing-areas": {
+        body: (
+          <>
+            <p className={styles.body}>
+              A tale can be told in pictures alone: a comic where the reader decides, each choice a spot to touch
+              on the panel, hardly a word needed. The{" "}
+              {away("https://vanrydergames.com/collections/gna", "Graphic Novel Adventures")} books are made that
+              way - look there for ideas.
+            </p>
+            <p className={styles.body}>
+              But the areas of Quest 10 are invisible: players find them only by touching the picture. Give one a
+              glow that calls to be touched.
+            </p>
+            <p className={styles.body}>
+              Make a scene with one of this story&apos;s pictures on its own at the top - Gate, say - and draw an
+              area on it to a new scene with a line in it, as in Quest 10. In the {btn("Hotspot")} window, type{" "}
+              {code("glow")} into the class field beside the area. The editor writes it after the link:
+            </p>
+            <p className={styles.body}>{code('<<area 0.10 0.20 0.30 0.40 [[Courtyard]] "glow">>')}</p>
+            <p className={styles.body}>and in the Story Stylesheet:</p>
+            <p className={styles.body}>
+              {code(".glow { border-radius: 6px; box-shadow: 0 0 8px 2px rgba(255, 225, 150, 0.35); animation: glow 4s ease-in-out infinite; }")}
+            </p>
+            <p className={styles.body}>
+              {code("@keyframes glow { 50% { box-shadow: 0 0 18px 6px rgba(255, 225, 150, 0.6); } }")}
+            </p>
+            <p className={styles.body}>
+              Test it: the area breathes a soft light. The look is yours, its place and size stay the
+              platform&apos;s, so the area never slips off its spot. Players who turn motion down in their
+              device&apos;s settings see the glow without the pulse.
+            </p>
+            <p className={styles.body}>Press {btn("Quest check")}.</p>
+          </>
+        ),
+      },
       details: {
         body: (
           <>
@@ -346,6 +381,36 @@ export const STORYTELLER: Record<string, TutorialText> = {
             <p className={styles.body}>
               After a picture you need no empty line: a picture is a block of its own. Try line breaks, empty lines
               and {code("<p>")} in a scene and test them, then press {btn("Finish")}.
+            </p>
+          </>
+        ),
+      },
+      reveal: {
+        body: (
+          <>
+            <p className={styles.body}>
+              Some words should wait for a curious reader: an inscription, what lies under the altar cloth. A
+              fold-out shows a few words to click, and its text appears at once, in the player&apos;s own browser,
+              with no wait for the server:
+            </p>
+            <p className={styles.body}>
+              {code('<details class="reveal"><summary>Examine the altar</summary>Old blood has dried in its grooves.</details>')}
+            </p>
+            <p className={styles.body}>
+              On its own it looks like a fold-out with a small triangle. Three rules in the Story Stylesheet turn it
+              into a link that gives way to its text:
+            </p>
+            <p className={styles.body}>{code(".reveal summary { list-style: none; color: #68d; cursor: pointer; }")}</p>
+            <p className={styles.body}>{code(".reveal summary::-webkit-details-marker { display: none; }")}</p>
+            <p className={styles.body}>{code(".reveal[open] summary { display: none; }")}</p>
+            <p className={styles.body}>
+              Leave out the last rule and the words stay: one click opens the text, the next closes it. SugarCube
+              writers know this as {code("<<linkreplace>>")}, which the server can&apos;t play - this is the
+              Wudlands&apos; way.
+            </p>
+            <p className={styles.body}>
+              What a fold-out holds is in the page before it opens, and anyone can read it there. Keep secrets in
+              the next scene, behind a link. Test it, then press {btn("Quest check")}.
             </p>
           </>
         ),

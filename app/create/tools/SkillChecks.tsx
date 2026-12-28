@@ -16,6 +16,10 @@ const CHECK_SEEN = `The path ends at a sheer cliff.
 [ Climb the cliff · HARD ]
 [ Look for another way ]`;
 
+const PARTY_EXAMPLE = `:: Ford
+The ford is gone. The river runs fast and brown.
+<<check swim fair party "Swim across" [[Far bank]] [[Swept away]]>>`;
+
 export default function SkillChecks() {
   return (
     <>
@@ -47,15 +51,47 @@ export default function SkillChecks() {
         </tbody>
       </table>
 
+      <h5 className={`${h.sub} ${h.muted}`}>Who tries</h5>
+      <p className={styles.body}>
+        A word after the level says whether there is time to choose. Leave it out, and the lead goes.
+      </p>
+      <table className={styles.table}>
+        <thead>
+          <tr><th>Word</th><th>Who tries</th><th>When</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td className={styles.highlight}>none</td>
+            <td>The lead.</td>
+            <td>No time to choose: the bridge burns, the guard turns round.</td>
+          </tr>
+          <tr>
+            <td className={styles.highlight}>pick</td>
+            <td>The hero the player chooses. The lead&apos;s name stands beside the button; a tap on it chooses another.</td>
+            <td>There is time to think about who is best for it.</td>
+          </tr>
+          <tr>
+            <td className={styles.highlight}>party</td>
+            <td>
+              All together, in one roll. The stronger help the weak, so the party does a little better than its average,
+              and the best item any of them carries counts. A failure hurts every one of them.
+            </td>
+            <td>Everyone has to do it: swim the river, climb out of the pit.</td>
+          </tr>
+        </tbody>
+      </table>
+      <pre className={styles.codeBlock}>{PARTY_EXAMPLE}</pre>
+
       <h5 className={`${h.sub} ${h.muted}`}>What you decide, and what the game does</h5>
       <ul className={styles.ruleList}>
         <li>
-          Always two different scenes, and neither is the scene the check stands in. A check can be tried once per run, so
-          nobody climbs until it works.
+          Always two different scenes, and neither is the scene the check stands in. The failure scene can&apos;t lead
+          straight back to the check: nobody leaps again while still bleeding on the rocks. Whenever your story comes back
+          to the check&apos;s scene, the check can be tried again, as hard as the first time. Want the next try harder? Count
+          the tries in a variable and write a harder level for it.
         </li>
         <li>
           You never roll and never write the tier: the game takes it from <span className={styles.code}>$meta_adventureTier</span>.
-          One hero takes the check for the party: the one the player chose, or the lead.
         </li>
         <li>
           Two attributes count, and the one best item the hero carries that helps. An attribute check, such as{" "}
@@ -70,8 +106,10 @@ export default function SkillChecks() {
           insane fall bruises a hero in tier 1 and kills most of the unprepared in tier 6.
         </li>
         <li>
-          The game rolls the harm and tells a death itself. Your failure scene speaks to those who are left, so never
-          write that the hero who tried gets up again.
+          The game rolls the harm and shows its own page before your failure scene: who tried, what each one lost, who
+          died, and the new lead if the lead fell. If nobody is left standing, the tale ends there and your failure scene
+          never plays. Your failure scene speaks to those who go on. It can&apos;t know who tried, so don&apos;t name them,
+          and <span className={styles.code}>$lead</span> may already be someone new.
         </li>
         <li>
           Some deeds always leave a mark: the game adds their Legend by itself, beside your story&apos;s own two pairs. In

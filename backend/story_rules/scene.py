@@ -57,12 +57,14 @@ from backend.story_rules.vocabulary import (
     _VERBATIM,
     _WEB_ADDRESS,
     ALLOWED_HTML_TAGS,
+    AREA_CLASS_RE,
     BLOCK,
     CODE,
     NOTE,
     PLATFORM_CLASS_RE,
     PLATFORM_HTML,
     PLATFORM_ID_RE,
+    TABLE_SPAN_RE,
     UNSUPPORTED,
     _check_quoted,
     _Refused,
@@ -272,7 +274,8 @@ class _Scene:
         if text[i] in "$_":
             return self.naked_variable(i)
         if text.startswith("@@", i):
-            self.refuse(i, "@@ styles aren't accepted - give the text a class, like <span class=\"red\">, and style it in the story stylesheet", NOTE)
+            self.refuse(i, "@@ styles aren't in these rules, so the reviewer decides - give the text a class, like "
+                               "<span class=\"red\">, and style it in the story stylesheet", NOTE)
             close = text.find("@@", i + 2)
             self.scan_css(i, close if close >= 0 else len(text))
             return i + 2
@@ -419,7 +422,7 @@ class _Scene:
         if tag in ("input", "textarea", "select", "button", "option"):
             return f"<{tag}> isn't accepted - use <<button>>, <<link>> or the choice commands", UNSUPPORTED
         allowed = ", ".join(sorted(ALLOWED_HTML_TAGS))
-        return f"<{tag}> isn't accepted - the HTML tags are {allowed}", NOTE
+        return f"<{tag}> isn't in these rules, so the reviewer decides - the HTML tags are {allowed}", NOTE
 
     def attribute(self, pos: int, tag: str, name: str, value: Optional[str], only_worst: bool = False) -> None:
         """One attribute: code in it or a way out of the story is refused
@@ -451,7 +454,8 @@ class _Scene:
                 if start >= 0:
                     self.scan_css(start, start + len(value))
             if not only_worst:
-                self.refuse(pos, "the style attribute isn't accepted - give it a class and style that in the story stylesheet", NOTE)
+                self.refuse(pos, "the style attribute isn't in these rules, so the reviewer decides - give it a class and style "
+                                 "that in the story stylesheet", NOTE)
             return
         if only_worst:
             return
@@ -462,12 +466,19 @@ class _Scene:
             if taken:
                 self.refuse(pos, f"{attr}=\"{taken[0]}\" is the platform's - {PLATFORM_HTML}", BLOCK)
                 return
+        if attr in ("colspan", "rowspan") and tag in ("td", "th"):
+            number = value[1:-1] if value and value[:1] in "\"'" else value
+            if number is None or not TABLE_SPAN_RE.fullmatch(number):
+                self.refuse(pos, f'{attr} is a whole number from 1 to 99, like <{tag} {attr}="2">', NOTE)
+            return
         if attr != "class":
             if attr.startswith("data-"):
                 # data-passage and data-setter make SugarCube links and run code.
                 self.refuse(pos, f"the {name} attribute isn't accepted - use [[Text|Scene]] for a way out")
             else:
-                self.refuse(pos, f"the {name} attribute isn't accepted - <{tag}> takes only class", NOTE)
+                takes = "class, colspan and rowspan" if tag in ("td", "th") else "only class"
+                self.refuse(pos, f"the {name} attribute isn't in these rules, so the reviewer decides - "
+                                 f"<{tag}> takes {takes}", NOTE)
             return
         if value is None:
             self.refuse(pos, f'class needs a value, like <{tag} class="row">', NOTE)
@@ -760,8 +771,20 @@ class _Scene:
         if not self.content_allowed(pos):
             return
         args = _macro_arguments(raw)
-        if len(args) != 5 or any(kind != "num" for kind, _ in args[:4]) or args[4][0] != "link":
-            raise _Refused("write x y width height and a link, like <<area 0.10 0.20 0.30 0.40 [[Gate]]>>")
+        if (len(args) not in (5, 6) or any(kind != "num" for kind, _ in args[:4]) or args[4][0] != "link"
+                or (len(args) == 6 and args[5][0] != "str")):
+            raise _Refused("write x y width height and a link, and if you like a class of your own in quotes, "
+                           "like <<area 0.10 0.20 0.30 0.40 [[Gate]]>> or <<area 0.10 0.20 0.30 0.40 [[Gate]] \"glow\">>")
+        if len(args) == 6:
+            # A class of the writer's own, styled in the story stylesheet; the
+            # platform's rules keep the area's place and size (wudlands-runtime.ts).
+            name = args[5][1]
+            if PLATFORM_CLASS_RE.fullmatch(name):
+                raise _Refused(f"the class \"{name}\" is the platform's - give the area your own, like \"glow\"",
+                               BLOCK)
+            if not AREA_CLASS_RE.fullmatch(name):
+                raise _Refused("an area's class is one word of up to 40 letters, digits, - and _, starting with "
+                               "a letter, like \"glow\"")
         link = args[4][1]
         if link.setter is not None:
             raise _Refused("a hotspot's link has no [ ] part")

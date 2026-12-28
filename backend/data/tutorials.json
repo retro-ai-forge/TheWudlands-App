@@ -36,7 +36,10 @@
     "from the list, on its own: the story's cover; 'hotspots' = 'scene' shows a picture from the list",
     "first, on its own, with <<area>>s inside it to 'count' different scenes with text, with 'apart' none",
     "overlapping; 'ownLook' = the Story Stylesheet sets a colour, background or font; 'sideBySide' = a",
-    "scene shows two pictures inside an element with a class the stylesheet styles; 'noBrokenLinks' = no",
+    "scene shows two pictures inside an element with a class the stylesheet styles; 'styledArea' = a scene's",
+    "<<area>> has a class of its own that the stylesheet styles; 'revealText' = a scene holds a <details>",
+    "with a class of its own, words in its <summary> and text after it, and the stylesheet styles the class;",
+    "'noBrokenLinks' = no",
     "scene leads to one that doesn't exist; 'noScript' = the Story JavaScript is empty; 'fontSize' = the",
     "stylesheet sets a font size; 'gutterZero' = it sets --scene-gutter to 0; 'ownInset' = a class a scene",
     "uses gets padding or margin; 'fancyCss' = .passage or a class a scene uses gets a first letter or line,",
@@ -289,6 +292,7 @@
           "steps": [
             { "id": "own-look", "title": "Your Own Look", "check": { "kind": "ownLook" } },
             { "id": "side-by-side", "title": "Side by Side", "check": { "kind": "sideBySide" } },
+            { "id": "glowing-areas", "title": "Glowing Areas", "check": { "kind": "styledArea" } },
             { "id": "details", "title": "Story Details", "check": { "kind": "noBrokenLinks" } },
             { "id": "find-replace", "title": "Find and Replace", "check": { "kind": "told" } },
             { "id": "no-javascript", "title": "No JavaScript", "check": { "kind": "noScript" } }
@@ -303,6 +307,7 @@
             { "id": "flush", "title": "Flush to the Edge", "check": { "kind": "gutterZero" } },
             { "id": "own-inset", "title": "Your Own Inset", "check": { "kind": "ownInset" } },
             { "id": "new-lines", "title": "New Lines", "check": { "kind": "told" } },
+            { "id": "reveal", "title": "Reveal on a Click", "check": { "kind": "revealText" } },
             { "id": "fancy", "title": "Fancy CSS", "check": { "kind": "fancyCss" } }
           ]
         },

@@ -397,6 +397,11 @@ const LEVELS: Level[] = [
                 Clickable areas (<span className={styles.code}>&lt;&lt;area&gt;&gt;</span>) belong to the top-most picture of a scene, and
                 that picture always spans the full width.
               </li>
+              <li>
+                Players can&apos;t see the areas. Give one a class of your own in the Hotspot window, such as{" "}
+                <span className={styles.code}>glow</span>, and style it in your Story Stylesheet: the look is yours, its place and
+                size stay the platform&apos;s.
+              </li>
             </ul>
             <p className={styles.body}>
               Plain pictures you may lay out with your own classes, such as two side by side:
@@ -404,6 +409,15 @@ const LEVELS: Level[] = [
             <pre className={styles.codeBlock}>{PICTURE_ROW_EXAMPLE}</pre>
             <p className={styles.body}>and in the Story Stylesheet:</p>
             <pre className={styles.codeBlock}>{PICTURE_ROW_CSS}</pre>
+            <p className={styles.body}>
+              Tables, pictures with a caption (<span className={styles.code}>&lt;figure&gt;</span> and{" "}
+              <span className={styles.code}>&lt;figcaption&gt;</span>) and fold-outs that open without a click to the server (
+              <span className={styles.code}>&lt;details&gt;</span> with a <span className={styles.code}>&lt;summary&gt;</span>) are
+              welcome too. What a fold-out holds is in the page before it opens, so keep secrets out of it. With a
+              class of your own and three rules in your Story Stylesheet a fold-out becomes a link that gives way to
+              its text, the Wudlands&apos; <span className={styles.code}>&lt;&lt;linkreplace&gt;&gt;</span>: Quest 12, Reveal on a Click,
+              shows how.
+            </p>
             </div>
           </details>
         </>
@@ -587,9 +601,9 @@ const LEVELS: Level[] = [
             <ul className={styles.ruleList}>
               <li>
                 <span className={styles.code}>$picked</span> stays the chosen character through any number of scenes,
-                until it is picked again: with the next <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span>, or
-                by the player in the settings. Before the first pick it is the lead, and if the chosen character falls,
-                it is the lead again.
+                until it is picked again with the next <span className={styles.code}>&lt;&lt;pick_member&gt;&gt;</span>.
+                Before the first pick it is the lead, and if the chosen character falls, it is the lead again. A skill
+                check doesn&apos;t follow it: each check says who tries (Skill checks, below).
               </li>
               <li>
                 Read <span className={styles.code}>$picked</span> and change its Legend with <span className={styles.code}>+=</span> and <span className={styles.code}>-=</span>,
