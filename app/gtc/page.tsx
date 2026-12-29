@@ -6,7 +6,7 @@ import h from "@/app/styles/headings.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions",
-  description: "Terms and conditions of The Wudlands: rights to submitted content, revenue share, wallets and free logins, what data is kept and for how long, content standards, age restrictions and third-party credits.",
+  description: "Terms and conditions of The Wudlands: rights to submitted content, revenue share, wallets and free logins, what data is kept and for how long, burning WUD for in-game coins, content standards, age restrictions and third-party credits.",
   path: "/gtc",
 });
 
@@ -220,6 +220,10 @@ export default function GTC() {
               <td>A login key is the account: a lost key is a lost account. Deleted after 30 days without a visit, unless it moved to a wallet.</td>
             </tr>
             <tr>
+              <td>Burning WUD</td>
+              <td>A free choice, final on the blockchain, with no promise of a reward. If The Wudlands rewards it, it may be with in-game coins, which have no money value, cannot be turned back into WUD and may fade on inactive accounts.</td>
+            </tr>
+            <tr>
               <td>What Stays, What Fades</td>
               <td>What is on the blockchain is permanent. Other game data, paid runs included, is deleted after a year without use, without refund.</td>
             </tr>
@@ -311,6 +315,28 @@ export default function GTC() {
           data that is not on the blockchain may be deleted after a year without activity. Where character data was
           recorded on the blockchain, a character can be made again from it; items that are not NFTs are not restored.
           A free login is deleted sooner, see 11.
+        </p>
+
+        <h3 id="burning-wud" className={`${h.sub} ${h.muted}`}>13. Burning WUD for In-Game Coins</h3>
+
+        <p className={styles.body}>
+          WUD tokens can be burned on the blockchain, outside The Wudlands, for example through the WUD community&apos;s
+          burner board; The Wudlands does not run it and may only read it.{" "}
+          <span className={styles.highlight}>Burning WUD is entirely your free choice</span>: nothing in the game
+          requires it, and a burn is final. Burned tokens are destroyed and cannot be restored, refunded or returned,
+          by The Wudlands or anyone else.
+        </p>
+
+        <p className={styles.body}>
+          A burn <span className={styles.highlight}>may or may not be rewarded</span>: there is no promise of any
+          reward and no right to one, and The Wudlands alone decides whether a burn earns anything, also for burns
+          made before an account existed. Where it chooses to reward one, it may
+          be with in-game coins, at a rate and within limits The Wudlands sets and may change at any time, such as a
+          number of coins per WUD and a most per wallet and week. In-game coins are game items, not money: they have no monetary value, are not an investment, and
+          cannot be exchanged back into WUD, any other token or any currency. The Wudlands may change, limit or end the
+          reward at any time. Like other game data that is not on the blockchain,{" "}
+          <span className={styles.highlight}>in-game coins may fade</span>: they may be deleted after a year without
+          activity on the account, without refund (see 12).
         </p>
       </section>
 
