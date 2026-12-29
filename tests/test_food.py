@@ -172,7 +172,7 @@ async def _cook(db, cid, family):
 async def test_a_fresh_dish_is_eaten_on_collect_each_dish_once_a_day(db):
     oven = {"instanceId": "oven-1", "itemId": "oven_1", "familyId": "oven", "quality": 4,
             "location": "home", "slotRef": [], "createdAt": datetime.now(timezone.utc).isoformat()}
-    cid = await _make(db, {"migh": 2}, home={"clean_fish_1": 4, "wood_1": 1}, items=[oven])
+    cid = await _make(db, {"migh": 2}, home={"fish_1": 4, "wood_1": 1}, items=[oven])
     with pytest.raises(CraftRefused, match="one at a time"):
         await start_craft(ADDRESS, cid, "cooked_fish", 1, count=2)
     await _cook(db, cid, "cooked_fish")

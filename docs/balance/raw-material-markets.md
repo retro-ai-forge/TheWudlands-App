@@ -5,6 +5,8 @@ The imbalance between foraging and recipes is part of the design; trade is where
 
 **Status 2026-12-12:** foraging moves into adventures soon (`ARCHITECTURE.md` "Foraging in adventures"), so the "found" side gets measured again then. The "need" side below still follows the recipes of 2026-11-13.
 
+**Recipes of 2026-12-30:** 28 intermediates were folded into the recipes that used them at the same raw cost (`docs/GAME-SYSTEMS.md` "Crafting"), firewood (5 wood) replaced coal (3 wood) as fuel, and the grinding stone turns 4 stone into 1 sand. Names below such as refined ore, coal and glass bottle are of the older recipes.
+
 First measured on 2026-11-12 from `backend/data/craft-recipes.json`; updated on 2026-11-13 for the foraging rules of that day:
 the gear bonus comes on top of the site's find, mining light is burned per site unit, and torch, candle and oil are made
 from interchangeable raws (see "Light"). Recipes or professions changing will shift the numbers.

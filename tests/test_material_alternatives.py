@@ -27,9 +27,19 @@ def test_glass_pane_from_sand_or_crystal_at_the_kiln():
     assert _resolve("glass_pane", {"crystal_1": 6}) == {"crystal_1": 6}
 
 
-def test_coal_from_wood_only():
-    assert _resolve("coal", {"wood_1": 3, "monster_part_1": 3}) == {"wood_1": 3}
-    assert _resolve("coal", {"monster_part_1": 3}) is None                           # monster parts don't burn to coal
+def test_firewood_is_the_fuel_and_comes_from_wood_only():
+    # Firewood took coal's place as the fuel of the furnace and of ink (2026-12-30).
+    assert _resolve("firewood", {"wood_1": 5, "monster_part_1": 5}) == {"wood_1": 5}
+    assert _resolve("firewood", {"monster_part_1": 5}) is None
+    for family in ("metal_ingot", "metal_bar", "ink"):
+        assert any(i.get("familyId") == "firewood" for i in crafting._RECIPES_BY_FAMILY[family]["ingredients"]), family
+
+
+def test_sand_and_sling_stones_are_ground_from_stone_at_the_grinding_stone():
+    for family, stone in (("sand", 4), ("sling_stone", 2)):
+        recipe = crafting._RECIPES_BY_FAMILY[family]
+        assert recipe["tool"] == "grinding_stone" and recipe["blueprintFamilyId"] is None
+        assert _resolve(family, {"stone_1": stone}) == {"stone_1": stone}
 
 
 def test_arrow_shaft_from_bone_reed_or_wood_fletching_from_feather_or_hide():

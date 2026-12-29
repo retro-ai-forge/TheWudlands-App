@@ -60,15 +60,15 @@
     "familyId": "ebony_shield",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "panel",
-        "qty": 4,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 60,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "bone_shard",
-        "qty": 5,
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 50,
         "consumed": true
       },
       {
@@ -85,15 +85,15 @@
     "familyId": "chitin_shield",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "cured_chitin",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 15,
         "consumed": true
       },
       {
         "category": "processed",
-        "familyId": "leather_lining",
-        "qty": 3,
+        "familyId": "leather",
+        "qty": 12,
         "consumed": true
       },
       {
@@ -112,19 +112,19 @@
       {
         "category": "raw",
         "familyId": "essence",
-        "qty": 5,
+        "qty": 54,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "alloy_dust",
-        "qty": 25,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 75,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "arcane_dust",
-        "qty": 12,
+        "category": "raw",
+        "familyId": "crystal",
+        "qty": 86,
         "consumed": true
       }
     ],
@@ -141,9 +141,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "tinkered_gearbox",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "clockwork",
+        "qty": 12,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 75,
         "consumed": true
       }
     ],
@@ -199,9 +205,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 6,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 18,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 12,
         "consumed": true
       }
     ],
@@ -218,9 +230,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 6,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 18,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 12,
         "consumed": true
       }
     ],
@@ -237,9 +255,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 6,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 18,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 12,
         "consumed": true
       }
     ],
@@ -256,9 +280,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 20,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 100,
         "consumed": true
       }
     ],
@@ -275,9 +299,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 20,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 100,
         "consumed": true
       }
     ],
@@ -294,9 +318,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 20,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 100,
         "consumed": true
       }
     ],
@@ -346,9 +370,15 @@
     "familyId": "ebony_head_armor",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "panel",
-        "qty": 8,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 120,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 80,
         "consumed": true
       },
       {
@@ -365,9 +395,15 @@
     "familyId": "ebony_chest_armor",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "panel",
-        "qty": 8,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 120,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 80,
         "consumed": true
       },
       {
@@ -384,9 +420,15 @@
     "familyId": "ebony_leg_armor",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "panel",
-        "qty": 8,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 120,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 80,
         "consumed": true
       },
       {
@@ -403,15 +445,15 @@
     "familyId": "chitin_head_armor",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "cured_chitin",
-        "qty": 6,
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 30,
         "consumed": true
       },
       {
         "category": "processed",
-        "familyId": "leather_lining",
-        "qty": 6,
+        "familyId": "leather",
+        "qty": 24,
         "consumed": true
       },
       {
@@ -428,15 +470,15 @@
     "familyId": "chitin_chest_armor",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "cured_chitin",
-        "qty": 6,
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 30,
         "consumed": true
       },
       {
         "category": "processed",
-        "familyId": "leather_lining",
-        "qty": 6,
+        "familyId": "leather",
+        "qty": 24,
         "consumed": true
       },
       {
@@ -453,15 +495,15 @@
     "familyId": "chitin_leg_armor",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "cured_chitin",
-        "qty": 6,
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 30,
         "consumed": true
       },
       {
         "category": "processed",
-        "familyId": "leather_lining",
-        "qty": 6,
+        "familyId": "leather",
+        "qty": 24,
         "consumed": true
       },
       {
@@ -480,19 +522,19 @@
       {
         "category": "raw",
         "familyId": "essence",
-        "qty": 10,
+        "qty": 90,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "alloy_dust",
-        "qty": 40,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 120,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "arcane_dust",
-        "qty": 20,
+        "category": "raw",
+        "familyId": "crystal",
+        "qty": 140,
         "consumed": true
       }
     ],
@@ -505,19 +547,19 @@
       {
         "category": "raw",
         "familyId": "essence",
-        "qty": 10,
+        "qty": 90,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "alloy_dust",
-        "qty": 40,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 120,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "arcane_dust",
-        "qty": 20,
+        "category": "raw",
+        "familyId": "crystal",
+        "qty": 140,
         "consumed": true
       }
     ],
@@ -530,19 +572,19 @@
       {
         "category": "raw",
         "familyId": "essence",
-        "qty": 10,
+        "qty": 90,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "alloy_dust",
-        "qty": 40,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 120,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "arcane_dust",
-        "qty": 20,
+        "category": "raw",
+        "familyId": "crystal",
+        "qty": 140,
         "consumed": true
       }
     ],
@@ -559,9 +601,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "tinkered_gearbox",
-        "qty": 7,
+        "category": "raw",
+        "familyId": "clockwork",
+        "qty": 28,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 175,
         "consumed": true
       }
     ],
@@ -578,9 +626,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "tinkered_gearbox",
-        "qty": 7,
+        "category": "raw",
+        "familyId": "clockwork",
+        "qty": 28,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 175,
         "consumed": true
       }
     ],
@@ -597,9 +651,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "tinkered_gearbox",
-        "qty": 7,
+        "category": "raw",
+        "familyId": "clockwork",
+        "qty": 28,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 175,
         "consumed": true
       }
     ],
@@ -616,9 +676,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 4,
         "consumed": true
       },
       {
@@ -647,9 +713,9 @@
     "familyId": "anvil",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 12,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 60,
         "consumed": true
       },
       {
@@ -678,8 +744,8 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "carcass",
+        "category": "raw",
+        "familyId": "hide",
         "qty": 1,
         "consumed": true
       }
@@ -691,9 +757,9 @@
     "familyId": "alchemy_stand",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 5,
         "consumed": true
       },
       {
@@ -703,9 +769,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_clay",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 18,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 6,
         "consumed": true
       }
     ],
@@ -728,9 +800,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 4,
         "consumed": true
       },
       {
@@ -753,9 +831,9 @@
     "familyId": "furnace",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 10,
         "consumed": true
       },
       {
@@ -765,9 +843,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "fired_brick",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 36,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 12,
         "consumed": true
       }
     ],
@@ -778,9 +862,9 @@
     "familyId": "grinding_stone",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 5,
         "consumed": true
       },
       {
@@ -790,9 +874,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_clay",
-        "qty": 4,
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 24,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 8,
         "consumed": true
       }
     ],
@@ -828,9 +918,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_clay",
-        "qty": 10,
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 60,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 20,
         "consumed": true
       }
     ],
@@ -841,9 +937,9 @@
     "familyId": "lapidary_bench",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 10,
         "consumed": true
       },
       {
@@ -853,9 +949,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_clay",
-        "qty": 4,
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 24,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 8,
         "consumed": true
       }
     ],
@@ -872,9 +974,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 4,
         "consumed": true
       },
       {
@@ -897,9 +1005,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_clay",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 12,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 4,
         "consumed": true
       }
     ],
@@ -910,9 +1024,9 @@
     "familyId": "scriptorium",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "sponge",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "fiber",
+        "qty": 5,
         "consumed": true
       },
       {
@@ -929,8 +1043,20 @@
       },
       {
         "category": "processed",
-        "familyId": "writers_table",
-        "qty": 1,
+        "familyId": "plank",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 4,
         "consumed": true
       }
     ],
@@ -947,9 +1073,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 2,
         "consumed": true
       }
     ],
@@ -966,9 +1098,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 10,
         "consumed": true
       }
     ],
@@ -979,33 +1111,14 @@
     "familyId": "wrench",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 4,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 20,
         "consumed": true
       }
     ],
     "tool": "anvil",
     "blueprintFamilyId": "blueprint_wrench"
-  },
-  {
-    "familyId": "writers_table",
-    "ingredients": [
-      {
-        "category": "processed",
-        "familyId": "plank",
-        "qty": 6,
-        "consumed": true
-      },
-      {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
   },
   {
     "familyId": "club",
@@ -1033,15 +1146,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "carcass",
+        "category": "raw",
+        "familyId": "hide",
         "qty": 1,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "bone_shard",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 2,
         "consumed": true
       }
     ],
@@ -1103,9 +1216,9 @@
     "familyId": "crossbow",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 15,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 75,
         "consumed": true
       },
       {
@@ -1273,9 +1386,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 5,
         "consumed": true
       },
       {
@@ -1349,9 +1462,9 @@
     "familyId": "hearty_stew",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "dressed_meat",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "meat",
+        "qty": 3,
         "consumed": true
       },
       {
@@ -1361,8 +1474,8 @@
         "consumed": true
       },
       {
-        "category": "raw",
-        "familyId": "herbs",
+        "category": "processed",
+        "familyId": "ground_spice",
         "qty": 1,
         "consumed": true
       }
@@ -1374,9 +1487,9 @@
     "familyId": "roast_haunch",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "dressed_meat",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "meat",
+        "qty": 3,
         "consumed": true
       }
     ],
@@ -1387,15 +1500,15 @@
     "familyId": "bangers",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "dressed_meat",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "meat",
+        "qty": 3,
         "consumed": true
       },
       {
-        "category": "raw",
-        "familyId": "herbs",
-        "qty": 2,
+        "category": "processed",
+        "familyId": "ground_spice",
+        "qty": 1,
         "consumed": true
       }
     ],
@@ -1443,15 +1556,21 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "medicinal_paste",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "herbs",
+        "qty": 8,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "harvest",
+        "qty": 4,
         "consumed": true
       },
       {
         "category": "processed",
-        "familyId": "glass_bottle",
-        "qty": 1,
+        "familyId": "glass_pane",
+        "qty": 2,
         "consumed": true
       }
     ],
@@ -1462,9 +1581,15 @@
     "familyId": "mana_potion",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "distilled_essence",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 9,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 6,
         "consumed": true
       },
       {
@@ -1475,8 +1600,8 @@
       },
       {
         "category": "processed",
-        "familyId": "glass_bottle",
-        "qty": 1,
+        "familyId": "glass_pane",
+        "qty": 2,
         "consumed": true
       }
     ],
@@ -1493,15 +1618,21 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "venomous_extract",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "herbs",
+        "qty": 8,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "venom",
+        "qty": 6,
         "consumed": true
       },
       {
         "category": "processed",
-        "familyId": "glass_bottle",
-        "qty": 1,
+        "familyId": "glass_pane",
+        "qty": 2,
         "consumed": true
       }
     ],
@@ -1512,15 +1643,21 @@
     "familyId": "venom_vial",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "venomous_extract",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "herbs",
+        "qty": 12,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "venom",
+        "qty": 9,
         "consumed": true
       },
       {
         "category": "processed",
-        "familyId": "glass_bottle",
-        "qty": 1,
+        "familyId": "glass_pane",
+        "qty": 2,
         "consumed": true
       }
     ],
@@ -1621,14 +1758,8 @@
     "ingredients": [
       {
         "category": "processed",
-        "familyId": "beam",
-        "qty": 2,
-        "consumed": true
-      },
-      {
-        "category": "processed",
         "familyId": "plank",
-        "qty": 2,
+        "qty": 8,
         "consumed": true
       }
     ],
@@ -1681,9 +1812,9 @@
     "familyId": "fur_cloak",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "trimmed_pelt",
-        "qty": 6,
+        "category": "raw",
+        "familyId": "hide",
+        "qty": 24,
         "consumed": true
       }
     ],
@@ -1725,20 +1856,14 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 10,
         "consumed": true
       },
       {
         "category": "processed",
         "familyId": "cut_crystal",
-        "qty": 1,
-        "consumed": true
-      },
-      {
-        "category": "processed",
-        "familyId": "carcass",
         "qty": 1,
         "consumed": true
       }
@@ -1769,15 +1894,15 @@
     "familyId": "hunters_charm",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "trophy_charm",
-        "qty": 4,
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 12,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "bone_shard",
-        "qty": 5,
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 10,
         "consumed": true
       }
     ],
@@ -1794,9 +1919,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 5,
         "consumed": true
       }
     ],
@@ -1807,9 +1932,9 @@
     "familyId": "quilted_cloak",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "quilted_thread",
-        "qty": 4,
+        "category": "raw",
+        "familyId": "feather",
+        "qty": 24,
         "consumed": true
       }
     ],
@@ -2027,9 +2152,9 @@
     "familyId": "chain",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 4,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 20,
         "consumed": true
       }
     ],
@@ -2046,9 +2171,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "ground_pigment",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "pigment",
+        "qty": 4,
         "consumed": true
       }
     ],
@@ -2059,9 +2184,9 @@
     "familyId": "crowbar",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 10,
         "consumed": true
       }
     ],
@@ -2078,9 +2203,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 15,
         "consumed": true
       }
     ],
@@ -2110,9 +2235,9 @@
     "familyId": "metal_spikes",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 15,
         "consumed": true
       }
     ],
@@ -2145,9 +2270,9 @@
     "familyId": "lock_and_key",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 10,
         "consumed": true
       }
     ],
@@ -2158,9 +2283,9 @@
     "familyId": "manacles",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 15,
         "consumed": true
       }
     ],
@@ -2215,9 +2340,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "bone_shard",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 4,
         "consumed": true
       },
       {
@@ -2240,9 +2365,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 5,
         "consumed": true
       }
     ],
@@ -2311,147 +2436,6 @@
     "blueprintFamilyId": null
   },
   {
-    "familyId": "cured_chitin",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "monster_part",
-        "qty": 5,
-        "consumed": true
-      }
-    ],
-    "tool": "tanning_rack",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "leather_lining",
-    "ingredients": [
-      {
-        "category": "processed",
-        "familyId": "leather",
-        "qty": 4,
-        "consumed": true
-      }
-    ],
-    "tool": "workbench",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "alloy_dust",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "essence",
-        "qty": 1,
-        "consumed": true
-      },
-      {
-        "category": "raw",
-        "familyId": "ore",
-        "qty": 3,
-        "consumed": true
-      },
-      {
-        "category": "raw",
-        "familyId": "crystal",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": "grinding_stone",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "arcane_dust",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "crystal",
-        "qty": 3,
-        "consumed": true
-      },
-      {
-        "category": "raw",
-        "familyId": "essence",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": "mortar_and_pestle",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "beam",
-    "ingredients": [
-      {
-        "category": "processed",
-        "familyId": "plank",
-        "qty": 3,
-        "consumed": true
-      }
-    ],
-    "tool": "workbench",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "bone_blade",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "bone",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "bone_shard",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "bone",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "clockwork_mechanism",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "clockwork",
-        "qty": 4,
-        "consumed": true
-      },
-      {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": "anvil",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "coal",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "wood",
-        "qty": 3,
-        "consumed": true
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
     "familyId": "cut_crystal",
     "ingredients": [
       {
@@ -2462,109 +2446,6 @@
       }
     ],
     "tool": "lapidary_bench",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "distilled_essence",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "essence",
-        "qty": 3,
-        "consumed": true
-      },
-      {
-        "category": "raw",
-        "familyId": "monster_part",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": "alchemy_stand",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "dressed_meat",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "meat",
-        "qty": 3,
-        "consumed": true
-      },
-      {
-        "alternatives": [
-          {
-            "category": "processed",
-            "familyId": "bone_blade",
-            "qty": 1,
-            "consumed": true
-          },
-          {
-            "category": "final",
-            "familyId": "dagger",
-            "qty": 1,
-            "consumed": false
-          }
-        ]
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "carcass",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "meat",
-        "qty": 3,
-        "consumed": true
-      },
-      {
-        "alternatives": [
-          {
-            "category": "processed",
-            "familyId": "bone_blade",
-            "qty": 1,
-            "consumed": true
-          },
-          {
-            "category": "final",
-            "familyId": "dagger",
-            "qty": 1,
-            "consumed": false
-          }
-        ]
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "fired_brick",
-    "ingredients": [
-      {
-        "category": "processed",
-        "familyId": "refined_clay",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": "kiln",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "glass_bottle",
-    "ingredients": [
-      {
-        "category": "processed",
-        "familyId": "glass_pane",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": "kiln",
     "blueprintFamilyId": null
   },
   {
@@ -2591,19 +2472,6 @@
     "blueprintFamilyId": null
   },
   {
-    "familyId": "ground_pigment",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "pigment",
-        "qty": 4,
-        "consumed": true
-      }
-    ],
-    "tool": "mortar_and_pestle",
-    "blueprintFamilyId": null
-  },
-  {
     "familyId": "herbal_extract",
     "ingredients": [
       {
@@ -2621,8 +2489,8 @@
     "ingredients": [
       {
         "category": "processed",
-        "familyId": "coal",
-        "qty": 2,
+        "familyId": "firewood",
+        "qty": 1,
         "consumed": true
       },
       {
@@ -2645,9 +2513,9 @@
     "familyId": "lacquer",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "ground_pigment",
-        "qty": 20,
+        "category": "raw",
+        "familyId": "pigment",
+        "qty": 80,
         "consumed": true
       },
       {
@@ -2667,25 +2535,6 @@
     "blueprintFamilyId": "blueprint_lacquer"
   },
   {
-    "familyId": "medicinal_paste",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "herbs",
-        "qty": 4,
-        "consumed": true
-      },
-      {
-        "category": "raw",
-        "familyId": "harvest",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": "mortar_and_pestle",
-    "blueprintFamilyId": null
-  },
-  {
     "familyId": "metal_bar",
     "ingredients": [
       {
@@ -2696,7 +2545,7 @@
       },
       {
         "category": "processed",
-        "familyId": "coal",
+        "familyId": "firewood",
         "qty": 1,
         "consumed": true
       }
@@ -2708,15 +2557,15 @@
     "familyId": "metal_ingot",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 5,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 25,
         "consumed": true
       },
       {
         "category": "processed",
-        "familyId": "coal",
-        "qty": 2,
+        "familyId": "firewood",
+        "qty": 1,
         "consumed": true
       }
     ],
@@ -2753,96 +2602,6 @@
     "blueprintFamilyId": null
   },
   {
-    "familyId": "quilted_thread",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "feather",
-        "qty": 6,
-        "consumed": true
-      }
-    ],
-    "tool": "spinning_wheel",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "refined_clay",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "clay",
-        "qty": 6,
-        "consumed": true
-      },
-      {
-        "category": "raw",
-        "familyId": "sand",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "refined_ore",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "ore",
-        "qty": 5,
-        "consumed": true
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "reinforced_frame",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "wood",
-        "qty": 3,
-        "consumed": true
-      },
-      {
-        "category": "raw",
-        "familyId": "bone",
-        "qty": 2,
-        "consumed": true
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "panel",
-    "ingredients": [
-      {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 5,
-        "consumed": true
-      }
-    ],
-    "tool": "workbench",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "sponge",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "fiber",
-        "qty": 5,
-        "consumed": true
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
     "familyId": "thread",
     "ingredients": [
       {
@@ -2853,76 +2612,6 @@
       }
     ],
     "tool": "spinning_wheel",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "tinkered_gearbox",
-    "ingredients": [
-      {
-        "category": "processed",
-        "familyId": "clockwork_mechanism",
-        "qty": 1,
-        "consumed": true
-      },
-      {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 3,
-        "consumed": true
-      }
-    ],
-    "tool": "wrench",
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "trimmed_pelt",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "hide",
-        "qty": 4,
-        "consumed": true
-      },
-      {
-        "category": "final",
-        "familyId": "dagger",
-        "qty": 1,
-        "consumed": false
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "trophy_charm",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "monster_part",
-        "qty": 3,
-        "consumed": true
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "venomous_extract",
-    "ingredients": [
-      {
-        "category": "raw",
-        "familyId": "herbs",
-        "qty": 4,
-        "consumed": true
-      },
-      {
-        "category": "raw",
-        "familyId": "venom",
-        "qty": 3,
-        "consumed": true
-      }
-    ],
-    "tool": "mortar_and_pestle",
     "blueprintFamilyId": null
   },
   {
@@ -2995,9 +2684,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 11,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 55,
         "consumed": true
       },
       {
@@ -3011,40 +2700,11 @@
     "blueprintFamilyId": "blueprint_axe"
   },
   {
-    "familyId": "clean_fish",
+    "familyId": "cooked_fish",
     "ingredients": [
       {
         "category": "raw",
         "familyId": "fish",
-        "qty": 1,
-        "consumed": true
-      },
-      {
-        "alternatives": [
-          {
-            "category": "processed",
-            "familyId": "bone_blade",
-            "qty": 1,
-            "consumed": true
-          },
-          {
-            "category": "final",
-            "familyId": "dagger",
-            "qty": 1,
-            "consumed": false
-          }
-        ]
-      }
-    ],
-    "tool": null,
-    "blueprintFamilyId": null
-  },
-  {
-    "familyId": "cooked_fish",
-    "ingredients": [
-      {
-        "category": "processed",
-        "familyId": "clean_fish",
         "qty": 2,
         "consumed": true
       }
@@ -3056,8 +2716,8 @@
     "familyId": "grilled_fish_skewer",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "clean_fish",
+        "category": "raw",
+        "familyId": "fish",
         "qty": 2,
         "consumed": true
       },
@@ -3075,8 +2735,8 @@
     "familyId": "fish_chowder",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "clean_fish",
+        "category": "raw",
+        "familyId": "fish",
         "qty": 2,
         "consumed": true
       },
@@ -3087,8 +2747,8 @@
         "consumed": true
       },
       {
-        "category": "raw",
-        "familyId": "herbs",
+        "category": "processed",
+        "familyId": "ground_spice",
         "qty": 1,
         "consumed": true
       }
@@ -3125,8 +2785,8 @@
     "familyId": "pickled_fish",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "clean_fish",
+        "category": "raw",
+        "familyId": "fish",
         "qty": 2,
         "consumed": true
       },
@@ -3138,8 +2798,8 @@
       },
       {
         "category": "processed",
-        "familyId": "glass_bottle",
-        "qty": 1,
+        "familyId": "glass_pane",
+        "qty": 2,
         "consumed": true
       }
     ],
@@ -3150,8 +2810,8 @@
     "familyId": "smoked_fish",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "clean_fish",
+        "category": "raw",
+        "familyId": "fish",
         "qty": 5,
         "consumed": true
       },
@@ -3169,14 +2829,14 @@
     "familyId": "jerky",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "dressed_meat",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "meat",
+        "qty": 9,
         "consumed": true
       },
       {
-        "category": "raw",
-        "familyId": "herbs",
+        "category": "processed",
+        "familyId": "ground_spice",
         "qty": 2,
         "consumed": true
       },
@@ -3410,9 +3070,9 @@
     "familyId": "bridle",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "trimmed_pelt",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "hide",
+        "qty": 8,
         "consumed": true
       },
       {
@@ -3441,15 +3101,21 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "trimmed_pelt",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "hide",
+        "qty": 8,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "reinforced_frame",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "wood",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 2,
         "consumed": true
       }
     ],
@@ -3466,9 +3132,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "trimmed_pelt",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "hide",
+        "qty": 8,
         "consumed": true
       },
       {
@@ -3491,15 +3157,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "trimmed_pelt",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "hide",
+        "qty": 12,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "cured_chitin",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 10,
         "consumed": true
       }
     ],
@@ -3510,9 +3176,9 @@
     "familyId": "metal_barding",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_ore",
-        "qty": 4,
+        "category": "raw",
+        "familyId": "ore",
+        "qty": 20,
         "consumed": true
       },
       {
@@ -3578,9 +3244,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "arcane_dust",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "crystal",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 4,
         "consumed": true
       }
     ],
@@ -3597,9 +3269,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "bone_shard",
-        "qty": 5,
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 10,
         "consumed": true
       },
       {
@@ -3609,9 +3281,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "distilled_essence",
-        "qty": 4,
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 12,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 8,
         "consumed": true
       }
     ],
@@ -3653,15 +3331,21 @@
     "familyId": "rune_heart",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "refined_clay",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 18,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "ground_pigment",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "pigment",
+        "qty": 8,
         "consumed": true
       },
       {
@@ -3671,9 +3355,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "distilled_essence",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 4,
         "consumed": true
       }
     ],
@@ -3690,21 +3380,27 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "medicinal_paste",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "herbs",
+        "qty": 8,
         "consumed": true
       },
       {
         "category": "raw",
         "familyId": "harvest",
-        "qty": 10,
+        "qty": 14,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "distilled_essence",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 9,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 6,
         "consumed": true
       }
     ],
@@ -3721,9 +3417,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "cured_chitin",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 10,
         "consumed": true
       },
       {
@@ -3752,9 +3448,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "quilted_thread",
-        "qty": 3,
+        "category": "raw",
+        "familyId": "feather",
+        "qty": 18,
         "consumed": true
       },
       {
@@ -3764,9 +3460,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "arcane_dust",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "crystal",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 4,
         "consumed": true
       }
     ],
@@ -3789,9 +3491,15 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "refined_clay",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 12,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 4,
         "consumed": true
       },
       {
@@ -3814,21 +3522,33 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "ground_pigment",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "pigment",
+        "qty": 8,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "venomous_extract",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "herbs",
+        "qty": 8,
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "distilled_essence",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "venom",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 4,
         "consumed": true
       }
     ],
@@ -3870,9 +3590,15 @@
     "familyId": "rune_hearth",
     "ingredients": [
       {
-        "category": "processed",
-        "familyId": "fired_brick",
-        "qty": 1,
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 12,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 4,
         "consumed": true
       },
       {
@@ -3932,9 +3658,9 @@
         "consumed": true
       },
       {
-        "category": "processed",
-        "familyId": "ground_pigment",
-        "qty": 2,
+        "category": "raw",
+        "familyId": "pigment",
+        "qty": 8,
         "consumed": true
       },
       {
@@ -4223,5 +3949,88 @@
     ],
     "tool": "scriptorium",
     "blueprintFamilyId": null
+  },
+  {
+    "familyId": "ground_spice",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "herbs",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "harvest",
+        "qty": 1,
+        "consumed": true
+      }
+    ],
+    "tool": "mortar_and_pestle",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "sand",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 4,
+        "consumed": true
+      }
+    ],
+    "tool": "grinding_stone",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "sling_stone",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "grinding_stone",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "sling",
+    "ingredients": [
+      {
+        "category": "processed",
+        "familyId": "leather",
+        "qty": 2,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "thread",
+        "qty": 4,
+        "consumed": true
+      }
+    ],
+    "tool": "workbench",
+    "blueprintFamilyId": "blueprint_sling"
+  },
+  {
+    "familyId": "shot_pouch",
+    "ingredients": [
+      {
+        "category": "processed",
+        "familyId": "leather",
+        "qty": 2,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "thread",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "workbench",
+    "blueprintFamilyId": "blueprint_shot_pouch"
   }
 ]

@@ -3151,150 +3151,7 @@
     "backpackable": true
   },
   {
-    "familyId": "alloy_dust",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "arcane_dust",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "beam",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "bone_blade",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "bone_shard",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "carcass",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "clean_fish",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "clockwork_mechanism",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "coal",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "cured_chitin",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
     "familyId": "cut_crystal",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "distilled_essence",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "dressed_meat",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "fired_brick",
     "kind": [
       "processed"
     ],
@@ -3316,29 +3173,7 @@
     "backpackable": true
   },
   {
-    "familyId": "glass_bottle",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
     "familyId": "glass_pane",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "ground_pigment",
     "kind": [
       "processed"
     ],
@@ -3382,28 +3217,6 @@
     "backpackable": true
   },
   {
-    "familyId": "leather_lining",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "medicinal_paste",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
     "familyId": "metal_bar",
     "kind": [
       "processed"
@@ -3426,73 +3239,7 @@
     "backpackable": true
   },
   {
-    "familyId": "panel",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
     "familyId": "plank",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "quilted_thread",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "refined_clay",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "refined_ore",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "reinforced_frame",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "sponge",
     "kind": [
       "processed"
     ],
@@ -3514,62 +3261,7 @@
     "backpackable": true
   },
   {
-    "familyId": "tinkered_gearbox",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "trimmed_pelt",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "trophy_charm",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "venomous_extract",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
     "familyId": "woven_cloth",
-    "kind": [
-      "processed"
-    ],
-    "sizeClass": "tiny",
-    "stackSize": 20,
-    "needsItemDefinition": false,
-    "equipSlots": [],
-    "backpackable": true
-  },
-  {
-    "familyId": "writers_table",
     "kind": [
       "processed"
     ],
@@ -4875,6 +4567,83 @@
     "needsItemDefinition": false,
     "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
     "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "ground_spice",
+    "kind": [
+      "processed"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "sling_stone",
+    "kind": [
+      "weapon"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Sling ammunition: a stack, drawn from wherever it is carried, like arrows and bolts.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
+    "backpackable": true
+  },
+  {
+    "familyId": "sling",
+    "kind": [
+      "weapon"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": true,
+    "note": "Wears out with use. Shoots sling stones, carried in a shot pouch.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ]
+    ],
+    "backpackable": true
+  },
+  {
+    "familyId": "shot_pouch",
+    "kind": [
+      "weapon"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": true,
+    "note": "Wears out with use. Has no ammo capacity of its own, like the bolt girdle: sling stones are drawn from wherever they are carried.",
+    "equipSlots": [
+      [
+        "Side"
+      ],
+      [
+        "Girdle"
+      ]
+    ],
     "backpackable": true
   }
 ]

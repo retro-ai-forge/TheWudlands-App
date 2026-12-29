@@ -37,11 +37,16 @@
     "crossbow": [
       "bolt_girdle",
       "bolt"
+    ],
+    "sling": [
+      "shot_pouch",
+      "sling_stone"
     ]
   },
   "weaponAmmo": {
     "bow": "arrow",
-    "crossbow": "bolt"
+    "crossbow": "bolt",
+    "sling": "sling_stone"
   },
   "lightSources": [
     "glass_lantern",

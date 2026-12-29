@@ -4426,5 +4426,77 @@
     "name": "Blueprint: Eternal Yoke Rune",
     "familyId": "blueprint_rune_yoke",
     "tier": 6
+  },
+  {
+    "id": "blueprint_sling_1",
+    "name": "Blueprint: Rough Leather Sling",
+    "familyId": "blueprint_sling",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_sling_2",
+    "name": "Blueprint: Tanned Leather Sling",
+    "familyId": "blueprint_sling",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_sling_3",
+    "name": "Blueprint: Hardened Leather Sling",
+    "familyId": "blueprint_sling",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_sling_4",
+    "name": "Blueprint: Runed Leather Sling",
+    "familyId": "blueprint_sling",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_sling_5",
+    "name": "Blueprint: Spellbound Sling",
+    "familyId": "blueprint_sling",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_sling_6",
+    "name": "Blueprint: Astral Sling",
+    "familyId": "blueprint_sling",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_shot_pouch_1",
+    "name": "Blueprint: Rough Shot Pouch",
+    "familyId": "blueprint_shot_pouch",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_shot_pouch_2",
+    "name": "Blueprint: Tanned Shot Pouch",
+    "familyId": "blueprint_shot_pouch",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_shot_pouch_3",
+    "name": "Blueprint: Hardened Shot Pouch",
+    "familyId": "blueprint_shot_pouch",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_shot_pouch_4",
+    "name": "Blueprint: Runed Shot Pouch",
+    "familyId": "blueprint_shot_pouch",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_shot_pouch_5",
+    "name": "Blueprint: Spellbound Shot Pouch",
+    "familyId": "blueprint_shot_pouch",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_shot_pouch_6",
+    "name": "Blueprint: Astral Shot Pouch",
+    "familyId": "blueprint_shot_pouch",
+    "tier": 6
   }
 ]

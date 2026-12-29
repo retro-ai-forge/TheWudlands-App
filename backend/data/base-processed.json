@@ -1,58 +1,10 @@
 [
   {
-    "id": "refined_ore_1",
-    "name": "Refined Copper",
-    "familyId": "refined_ore",
-    "tier": 1,
-    "icon": "/images/items/refined_ore_tx.png",
-    "description": "Bright and polished, small bricks with edges still rough, cooling atop stone slabs, ready but unworked."
-  },
-  {
-    "id": "refined_ore_2",
-    "name": "Refined Bronze",
-    "familyId": "refined_ore",
-    "tier": 2,
-    "icon": "/images/items/refined_ore_tx.png",
-    "description": "Golden and lustrous, stacked as rough billets beside smelting tools, surface gleaming but not yet hammered thin."
-  },
-  {
-    "id": "refined_ore_3",
-    "name": "Refined Iron",
-    "familyId": "refined_ore",
-    "tier": 3,
-    "icon": "/images/items/refined_ore_tx.png",
-    "description": "Heavy and dark, cooling in a line of mottled bars, streaks of slag clinging, unfinished."
-  },
-  {
-    "id": "refined_ore_4",
-    "name": "Refined Silver",
-    "familyId": "refined_ore",
-    "tier": 4,
-    "icon": "/images/items/refined_ore_tx.png",
-    "description": "A bar of brilliant white gleam, resting in tongs over a water trough, magical runes just visible on the cooling surface."
-  },
-  {
-    "id": "refined_ore_5",
-    "name": "Refined Gold",
-    "familyId": "refined_ore",
-    "tier": 5,
-    "icon": "/images/items/refined_ore_tx.png",
-    "description": "Pure and radiant, twisted into a crude ingot, lying atop a silken pad, edges untouched and glowing with promise."
-  },
-  {
-    "id": "refined_ore_6",
-    "name": "Refined Star Metal",
-    "familyId": "refined_ore",
-    "tier": 6,
-    "icon": "/images/items/refined_ore_tx.png",
-    "description": "Midnight blue shot with radiant veins, a slab resting in a rune-marked mold, readiness echoing with cosmic potential, shaping yet to begin."
-  },
-  {
     "id": "metal_ingot_1",
     "name": "Copper Ingot",
     "familyId": "metal_ingot",
     "tier": 1,
-    "icon": "/images/items/metal_ingot_tx.png",
+    "icon": "/images/items/metal_ingot_t1.png",
     "description": "Irregular and bright, still crusted with black slag, cooling beside open flames in the smithy."
   },
   {
@@ -60,7 +12,7 @@
     "name": "Bronze Ingot",
     "familyId": "metal_ingot",
     "tier": 2,
-    "icon": "/images/items/metal_ingot_tx.png",
+    "icon": "/images/items/metal_ingot_t2.png",
     "description": "Rough and pitted, nestling in a bed of straw for slow cooling, awaiting further shaping."
   },
   {
@@ -68,7 +20,7 @@
     "name": "Iron Ingot",
     "familyId": "metal_ingot",
     "tier": 3,
-    "icon": "/images/items/metal_ingot_tx.png",
+    "icon": "/images/items/metal_ingot_t3.png",
     "description": "Blocky and tarnished, steam rising from its sides, still bearing marks from the casting mold."
   },
   {
@@ -76,7 +28,7 @@
     "name": "Silver Ingot",
     "familyId": "metal_ingot",
     "tier": 4,
-    "icon": "/images/items/metal_ingot_tx.png",
+    "icon": "/images/items/metal_ingot_t4.png",
     "description": "Shining yet tarnished, edges unfinished, resting in a basin of enchanted water—arcane etchings beginning to appear."
   },
   {
@@ -84,7 +36,7 @@
     "name": "Gold Ingot",
     "familyId": "metal_ingot",
     "tier": 5,
-    "icon": "/images/items/metal_ingot_tx.png",
+    "icon": "/images/items/metal_ingot_t5.png",
     "description": "Heavy and radiant, cooling in a stone trough, surface swirling with hints of enchantment, unfinished purity."
   },
   {
@@ -92,7 +44,7 @@
     "name": "Star Metal Ingot",
     "familyId": "metal_ingot",
     "tier": 6,
-    "icon": "/images/items/metal_ingot_tx.png",
+    "icon": "/images/items/metal_ingot_t6.png",
     "description": "Shot through with veins of starlight, humming gently, not yet ground nor ready for legendary forging."
   },
   {
@@ -100,7 +52,7 @@
     "name": "Copper Bar",
     "familyId": "metal_bar",
     "tier": 1,
-    "icon": "/images/items/metal_bar_tx.png",
+    "icon": "/images/items/metal_bar_t1.png",
     "description": "Raw and reddish, resting on a blacksmith’s bench, lightly tarnished and still warm from the mold."
   },
   {
@@ -108,7 +60,7 @@
     "name": "Bronze Bar",
     "familyId": "metal_bar",
     "tier": 2,
-    "icon": "/images/items/metal_bar_tx.png",
+    "icon": "/images/items/metal_bar_t2.png",
     "description": "Golden-brown and roughly rectangular, casting lines visible, set in a stack beside bellows, unshaped."
   },
   {
@@ -116,7 +68,7 @@
     "name": "Iron Bar",
     "familyId": "metal_bar",
     "tier": 3,
-    "icon": "/images/items/metal_bar_tx.png",
+    "icon": "/images/items/metal_bar_t3.png",
     "description": "Dull gray and heavy, cooling on a battered anvil, flecks of slag clinging to its edge, not yet refined."
   },
   {
@@ -124,7 +76,7 @@
     "name": "Silver Bar",
     "familyId": "metal_bar",
     "tier": 4,
-    "icon": "/images/items/metal_bar_tx.png",
+    "icon": "/images/items/metal_bar_t4.png",
     "description": "Gleaming but unpolished, freshly poured onto a stone slab, trace amounts of flux on the sides, beginnings of enchantment shimmering within."
   },
   {
@@ -132,7 +84,7 @@
     "name": "Gold Bar",
     "familyId": "metal_bar",
     "tier": 5,
-    "icon": "/images/items/metal_bar_tx.png",
+    "icon": "/images/items/metal_bar_t5.png",
     "description": "Deep yellow and faintly glimmering, resting atop silk in a noble’s vault, ends unfinished, warmth radiating."
   },
   {
@@ -140,111 +92,15 @@
     "name": "Star Metal Bar",
     "familyId": "metal_bar",
     "tier": 6,
-    "icon": "/images/items/metal_bar_tx.png",
+    "icon": "/images/items/metal_bar_t6.png",
     "description": "Black with shifting nebula gleam, pulsing slightly, forged but not cut, runes faintly visible in the cool dusk of the forge."
-  },
-  {
-    "id": "alloy_dust_1",
-    "name": "Copper Alloy Dust",
-    "familyId": "alloy_dust",
-    "tier": 1,
-    "icon": "/images/items/alloy_dust_tx.png",
-    "description": "A scattered pile of dull dust glinting faintly on a cluttered blacksmith’s anvil, not yet ready for the crucible."
-  },
-  {
-    "id": "alloy_dust_2",
-    "name": "Bronze Alloy Dust",
-    "familyId": "alloy_dust",
-    "tier": 2,
-    "icon": "/images/items/alloy_dust_tx.png",
-    "description": "Fine greenish and coarse dust, lying in a sturdy wooden scoop beside a half-melted ingot."
-  },
-  {
-    "id": "alloy_dust_3",
-    "name": "Iron Alloy Dust",
-    "familyId": "alloy_dust",
-    "tier": 3,
-    "icon": "/images/items/alloy_dust_tx.png",
-    "description": "Dark dust sprinkled across a cracked stone countertop, motes of gray swirling in the air with every stir."
-  },
-  {
-    "id": "alloy_dust_4",
-    "name": "Silver Alloy Dust",
-    "familyId": "alloy_dust",
-    "tier": 4,
-    "icon": "/images/items/alloy_dust_tx.png",
-    "description": "Shimmering bright and pure, resting in a shallow crystal bowl, metallic grains pulsating with arcane potential."
-  },
-  {
-    "id": "alloy_dust_5",
-    "name": "Gold Alloy Dust",
-    "familyId": "alloy_dust",
-    "tier": 5,
-    "icon": "/images/items/alloy_dust_tx.png",
-    "description": "A mound of gleaming dust atop an ornate goldscale, illuminated by a shaft of sunlight—clearly unfinished, awaiting enchantment."
-  },
-  {
-    "id": "alloy_dust_6",
-    "name": "Star Metal Alloy Dust",
-    "familyId": "alloy_dust",
-    "tier": 6,
-    "icon": "/images/items/alloy_dust_tx.png",
-    "description": "Mysterious and deep blue with flecks of starlight, laid out on a rune-etched obsidian slab, softly humming with nascent energy."
-  },
-  {
-    "id": "coal_1",
-    "name": "Pine Charcoal",
-    "familyId": "coal",
-    "tier": 1,
-    "icon": "/images/items/coal_tx.png",
-    "description": "Rough chunks of gray-ash coated charcoal, piled haphazardly beside a brick kiln—wood grain still visible on many pieces, warm to the touch."
-  },
-  {
-    "id": "coal_2",
-    "name": "Oak Charcoal",
-    "familyId": "coal",
-    "tier": 2,
-    "icon": "/images/items/coal_tx.png",
-    "description": "Dense and dark, cooling in heaps across a cobblestone floor, embers winking beneath the crust but not yet casked for transport."
-  },
-  {
-    "id": "coal_3",
-    "name": "Ash Charcoal",
-    "familyId": "coal",
-    "tier": 3,
-    "icon": "/images/items/coal_tx.png",
-    "description": "Brittle and silvery, laid out in rows atop a broad iron tray, edges ragged, dust motes drifting in morning light."
-  },
-  {
-    "id": "coal_4",
-    "name": "Cedar Charcoal",
-    "familyId": "coal",
-    "tier": 4,
-    "icon": "/images/items/coal_tx.png",
-    "description": "Aromatic and reddish-black, arranged in neat rows on a perfumed board, smoke still curling faintly, awaiting magical infusion."
-  },
-  {
-    "id": "coal_5",
-    "name": "Ebony Charcoal",
-    "familyId": "coal",
-    "tier": 5,
-    "icon": "/images/items/coal_tx.png",
-    "description": "Hard and shadow-deep, freshly drawn from an ornate arcane brazier, its core glimmering with latent energy, ready to serve grander crafts."
-  },
-  {
-    "id": "coal_6",
-    "name": "Worldroot Charcoal",
-    "familyId": "coal",
-    "tier": 6,
-    "icon": "/images/items/coal_tx.png",
-    "description": "Ancient and rune-scorched, each piece pulsating with primal life, heaped on a bed of moss in the heart of a grove—half charcoal, half relic."
   },
   {
     "id": "plank_1",
     "name": "Pine Plank",
     "familyId": "plank",
     "tier": 1,
-    "icon": "/images/items/plank_tx.png",
+    "icon": "/images/items/plank_t1.png",
     "description": "Soft and pale, knots and bark along the edges, stacked loosely beneath sawdust-covered rafters."
   },
   {
@@ -252,7 +108,7 @@
     "name": "Oak Plank",
     "familyId": "plank",
     "tier": 2,
-    "icon": "/images/items/plank_tx.png",
+    "icon": "/images/items/plank_t2.png",
     "description": "Heavy, hard-grained, ends rough-cut and uneven, propped on a carpenter’s sawhorse, some bark clinging."
   },
   {
@@ -260,7 +116,7 @@
     "name": "Ash Plank",
     "familyId": "plank",
     "tier": 3,
-    "icon": "/images/items/plank_tx.png",
+    "icon": "/images/items/plank_t3.png",
     "description": "Straight and smooth, pale sapwood showing, lying flat, not yet sanded or joined, fresh from the mill."
   },
   {
@@ -268,7 +124,7 @@
     "name": "Cedar Plank",
     "familyId": "plank",
     "tier": 4,
-    "icon": "/images/items/plank_tx.png",
+    "icon": "/images/items/plank_t4.png",
     "description": "Reddish and aromatic, thin shavings along one side, waiting finishing strokes beside a carving knife."
   },
   {
@@ -276,7 +132,7 @@
     "name": "Ebony Plank",
     "familyId": "plank",
     "tier": 5,
-    "icon": "/images/items/plank_tx.png",
+    "icon": "/images/items/plank_t5.png",
     "description": "Black, weighty, glossy surface marred by crude saw marks, positioned on display for final selection."
   },
   {
@@ -284,255 +140,15 @@
     "name": "Worldroot Plank",
     "familyId": "plank",
     "tier": 6,
-    "icon": "/images/items/plank_tx.png",
+    "icon": "/images/items/plank_t6.png",
     "description": "Ancient and rune-carved, alive with faint green light, twisted edges spreading over an arcane workbench, awaiting shaping for legendary works."
-  },
-  {
-    "id": "beam_1",
-    "name": "Pine Beam",
-    "familyId": "beam",
-    "tier": 1,
-    "icon": "/images/items/beam_tx.png",
-    "description": "Rough-cut, pale and resinous, stacked on a carpenter’s bench, fresh sawdust scattered alongside."
-  },
-  {
-    "id": "beam_2",
-    "name": "Oak Beam",
-    "familyId": "beam",
-    "tier": 2,
-    "icon": "/images/items/beam_tx.png",
-    "description": "Massive, gnarled and heavy, propped on stone blocks, showing recent chisel marks from work in progress."
-  },
-  {
-    "id": "beam_3",
-    "name": "Ash Beam",
-    "familyId": "beam",
-    "tier": 3,
-    "icon": "/images/items/beam_tx.png",
-    "description": "Pale and smooth, set across a sawbuck, its ends still raw and unshaped."
-  },
-  {
-    "id": "beam_4",
-    "name": "Cedar Beam",
-    "familyId": "beam",
-    "tier": 4,
-    "icon": "/images/items/beam_tx.png",
-    "description": "Red-toned and aromatic, lying flat on a joiner’s floor, with unfinished notches awaiting joinery."
-  },
-  {
-    "id": "beam_5",
-    "name": "Ebony Beam",
-    "familyId": "beam",
-    "tier": 5,
-    "icon": "/images/items/beam_tx.png",
-    "description": "Lustrous and dark as midnight, set across golden clamps, the grain barely revealed through the first shavings."
-  },
-  {
-    "id": "beam_6",
-    "name": "Worldroot Beam",
-    "familyId": "beam",
-    "tier": 6,
-    "icon": "/images/items/beam_tx.png",
-    "description": "Majestic and swirling with ancient runes and untamed grain, sprawled across a circle of rune stones—a relic halfway between forest and artifact."
-  },
-  {
-    "id": "reinforced_frame_1",
-    "name": "Pine Reinforced Frame",
-    "familyId": "reinforced_frame",
-    "tier": 1,
-    "icon": "/images/items/reinforced_frame_tx.png",
-    "description": "Light wood with fresh resin, iron brackets loosely attached, corners unpainted, propped against the workshop wall."
-  },
-  {
-    "id": "reinforced_frame_2",
-    "name": "Oak Reinforced Frame",
-    "familyId": "reinforced_frame",
-    "tier": 2,
-    "icon": "/images/items/reinforced_frame_tx.png",
-    "description": "Thick and knotty, beams crisscrossed and clamped, metal joinery exposed, sturdiness aborning."
-  },
-  {
-    "id": "reinforced_frame_3",
-    "name": "Ash Reinforced Frame",
-    "familyId": "reinforced_frame",
-    "tier": 3,
-    "icon": "/images/items/reinforced_frame_tx.png",
-    "description": "Pale and elegant, laths loosely bound with leather thongs, iron nails only half driven, unfinished structure apparent."
-  },
-  {
-    "id": "reinforced_frame_4",
-    "name": "Cedar Reinforced Frame",
-    "familyId": "reinforced_frame",
-    "tier": 4,
-    "icon": "/images/items/reinforced_frame_tx.png",
-    "description": "Aromatic and reddish, joined with bronze rods, shavings on the floor, bulk unshaped."
-  },
-  {
-    "id": "reinforced_frame_5",
-    "name": "Ebony Reinforced Frame",
-    "familyId": "reinforced_frame",
-    "tier": 5,
-    "icon": "/images/items/reinforced_frame_tx.png",
-    "description": "Glossy black wood braced with silver inlays, mortised joints still disassembled, laid in intricate patterns, awaiting assembly."
-  },
-  {
-    "id": "reinforced_frame_6",
-    "name": "Worldroot Reinforced Frame",
-    "familyId": "reinforced_frame",
-    "tier": 6,
-    "icon": "/images/items/reinforced_frame_tx.png",
-    "description": "Gnarled and rune-etched, pulsing with living power, iron bands hovering nearby, mystical joinings incomplete—not yet awakened."
-  },
-  {
-    "id": "writers_table_1",
-    "name": "Crude Writer's Table",
-    "familyId": "writers_table",
-    "tier": 1,
-    "icon": "/images/items/writers_table_tx.png",
-    "description": "Battered planks and mismatched legs, ink stains spattered, with nails sticking out and tasks abandoned mid-assembly."
-  },
-  {
-    "id": "writers_table_2",
-    "name": "Oak Writer's Table",
-    "familyId": "writers_table",
-    "tier": 2,
-    "icon": "/images/items/writers_table_tx.png",
-    "description": "Robust but rough, rich brown grains exposed, surface half-planed, tool marks everywhere."
-  },
-  {
-    "id": "writers_table_3",
-    "name": "Ash Writer's Table",
-    "familyId": "writers_table",
-    "tier": 3,
-    "icon": "/images/items/writers_table_tx.png",
-    "description": "Pale and elegant, legs unjoined and writing surface uneven, sawdust across the top."
-  },
-  {
-    "id": "writers_table_4",
-    "name": "Cedar Writer's Table",
-    "familyId": "writers_table",
-    "tier": 4,
-    "icon": "/images/items/writers_table_tx.png",
-    "description": "Red-toned planks perfumed and aromatic, drawer fronts open with bare wood showing, filigree carving incomplete."
-  },
-  {
-    "id": "writers_table_5",
-    "name": "Ebony Writer's Table",
-    "familyId": "writers_table",
-    "tier": 5,
-    "icon": "/images/items/writers_table_tx.png",
-    "description": "Glossy black wood under a fine layer of dust, delicate inlay half-finished, awaiting final polish."
-  },
-  {
-    "id": "writers_table_6",
-    "name": "Worldroot Writer's Table",
-    "familyId": "writers_table",
-    "tier": 6,
-    "icon": "/images/items/writers_table_tx.png",
-    "description": "Sprawling roots and mystical symbols etched across its broad unfinished surface, magical energies pooling as it’s assembled."
-  },
-  {
-    "id": "bone_shard_1",
-    "name": "Small Bone Shard",
-    "familyId": "bone_shard",
-    "tier": 1,
-    "icon": "/images/items/bone_shard_tx.png",
-    "description": "Chalky and sharp, sitting amid a scatter of chips, unfinished and slightly bloodstained from recent carving."
-  },
-  {
-    "id": "bone_shard_2",
-    "name": "Large Bone Shard",
-    "familyId": "bone_shard",
-    "tier": 2,
-    "icon": "/images/items/bone_shard_tx.png",
-    "description": "Jagged and heavy, sprawling on a butcher’s table, yet to be filed or shaped."
-  },
-  {
-    "id": "bone_shard_3",
-    "name": "Beast Bone Shard",
-    "familyId": "bone_shard",
-    "tier": 3,
-    "icon": "/images/items/bone_shard_tx.png",
-    "description": "Thick and twisted, jumbled amid a nest of sinew and splinters on a craftsman’s bench."
-  },
-  {
-    "id": "bone_shard_4",
-    "name": "Monster Bone Shard",
-    "familyId": "bone_shard",
-    "tier": 4,
-    "icon": "/images/items/bone_shard_tx.png",
-    "description": "Grotesque and spined, partially cleaned but still rough, abandoned mid-cut."
-  },
-  {
-    "id": "bone_shard_5",
-    "name": "Ancient Bone Shard",
-    "familyId": "bone_shard",
-    "tier": 5,
-    "icon": "/images/items/bone_shard_tx.png",
-    "description": "Yellowed and runic-etched, half-buried in sawdust, timeworn but unrefined."
-  },
-  {
-    "id": "bone_shard_6",
-    "name": "Dragon Bone Shard",
-    "familyId": "bone_shard",
-    "tier": 6,
-    "icon": "/images/items/bone_shard_tx.png",
-    "description": "Gleaming with a translucent sheen and edged in gold, lying on a silk cloth, unfinished but brimming with mythic promise."
-  },
-  {
-    "id": "bone_blade_1",
-    "name": "Small Bone Blade",
-    "familyId": "bone_blade",
-    "tier": 1,
-    "icon": "/images/items/bone_blade_tx.png",
-    "description": "Pale and jagged, laying on a bench, freshly carved and unpolished, splinters yet to be sanded away."
-  },
-  {
-    "id": "bone_blade_2",
-    "name": "Large Bone Blade",
-    "familyId": "bone_blade",
-    "tier": 2,
-    "icon": "/images/items/bone_blade_tx.png",
-    "description": "Heavy and unwieldy, resting atop a stained leather mat, its edge still marked by rough carving."
-  },
-  {
-    "id": "bone_blade_3",
-    "name": "Beast Bone Blade",
-    "familyId": "bone_blade",
-    "tier": 3,
-    "icon": "/images/items/bone_blade_tx.png",
-    "description": "Curved and robust, with notches yet to be filed smooth, pinned beneath iron clamps."
-  },
-  {
-    "id": "bone_blade_4",
-    "name": "Monster Bone Blade",
-    "familyId": "bone_blade",
-    "tier": 4,
-    "icon": "/images/items/bone_blade_tx.png",
-    "description": "Massive and serrated, mounted on a blacksmith’s anvil, partially ground, primitive power apparent."
-  },
-  {
-    "id": "bone_blade_5",
-    "name": "Ancient Bone Blade",
-    "familyId": "bone_blade",
-    "tier": 5,
-    "icon": "/images/items/bone_blade_tx.png",
-    "description": "Dense with fossil veins, lying unfinished amid mystic runes, not yet unleashed to the world."
-  },
-  {
-    "id": "bone_blade_6",
-    "name": "Wyrm Bone Blade",
-    "familyId": "bone_blade",
-    "tier": 6,
-    "icon": "/images/items/bone_blade_tx.png",
-    "description": "Sinuous and elongated, marbled with iridescent veins, awaiting final polishing beside a glowing forge."
   },
   {
     "id": "thread_1",
     "name": "Hemp Thread",
     "familyId": "thread",
     "tier": 1,
-    "icon": "/images/items/thread_tx.png",
+    "icon": "/images/items/thread_t1.png",
     "description": "Greenish and rough, loosely twisted and sitting on a carving bench, tips fraying, not yet spooled."
   },
   {
@@ -540,7 +156,7 @@
     "name": "Cotton Thread",
     "familyId": "thread",
     "tier": 2,
-    "icon": "/images/items/thread_tx.png",
+    "icon": "/images/items/thread_t2.png",
     "description": "Soft white and slightly fluffy, looped over a spindle, with bits of seed yet to be carded out."
   },
   {
@@ -548,7 +164,7 @@
     "name": "Wool Thread",
     "familyId": "thread",
     "tier": 3,
-    "icon": "/images/items/thread_tx.png",
+    "icon": "/images/items/thread_t3.png",
     "description": "Off-white and fuzzy, strands newly spun and lying coiled, some tufts still showing natural lanolin."
   },
   {
@@ -556,7 +172,7 @@
     "name": "Silk Thread",
     "familyId": "thread",
     "tier": 4,
-    "icon": "/images/items/thread_tx.png",
+    "icon": "/images/items/thread_t4.png",
     "description": "Pearly and glistening, smooth but unspooled, shining faintly at the edge of a weaver’s loom, not yet wound into skeins."
   },
   {
@@ -564,7 +180,7 @@
     "name": "Shadow Thread",
     "familyId": "thread",
     "tier": 5,
-    "icon": "/images/items/thread_tx.png",
+    "icon": "/images/items/thread_t5.png",
     "description": "Jet-black and whisper-thin, trailing from the maw of a shadowy distaff, ends unraveling into mist, not yet woven."
   },
   {
@@ -572,7 +188,7 @@
     "name": "Moon Thread",
     "familyId": "thread",
     "tier": 6,
-    "icon": "/images/items/thread_tx.png",
+    "icon": "/images/items/thread_t6.png",
     "description": "Glowing silver-blue, floating above an enchanted spindle, lengths swirling in lunar patterns, unfinished and haunting."
   },
   {
@@ -580,7 +196,7 @@
     "name": "Hemp Cloth",
     "familyId": "woven_cloth",
     "tier": 1,
-    "icon": "/images/items/woven_cloth_tx.png",
+    "icon": "/images/items/woven_cloth_t1.png",
     "description": "Rough and coarse, spun in uneven weave, pieces rolled atop a market cart with stray stalks caked in."
   },
   {
@@ -588,7 +204,7 @@
     "name": "Cotton Cloth",
     "familyId": "woven_cloth",
     "tier": 2,
-    "icon": "/images/items/woven_cloth_tx.png",
+    "icon": "/images/items/woven_cloth_t2.png",
     "description": "Creamy and soft, broad bolts resting in a weaving basket, threads sticking out along the frayed margin."
   },
   {
@@ -596,7 +212,7 @@
     "name": "Wool Cloth",
     "familyId": "woven_cloth",
     "tier": 3,
-    "icon": "/images/items/woven_cloth_tx.png",
+    "icon": "/images/items/woven_cloth_t3.png",
     "description": "Thick, pale gray with nubs of lanolin, sheets half-folded and awaiting final carding and wash."
   },
   {
@@ -604,7 +220,7 @@
     "name": "Silk Cloth",
     "familyId": "woven_cloth",
     "tier": 4,
-    "icon": "/images/items/woven_cloth_tx.png",
+    "icon": "/images/items/woven_cloth_t4.png",
     "description": "Glossy and light as air, sheer lengths draped over a maple dowel, unhemmed and trailing gossamer."
   },
   {
@@ -612,7 +228,7 @@
     "name": "Shadow Cloth",
     "familyId": "woven_cloth",
     "tier": 5,
-    "icon": "/images/items/woven_cloth_tx.png",
+    "icon": "/images/items/woven_cloth_t5.png",
     "description": "Nearly black, with whorls of deeper darkness, folded on stone with shifting sheen, unfinished and cool."
   },
   {
@@ -620,63 +236,15 @@
     "name": "Moon Cloth",
     "familyId": "woven_cloth",
     "tier": 6,
-    "icon": "/images/items/woven_cloth_tx.png",
+    "icon": "/images/items/woven_cloth_t6.png",
     "description": "Shimmering silver-blue, floating lightly above a rune-bound loom, motes of moonlight drifting from the edges, not yet cut."
-  },
-  {
-    "id": "sponge_1",
-    "name": "Hemp Sponge",
-    "familyId": "sponge",
-    "tier": 1,
-    "icon": "/images/items/sponge_tx.png",
-    "description": "Pale green and coarse, recently netted and wrung, drying on a rough wooden rack, fibers tangled and soft."
-  },
-  {
-    "id": "sponge_2",
-    "name": "Cotton Sponge",
-    "familyId": "sponge",
-    "tier": 2,
-    "icon": "/images/items/sponge_tx.png",
-    "description": "Fluffy white and springy, soaking in a basin of clear water, portions uncut, naturally absorbent."
-  },
-  {
-    "id": "sponge_3",
-    "name": "Wool Sponge",
-    "familyId": "sponge",
-    "tier": 3,
-    "icon": "/images/items/sponge_tx.png",
-    "description": "Gray and slightly oily, loosely packed and drying on a clay tile, scent of lanolin rising, yet to be shaped."
-  },
-  {
-    "id": "sponge_4",
-    "name": "Silk Sponge",
-    "familyId": "sponge",
-    "tier": 4,
-    "icon": "/images/items/sponge_tx.png",
-    "description": "Pearly smooth and shimmering, draped over a bronze rod by a window, flowing edges untrimmed and delicate."
-  },
-  {
-    "id": "sponge_5",
-    "name": "Shadow Sponge",
-    "familyId": "sponge",
-    "tier": 5,
-    "icon": "/images/items/sponge_tx.png",
-    "description": "Deep black and cool to the touch, light pooling on its surface, ethereal strands swirling, not yet contained."
-  },
-  {
-    "id": "sponge_6",
-    "name": "Moon Sponge",
-    "familyId": "sponge",
-    "tier": 6,
-    "icon": "/images/items/sponge_tx.png",
-    "description": "Silver-white with glints of iridescence, luminescent motes drifting from its surface, floating in a crystal bowl, far from finished."
   },
   {
     "id": "herbal_extract_1",
     "name": "Healing Herb Extract",
     "familyId": "herbal_extract",
     "tier": 1,
-    "icon": "/images/items/herbal_extract_tx.png",
+    "icon": "/images/items/herbal_extract_t1.png",
     "description": "Bright green and cloudy, swirling in a half-corked glass bottle, droplets still condensing on the neck."
   },
   {
@@ -684,7 +252,7 @@
     "name": "Bitterroot Extract",
     "familyId": "herbal_extract",
     "tier": 2,
-    "icon": "/images/items/herbal_extract_tx.png",
+    "icon": "/images/items/herbal_extract_t2.png",
     "description": "Amber and dense, seeping through filter paper atop a copper funnel, essence pooling gradually below."
   },
   {
@@ -692,7 +260,7 @@
     "name": "Nightshade Extract",
     "familyId": "herbal_extract",
     "tier": 3,
-    "icon": "/images/items/herbal_extract_tx.png",
+    "icon": "/images/items/herbal_extract_t3.png",
     "description": "Dark violet and viscous, oozing down the side of a crooked flask, mixing forbidden scents with cool night air."
   },
   {
@@ -700,7 +268,7 @@
     "name": "Fireleaf Extract",
     "familyId": "herbal_extract",
     "tier": 4,
-    "icon": "/images/items/herbal_extract_tx.png",
+    "icon": "/images/items/herbal_extract_t4.png",
     "description": "Glowing red in a narrow alembic, vapors swirling within, warmth radiating but the process unfinished."
   },
   {
@@ -708,7 +276,7 @@
     "name": "Starblossom Extract",
     "familyId": "herbal_extract",
     "tier": 5,
-    "icon": "/images/items/herbal_extract_tx.png",
+    "icon": "/images/items/herbal_extract_t5.png",
     "description": "Pale blue and faintly sparkling, resting in a silver phial adorned with unfinished runes, essence yet to be decanted."
   },
   {
@@ -716,159 +284,15 @@
     "name": "Dreamcap Extract",
     "familyId": "herbal_extract",
     "tier": 6,
-    "icon": "/images/items/herbal_extract_tx.png",
+    "icon": "/images/items/herbal_extract_t6.png",
     "description": "Misty and opaline, contained within a corked round flask, somnolent fog swirling—alchemy only halfway complete."
-  },
-  {
-    "id": "medicinal_paste_1",
-    "name": "Healing Herb Paste",
-    "familyId": "medicinal_paste",
-    "tier": 1,
-    "icon": "/images/items/medicinal_paste_tx.png",
-    "description": "Bright green with uneven texture, mashed in a chipped mortar, fragments of leaf and stem still visible, unfinished."
-  },
-  {
-    "id": "medicinal_paste_2",
-    "name": "Bitterroot Paste",
-    "familyId": "medicinal_paste",
-    "tier": 2,
-    "icon": "/images/items/medicinal_paste_tx.png",
-    "description": "Gritty and brown, heaped in a wooden spoon, not yet spread or blended into tonics."
-  },
-  {
-    "id": "medicinal_paste_3",
-    "name": "Nightshade Paste",
-    "familyId": "medicinal_paste",
-    "tier": 3,
-    "icon": "/images/items/medicinal_paste_tx.png",
-    "description": "Midnight-purple and viscous, clinging to a pestle, fumes rising from the bowl—lethal and not fully ground."
-  },
-  {
-    "id": "medicinal_paste_4",
-    "name": "Fireleaf Paste",
-    "familyId": "medicinal_paste",
-    "tier": 4,
-    "icon": "/images/items/medicinal_paste_tx.png",
-    "description": "Glowing red and fiery-hot, streaked in a clay bowl, embers crackling on the surface, pungency unfinished."
-  },
-  {
-    "id": "medicinal_paste_5",
-    "name": "Starblossom Paste",
-    "familyId": "medicinal_paste",
-    "tier": 5,
-    "icon": "/images/items/medicinal_paste_tx.png",
-    "description": "Luminous blue and silky, newly scraped into an opal jar, faint stardust swirling above, still settling."
-  },
-  {
-    "id": "medicinal_paste_6",
-    "name": "Dreamcap Paste",
-    "familyId": "medicinal_paste",
-    "tier": 6,
-    "icon": "/images/items/medicinal_paste_tx.png",
-    "description": "Misty gray with silver motes, scooped in a crystal dish, strange vapors spiraling up, not yet stabilized for use."
-  },
-  {
-    "id": "dressed_meat_1",
-    "name": "Dressed Rabbit",
-    "familyId": "dressed_meat",
-    "tier": 1,
-    "icon": "/images/items/dressed_meat_tx.png",
-    "description": "Pale flesh exposed, limbs trussed, laid atop straw with tufts of fur fluttering beside, unfinished but ready for cooking."
-  },
-  {
-    "id": "dressed_meat_2",
-    "name": "Dressed Boar",
-    "familyId": "dressed_meat",
-    "tier": 2,
-    "icon": "/images/items/dressed_meat_tx.png",
-    "description": "Massive and gutted, hide mostly scraped, tusks intact, propped on a blood-washed stone slab for further butchery."
-  },
-  {
-    "id": "dressed_meat_3",
-    "name": "Dressed Elk",
-    "familyId": "dressed_meat",
-    "tier": 3,
-    "icon": "/images/items/dressed_meat_tx.png",
-    "description": "Antlers intact, sinew and muscle visible, hide sloughing away, suspended from a hook in a cool cellar, uncarved."
-  },
-  {
-    "id": "dressed_meat_4",
-    "name": "Dressed Griffin",
-    "familyId": "dressed_meat",
-    "tier": 4,
-    "icon": "/images/items/dressed_meat_tx.png",
-    "description": "Down feathers plucked but wings left whole, talons shining, body stretched across a rune-marked table, magical energies lingering."
-  },
-  {
-    "id": "dressed_meat_5",
-    "name": "Dressed Wyvern",
-    "familyId": "dressed_meat",
-    "tier": 5,
-    "icon": "/images/items/dressed_meat_tx.png",
-    "description": "Grayish scales and membranous wings partially removed, coiled upon a tiled floor, violet blood trickling from its maw."
-  },
-  {
-    "id": "dressed_meat_6",
-    "name": "Dressed Dragon",
-    "familyId": "dressed_meat",
-    "tier": 6,
-    "icon": "/images/items/dressed_meat_tx.png",
-    "description": "Colossal limbs disjointed, emerald scales and sinew exposed, laid on a dais of stone, preparation incomplete and awe-inspiring."
-  },
-  {
-    "id": "carcass_1",
-    "name": "Rabbit Carcass",
-    "familyId": "carcass",
-    "tier": 1,
-    "icon": "/images/items/carcass_tx.png",
-    "description": "Limp and freshly slain, arranged atop a blood-stained wooden board, fur ruffled and eyes unclosed, untouched by the butcher’s knife."
-  },
-  {
-    "id": "carcass_2",
-    "name": "Boar Carcass",
-    "familyId": "carcass",
-    "tier": 2,
-    "icon": "/images/items/carcass_tx.png",
-    "description": "Bristly and mud-caked, sprawled across a slab of rough stone, tusks yet to be removed, bearing the marks of fresh hunts."
-  },
-  {
-    "id": "carcass_3",
-    "name": "Elk Carcass",
-    "familyId": "carcass",
-    "tier": 3,
-    "icon": "/images/items/carcass_tx.png",
-    "description": "Hulking, antlers tangled in burlap, hooves dangling over the butcher’s rack—muscle unsliced, hide still damp with dew."
-  },
-  {
-    "id": "carcass_4",
-    "name": "Griffin Carcass",
-    "familyId": "carcass",
-    "tier": 4,
-    "icon": "/images/items/carcass_tx.png",
-    "description": "Feathered and majestic, wings half-folded, talons curled, sprawled atop a gilded table, magical essence only beginning to wane—awaiting further preparation."
-  },
-  {
-    "id": "carcass_5",
-    "name": "Wyvern Carcass",
-    "familyId": "carcass",
-    "tier": 5,
-    "icon": "/images/items/carcass_tx.png",
-    "description": "Serpent-like and scaled, barbed tail and venomous fangs unfurled on a rune-stamped iron grating, arcane energies lingering faintly, unprocessed."
-  },
-  {
-    "id": "carcass_6",
-    "name": "Dragon Carcass",
-    "familyId": "carcass",
-    "tier": 6,
-    "icon": "/images/items/carcass_tx.png",
-    "description": "Colossal and awe-inspiring, gleaming with ancient scales and smoldering wounds, stretched across an altar of black stone, not yet harvested for its legendary hoard."
   },
   {
     "id": "cut_crystal_1",
     "name": "Cut Quartz Crystal",
     "familyId": "cut_crystal",
     "tier": 1,
-    "icon": "/images/items/cut_crystal_tx.png",
+    "icon": "/images/items/cut_crystal_t1.png",
     "description": "Pale and many-faceted, resting in a bed of dust, its clarity marred by flecks of raw stone—awaiting final polish."
   },
   {
@@ -876,7 +300,7 @@
     "name": "Cut Amethyst Crystal",
     "familyId": "cut_crystal",
     "tier": 2,
-    "icon": "/images/items/cut_crystal_tx.png",
+    "icon": "/images/items/cut_crystal_t2.png",
     "description": "Deep violet with rough edges, lying atop a velvet work pad, inner fire yet to be fully revealed."
   },
   {
@@ -884,7 +308,7 @@
     "name": "Cut Sapphire Crystal",
     "familyId": "cut_crystal",
     "tier": 3,
-    "icon": "/images/items/cut_crystal_tx.png",
+    "icon": "/images/items/cut_crystal_t3.png",
     "description": "Cold blue and angular, set among tools on a goldsmith’s bench, chips from recent cuts still scattered about."
   },
   {
@@ -892,7 +316,7 @@
     "name": "Cut Ruby Crystal",
     "familyId": "cut_crystal",
     "tier": 4,
-    "icon": "/images/items/cut_crystal_tx.png",
+    "icon": "/images/items/cut_crystal_t4.png",
     "description": "Blood-red with unshaped facets, gleaming on a silver anvil, the stone’s heart pulsing faintly—unfinished, full of latent power."
   },
   {
@@ -900,7 +324,7 @@
     "name": "Cut Mana Crystal",
     "familyId": "cut_crystal",
     "tier": 5,
-    "icon": "/images/items/cut_crystal_tx.png",
+    "icon": "/images/items/cut_crystal_t5.png",
     "description": "Faintly luminous with shifting hues, propped in a wire cradle above arcane runes, unconnected, its magic slumbering within."
   },
   {
@@ -908,111 +332,15 @@
     "name": "Cut Astral Crystal",
     "familyId": "cut_crystal",
     "tier": 6,
-    "icon": "/images/items/cut_crystal_tx.png",
+    "icon": "/images/items/cut_crystal_t6.png",
     "description": "Clear with shimmering starbursts, balancing on an ethereal loom, otherworldly glow incomplete—awaiting the touch of a master enchanter."
-  },
-  {
-    "id": "arcane_dust_1",
-    "name": "Quartz Arcane Dust",
-    "familyId": "arcane_dust",
-    "tier": 1,
-    "icon": "/images/items/arcane_dust_tx.png",
-    "description": "Translucent and chalky, scattered over a parchment spell diagram, specks catching the lantern light."
-  },
-  {
-    "id": "arcane_dust_2",
-    "name": "Amethyst Arcane Dust",
-    "familyId": "arcane_dust",
-    "tier": 2,
-    "icon": "/images/items/arcane_dust_tx.png",
-    "description": "A violet haze collecting at the bottom of a glass phial, swirling softly with magical residue."
-  },
-  {
-    "id": "arcane_dust_3",
-    "name": "Sapphire Arcane Dust",
-    "familyId": "arcane_dust",
-    "tier": 3,
-    "icon": "/images/items/arcane_dust_tx.png",
-    "description": "Deep blue grains pooled in a brass mortar, half-ground by a mage’s pestle, awaiting further refinement."
-  },
-  {
-    "id": "arcane_dust_4",
-    "name": "Ruby Arcane Dust",
-    "familyId": "arcane_dust",
-    "tier": 4,
-    "icon": "/images/items/arcane_dust_tx.png",
-    "description": "Luminous crimson, piled unceremoniously in a silver spoon, sparkling with arcane promise but unfinished."
-  },
-  {
-    "id": "arcane_dust_5",
-    "name": "Mana Arcane Dust",
-    "familyId": "arcane_dust",
-    "tier": 5,
-    "icon": "/images/items/arcane_dust_tx.png",
-    "description": "Pale blue and faintly glowing, spread out in runic patterns on a worn oak desk, raw energy yet untapped."
-  },
-  {
-    "id": "arcane_dust_6",
-    "name": "Astral Arcane Dust",
-    "familyId": "arcane_dust",
-    "tier": 6,
-    "icon": "/images/items/arcane_dust_tx.png",
-    "description": "Silvery and shimmering, gathered in a moonlit bowl, wisps rising and fading, as if not fully of this world."
-  },
-  {
-    "id": "trimmed_pelt_1",
-    "name": "Trimmed Rabbit Pelt",
-    "familyId": "trimmed_pelt",
-    "tier": 1,
-    "icon": "/images/items/trimmed_pelt_tx.png",
-    "description": "Soft white fur roughly cut, pinned flat on a stretching frame, corners curling where finishing waits."
-  },
-  {
-    "id": "trimmed_pelt_2",
-    "name": "Trimmed Fox Pelt",
-    "familyId": "trimmed_pelt",
-    "tier": 2,
-    "icon": "/images/items/trimmed_pelt_tx.png",
-    "description": "Russet-red and bushy, lying draped over a wooden bench, patches of longer fur needing care."
-  },
-  {
-    "id": "trimmed_pelt_3",
-    "name": "Trimmed Wolf Pelt",
-    "familyId": "trimmed_pelt",
-    "tier": 3,
-    "icon": "/images/items/trimmed_pelt_tx.png",
-    "description": "Gray and wild, thick along the spine, drying in cool air with some edges showing remnants of bone."
-  },
-  {
-    "id": "trimmed_pelt_4",
-    "name": "Trimmed Warg Pelt",
-    "familyId": "trimmed_pelt",
-    "tier": 4,
-    "icon": "/images/items/trimmed_pelt_tx.png",
-    "description": "Coarse and ash-black, adorned with battle scars, heaped beside a bone-handled knife, an unfinished hide."
-  },
-  {
-    "id": "trimmed_pelt_5",
-    "name": "Trimmed Fenrir Pelt",
-    "familyId": "trimmed_pelt",
-    "tier": 5,
-    "icon": "/images/items/trimmed_pelt_tx.png",
-    "description": "Frost-tipped and sturdy, blue-gray strands bristling, suspended from iron nails, edges lined for further tanning."
-  },
-  {
-    "id": "trimmed_pelt_6",
-    "name": "Trimmed Frostmane Pelt",
-    "familyId": "trimmed_pelt",
-    "tier": 6,
-    "icon": "/images/items/trimmed_pelt_tx.png",
-    "description": "Radiant silver-white fur crackling with icy blue glints, splayed on an enchanted rack, magical chill swirling above, yet to be fully softened."
   },
   {
     "id": "leather_1",
     "name": "Rough Leather",
     "familyId": "leather",
     "tier": 1,
-    "icon": "/images/items/leather_tx.png",
+    "icon": "/images/items/leather_t1.png",
     "description": "Stiff and pale, stretched across a wooden frame, faint marks of hair and sinew yet to be scraped away."
   },
   {
@@ -1020,7 +348,7 @@
     "name": "Tanned Leather",
     "familyId": "leather",
     "tier": 2,
-    "icon": "/images/items/leather_tx.png",
+    "icon": "/images/items/leather_t2.png",
     "description": "Soft and evenly brown, cured in oak-bark brine until it bends without cracking, smelling of smoke and tannin."
   },
   {
@@ -1028,7 +356,7 @@
     "name": "Hardened Leather",
     "familyId": "leather",
     "tier": 3,
-    "icon": "/images/items/leather_tx.png",
+    "icon": "/images/items/leather_t3.png",
     "description": "Boiled in wax and pressed under weighted stones until it sets hard as wood, yet still takes an awl and a stitch."
   },
   {
@@ -1036,7 +364,7 @@
     "name": "Runed Leather",
     "familyId": "leather",
     "tier": 4,
-    "icon": "/images/items/leather_tx.png",
+    "icon": "/images/items/leather_t4.png",
     "description": "Dark and dense, its grain worked with silver-traced runes that warm faintly under the hand."
   },
   {
@@ -1044,7 +372,7 @@
     "name": "Spellbound Leather",
     "familyId": "leather",
     "tier": 5,
-    "icon": "/images/items/leather_tx.png",
+    "icon": "/images/items/leather_t5.png",
     "description": "Glossy and cool to the touch, an enchantment folded into every layer, its runes shifting slowly when no one is watching."
   },
   {
@@ -1052,207 +380,15 @@
     "name": "Astral Leather",
     "familyId": "leather",
     "tier": 6,
-    "icon": "/images/items/leather_tx.png",
+    "icon": "/images/items/leather_t6.png",
     "description": "Nearly weightless and faintly luminous, flecked with points of light like a night sky, as if tanned under the stars themselves."
-  },
-  {
-    "id": "quilted_thread_1",
-    "name": "Sparrow Feather Thread",
-    "familyId": "quilted_thread",
-    "tier": 1,
-    "icon": "/images/items/quilted_thread_tx.png",
-    "description": "Fine and tawny, loosely wound on a wooden spindle, downy barbs still visible, not yet fully twisted or set."
-  },
-  {
-    "id": "quilted_thread_2",
-    "name": "Owl Feather Thread",
-    "familyId": "quilted_thread",
-    "tier": 2,
-    "icon": "/images/items/quilted_thread_tx.png",
-    "description": "Silvery-gray and soft, spooling in loose loops beside a candle-lit loom, tufted with wisps of nocturnal magic, unspun in stretches."
-  },
-  {
-    "id": "quilted_thread_3",
-    "name": "Hawk Feather Thread",
-    "familyId": "quilted_thread",
-    "tier": 3,
-    "icon": "/images/items/quilted_thread_tx.png",
-    "description": "Dark and sleek, stretched taut over a spinning wheel, swift energies flickering along the length, tips still rough from plucking."
-  },
-  {
-    "id": "quilted_thread_4",
-    "name": "Phoenix Feather Thread",
-    "familyId": "quilted_thread",
-    "tier": 4,
-    "icon": "/images/items/quilted_thread_tx.png",
-    "description": "Radiant red-gold and warm to the touch, coils glowing faintly where they rest on a jeweler’s table, small sparks drifting off, unfinished and volatile."
-  },
-  {
-    "id": "quilted_thread_5",
-    "name": "Roc Feather Thread",
-    "familyId": "quilted_thread",
-    "tier": 5,
-    "icon": "/images/items/quilted_thread_tx.png",
-    "description": "Sky-blue and sturdy, thick strands twisting together, stacked uncut in a basket by an open casement, incredible strength not yet tested."
-  },
-  {
-    "id": "quilted_thread_6",
-    "name": "Celestial Feather Thread",
-    "familyId": "quilted_thread",
-    "tier": 6,
-    "icon": "/images/items/quilted_thread_tx.png",
-    "description": "Pale and shimmering with starlight, nearly transparent, floating in a suspended skein above a rune-inscribed loom, not yet woven into the fabric of myth."
-  },
-  {
-    "id": "trophy_charm_1",
-    "name": "Rat Ear Charm",
-    "familyId": "trophy_charm",
-    "tier": 1,
-    "icon": "/images/items/trophy_charm_tx.png",
-    "description": "A small, tattered ear threaded through coarse twine, scattered with bits of straw, the charm unfinished."
-  },
-  {
-    "id": "trophy_charm_2",
-    "name": "Troll Fat Charm",
-    "familyId": "trophy_charm",
-    "tier": 2,
-    "icon": "/images/items/trophy_charm_tx.png",
-    "description": "Lumpy and greenish, smeared across a crude coin, twine unraveled, reeking of strange oils, the ritual incomplete."
-  },
-  {
-    "id": "trophy_charm_3",
-    "name": "Basilisk Eye Charm",
-    "familyId": "trophy_charm",
-    "tier": 3,
-    "icon": "/images/items/trophy_charm_tx.png",
-    "description": "A cloudy yellow orb nested in twisted copper wire, glints of stone dust on its surface, enchantment midway."
-  },
-  {
-    "id": "trophy_charm_4",
-    "name": "Wyvern Tail Charm",
-    "familyId": "trophy_charm",
-    "tier": 4,
-    "icon": "/images/items/trophy_charm_tx.png",
-    "description": "Hooked with a scale-tipped segment, leather thong loose and talon unpolished."
-  },
-  {
-    "id": "trophy_charm_5",
-    "name": "Gorgon Scale Charm",
-    "familyId": "trophy_charm",
-    "tier": 5,
-    "icon": "/images/items/trophy_charm_tx.png",
-    "description": "Angular and shimmering, held in a bronze filigree partially wrapped in silver wire, ready for final blessing."
-  },
-  {
-    "id": "trophy_charm_6",
-    "name": "Umbral Heart Charm",
-    "familyId": "trophy_charm",
-    "tier": 6,
-    "icon": "/images/items/trophy_charm_tx.png",
-    "description": "A pulsing dark core held in misty glass, filament anchors yet to be tied, shadowy energy swirling unfinished."
-  },
-  {
-    "id": "refined_clay_1",
-    "name": "Refined Common Clay",
-    "familyId": "refined_clay",
-    "tier": 1,
-    "icon": "/images/items/refined_clay_tx.png",
-    "description": "Gray and smooth, kneaded into a soft mound, still bearing finger marks, resting on a potter’s bench—ready but not shaped."
-  },
-  {
-    "id": "refined_clay_2",
-    "name": "Refined Red Clay",
-    "familyId": "refined_clay",
-    "tier": 2,
-    "icon": "/images/items/refined_clay_tx.png",
-    "description": "Earthy and richly colored, heaped in a damp lump on a sanded trolley, not yet divided or worked into wares."
-  },
-  {
-    "id": "refined_clay_3",
-    "name": "Refined Fire Clay",
-    "familyId": "refined_clay",
-    "tier": 3,
-    "icon": "/images/items/refined_clay_tx.png",
-    "description": "Golden-orange and dense, pressed flat for cooling, faint steam curling from its surface, unformed and unshaped."
-  },
-  {
-    "id": "refined_clay_4",
-    "name": "Refined Porcelain Clay",
-    "familyId": "refined_clay",
-    "tier": 4,
-    "icon": "/images/items/refined_clay_tx.png",
-    "description": "Snow-white and gleaming wetly, slabbed out on a canvas, surface slick and pure, unworked."
-  },
-  {
-    "id": "refined_clay_5",
-    "name": "Refined Spirit Clay",
-    "familyId": "refined_clay",
-    "tier": 5,
-    "icon": "/images/items/refined_clay_tx.png",
-    "description": "Faintly luminescent and cool blue, shaped into a perfect ball, resting atop a crystal dish, not yet molded by arcane hands."
-  },
-  {
-    "id": "refined_clay_6",
-    "name": "Refined Worldclay",
-    "familyId": "refined_clay",
-    "tier": 6,
-    "icon": "/images/items/refined_clay_tx.png",
-    "description": "Rich with entwined roots and flecks of green, pulsing softly, curled in a spiral—magical energy rising from within, awaiting ancient craft."
-  },
-  {
-    "id": "fired_brick_1",
-    "name": "Common Clay Brick",
-    "familyId": "fired_brick",
-    "tier": 1,
-    "icon": "/images/items/fired_brick_tx.png",
-    "description": "Pale and still moist, squared but not yet fired, stacked in rows near the potter’s worktable with wet clay clinging to the edges."
-  },
-  {
-    "id": "fired_brick_2",
-    "name": "Red Clay Brick",
-    "familyId": "fired_brick",
-    "tier": 2,
-    "icon": "/images/items/fired_brick_tx.png",
-    "description": "Unglazed, sun-warmed and earthy, lined up loosely along a drying board, rough to the touch and unfinished."
-  },
-  {
-    "id": "fired_brick_3",
-    "name": "Fire Clay Brick",
-    "familyId": "fired_brick",
-    "tier": 3,
-    "icon": "/images/items/fired_brick_tx.png",
-    "description": "Yellow-orange and speckled, heat lines visible, resting beside a brick kiln, barely cool, edges needing smoothing."
-  },
-  {
-    "id": "fired_brick_4",
-    "name": "Porcelain Clay Brick",
-    "familyId": "fired_brick",
-    "tier": 4,
-    "icon": "/images/items/fired_brick_tx.png",
-    "description": "Glossy white but pitted, cooling on a stone rack, still soft and easily marked, final glaze not applied."
-  },
-  {
-    "id": "fired_brick_5",
-    "name": "Spirit Clay Brick",
-    "familyId": "fired_brick",
-    "tier": 5,
-    "icon": "/images/items/fired_brick_tx.png",
-    "description": "Faintly glowing pale blue, humming with embedded sigils, resting atop a lattice of arcane iron, shape not fully set."
-  },
-  {
-    "id": "fired_brick_6",
-    "name": "Worldclay Brick",
-    "familyId": "fired_brick",
-    "tier": 6,
-    "icon": "/images/items/fired_brick_tx.png",
-    "description": "Deep green-veined and primordial, shimmering with earth magic, half-cured and warm, exuding quiet power from within."
   },
   {
     "id": "glass_pane_1",
     "name": "River Glass Pane",
     "familyId": "glass_pane",
     "tier": 1,
-    "icon": "/images/items/glass_pane_tx.png",
+    "icon": "/images/items/glass_pane_t1.png",
     "description": "Clear with faint wavering, propped up against a wooden beam, flecks of sand glimmering along unfinished edges, warm from the kiln."
   },
   {
@@ -1260,7 +396,7 @@
     "name": "White Glass Pane",
     "familyId": "glass_pane",
     "tier": 2,
-    "icon": "/images/items/glass_pane_tx.png",
+    "icon": "/images/items/glass_pane_t2.png",
     "description": "Milky and semi-opaque, cooling on a padded rack, smooth surface yet to be polished or framed."
   },
   {
@@ -1268,7 +404,7 @@
     "name": "Quartz Glass Pane",
     "familyId": "glass_pane",
     "tier": 3,
-    "icon": "/images/items/glass_pane_tx.png",
+    "icon": "/images/items/glass_pane_t3.png",
     "description": "Perfectly translucent with a subtle interior sparkle, resting atop a stone workbench, corners still sharp and untrimmed."
   },
   {
@@ -1276,7 +412,7 @@
     "name": "Obsidian Glass Pane",
     "familyId": "glass_pane",
     "tier": 4,
-    "icon": "/images/items/glass_pane_tx.png",
+    "icon": "/images/items/glass_pane_t4.png",
     "description": "Midnight-black and mirror-bright, cooling on a bed of volcanic ash, edges oddly jagged, tool marks evident."
   },
   {
@@ -1284,7 +420,7 @@
     "name": "Moonlit Glass Pane",
     "familyId": "glass_pane",
     "tier": 5,
-    "icon": "/images/items/glass_pane_tx.png",
+    "icon": "/images/items/glass_pane_t5.png",
     "description": "Glowing faintly with silvery radiance, halfway set on a celestial-forged frame, internal mist swirling beneath its surface."
   },
   {
@@ -1292,56 +428,8 @@
     "name": "Astral Glass Pane",
     "familyId": "glass_pane",
     "tier": 6,
-    "icon": "/images/items/glass_pane_tx.png",
+    "icon": "/images/items/glass_pane_t6.png",
     "description": "Ethereal and prismatic, shimmering with motes of starlight—leaning unsupported in the air itself, not yet stabilized by enchantment."
-  },
-  {
-    "id": "glass_bottle_1",
-    "name": "River Glass Bottle",
-    "familyId": "glass_bottle",
-    "tier": 1,
-    "icon": "/images/items/glass_bottle_tx.png",
-    "description": "Clear with tiny bubbles inside, neck uneven, cooling on a sand-scattered wooden bench."
-  },
-  {
-    "id": "glass_bottle_2",
-    "name": "White Glass Bottle",
-    "familyId": "glass_bottle",
-    "tier": 2,
-    "icon": "/images/items/glass_bottle_tx.png",
-    "description": "Milky and translucent, spun thin but not yet capped, gleaming in the morning sun on a wire rack."
-  },
-  {
-    "id": "glass_bottle_3",
-    "name": "Quartz Glass Bottle",
-    "familyId": "glass_bottle",
-    "tier": 3,
-    "icon": "/images/items/glass_bottle_tx.png",
-    "description": "Flawless and hard-edged, shimmering with crystals, standing upright in a bed of white ash, unfinished."
-  },
-  {
-    "id": "glass_bottle_4",
-    "name": "Obsidian Glass Bottle",
-    "familyId": "glass_bottle",
-    "tier": 4,
-    "icon": "/images/items/glass_bottle_tx.png",
-    "description": "Glossy black and sharply faceted, cooling beside a lava forge, edges rough from the mold."
-  },
-  {
-    "id": "glass_bottle_5",
-    "name": "Moonlit Glass Bottle",
-    "familyId": "glass_bottle",
-    "tier": 5,
-    "icon": "/images/items/glass_bottle_tx.png",
-    "description": "Faintly luminescent, shifting with internal silver fog, set on a lunar-etched silver platter, final stopper missing."
-  },
-  {
-    "id": "glass_bottle_6",
-    "name": "Astral Glass Bottle",
-    "familyId": "glass_bottle",
-    "tier": 6,
-    "icon": "/images/items/glass_bottle_tx.png",
-    "description": "Nearly invisible to mortal eyes, swirling with star-shard dust, floating just above a velvet altar—still open, power contained only by will."
   },
   {
     "id": "written_scroll_1",
@@ -1392,107 +480,11 @@
     "icon": "/images/items/written_scroll_t6.png"
   },
   {
-    "id": "venomous_extract_1",
-    "name": "Weak Venom Extract",
-    "familyId": "venomous_extract",
-    "tier": 1,
-    "icon": "/images/items/venomous_extract_tx.png",
-    "description": "Dim green and watery, beaded at the bottom of a tiny jar, stratified and unpurified, not yet potent."
-  },
-  {
-    "id": "venomous_extract_2",
-    "name": "Serpent Venom Extract",
-    "familyId": "venomous_extract",
-    "tier": 2,
-    "icon": "/images/items/venomous_extract_tx.png",
-    "description": "Pale yellow and viscous, slowly draining from a hollow fang into a cracked crystal phial, droplets clinging to the rim."
-  },
-  {
-    "id": "venomous_extract_3",
-    "name": "Spider Venom Extract",
-    "familyId": "venomous_extract",
-    "tier": 3,
-    "icon": "/images/items/venomous_extract_tx.png",
-    "description": "Deep black with silver threads, swirling inside an open flask beside broken spinnerets, consistency uneven."
-  },
-  {
-    "id": "venomous_extract_4",
-    "name": "Basilisk Venom Extract",
-    "familyId": "venomous_extract",
-    "tier": 4,
-    "icon": "/images/items/venomous_extract_tx.png",
-    "description": "Emerald liquid with shimmering flecks, bubbling slightly as it rests in a marble mortar, essence yet to be stabilized."
-  },
-  {
-    "id": "venomous_extract_5",
-    "name": "Wyvern Venom Extract",
-    "familyId": "venomous_extract",
-    "tier": 5,
-    "icon": "/images/items/venomous_extract_tx.png",
-    "description": "Iridescent blue and quick to fizz, sloshing in a rune-etched vial, stopper loose, fumes rising."
-  },
-  {
-    "id": "venomous_extract_6",
-    "name": "Void Venom Extract",
-    "familyId": "venomous_extract",
-    "tier": 6,
-    "icon": "/images/items/venomous_extract_tx.png",
-    "description": "Pitch-black and thick as tar, suspended in an obsidian jar with a swirling shadow, containment ritual left unfinished."
-  },
-  {
-    "id": "ground_pigment_1",
-    "name": "Ground Common Pigment",
-    "familyId": "ground_pigment",
-    "tier": 1,
-    "icon": "/images/items/ground_pigment_tx.png",
-    "description": "A muted brown powder gathered in a clay bowl, streaks left by a stone pestle across the surface—awaiting binder."
-  },
-  {
-    "id": "ground_pigment_2",
-    "name": "Ground Plant Dye Pigment",
-    "familyId": "ground_pigment",
-    "tier": 2,
-    "icon": "/images/items/ground_pigment_tx.png",
-    "description": "Vibrant green flecks scattered across a sun-baked slab, leaves and stems visible in the mix, half-refined."
-  },
-  {
-    "id": "ground_pigment_3",
-    "name": "Ground Mineral Pigment",
-    "familyId": "ground_pigment",
-    "tier": 3,
-    "icon": "/images/items/ground_pigment_tx.png",
-    "description": "Deep ochre and blue specks pooled in a wide dish, flecks of stone still visible in the coarsely ground mix."
-  },
-  {
-    "id": "ground_pigment_4",
-    "name": "Ground Rare Pigment",
-    "familyId": "ground_pigment",
-    "tier": 4,
-    "icon": "/images/items/ground_pigment_tx.png",
-    "description": "Bright violet and shimmering, resting in a crystal vial corked with beeswax, granules clumping from latent magic."
-  },
-  {
-    "id": "ground_pigment_5",
-    "name": "Ground Phoenix Ash Pigment",
-    "familyId": "ground_pigment",
-    "tier": 5,
-    "icon": "/images/items/ground_pigment_tx.png",
-    "description": "Iridescent orange-red, contained in a charred silver cup, motes sparking faint embers—binding still to come."
-  },
-  {
-    "id": "ground_pigment_6",
-    "name": "Ground Chromatic Pigment",
-    "familyId": "ground_pigment",
-    "tier": 6,
-    "icon": "/images/items/ground_pigment_tx.png",
-    "description": "Swirling with every color of the rainbow, dust clouds shifting in a glass jar, not yet mixed or stabilized for paint."
-  },
-  {
     "id": "lacquer_1",
     "name": "Common Lacquer",
     "familyId": "lacquer",
     "tier": 1,
-    "icon": "/images/items/lacquer_tx.png",
+    "icon": "/images/items/lacquer_t1.png",
     "description": "Clear and glossy, pooled thickly at the base of a wooden brush, open pot on a paint-splattered shelf."
   },
   {
@@ -1500,7 +492,7 @@
     "name": "Plant Dye Lacquer",
     "familyId": "lacquer",
     "tier": 2,
-    "icon": "/images/items/lacquer_tx.png",
+    "icon": "/images/items/lacquer_t2.png",
     "description": "Green-tinted and aromatic, dripped across a raw wood panel, color deepening but finish tacky to the touch."
   },
   {
@@ -1508,7 +500,7 @@
     "name": "Mineral Lacquer",
     "familyId": "lacquer",
     "tier": 3,
-    "icon": "/images/items/lacquer_tx.png",
+    "icon": "/images/items/lacquer_t3.png",
     "description": "Blue-gray hues swirling, half-brushed onto a cracked ceramic mask, surface not yet dry."
   },
   {
@@ -1516,7 +508,7 @@
     "name": "Rare Lacquer",
     "familyId": "lacquer",
     "tier": 4,
-    "icon": "/images/items/lacquer_tx.png",
+    "icon": "/images/items/lacquer_t4.png",
     "description": "Deep violet shimmering with faint sparkles, oozing from a silver-bound jar, already capturing light but curing incomplete."
   },
   {
@@ -1524,7 +516,7 @@
     "name": "Phoenix Ash Lacquer",
     "familyId": "lacquer",
     "tier": 5,
-    "icon": "/images/items/lacquer_tx.png",
+    "icon": "/images/items/lacquer_t5.png",
     "description": "Swirling with gold and red, coating a rune-carved box in fiery sheens, still warm, flames flickering at edges."
   },
   {
@@ -1532,343 +524,55 @@
     "name": "Chromatic Lacquer",
     "familyId": "lacquer",
     "tier": 6,
-    "icon": "/images/items/lacquer_tx.png",
+    "icon": "/images/items/lacquer_t6.png",
     "description": "Prismatic and vibrant, running down a cloth-wrapped brush, pooled on a tile and shimmering with all colors as it dries unfinished."
   },
   {
-    "id": "distilled_essence_1",
-    "name": "Distilled Faint Essence",
-    "familyId": "distilled_essence",
+    "id": "ground_spice_1",
+    "name": "Coarse Herb Salt",
+    "familyId": "ground_spice",
     "tier": 1,
-    "icon": "/images/items/distilled_essence_tx.png",
-    "description": "A misty liquid swirling at the bottom of a glass vial, barely visible and yet uncorked, hovering over a cool marble slab."
+    "icon": "/images/items/ground_spice_t1.png",
+    "description": "Grey salt ground coarse with dried herbs, the cook's first trick."
   },
   {
-    "id": "distilled_essence_2",
-    "name": "Distilled Elemental Essence",
-    "familyId": "distilled_essence",
+    "id": "ground_spice_2",
+    "name": "Ground Pepper",
+    "familyId": "ground_spice",
     "tier": 2,
-    "icon": "/images/items/distilled_essence_tx.png",
-    "description": "Flecks of flame, water, earth, and air trapped in a flask, the elements roiling but not yet unified or infused."
+    "icon": "/images/items/ground_spice_t2.png",
+    "description": "Black pepper ground fine, sharp enough to make a soldier sneeze."
   },
   {
-    "id": "distilled_essence_3",
-    "name": "Distilled Spirit Essence",
-    "familyId": "distilled_essence",
+    "id": "ground_spice_3",
+    "name": "Cinnamon Spice",
+    "familyId": "ground_spice",
     "tier": 3,
-    "icon": "/images/items/distilled_essence_tx.png",
-    "description": "Pale blue vapor twisting within a sealed decanter, flashing with ephemeral faces, the binding wax still unset."
+    "icon": "/images/items/ground_spice_t3.png",
+    "description": "Reddish bark ground to a sweet, warm dust."
   },
   {
-    "id": "distilled_essence_4",
-    "name": "Distilled Planar Essence",
-    "familyId": "distilled_essence",
+    "id": "ground_spice_4",
+    "name": "Saffron",
+    "familyId": "ground_spice",
     "tier": 4,
-    "icon": "/images/items/distilled_essence_tx.png",
-    "description": "Colors shifting between realities in a warped glass flask, world echoes flickering within—process not yet stabilized."
+    "icon": "/images/items/ground_spice_t4.png",
+    "description": "Golden threads worth their weight in silver, ground with care."
   },
   {
-    "id": "distilled_essence_5",
-    "name": "Distilled Primordial Essence",
-    "familyId": "distilled_essence",
+    "id": "ground_spice_5",
+    "name": "Dragon Pepper",
+    "familyId": "ground_spice",
     "tier": 5,
-    "icon": "/images/items/distilled_essence_tx.png",
-    "description": "Seething in a titan-sized jar, raw chaos crackling from its center, its form uncontained and just barely bottled."
+    "icon": "/images/items/ground_spice_t5.png",
+    "description": "A fiery red powder that glows faintly; one pinch warms a whole pot."
   },
   {
-    "id": "distilled_essence_6",
-    "name": "Distilled Void Essence",
-    "familyId": "distilled_essence",
+    "id": "ground_spice_6",
+    "name": "Starspice",
+    "familyId": "ground_spice",
     "tier": 6,
-    "icon": "/images/items/distilled_essence_tx.png",
-    "description": "An ink-black droplet levitating in a crystal sphere, tendrils reaching into shadow—extraction unfinished, reality bending around it."
-  },
-  {
-    "id": "clockwork_mechanism_1",
-    "name": "Assembled Rusty Gearwork",
-    "familyId": "clockwork_mechanism",
-    "tier": 1,
-    "icon": "/images/items/clockwork_mechanism_tx.png",
-    "description": "A jumble of pitted cogs and misshapen springs, laid open on an oil-stained rag, many teeth still unwelded."
-  },
-  {
-    "id": "clockwork_mechanism_2",
-    "name": "Assembled Bronze Clockwork",
-    "familyId": "clockwork_mechanism",
-    "tier": 2,
-    "icon": "/images/items/clockwork_mechanism_tx.png",
-    "description": "Intricate wheels and rods gleaming, half-joined around a central axis—parts misaligned, assembly incomplete."
-  },
-  {
-    "id": "clockwork_mechanism_3",
-    "name": "Assembled Precision Gearwork",
-    "familyId": "clockwork_mechanism",
-    "tier": 3,
-    "icon": "/images/items/clockwork_mechanism_tx.png",
-    "description": "Silvery and compact, interconnected but not yet housed within a casing, gears exposed on a velvet mat."
-  },
-  {
-    "id": "clockwork_mechanism_4",
-    "name": "Assembled Runic Clockwork",
-    "familyId": "clockwork_mechanism",
-    "tier": 4,
-    "icon": "/images/items/clockwork_mechanism_tx.png",
-    "description": "Etched with swirling glyphs, ticking with subtle magical rhythms, but key components lie unfastened, waiting the mage-smith’s hand."
-  },
-  {
-    "id": "clockwork_mechanism_5",
-    "name": "Assembled Arcane Clockwork",
-    "familyId": "clockwork_mechanism",
-    "tier": 5,
-    "icon": "/images/items/clockwork_mechanism_tx.png",
-    "description": "Interlaced with wires of glowing ether, alive with swirling lights, the main gear floating above a runic ring—energy connections unfinished."
-  },
-  {
-    "id": "clockwork_mechanism_6",
-    "name": "Assembled Worldforge Mechanism",
-    "familyId": "clockwork_mechanism",
-    "tier": 6,
-    "icon": "/images/items/clockwork_mechanism_tx.png",
-    "description": "Colossal and primordial, forged from metals unknown, gears thrumming with the pulse of the earth, sprawled across an anvil veined with ley lines—just beginning to awaken."
-  },
-  {
-    "id": "tinkered_gearbox_1",
-    "name": "Rusty Gearwork Gearbox",
-    "familyId": "tinkered_gearbox",
-    "tier": 1,
-    "icon": "/images/items/tinkered_gearbox_tx.png",
-    "description": "A battered steel box with corroded cogs spilling from its open case, oil pooled beneath, gears still jammed and assembly incomplete."
-  },
-  {
-    "id": "tinkered_gearbox_2",
-    "name": "Bronze Clockwork Gearbox",
-    "familyId": "tinkered_gearbox",
-    "tier": 2,
-    "icon": "/images/items/tinkered_gearbox_tx.png",
-    "description": "Shining dully, inner wheels laid bare, elegant teeth partly aligned but pins and screws scattered on a velvet-lined worktable."
-  },
-  {
-    "id": "tinkered_gearbox_3",
-    "name": "Precision Gearwork Gearbox",
-    "familyId": "tinkered_gearbox",
-    "tier": 3,
-    "icon": "/images/items/tinkered_gearbox_tx.png",
-    "description": "Sleek brushed-metal housing, exposed spinning gears microns apart, loose springs beside, some segments yet to be secured."
-  },
-  {
-    "id": "tinkered_gearbox_4",
-    "name": "Runic Clockwork Gearbox",
-    "familyId": "tinkered_gearbox",
-    "tier": 4,
-    "icon": "/images/items/tinkered_gearbox_tx.png",
-    "description": "Intricate gears marked with mysterious glyphs, powered by faint magical glow, crystalline bearings half-set, spellwork unfinished."
-  },
-  {
-    "id": "tinkered_gearbox_5",
-    "name": "Arcane Clockwork Gearbox",
-    "familyId": "tinkered_gearbox",
-    "tier": 5,
-    "icon": "/images/items/tinkered_gearbox_tx.png",
-    "description": "Radiating with pulsing glyph-lights, wires trailing to open runestones, parts hovering by unseen force, mechanism incomplete."
-  },
-  {
-    "id": "tinkered_gearbox_6",
-    "name": "Worldforge Mechanism Gearbox",
-    "familyId": "tinkered_gearbox",
-    "tier": 6,
-    "icon": "/images/items/tinkered_gearbox_tx.png",
-    "description": "Massive stone-and-metal structure veined with elemental fire, ancient gears half-integrated, leylines pulsing beneath, primed for further assembly."
-  },
-  {
-    "id": "cured_chitin_1",
-    "name": "Sundried Chitin Plate",
-    "familyId": "cured_chitin",
-    "tier": 1,
-    "icon": "/images/items/cured_chitin_tx.png",
-    "description": "Pale yellow and brittle, hanging from a sunbeam-lit rack, edges curling as it dries, yet to be shaped by armorers."
-  },
-  {
-    "id": "cured_chitin_2",
-    "name": "Brine-Cured Chitin Plate",
-    "familyId": "cured_chitin",
-    "tier": 2,
-    "icon": "/images/items/cured_chitin_tx.png",
-    "description": "Greenish and slick, submerged halfway in a salt-filled trough, glistening with droplets, the curing not yet complete."
-  },
-  {
-    "id": "cured_chitin_3",
-    "name": "Smoke-Cured Chitin Plate",
-    "familyId": "cured_chitin",
-    "tier": 3,
-    "icon": "/images/items/cured_chitin_tx.png",
-    "description": "Deep brown and slightly warped, balanced atop a smoky rack, scent of resin lingering—still flexible, not cut to form."
-  },
-  {
-    "id": "cured_chitin_4",
-    "name": "Hardened Chitin Plate",
-    "familyId": "cured_chitin",
-    "tier": 4,
-    "icon": "/images/items/cured_chitin_tx.png",
-    "description": "Black and iron-tough, locked in a crate of iron bands, the process unfinished, surface awaiting etching for magical runes."
-  },
-  {
-    "id": "cured_chitin_5",
-    "name": "Resin-Sealed Chitin Plate",
-    "familyId": "cured_chitin",
-    "tier": 5,
-    "icon": "/images/items/cured_chitin_tx.png",
-    "description": "Shimmering under a glass dome, amber resin oozing around the edges but not yet cured, spellwork half-finished."
-  },
-  {
-    "id": "cured_chitin_6",
-    "name": "Voidwrought Chitin Plate",
-    "familyId": "cured_chitin",
-    "tier": 6,
-    "icon": "/images/items/cured_chitin_tx.png",
-    "description": "Inky and iridescent, suspended in a web of silver wire, energies from beyond flickering across its surface—halfway between matter and myth."
-  },
-  {
-    "id": "panel_1",
-    "name": "Lashed Panel",
-    "familyId": "panel",
-    "tier": 1,
-    "icon": "/images/items/panel_tx.png",
-    "description": "Rough planks bound together with rawhide cords, knots loose and edges uneven—structure incomplete."
-  },
-  {
-    "id": "panel_2",
-    "name": "Bound Panel",
-    "familyId": "panel",
-    "tier": 2,
-    "icon": "/images/items/panel_tx.png",
-    "description": "Reinforced with leather straps, ends protruding and seams askew, spread on a splattered workbench."
-  },
-  {
-    "id": "panel_3",
-    "name": "Laminated Panel",
-    "familyId": "panel",
-    "tier": 3,
-    "icon": "/images/items/panel_tx.png",
-    "description": "Thin layers of wood glued but not pressed, surfaces still sticky and curling at the corners atop a craftsman’s table."
-  },
-  {
-    "id": "panel_4",
-    "name": "Trussed Panel",
-    "familyId": "panel",
-    "tier": 4,
-    "icon": "/images/items/panel_tx.png",
-    "description": "Supported with crude beams and rope, form evident but fastenings not tensioned, lying in a half-built frame."
-  },
-  {
-    "id": "panel_5",
-    "name": "Girded Panel",
-    "familyId": "panel",
-    "tier": 5,
-    "icon": "/images/items/panel_tx.png",
-    "description": "Rimmed with iron bands, bolts and rivets not yet tightened, propped upright for inspection."
-  },
-  {
-    "id": "panel_6",
-    "name": "Bulwark Panel",
-    "familyId": "panel",
-    "tier": 6,
-    "icon": "/images/items/panel_tx.png",
-    "description": "Massive and multi-layered, embedded with rune stones, bracing rods sticking out, unfinished yet imposing."
-  },
-  {
-    "id": "leather_lining_1",
-    "name": "Cinched Lining",
-    "familyId": "leather_lining",
-    "tier": 1,
-    "icon": "/images/items/leather_lining_tx.png",
-    "description": "Rough fabric gathered with basic cord, bunched atop a seamstress’s bench, loose threads dangling, not yet set into a garment."
-  },
-  {
-    "id": "leather_lining_2",
-    "name": "Padded Lining",
-    "familyId": "leather_lining",
-    "tier": 2,
-    "icon": "/images/items/leather_lining_tx.png",
-    "description": "Thick layers of wool unevenly quilted, tossed in a pile beside needlework tools, some sections unstitched, awaiting placement."
-  },
-  {
-    "id": "leather_lining_3",
-    "name": "Layered Lining",
-    "familyId": "leather_lining",
-    "tier": 3,
-    "icon": "/images/items/leather_lining_tx.png",
-    "description": "Multiple cloth layers pinned together, edges misaligned across the cutting board, in mid-assembly—awaiting final sewing."
-  },
-  {
-    "id": "leather_lining_4",
-    "name": "Stitched Lining",
-    "familyId": "leather_lining",
-    "tier": 4,
-    "icon": "/images/items/leather_lining_tx.png",
-    "description": "Rows of uneven hand-stitches visible, stretched over an armrest mold, some seams still unfinished."
-  },
-  {
-    "id": "leather_lining_5",
-    "name": "Corded Lining",
-    "familyId": "leather_lining",
-    "tier": 5,
-    "icon": "/images/items/leather_lining_tx.png",
-    "description": "Thick cords threaded but not fully laced, parts still spilling out over a loom, ready to be shaped and affixed."
-  },
-  {
-    "id": "leather_lining_6",
-    "name": "Braced Lining",
-    "familyId": "leather_lining",
-    "tier": 6,
-    "icon": "/images/items/leather_lining_tx.png",
-    "description": "Woven with stiff supports and bone strips, arrayed flat on a workbench, fastenings not yet secured."
-  },
-  {
-    "id": "clean_fish_1",
-    "name": "Cleaned Stream Minnow",
-    "familyId": "clean_fish",
-    "tier": 1,
-    "icon": "/images/items/clean_fish_tx.png",
-    "description": "An array of silvery and slender fish, laid side-by-side on a worn plank, skins sparkling but bones yet to be removed."
-  },
-  {
-    "id": "clean_fish_2",
-    "name": "Cleaned River Trout",
-    "familyId": "clean_fish",
-    "tier": 2,
-    "icon": "/images/items/clean_fish_tx.png",
-    "description": "Pink-fleshed and unseasoned, placed askew atop a mossy camp stone, scales absent but unused for stew."
-  },
-  {
-    "id": "clean_fish_3",
-    "name": "Cleaned Sea Salmon",
-    "familyId": "clean_fish",
-    "tier": 3,
-    "icon": "/images/items/clean_fish_tx.png",
-    "description": "Cleaned and plump, resting belly-up in a shallow copper basin—gills red, but fillets not yet sliced."
-  },
-  {
-    "id": "clean_fish_4",
-    "name": "Cleaned Runic Eel",
-    "familyId": "clean_fish",
-    "tier": 4,
-    "icon": "/images/items/clean_fish_tx.png",
-    "description": "Long and iridescent, looped within a rune-carved trough, faint glyphs glowing along its spine—unfinished, still exuding electric arcs."
-  },
-  {
-    "id": "clean_fish_5",
-    "name": "Cleaned Umbral Anglerfish",
-    "familyId": "clean_fish",
-    "tier": 5,
-    "icon": "/images/items/clean_fish_tx.png",
-    "description": "Bulbous and black, fangs exposed upon a crystal board, faint otherworldly illumination gleaming from its lure, awaiting arcane extraction."
-  },
-  {
-    "id": "clean_fish_6",
-    "name": "Cleaned Abyssal Leviathan",
-    "familyId": "clean_fish",
-    "tier": 6,
-    "icon": "/images/items/clean_fish_tx.png",
-    "description": "A monstrous rib section cleaned but not butchered fully, its immense form curled in a boat-shaped trough, scales laced with eldritch sigils, preparation only begun."
+    "icon": "/images/items/ground_spice_t6.png",
+    "description": "A deep blue spice full of tiny glints, said to taste of the night sky."
   }
 ]

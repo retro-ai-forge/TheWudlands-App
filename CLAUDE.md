@@ -115,6 +115,7 @@ Never edit these by hand; rerun their script:
 
 - The crafting tables in `docs/PLAYERS.md`: `python scripts/generate_crafting_tables.py` (`--check` fails when they are out of date).
 - The recipe viewer: `python3 public/craft/build-recipe-viewer.py` after editing `public/craft/recipe-viewer.template.html`.
+- The crafting diagrams (`docs/crafting/recipes.drawio.xml`, `runes.drawio.xml`): `python scripts/generate_crafting_diagram.py` (`--check` fails when they are out of date).
 - The traced picture paths (`affectionPaths.ts`, `app/guide/famePaths.ts`): `scripts/trace_picture_paths.py affection|fame`.
 - The tale page's frame styles (`app/tale/frameCss.generated.ts`, from SugarCube's format and the editor's `wudlands-runtime.ts`): `node scripts/generate_tale_frame_css.mjs` (`--check` fails when they are out of date).
 

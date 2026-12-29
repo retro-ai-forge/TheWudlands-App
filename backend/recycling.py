@@ -61,8 +61,12 @@ SALVAGE_YIELDS: dict[str, dict[str, int]] = _load_salvage_yields()
 
 
 def is_salvageable(family_id: str) -> bool:
-    """Has a recipe to walk back, or a fixed yield of its own."""
-    return family_id in _RECIPES_BY_FAMILY or family_id in SALVAGE_YIELDS
+    """Has a fixed yield of its own, or a recipe to walk back - but never a raw
+    material made by a recipe (sand ground from stone): it would only turn back."""
+    if family_id in SALVAGE_YIELDS:
+        return True
+    family = items_catalog.ITEM_FAMILIES_BY_ID.get(family_id)
+    return family_id in _RECIPES_BY_FAMILY and not (family and "raw_resource" in family.kind)
 
 
 # Both raw and processed id lookups now go through the unified catalog.
@@ -73,13 +77,13 @@ def is_salvageable(family_id: str) -> bool:
 
 # Processed families that represent a raw material being consumed as
 # fuel/reagent rather than staying physically present in whatever gets
-# crafted from them - coal (itself refined from wood, see craft-recipes.
-# json's own "coal" entry: 3 wood -> 1 coal, then burned as furnace fuel in
-# metal_ingot/metal_bar) is the one confirmed case today. Any raw material
+# crafted from them - firewood (5 wood, split with an axe, then burned as fuel
+# in metal_ingot, metal_bar, ink and the smokehouse's food; it took coal's
+# place on 2026-12-30) is the one confirmed case today. Any raw material
 # reached ONLY through a family in this set is dropped entirely from
 # recycling - never shown, never recovered. Extend this set as more fuel/
 # reagent-only intermediates are identified.
-NON_RECOVERABLE_PROCESSED_FAMILIES: frozenset[str] = frozenset({"coal"})
+NON_RECOVERABLE_PROCESSED_FAMILIES: frozenset[str] = frozenset({"firewood"})
 
 # Flat percentage-point penalty subtracted from the yield total by an
 # item's condition (backend.item_condition: new / used / damaged / broken,
@@ -331,7 +335,7 @@ def resolve_salvage_preview(
     """
     What recycling `count` unit(s) of `family_id` at `tier` would hand back
     to `character`, one entry per recoverable raw material family. A
-    family's non-recoverable ingredient lines (coal today) simply
+    family's non-recoverable ingredient lines (firewood today) simply
     contribute nothing - they never appear here at all, per
     NON_RECOVERABLE_PROCESSED_FAMILIES.
 

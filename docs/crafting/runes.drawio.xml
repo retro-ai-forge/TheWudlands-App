@@ -1,955 +1,316 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net">
-  <diagram id="wudlands-runes" name="Runes">
-    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <diagram id="Runes" name="Runes">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=22;fontStyle=1;fontColor=#333333;" value="The runes: 10 great, 5 general, 12 scratched" vertex="1">
-          <mxGeometry height="34" width="900" x="60" y="60" as="geometry" />
-        </mxCell>
-        <mxCell id="title-note" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=12;fontStyle=0;fontColor=#666666;" value="Craftable; the soul page cannot hold them yet. T1 stands for every tier: great and general runes have six, scratched ones only the first. The other parts are made as in recipes.drawio.xml." vertex="1">
-          <mxGeometry height="22" width="1100" x="60" y="96" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Raw material" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="130" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="Processed material" vertex="1">
-          <mxGeometry height="44" width="130" x="210" y="130" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="Tool" vertex="1">
-          <mxGeometry height="44" width="130" x="360" y="130" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint" vertex="1">
-          <mxGeometry height="44" width="130" x="510" y="130" as="geometry" />
-        </mxCell>
-        <mxCell id="legend-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="Finished item" vertex="1">
-          <mxGeometry height="44" width="130" x="660" y="130" as="geometry" />
-        </mxCell>
-        <mxCell id="great-title" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;fontColor=#333333;" value="Great runes" vertex="1">
-          <mxGeometry height="28" width="900" x="60" y="250" as="geometry" />
-        </mxCell>
-        <mxCell id="great-note" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=12;fontStyle=0;fontColor=#666666;" value="One for each place on the soul page, in its order, each with a blueprint and a spark of essence. The enchanter's table makes Spirit and the six from Force down." vertex="1">
-          <mxGeometry height="22" width="1100" x="60" y="278" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_mind" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="510" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="380" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-e1" edge="1" parent="1" source="great-mind-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-mind-out" value="4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 written_scroll" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="336" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-e2" edge="1" parent="1" source="great-mind-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-mind-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 essence" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="336" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-e3" edge="1" parent="1" source="great-mind-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-mind-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 scriptorium" vertex="1">
-          <mxGeometry height="44" width="130" x="570" y="336" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-e4" edge="1" parent="1" source="great-mind-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-mind-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Mind Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="740" y="380" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-e5" edge="1" parent="1" source="great-mind-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-mind-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-mind-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="61 raw units; the parts also need: dagger, kiln, mortar_and_pestle, workbench and blueprint_written_scroll" vertex="1">
-          <mxGeometry height="20" width="620" x="155" y="558" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_senses" vertex="1">
-          <mxGeometry height="44" width="130" x="1665" y="510" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1240" y="380" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-e1" edge="1" parent="1" source="great-senses-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-senses-out" value="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 cut_crystal" vertex="1">
-          <mxGeometry height="44" width="130" x="1410" y="336" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-e2" edge="1" parent="1" source="great-senses-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-senses-out" value="5">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 fish" vertex="1">
-          <mxGeometry height="44" width="130" x="1580" y="336" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-e3" edge="1" parent="1" source="great-senses-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-senses-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 arcane_dust" vertex="1">
-          <mxGeometry height="44" width="130" x="1750" y="336" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-e4" edge="1" parent="1" source="great-senses-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-senses-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 lapidary_bench" vertex="1">
-          <mxGeometry height="44" width="130" x="1920" y="336" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-e5" edge="1" parent="1" source="great-senses-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-senses-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Senses Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="2090" y="380" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-e6" edge="1" parent="1" source="great-senses-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-senses-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-senses-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="41 raw units; the parts also need: mortar_and_pestle" vertex="1">
-          <mxGeometry height="20" width="620" x="1420" y="558" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_spirit" vertex="1">
-          <mxGeometry height="44" width="130" x="485" y="800" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="670" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-e1" edge="1" parent="1" source="great-spirit-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-spirit-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 bone_shard" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="626" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-e2" edge="1" parent="1" source="great-spirit-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-spirit-out" value="5">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 candle" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="626" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-e3" edge="1" parent="1" source="great-spirit-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-spirit-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 distilled_essence" vertex="1">
-          <mxGeometry height="44" width="130" x="570" y="626" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-e4" edge="1" parent="1" source="great-spirit-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-spirit-out" value="4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 enchanters_table" vertex="1">
-          <mxGeometry height="44" width="130" x="740" y="626" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-e5" edge="1" parent="1" source="great-spirit-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-spirit-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Spirit Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="910" y="670" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-e6" edge="1" parent="1" source="great-spirit-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-spirit-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-spirit-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="42 raw units; the parts also need: alchemy_stand" vertex="1">
-          <mxGeometry height="20" width="620" x="240" y="848" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_voice" vertex="1">
-          <mxGeometry height="44" width="130" x="1665" y="800" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1240" y="670" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-e1" edge="1" parent="1" source="great-voice-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-voice-out" value="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 skin" vertex="1">
-          <mxGeometry height="44" width="130" x="1410" y="626" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-e2" edge="1" parent="1" source="great-voice-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-voice-out" value="14">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 reed" vertex="1">
-          <mxGeometry height="44" width="130" x="1580" y="626" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-e3" edge="1" parent="1" source="great-voice-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-voice-out" value="12">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 essence" vertex="1">
-          <mxGeometry height="44" width="130" x="1750" y="626" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-e4" edge="1" parent="1" source="great-voice-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-voice-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 tanning_rack" vertex="1">
-          <mxGeometry height="44" width="130" x="1920" y="626" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-e5" edge="1" parent="1" source="great-voice-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-voice-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Voice Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="2090" y="670" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-e6" edge="1" parent="1" source="great-voice-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-voice-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-voice-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="42 raw units" vertex="1">
-          <mxGeometry height="20" width="620" x="1420" y="848" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_heart" vertex="1">
-          <mxGeometry height="44" width="130" x="485" y="1090" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 refined_clay" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="960" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-e1" edge="1" parent="1" source="great-heart-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-heart-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 ground_pigment" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="916" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-e2" edge="1" parent="1" source="great-heart-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-heart-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 meat" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="916" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-e3" edge="1" parent="1" source="great-heart-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-heart-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 distilled_essence" vertex="1">
-          <mxGeometry height="44" width="130" x="570" y="916" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-e4" edge="1" parent="1" source="great-heart-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-heart-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 enchanters_table" vertex="1">
-          <mxGeometry height="44" width="130" x="740" y="916" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-e5" edge="1" parent="1" source="great-heart-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-heart-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Heart Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="910" y="960" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-e6" edge="1" parent="1" source="great-heart-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-heart-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-heart-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="48 raw units; the parts also need: alchemy_stand, mortar_and_pestle" vertex="1">
-          <mxGeometry height="20" width="620" x="240" y="1138" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_life" vertex="1">
-          <mxGeometry height="44" width="130" x="1665" y="1090" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1240" y="960" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-e1" edge="1" parent="1" source="great-life-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-life-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 medicinal_paste" vertex="1">
-          <mxGeometry height="44" width="130" x="1410" y="916" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-e2" edge="1" parent="1" source="great-life-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-life-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 harvest" vertex="1">
-          <mxGeometry height="44" width="130" x="1580" y="916" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-e3" edge="1" parent="1" source="great-life-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-life-out" value="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 distilled_essence" vertex="1">
-          <mxGeometry height="44" width="130" x="1750" y="916" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-e4" edge="1" parent="1" source="great-life-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-life-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 enchanters_table" vertex="1">
-          <mxGeometry height="44" width="130" x="1920" y="916" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-e5" edge="1" parent="1" source="great-life-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-life-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Life Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="2090" y="960" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-e6" edge="1" parent="1" source="great-life-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-life-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-life-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="43 raw units; the parts also need: alchemy_stand, mortar_and_pestle" vertex="1">
-          <mxGeometry height="20" width="620" x="1420" y="1138" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_force" vertex="1">
-          <mxGeometry height="44" width="130" x="485" y="1380" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="1250" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-e1" edge="1" parent="1" source="great-force-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-force-out" value="18">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 cured_chitin" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="1206" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-e2" edge="1" parent="1" source="great-force-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-force-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 bone" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="1206" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-e3" edge="1" parent="1" source="great-force-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-force-out" value="8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 essence" vertex="1">
-          <mxGeometry height="44" width="130" x="570" y="1206" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-e4" edge="1" parent="1" source="great-force-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-force-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 enchanters_table" vertex="1">
-          <mxGeometry height="44" width="130" x="740" y="1206" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-e5" edge="1" parent="1" source="great-force-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-force-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Force Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="910" y="1250" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-e6" edge="1" parent="1" source="great-force-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-force-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-force-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="42 raw units; the parts also need: tanning_rack" vertex="1">
-          <mxGeometry height="20" width="620" x="240" y="1428" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_motion" vertex="1">
-          <mxGeometry height="44" width="130" x="1665" y="1380" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1240" y="1250" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-e1" edge="1" parent="1" source="great-motion-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-motion-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 quilted_thread" vertex="1">
-          <mxGeometry height="44" width="130" x="1410" y="1206" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-e2" edge="1" parent="1" source="great-motion-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-motion-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 hide" vertex="1">
-          <mxGeometry height="44" width="130" x="1580" y="1206" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-e3" edge="1" parent="1" source="great-motion-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-motion-out" value="8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 arcane_dust" vertex="1">
-          <mxGeometry height="44" width="130" x="1750" y="1206" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-e4" edge="1" parent="1" source="great-motion-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-motion-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 enchanters_table" vertex="1">
-          <mxGeometry height="44" width="130" x="1920" y="1206" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-e5" edge="1" parent="1" source="great-motion-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-motion-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Motion Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="2090" y="1250" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-e6" edge="1" parent="1" source="great-motion-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-motion-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-motion-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="42 raw units; the parts also need: mortar_and_pestle, spinning_wheel" vertex="1">
-          <mxGeometry height="20" width="620" x="1420" y="1428" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_craft" vertex="1">
-          <mxGeometry height="44" width="130" x="485" y="1670" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="1540" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-e1" edge="1" parent="1" source="great-craft-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-craft-out" value="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 clockwork" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="1496" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-e2" edge="1" parent="1" source="great-craft-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-craft-out" value="10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 refined_clay" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="1496" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-e3" edge="1" parent="1" source="great-craft-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-craft-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 essence" vertex="1">
-          <mxGeometry height="44" width="130" x="570" y="1496" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-e4" edge="1" parent="1" source="great-craft-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-craft-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 enchanters_table" vertex="1">
-          <mxGeometry height="44" width="130" x="740" y="1496" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-e5" edge="1" parent="1" source="great-craft-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-craft-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Craft Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="910" y="1540" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-e6" edge="1" parent="1" source="great-craft-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-craft-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-craft-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="42 raw units" vertex="1">
-          <mxGeometry height="20" width="620" x="240" y="1718" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_shadow" vertex="1">
-          <mxGeometry height="44" width="130" x="1665" y="1670" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1240" y="1540" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-e1" edge="1" parent="1" source="great-shadow-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-shadow-out" value="8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 ground_pigment" vertex="1">
-          <mxGeometry height="44" width="130" x="1410" y="1496" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-e2" edge="1" parent="1" source="great-shadow-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-shadow-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 venomous_extract" vertex="1">
-          <mxGeometry height="44" width="130" x="1580" y="1496" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-e3" edge="1" parent="1" source="great-shadow-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-shadow-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 distilled_essence" vertex="1">
-          <mxGeometry height="44" width="130" x="1750" y="1496" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-e4" edge="1" parent="1" source="great-shadow-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-shadow-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 enchanters_table" vertex="1">
-          <mxGeometry height="44" width="130" x="1920" y="1496" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-e5" edge="1" parent="1" source="great-shadow-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-shadow-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Shadow Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="2090" y="1540" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-e6" edge="1" parent="1" source="great-shadow-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="great-shadow-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="great-shadow-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="40 raw units; the parts also need: alchemy_stand, mortar_and_pestle" vertex="1">
-          <mxGeometry height="20" width="620" x="1420" y="1718" as="geometry" />
-        </mxCell>
-        <mxCell id="general-title" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;fontColor=#333333;" value="General runes" vertex="1">
-          <mxGeometry height="28" width="900" x="60" y="1870" as="geometry" />
-        </mxCell>
-        <mxCell id="general-note" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=12;fontStyle=0;fontColor=#666666;" value="At home nowhere, for everyday skills. A blueprint, no essence." vertex="1">
-          <mxGeometry height="22" width="1100" x="60" y="1898" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_road" vertex="1">
-          <mxGeometry height="44" width="130" x="485" y="2130" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="2000" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-e1" edge="1" parent="1" source="general-road-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-road-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 reed" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="1956" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-e2" edge="1" parent="1" source="general-road-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-road-out" value="8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 hide" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="1956" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-e3" edge="1" parent="1" source="general-road-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-road-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 sand" vertex="1">
-          <mxGeometry height="44" width="130" x="570" y="1956" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-e4" edge="1" parent="1" source="general-road-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-road-out" value="5">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 loom" vertex="1">
-          <mxGeometry height="44" width="130" x="740" y="1956" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-e5" edge="1" parent="1" source="general-road-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-road-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Road Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="910" y="2000" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-e6" edge="1" parent="1" source="general-road-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-road-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-road-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="25 raw units" vertex="1">
-          <mxGeometry height="20" width="620" x="240" y="2178" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_hearth" vertex="1">
-          <mxGeometry height="44" width="130" x="1580" y="2130" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 fired_brick" vertex="1">
-          <mxGeometry height="44" width="130" x="1240" y="2000" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-e1" edge="1" parent="1" source="general-hearth-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-hearth-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 meat" vertex="1">
-          <mxGeometry height="44" width="130" x="1410" y="1956" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-e2" edge="1" parent="1" source="general-hearth-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-hearth-out" value="4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 harvest" vertex="1">
-          <mxGeometry height="44" width="130" x="1580" y="1956" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-e3" edge="1" parent="1" source="general-hearth-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-hearth-out" value="5">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 smokehouse" vertex="1">
-          <mxGeometry height="44" width="130" x="1750" y="1956" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-e4" edge="1" parent="1" source="general-hearth-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-hearth-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Hearth Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="1920" y="2000" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-e5" edge="1" parent="1" source="general-hearth-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-hearth-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-hearth-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="25 raw units; the parts also need: kiln" vertex="1">
-          <mxGeometry height="20" width="620" x="1335" y="2178" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_coin" vertex="1">
-          <mxGeometry height="44" width="130" x="485" y="2420" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="2290" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-e1" edge="1" parent="1" source="general-coin-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-coin-out" value="8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 crystal" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="2246" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-e2" edge="1" parent="1" source="general-coin-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-coin-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 sand" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="2246" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-e3" edge="1" parent="1" source="general-coin-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-coin-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 fish" vertex="1">
-          <mxGeometry height="44" width="130" x="570" y="2246" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-e4" edge="1" parent="1" source="general-coin-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-coin-out" value="4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 grinding_stone" vertex="1">
-          <mxGeometry height="44" width="130" x="740" y="2246" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-e5" edge="1" parent="1" source="general-coin-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-coin-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Coin Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="910" y="2290" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-e6" edge="1" parent="1" source="general-coin-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-coin-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-coin-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="24 raw units" vertex="1">
-          <mxGeometry height="20" width="620" x="240" y="2468" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_ink" vertex="1">
-          <mxGeometry height="44" width="130" x="1665" y="2420" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1240" y="2290" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-e1" edge="1" parent="1" source="general-ink-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-ink-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 ground_pigment" vertex="1">
-          <mxGeometry height="44" width="130" x="1410" y="2246" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-e2" edge="1" parent="1" source="general-ink-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-ink-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 quill" vertex="1">
-          <mxGeometry height="44" width="130" x="1580" y="2246" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-e3" edge="1" parent="1" source="general-ink-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-ink-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 parchment" vertex="1">
-          <mxGeometry height="44" width="130" x="1750" y="2246" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-e4" edge="1" parent="1" source="general-ink-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-ink-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 scriptorium" vertex="1">
-          <mxGeometry height="44" width="130" x="1920" y="2246" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-e5" edge="1" parent="1" source="general-ink-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-ink-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Ink Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="2090" y="2290" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-e6" edge="1" parent="1" source="general-ink-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-ink-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-ink-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="26 raw units; the parts also need: dagger, mortar_and_pestle, workbench" vertex="1">
-          <mxGeometry height="20" width="620" x="1420" y="2468" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_yoke" vertex="1">
-          <mxGeometry height="44" width="130" x="485" y="2710" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="2580" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-e1" edge="1" parent="1" source="general-yoke-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-yoke-out" value="6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="T1 leather" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="2536" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-e2" edge="1" parent="1" source="general-yoke-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-yoke-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 bone" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="2536" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-e3" edge="1" parent="1" source="general-yoke-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-yoke-out" value="8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-in4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 harvest" vertex="1">
-          <mxGeometry height="44" width="130" x="570" y="2536" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-e4" edge="1" parent="1" source="general-yoke-in4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-yoke-out" value="5">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-in5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 tanning_rack" vertex="1">
-          <mxGeometry height="44" width="130" x="740" y="2536" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-e5" edge="1" parent="1" source="general-yoke-in5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-yoke-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-in6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Blueprint: Yoke Rune" vertex="1">
-          <mxGeometry height="44" width="130" x="910" y="2580" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-e6" edge="1" parent="1" source="general-yoke-in6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="general-yoke-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="general-yoke-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="25 raw units" vertex="1">
-          <mxGeometry height="20" width="620" x="240" y="2758" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-title" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;fontColor=#333333;" value="Scratched runes" vertex="1">
-          <mxGeometry height="28" width="900" x="60" y="2910" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-note" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=12;fontStyle=0;fontColor=#666666;" value="For beginners: no blueprint, two materials and a tool. The first four need only a tool held in the hand." vertex="1">
-          <mxGeometry height="22" width="1100" x="60" y="2938" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-grunt_stone-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_grunt_stone" vertex="1">
-          <mxGeometry height="44" width="170" x="210" y="3170" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-grunt_stone-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="3040" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-grunt_stone-e1" edge="1" parent="1" source="scratched-grunt_stone-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-grunt_stone-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-grunt_stone-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 monster_part" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="2996" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-grunt_stone-e2" edge="1" parent="1" source="scratched-grunt_stone-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-grunt_stone-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-grunt_stone-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 stone_axe or dagger" vertex="1">
-          <mxGeometry height="44" width="160" x="385" y="3040" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-grunt_stone-e3" edge="1" parent="1" source="scratched-grunt_stone-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-grunt_stone-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-grunt_stone-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="40" y="3218" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-wobbly_pebble-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_wobbly_pebble" vertex="1">
-          <mxGeometry height="44" width="170" x="775" y="3170" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-wobbly_pebble-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="625" y="3040" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-wobbly_pebble-e1" edge="1" parent="1" source="scratched-wobbly_pebble-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-wobbly_pebble-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-wobbly_pebble-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 clay" vertex="1">
-          <mxGeometry height="44" width="130" x="795" y="2996" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-wobbly_pebble-e2" edge="1" parent="1" source="scratched-wobbly_pebble-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-wobbly_pebble-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-wobbly_pebble-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 stone_axe or dagger" vertex="1">
-          <mxGeometry height="44" width="160" x="950" y="3040" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-wobbly_pebble-e3" edge="1" parent="1" source="scratched-wobbly_pebble-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-wobbly_pebble-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-wobbly_pebble-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="605" y="3218" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-tiptoe_stone-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_tiptoe_stone" vertex="1">
-          <mxGeometry height="44" width="170" x="1340" y="3170" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-tiptoe_stone-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1190" y="3040" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-tiptoe_stone-e1" edge="1" parent="1" source="scratched-tiptoe_stone-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-tiptoe_stone-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-tiptoe_stone-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 hide" vertex="1">
-          <mxGeometry height="44" width="130" x="1360" y="2996" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-tiptoe_stone-e2" edge="1" parent="1" source="scratched-tiptoe_stone-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-tiptoe_stone-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-tiptoe_stone-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 stone_axe or dagger" vertex="1">
-          <mxGeometry height="44" width="160" x="1515" y="3040" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-tiptoe_stone-e3" edge="1" parent="1" source="scratched-tiptoe_stone-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-tiptoe_stone-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-tiptoe_stone-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="1170" y="3218" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-puffing_pebble-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_puffing_pebble" vertex="1">
-          <mxGeometry height="44" width="170" x="1905" y="3170" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-puffing_pebble-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1755" y="3040" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-puffing_pebble-e1" edge="1" parent="1" source="scratched-puffing_pebble-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-puffing_pebble-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-puffing_pebble-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 reed" vertex="1">
-          <mxGeometry height="44" width="130" x="1925" y="2996" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-puffing_pebble-e2" edge="1" parent="1" source="scratched-puffing_pebble-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-puffing_pebble-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-puffing_pebble-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 stone_axe or dagger" vertex="1">
-          <mxGeometry height="44" width="160" x="2080" y="3040" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-puffing_pebble-e3" edge="1" parent="1" source="scratched-puffing_pebble-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-puffing_pebble-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-puffing_pebble-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="1735" y="3218" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-hiccup_stone-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_hiccup_stone" vertex="1">
-          <mxGeometry height="44" width="170" x="210" y="3460" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-hiccup_stone-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="3330" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-hiccup_stone-e1" edge="1" parent="1" source="scratched-hiccup_stone-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-hiccup_stone-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-hiccup_stone-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 harvest" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="3286" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-hiccup_stone-e2" edge="1" parent="1" source="scratched-hiccup_stone-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-hiccup_stone-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-hiccup_stone-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 mortar_and_pestle" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="3330" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-hiccup_stone-e3" edge="1" parent="1" source="scratched-hiccup_stone-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-hiccup_stone-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-hiccup_stone-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="40" y="3508" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-almost_lucky_pebble-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_almost_lucky_pebble" vertex="1">
-          <mxGeometry height="44" width="170" x="775" y="3460" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-almost_lucky_pebble-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="625" y="3330" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-almost_lucky_pebble-e1" edge="1" parent="1" source="scratched-almost_lucky_pebble-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-almost_lucky_pebble-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-almost_lucky_pebble-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 bone" vertex="1">
-          <mxGeometry height="44" width="130" x="795" y="3286" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-almost_lucky_pebble-e2" edge="1" parent="1" source="scratched-almost_lucky_pebble-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-almost_lucky_pebble-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-almost_lucky_pebble-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 grinding_stone" vertex="1">
-          <mxGeometry height="44" width="130" x="965" y="3330" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-almost_lucky_pebble-e3" edge="1" parent="1" source="scratched-almost_lucky_pebble-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-almost_lucky_pebble-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-almost_lucky_pebble-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="605" y="3508" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-blabber_stone-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_blabber_stone" vertex="1">
-          <mxGeometry height="44" width="170" x="1340" y="3460" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-blabber_stone-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1190" y="3330" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-blabber_stone-e1" edge="1" parent="1" source="scratched-blabber_stone-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-blabber_stone-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-blabber_stone-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 feather" vertex="1">
-          <mxGeometry height="44" width="130" x="1360" y="3286" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-blabber_stone-e2" edge="1" parent="1" source="scratched-blabber_stone-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-blabber_stone-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-blabber_stone-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 spinning_wheel" vertex="1">
-          <mxGeometry height="44" width="130" x="1530" y="3330" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-blabber_stone-e3" edge="1" parent="1" source="scratched-blabber_stone-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-blabber_stone-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-blabber_stone-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="1170" y="3508" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-rude_rock-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_rude_rock" vertex="1">
-          <mxGeometry height="44" width="130" x="1925" y="3460" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-rude_rock-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1755" y="3330" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-rude_rock-e1" edge="1" parent="1" source="scratched-rude_rock-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-rude_rock-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-rude_rock-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 skin" vertex="1">
-          <mxGeometry height="44" width="130" x="1925" y="3286" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-rude_rock-e2" edge="1" parent="1" source="scratched-rude_rock-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-rude_rock-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-rude_rock-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 tanning_rack" vertex="1">
-          <mxGeometry height="44" width="130" x="2095" y="3330" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-rude_rock-e3" edge="1" parent="1" source="scratched-rude_rock-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-rude_rock-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-rude_rock-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="1735" y="3508" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-whatsit_stone-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_whatsit_stone" vertex="1">
-          <mxGeometry height="44" width="170" x="210" y="3750" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-whatsit_stone-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="60" y="3620" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-whatsit_stone-e1" edge="1" parent="1" source="scratched-whatsit_stone-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-whatsit_stone-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-whatsit_stone-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 fish" vertex="1">
-          <mxGeometry height="44" width="130" x="230" y="3576" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-whatsit_stone-e2" edge="1" parent="1" source="scratched-whatsit_stone-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-whatsit_stone-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-whatsit_stone-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 smokehouse" vertex="1">
-          <mxGeometry height="44" width="130" x="400" y="3620" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-whatsit_stone-e3" edge="1" parent="1" source="scratched-whatsit_stone-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-whatsit_stone-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-whatsit_stone-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="40" y="3798" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-moon_spoon_stone-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_moon_spoon_stone" vertex="1">
-          <mxGeometry height="44" width="170" x="775" y="3750" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-moon_spoon_stone-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="625" y="3620" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-moon_spoon_stone-e1" edge="1" parent="1" source="scratched-moon_spoon_stone-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-moon_spoon_stone-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-moon_spoon_stone-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 sand" vertex="1">
-          <mxGeometry height="44" width="130" x="795" y="3576" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-moon_spoon_stone-e2" edge="1" parent="1" source="scratched-moon_spoon_stone-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-moon_spoon_stone-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-moon_spoon_stone-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 kiln" vertex="1">
-          <mxGeometry height="44" width="130" x="965" y="3620" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-moon_spoon_stone-e3" edge="1" parent="1" source="scratched-moon_spoon_stone-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-moon_spoon_stone-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-moon_spoon_stone-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="605" y="3798" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-glitter_stone-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_glitter_stone" vertex="1">
-          <mxGeometry height="44" width="170" x="1340" y="3750" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-glitter_stone-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1190" y="3620" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-glitter_stone-e1" edge="1" parent="1" source="scratched-glitter_stone-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-glitter_stone-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-glitter_stone-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 crystal" vertex="1">
-          <mxGeometry height="44" width="130" x="1360" y="3576" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-glitter_stone-e2" edge="1" parent="1" source="scratched-glitter_stone-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-glitter_stone-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-glitter_stone-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 lapidary_bench" vertex="1">
-          <mxGeometry height="44" width="130" x="1530" y="3620" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-glitter_stone-e3" edge="1" parent="1" source="scratched-glitter_stone-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-glitter_stone-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-glitter_stone-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="1170" y="3798" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-smudgy_pebble-out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" value="T1 rune_smudgy_pebble" vertex="1">
-          <mxGeometry height="44" width="170" x="1905" y="3750" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-smudgy_pebble-in1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 stone" vertex="1">
-          <mxGeometry height="44" width="130" x="1755" y="3620" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-smudgy_pebble-e1" edge="1" parent="1" source="scratched-smudgy_pebble-in1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-smudgy_pebble-out" value="3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-smudgy_pebble-in2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="T1 pigment" vertex="1">
-          <mxGeometry height="44" width="130" x="1925" y="3576" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-smudgy_pebble-e2" edge="1" parent="1" source="scratched-smudgy_pebble-in2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-smudgy_pebble-out" value="2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-smudgy_pebble-in3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;fontStyle=1;" value="T1 scriptorium" vertex="1">
-          <mxGeometry height="44" width="130" x="2095" y="3620" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-smudgy_pebble-e3" edge="1" parent="1" source="scratched-smudgy_pebble-in3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="scratched-smudgy_pebble-out" value="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="scratched-smudgy_pebble-note" parent="1" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=10;fontStyle=0;fontColor=#666666;" value="5 raw units" vertex="1">
-          <mxGeometry height="20" width="510" x="1735" y="3798" as="geometry" />
-        </mxCell>
+        <mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" value="The runes: 10 great, 5 general, 12 scratched" vertex="1"><mxGeometry x="40" y="40" width="1600" height="36" as="geometry" /></mxCell>
+        <mxCell id="c2" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=12;" value="Made from backend/data/craft-recipes.json by scripts/generate_crafting_diagram.py: don't edit by hand. T1 stands for every tier: great and general runes have six, scratched ones three. Their parts are made as in recipes.drawio.xml." vertex="1"><mxGeometry x="40" y="84" width="1600" height="40" as="geometry" /></mxCell>
+        <mxCell id="c3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="Raw material" vertex="1"><mxGeometry x="40" y="138" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" value="Processed material" vertex="1"><mxGeometry x="200" y="138" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="Tool" vertex="1"><mxGeometry x="360" y="138" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint" vertex="1"><mxGeometry x="520" y="138" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="Product" vertex="1"><mxGeometry x="680" y="138" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;dashed=1;" value="Kept, not used up" vertex="1"><mxGeometry x="840" y="138" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c9" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" value="Great runes" vertex="1"><mxGeometry x="40" y="232" width="1200" height="30" as="geometry" /></mxCell>
+        <mxCell id="c10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_mind" vertex="1"><mxGeometry x="360.0" y="434" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="40" y="304" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c12" edge="1" parent="1" source="c11" target="c10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" value="T1 written_scroll" vertex="1"><mxGeometry x="200" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c14" edge="1" parent="1" source="c13" target="c10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="360" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c16" edge="1" parent="1" source="c15" target="c10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 scriptorium" vertex="1"><mxGeometry x="520" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c18" edge="1" parent="1" source="c17" target="c10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Mind" vertex="1"><mxGeometry x="680" y="304" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c20" edge="1" parent="1" source="c19" target="c10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_senses" vertex="1"><mxGeometry x="1360.0" y="434" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="880" y="304" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c23" edge="1" parent="1" source="c22" target="c21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" value="T1 cut_crystal" vertex="1"><mxGeometry x="1040" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c25" edge="1" parent="1" source="c24" target="c21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c26" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 fish" vertex="1"><mxGeometry x="1200" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c27" edge="1" parent="1" source="c26" target="c21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c28" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 crystal" vertex="1"><mxGeometry x="1360" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c29" edge="1" parent="1" source="c28" target="c21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c30" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="1520" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c31" edge="1" parent="1" source="c30" target="c21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c32" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 lapidary_bench" vertex="1"><mxGeometry x="1680" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c33" edge="1" parent="1" source="c32" target="c21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c34" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Senses" vertex="1"><mxGeometry x="1840" y="304" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c35" edge="1" parent="1" source="c34" target="c21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c36" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_spirit" vertex="1"><mxGeometry x="2520.0" y="434" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c37" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="2040" y="304" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c38" edge="1" parent="1" source="c37" target="c36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c39" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 bone" vertex="1"><mxGeometry x="2200" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c40" edge="1" parent="1" source="c39" target="c36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c41" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 candle" vertex="1"><mxGeometry x="2360" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c42" edge="1" parent="1" source="c41" target="c36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c43" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="2520" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c44" edge="1" parent="1" source="c43" target="c36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="12"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c45" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 monster_part" vertex="1"><mxGeometry x="2680" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c46" edge="1" parent="1" source="c45" target="c36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c47" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 enchanters_table" vertex="1"><mxGeometry x="2840" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c48" edge="1" parent="1" source="c47" target="c36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c49" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Spirit" vertex="1"><mxGeometry x="3000" y="304" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c50" edge="1" parent="1" source="c49" target="c36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c51" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_voice" vertex="1"><mxGeometry x="3600.0" y="434" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c52" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="3200" y="304" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c53" edge="1" parent="1" source="c52" target="c51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c54" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 skin" vertex="1"><mxGeometry x="3360" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c55" edge="1" parent="1" source="c54" target="c51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="14"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c56" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 reed" vertex="1"><mxGeometry x="3520" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c57" edge="1" parent="1" source="c56" target="c51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="12"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c58" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="3680" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c59" edge="1" parent="1" source="c58" target="c51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c60" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 tanning_rack" vertex="1"><mxGeometry x="3840" y="282" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c61" edge="1" parent="1" source="c60" target="c51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c62" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Voice" vertex="1"><mxGeometry x="4000" y="304" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c63" edge="1" parent="1" source="c62" target="c51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c64" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_heart" vertex="1"><mxGeometry x="600.0" y="764" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c65" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 clay" vertex="1"><mxGeometry x="40" y="634" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c66" edge="1" parent="1" source="c65" target="c64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="18"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c67" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 sand" vertex="1"><mxGeometry x="200" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c68" edge="1" parent="1" source="c67" target="c64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c69" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 pigment" vertex="1"><mxGeometry x="360" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c70" edge="1" parent="1" source="c69" target="c64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c71" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 meat" vertex="1"><mxGeometry x="520" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c72" edge="1" parent="1" source="c71" target="c64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c73" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="680" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c74" edge="1" parent="1" source="c73" target="c64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c75" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 monster_part" vertex="1"><mxGeometry x="840" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c76" edge="1" parent="1" source="c75" target="c64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c77" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 enchanters_table" vertex="1"><mxGeometry x="1000" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c78" edge="1" parent="1" source="c77" target="c64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c79" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Heart" vertex="1"><mxGeometry x="1160" y="634" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c80" edge="1" parent="1" source="c79" target="c64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c81" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_life" vertex="1"><mxGeometry x="1840.0" y="764" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c82" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="1360" y="634" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c83" edge="1" parent="1" source="c82" target="c81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c84" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 herbs" vertex="1"><mxGeometry x="1520" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c85" edge="1" parent="1" source="c84" target="c81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c86" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 harvest" vertex="1"><mxGeometry x="1680" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c87" edge="1" parent="1" source="c86" target="c81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="14"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c88" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="1840" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c89" edge="1" parent="1" source="c88" target="c81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c90" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 monster_part" vertex="1"><mxGeometry x="2000" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c91" edge="1" parent="1" source="c90" target="c81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c92" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 enchanters_table" vertex="1"><mxGeometry x="2160" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c93" edge="1" parent="1" source="c92" target="c81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c94" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Life" vertex="1"><mxGeometry x="2320" y="634" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c95" edge="1" parent="1" source="c94" target="c81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c96" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_force" vertex="1"><mxGeometry x="2920.0" y="764" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c97" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="2520" y="634" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c98" edge="1" parent="1" source="c97" target="c96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="18"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c99" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 monster_part" vertex="1"><mxGeometry x="2680" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c100" edge="1" parent="1" source="c99" target="c96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c101" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 bone" vertex="1"><mxGeometry x="2840" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c102" edge="1" parent="1" source="c101" target="c96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c103" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="3000" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c104" edge="1" parent="1" source="c103" target="c96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c105" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 enchanters_table" vertex="1"><mxGeometry x="3160" y="612" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c106" edge="1" parent="1" source="c105" target="c96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c107" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Force" vertex="1"><mxGeometry x="3320" y="634" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c108" edge="1" parent="1" source="c107" target="c96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c109" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_motion" vertex="1"><mxGeometry x="520.0" y="1094" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c110" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="40" y="964" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c111" edge="1" parent="1" source="c110" target="c109" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c112" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 feather" vertex="1"><mxGeometry x="200" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c113" edge="1" parent="1" source="c112" target="c109" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="18"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c114" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 hide" vertex="1"><mxGeometry x="360" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c115" edge="1" parent="1" source="c114" target="c109" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c116" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 crystal" vertex="1"><mxGeometry x="520" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c117" edge="1" parent="1" source="c116" target="c109" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c118" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="680" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c119" edge="1" parent="1" source="c118" target="c109" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c120" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 enchanters_table" vertex="1"><mxGeometry x="840" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c121" edge="1" parent="1" source="c120" target="c109" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c122" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Motion" vertex="1"><mxGeometry x="1000" y="964" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c123" edge="1" parent="1" source="c122" target="c109" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c124" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_craft" vertex="1"><mxGeometry x="1680.0" y="1094" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c125" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="1200" y="964" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c126" edge="1" parent="1" source="c125" target="c124" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c127" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 clockwork" vertex="1"><mxGeometry x="1360" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c128" edge="1" parent="1" source="c127" target="c124" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c129" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 clay" vertex="1"><mxGeometry x="1520" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c130" edge="1" parent="1" source="c129" target="c124" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="12"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c131" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 sand" vertex="1"><mxGeometry x="1680" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c132" edge="1" parent="1" source="c131" target="c124" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c133" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="1840" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c134" edge="1" parent="1" source="c133" target="c124" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c135" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 enchanters_table" vertex="1"><mxGeometry x="2000" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c136" edge="1" parent="1" source="c135" target="c124" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c137" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Craft" vertex="1"><mxGeometry x="2160" y="964" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c138" edge="1" parent="1" source="c137" target="c124" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c139" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_shadow" vertex="1"><mxGeometry x="2920.0" y="1094" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c140" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="2360" y="964" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c141" edge="1" parent="1" source="c140" target="c139" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c142" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 pigment" vertex="1"><mxGeometry x="2520" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c143" edge="1" parent="1" source="c142" target="c139" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c144" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 herbs" vertex="1"><mxGeometry x="2680" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c145" edge="1" parent="1" source="c144" target="c139" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c146" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 venom" vertex="1"><mxGeometry x="2840" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c147" edge="1" parent="1" source="c146" target="c139" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c148" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 essence" vertex="1"><mxGeometry x="3000" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c149" edge="1" parent="1" source="c148" target="c139" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c150" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 monster_part" vertex="1"><mxGeometry x="3160" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c151" edge="1" parent="1" source="c150" target="c139" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c152" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 enchanters_table" vertex="1"><mxGeometry x="3320" y="942" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c153" edge="1" parent="1" source="c152" target="c139" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c154" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Shadow" vertex="1"><mxGeometry x="3480" y="964" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c155" edge="1" parent="1" source="c154" target="c139" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c156" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" value="General runes" vertex="1"><mxGeometry x="40" y="1312" width="1200" height="30" as="geometry" /></mxCell>
+        <mxCell id="c157" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_road" vertex="1"><mxGeometry x="440.0" y="1514" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c158" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="40" y="1384" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c159" edge="1" parent="1" source="c158" target="c157" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c160" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 reed" vertex="1"><mxGeometry x="200" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c161" edge="1" parent="1" source="c160" target="c157" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c162" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 hide" vertex="1"><mxGeometry x="360" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c163" edge="1" parent="1" source="c162" target="c157" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c164" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 sand" vertex="1"><mxGeometry x="520" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c165" edge="1" parent="1" source="c164" target="c157" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c166" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 loom" vertex="1"><mxGeometry x="680" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c167" edge="1" parent="1" source="c166" target="c157" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c168" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Road" vertex="1"><mxGeometry x="840" y="1384" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c169" edge="1" parent="1" source="c168" target="c157" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c170" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_hearth" vertex="1"><mxGeometry x="1440.0" y="1514" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c171" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 clay" vertex="1"><mxGeometry x="1040" y="1384" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c172" edge="1" parent="1" source="c171" target="c170" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="12"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c173" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 sand" vertex="1"><mxGeometry x="1200" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c174" edge="1" parent="1" source="c173" target="c170" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c175" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 meat" vertex="1"><mxGeometry x="1360" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c176" edge="1" parent="1" source="c175" target="c170" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c177" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 harvest" vertex="1"><mxGeometry x="1520" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c178" edge="1" parent="1" source="c177" target="c170" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c179" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 smokehouse" vertex="1"><mxGeometry x="1680" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c180" edge="1" parent="1" source="c179" target="c170" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c181" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Hearth" vertex="1"><mxGeometry x="1840" y="1384" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c182" edge="1" parent="1" source="c181" target="c170" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c183" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_coin" vertex="1"><mxGeometry x="2440.0" y="1514" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c184" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="2040" y="1384" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c185" edge="1" parent="1" source="c184" target="c183" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c186" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 crystal" vertex="1"><mxGeometry x="2200" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c187" edge="1" parent="1" source="c186" target="c183" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c188" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 sand" vertex="1"><mxGeometry x="2360" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c189" edge="1" parent="1" source="c188" target="c183" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c190" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 fish" vertex="1"><mxGeometry x="2520" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c191" edge="1" parent="1" source="c190" target="c183" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c192" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 grinding_stone" vertex="1"><mxGeometry x="2680" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c193" edge="1" parent="1" source="c192" target="c183" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c194" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Coin" vertex="1"><mxGeometry x="2840" y="1384" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c195" edge="1" parent="1" source="c194" target="c183" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c196" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_ink" vertex="1"><mxGeometry x="3440.0" y="1514" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c197" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="3040" y="1384" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c198" edge="1" parent="1" source="c197" target="c196" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c199" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 pigment" vertex="1"><mxGeometry x="3200" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c200" edge="1" parent="1" source="c199" target="c196" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c201" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 quill" vertex="1"><mxGeometry x="3360" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c202" edge="1" parent="1" source="c201" target="c196" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c203" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 parchment" vertex="1"><mxGeometry x="3520" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c204" edge="1" parent="1" source="c203" target="c196" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c205" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 scriptorium" vertex="1"><mxGeometry x="3680" y="1362" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c206" edge="1" parent="1" source="c205" target="c196" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c207" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Ink" vertex="1"><mxGeometry x="3840" y="1384" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c208" edge="1" parent="1" source="c207" target="c196" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c209" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_yoke" vertex="1"><mxGeometry x="440.0" y="1844" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c210" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="40" y="1714" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c211" edge="1" parent="1" source="c210" target="c209" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c212" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" value="T1 leather" vertex="1"><mxGeometry x="200" y="1692" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c213" edge="1" parent="1" source="c212" target="c209" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c214" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 bone" vertex="1"><mxGeometry x="360" y="1692" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c215" edge="1" parent="1" source="c214" target="c209" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c216" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 harvest" vertex="1"><mxGeometry x="520" y="1692" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c217" edge="1" parent="1" source="c216" target="c209" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c218" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 tanning_rack" vertex="1"><mxGeometry x="680" y="1692" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c219" edge="1" parent="1" source="c218" target="c209" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c220" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Blueprint: Rune Yoke" vertex="1"><mxGeometry x="840" y="1714" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c221" edge="1" parent="1" source="c220" target="c209" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c222" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" value="Scratched runes" vertex="1"><mxGeometry x="40" y="2062" width="1200" height="30" as="geometry" /></mxCell>
+        <mxCell id="c223" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_hiccup_stone" vertex="1"><mxGeometry x="200.0" y="2264" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c224" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="40" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c225" edge="1" parent="1" source="c224" target="c223" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c226" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 harvest" vertex="1"><mxGeometry x="200" y="2112" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c227" edge="1" parent="1" source="c226" target="c223" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c228" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 mortar_and_pestle" vertex="1"><mxGeometry x="360" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c229" edge="1" parent="1" source="c228" target="c223" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c230" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_almost_lucky_pebble" vertex="1"><mxGeometry x="720.0" y="2264" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c231" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="560" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c232" edge="1" parent="1" source="c231" target="c230" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c233" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 bone" vertex="1"><mxGeometry x="720" y="2112" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c234" edge="1" parent="1" source="c233" target="c230" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c235" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 grinding_stone" vertex="1"><mxGeometry x="880" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c236" edge="1" parent="1" source="c235" target="c230" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c237" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_blabber_stone" vertex="1"><mxGeometry x="1240.0" y="2264" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c238" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="1080" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c239" edge="1" parent="1" source="c238" target="c237" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c240" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 feather" vertex="1"><mxGeometry x="1240" y="2112" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c241" edge="1" parent="1" source="c240" target="c237" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c242" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 spinning_wheel" vertex="1"><mxGeometry x="1400" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c243" edge="1" parent="1" source="c242" target="c237" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c244" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_rude_rock" vertex="1"><mxGeometry x="1760.0" y="2264" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c245" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="1600" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c246" edge="1" parent="1" source="c245" target="c244" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c247" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 skin" vertex="1"><mxGeometry x="1760" y="2112" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c248" edge="1" parent="1" source="c247" target="c244" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c249" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 tanning_rack" vertex="1"><mxGeometry x="1920" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c250" edge="1" parent="1" source="c249" target="c244" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c251" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_whatsit_stone" vertex="1"><mxGeometry x="2280.0" y="2264" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c252" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="2120" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c253" edge="1" parent="1" source="c252" target="c251" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c254" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 fish" vertex="1"><mxGeometry x="2280" y="2112" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c255" edge="1" parent="1" source="c254" target="c251" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c256" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 smokehouse" vertex="1"><mxGeometry x="2440" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c257" edge="1" parent="1" source="c256" target="c251" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c258" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_moon_spoon_stone" vertex="1"><mxGeometry x="2800.0" y="2264" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c259" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="2640" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c260" edge="1" parent="1" source="c259" target="c258" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c261" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 sand" vertex="1"><mxGeometry x="2800" y="2112" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c262" edge="1" parent="1" source="c261" target="c258" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c263" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 kiln" vertex="1"><mxGeometry x="2960" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c264" edge="1" parent="1" source="c263" target="c258" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c265" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_glitter_stone" vertex="1"><mxGeometry x="3320.0" y="2264" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c266" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="3160" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c267" edge="1" parent="1" source="c266" target="c265" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c268" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 crystal" vertex="1"><mxGeometry x="3320" y="2112" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c269" edge="1" parent="1" source="c268" target="c265" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c270" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 lapidary_bench" vertex="1"><mxGeometry x="3480" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c271" edge="1" parent="1" source="c270" target="c265" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c272" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_smudgy_pebble" vertex="1"><mxGeometry x="3840.0" y="2264" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c273" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="3680" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c274" edge="1" parent="1" source="c273" target="c272" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c275" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 pigment" vertex="1"><mxGeometry x="3840" y="2112" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c276" edge="1" parent="1" source="c275" target="c272" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c277" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="T1 scriptorium" vertex="1"><mxGeometry x="4000" y="2134" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c278" edge="1" parent="1" source="c277" target="c272" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c279" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_wobbly_pebble" vertex="1"><mxGeometry x="200.0" y="2594" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c280" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="40" y="2464" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c281" edge="1" parent="1" source="c280" target="c279" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c282" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 clay" vertex="1"><mxGeometry x="200" y="2442" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c283" edge="1" parent="1" source="c282" target="c279" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c284" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 stone_axe or dagger" vertex="1"><mxGeometry x="360" y="2464" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c285" edge="1" parent="1" source="c284" target="c279" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c286" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_grunt_stone" vertex="1"><mxGeometry x="720.0" y="2594" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c287" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="560" y="2464" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c288" edge="1" parent="1" source="c287" target="c286" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c289" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 monster_part" vertex="1"><mxGeometry x="720" y="2442" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c290" edge="1" parent="1" source="c289" target="c286" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c291" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 stone_axe or dagger" vertex="1"><mxGeometry x="880" y="2464" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c292" edge="1" parent="1" source="c291" target="c286" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c293" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_tiptoe_stone" vertex="1"><mxGeometry x="1240.0" y="2594" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c294" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="1080" y="2464" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c295" edge="1" parent="1" source="c294" target="c293" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c296" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 hide" vertex="1"><mxGeometry x="1240" y="2442" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c297" edge="1" parent="1" source="c296" target="c293" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c298" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 stone_axe or dagger" vertex="1"><mxGeometry x="1400" y="2464" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c299" edge="1" parent="1" source="c298" target="c293" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c300" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 rune_puffing_pebble" vertex="1"><mxGeometry x="1760.0" y="2594" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c301" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 stone" vertex="1"><mxGeometry x="1600" y="2464" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c302" edge="1" parent="1" source="c301" target="c300" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c303" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="T1 reed" vertex="1"><mxGeometry x="1760" y="2442" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c304" edge="1" parent="1" source="c303" target="c300" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c305" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" value="T1 stone_axe or dagger" vertex="1"><mxGeometry x="1920" y="2464" width="130" height="44" as="geometry" /></mxCell>
+        <mxCell id="c306" edge="1" parent="1" source="c305" target="c300" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value=""><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

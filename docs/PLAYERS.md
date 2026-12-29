@@ -106,7 +106,7 @@ Every armor piece has its own blueprint: an iron helmet, breastplate and greaves
 | CraftArmor | armorer | ore, wood, sand | anvil, chainmail_chest_armor, chainmail_head_armor, chainmail_leg_armor, darksteel_chest_armor, darksteel_head_armor, darksteel_leg_armor, darksteel_shield, metal_chest_armor, metal_head_armor, metal_leg_armor, metal_shield | reinforced_wooden_shield |
 | CraftFurniture | carpenter | wood, fiber, bone | enchanters_table, ladder, loom, oven, scriptorium, spinning_wheel, tanning_rack, workbench | cart, rune_craft |
 | CraftGarment | dyer | pigment, herbs, fiber | lacquer, mortar_and_pestle | chitin_shield, cloth_cloak, ebony_chest_armor, ebony_head_armor, ebony_leg_armor, ebony_shield, quilted_cloak |
-| CraftGarment | leatherworker | hide, skin, bone | bolt_girdle, leather_chest_armor, leather_cloak, leather_head_armor, leather_leg_armor, saddle, saddlepack, workbench | - |
+| CraftGarment | leatherworker | hide, skin, bone | bolt_girdle, leather_chest_armor, leather_cloak, leather_head_armor, leather_leg_armor, saddle, saddlepack, shot_pouch, workbench | - |
 | CraftGarment | tanner | hide, skin, monster_part | chitin_chest_armor, chitin_head_armor, chitin_leg_armor, chitin_shield, fur_cloak, leather_barding, tanning_rack | - |
 | CraftGarment | weaver | fiber, feather, reed | bridle, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, loom, quilted_cloak, spinning_wheel | rune_motion |
 | CraftGlass | glassblower | sand, crystal, ore | alchemy_stand, furnace, glass_lantern, hourglass, kiln, lapidary_bench, mirror | - |
@@ -120,13 +120,13 @@ Every armor piece has its own blueprint: an iron helmet, breastplate and greaves
 | Food | baker | harvest, herbs, wood | fig_cake, fishermans_ration, iron_ration, oven | mortar_and_pestle, rune_hearth |
 | Food | brewmaster | harvest, herbs, fish | mortar_and_pestle, oven, pickled_fish, rune_hearth | alchemy_stand, rune_life |
 | Food | butcher | meat, bone, herbs | jerky, smokehouse | whetstone |
-| Food | cook | meat, fish, harvest | oven, roasted_nuts, rune_hearth | fig_cake, iron_ration, pickled_fish, smoked_fish |
+| Food | cook | meat, fish, harvest | oven, roasted_nuts, rune_hearth | fig_cake, iron_ration, mortar_and_pestle, pickled_fish, smoked_fish |
 | Military | guard | ore, hide, monster_part | rune_senses | chain, chainmail_chest_armor, chainmail_head_armor, chainmail_leg_armor, crossbow, lock_and_key, mace, manacles, reinforced_wooden_shield, rune_force, signal_whistle, spear, wooden_shield |
 | Military | soldier | ore, fiber, monster_part | rune_force | cloth_chest_armor, cloth_head_armor, cloth_leg_armor, grappling_hook, iron_ration, metal_barding, metal_chest_armor, metal_head_armor, metal_leg_armor, metal_shield, rune_voice, rune_yoke, short_sword, signal_whistle, spear, spyglass, sword |
 | Rural | farmer | harvest, fiber, herbs | oven, rune_yoke, shovel, sickle, smokehouse, spinning_wheel | ladder, roasted_nuts, rune_hearth |
 | Rural | fisher | fish, reed, fiber | fishermans_ration, fishing_pole, net, smoked_fish, smokehouse | pickled_fish, rune_road, rune_senses, spear |
 | Rural | herder | hide, meat, fiber | bridle, rune_yoke, saddle, signal_whistle, spinning_wheel, tanning_rack | cart, fur_cloak, leather_barding, leather_cloak, rune_heart, rune_road |
-| Rural | hunter | meat, hide, feather | bow, hunters_charm, monster_trap, quiver, smokehouse, spear, tanning_rack | fur_cloak, jerky, leather_chest_armor, leather_cloak, leather_head_armor, leather_leg_armor, net, rune_motion, rune_senses, rune_shadow, spyglass, whetstone |
+| Rural | hunter | meat, hide, feather | bow, hunters_charm, monster_trap, quiver, sling, smokehouse, spear, tanning_rack | fur_cloak, jerky, leather_chest_armor, leather_cloak, leather_head_armor, leather_leg_armor, net, rune_motion, rune_senses, rune_shadow, spyglass, whetstone |
 | Rural | miner | ore, stone, crystal | furnace, grinding_stone, kiln, pickaxe | crowbar, glass_lantern, rune_yoke, shovel, warhammer |
 | Trade | merchant | wood, harvest, monster_part | cart, rune_coin | bridle, leather_barding, leather_cloak, merchants_scale, rune_road, saddle, saddlepack |
 | Trade | trader | harvest, stone, monster_part | cart, rune_road | bridle, fig_cake, iron_ration, jerky, leather_cloak, merchants_scale, pickled_fish, roasted_nuts, rune_coin, saddlepack, smoked_fish, smokehouse |
@@ -145,41 +145,41 @@ Crafting pays out two kinds of XP, which can land on different professions from 
 |---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
 | Ebony Shield | Ebony Shield | 530 | Pigment x240, Herbs x144, Wood x96, Bone x50 | 53 | 106 | 159 | 212 | 265 | 318 | 583 |
 | Chitin Shield | Chitin Shield | 507 | Pigment x240, Herbs x144, Hide x72, Wood x36, Monster Part x15 | 51 | 101 | 152 | 203 | 254 | 304 | 558 |
-| Greatsword | Greatsword | 486 | Ore x375, Wood x111 | 49 | 97 | 146 | 194 | 243 | 292 | 535 |
-| Warhammer | Warhammer | 486 | Ore x375, Wood x111 | 49 | 97 | 146 | 194 | 243 | 292 | 535 |
-| Battle Axe | Battle Axe | 478 | Ore x375, Wood x103 | 48 | 96 | 143 | 191 | 239 | 287 | 526 |
-| Anvil | Anvil | 376 | Ore x310, Wood x66 | 38 | 75 | 113 | 150 | 188 | 226 | 414 |
-| Darksteel Chest Armor | Darksteel Chest Armor | 361 | Ore x300, Wood x33, Clockwork x28 | 36 | 72 | 108 | 144 | 180 | 217 | 397 |
-| Darksteel Head Armor | Darksteel Head Armor | 361 | Ore x300, Wood x33, Clockwork x28 | 36 | 72 | 108 | 144 | 180 | 217 | 397 |
-| Darksteel Leg Armor | Darksteel Leg Armor | 361 | Ore x300, Wood x33, Clockwork x28 | 36 | 72 | 108 | 144 | 180 | 217 | 397 |
+| Greatsword | Greatsword | 477 | Ore x375, Wood x102 | 48 | 95 | 143 | 191 | 238 | 286 | 525 |
+| Warhammer | Warhammer | 477 | Ore x375, Wood x102 | 48 | 95 | 143 | 191 | 238 | 286 | 525 |
+| Battle Axe | Battle Axe | 469 | Ore x375, Wood x94 | 47 | 94 | 141 | 188 | 235 | 281 | 516 |
+| Anvil | Anvil | 370 | Ore x310, Wood x60 | 37 | 74 | 111 | 148 | 185 | 222 | 407 |
+| Darksteel Chest Armor | Darksteel Chest Armor | 358 | Ore x300, Wood x30, Clockwork x28 | 36 | 72 | 107 | 143 | 179 | 215 | 394 |
+| Darksteel Head Armor | Darksteel Head Armor | 358 | Ore x300, Wood x30, Clockwork x28 | 36 | 72 | 107 | 143 | 179 | 215 | 394 |
+| Darksteel Leg Armor | Darksteel Leg Armor | 358 | Ore x300, Wood x30, Clockwork x28 | 36 | 72 | 107 | 143 | 179 | 215 | 394 |
 | Meteoric Chest Armor | Meteoric Chest Armor | 350 | Crystal x140, Ore x120, Essence x90 | 35 | 70 | 105 | 140 | 175 | 210 | 385 |
 | Meteoric Head Armor | Meteoric Head Armor | 350 | Crystal x140, Ore x120, Essence x90 | 35 | 70 | 105 | 140 | 175 | 210 | 385 |
 | Meteoric Leg Armor | Meteoric Leg Armor | 350 | Crystal x140, Ore x120, Essence x90 | 35 | 70 | 105 | 140 | 175 | 210 | 385 |
 | Ebony Chest Armor | Ebony Chest Armor | 340 | Wood x132, Bone x80, Pigment x80, Herbs x48 | 34 | 68 | 102 | 136 | 170 | 204 | 374 |
 | Ebony Head Armor | Ebony Head Armor | 340 | Wood x132, Bone x80, Pigment x80, Herbs x48 | 34 | 68 | 102 | 136 | 170 | 204 | 374 |
 | Ebony Leg Armor | Ebony Leg Armor | 340 | Wood x132, Bone x80, Pigment x80, Herbs x48 | 34 | 68 | 102 | 136 | 170 | 204 | 374 |
-| Mace | Mace | 320 | Ore x250, Wood x70 | 32 | 64 | 96 | 128 | 160 | 192 | 352 |
-| Sword | Sword | 320 | Ore x250, Wood x70 | 32 | 64 | 96 | 128 | 160 | 192 | 352 |
-| Metal Chest Armor | Metal Chest Armor | 316 | Ore x250, Wood x66 | 32 | 63 | 95 | 126 | 158 | 190 | 348 |
-| Metal Head Armor | Metal Head Armor | 316 | Ore x250, Wood x66 | 32 | 63 | 95 | 126 | 158 | 190 | 348 |
-| Metal Leg Armor | Metal Leg Armor | 316 | Ore x250, Wood x66 | 32 | 63 | 95 | 126 | 158 | 190 | 348 |
 | Chitin Chest Armor | Chitin Chest Armor | 314 | Hide x144, Pigment x80, Herbs x48, Monster Part x30, Wood x12 | 31 | 63 | 94 | 126 | 157 | 188 | 345 |
 | Chitin Head Armor | Chitin Head Armor | 314 | Hide x144, Pigment x80, Herbs x48, Monster Part x30, Wood x12 | 31 | 63 | 94 | 126 | 157 | 188 | 345 |
 | Chitin Leg Armor | Chitin Leg Armor | 314 | Hide x144, Pigment x80, Herbs x48, Monster Part x30, Wood x12 | 31 | 63 | 94 | 126 | 157 | 188 | 345 |
-| Chainmail Chest Armor | Chainmail Chest Armor | 258 | Ore x225, Wood x33 | 26 | 52 | 77 | 103 | 129 | 155 | 284 |
-| Chainmail Head Armor | Chainmail Head Armor | 258 | Ore x225, Wood x33 | 26 | 52 | 77 | 103 | 129 | 155 | 284 |
-| Chainmail Leg Armor | Chainmail Leg Armor | 258 | Ore x225, Wood x33 | 26 | 52 | 77 | 103 | 129 | 155 | 284 |
-| Darksteel Shield | Darksteel Shield | 245 | Ore x200, Wood x33, Clockwork x12 | 24 | 49 | 74 | 98 | 122 | 147 | 269 |
-| Axe | Axe | 229 | Ore x180, Wood x49 | 23 | 46 | 69 | 92 | 115 | 137 | 252 |
+| Mace | Mace | 314 | Ore x250, Wood x64 | 31 | 63 | 94 | 126 | 157 | 188 | 345 |
+| Sword | Sword | 314 | Ore x250, Wood x64 | 31 | 63 | 94 | 126 | 157 | 188 | 345 |
+| Metal Chest Armor | Metal Chest Armor | 310 | Ore x250, Wood x60 | 31 | 62 | 93 | 124 | 155 | 186 | 341 |
+| Metal Head Armor | Metal Head Armor | 310 | Ore x250, Wood x60 | 31 | 62 | 93 | 124 | 155 | 186 | 341 |
+| Metal Leg Armor | Metal Leg Armor | 310 | Ore x250, Wood x60 | 31 | 62 | 93 | 124 | 155 | 186 | 341 |
+| Chainmail Chest Armor | Chainmail Chest Armor | 255 | Ore x225, Wood x30 | 26 | 51 | 76 | 102 | 128 | 153 | 281 |
+| Chainmail Head Armor | Chainmail Head Armor | 255 | Ore x225, Wood x30 | 26 | 51 | 76 | 102 | 128 | 153 | 281 |
+| Chainmail Leg Armor | Chainmail Leg Armor | 255 | Ore x225, Wood x30 | 26 | 51 | 76 | 102 | 128 | 153 | 281 |
+| Darksteel Shield | Darksteel Shield | 242 | Ore x200, Wood x30, Clockwork x12 | 24 | 48 | 73 | 97 | 121 | 145 | 266 |
+| Axe | Axe | 226 | Ore x180, Wood x46 | 23 | 45 | 68 | 90 | 113 | 136 | 249 |
 | Meteoric Shield | Meteoric Shield | 215 | Crystal x86, Ore x75, Essence x54 | 22 | 43 | 64 | 86 | 108 | 129 | 237 |
-| Short Sword | Short Sword | 197 | Ore x150, Wood x47 | 20 | 39 | 59 | 79 | 99 | 118 | 217 |
+| Short Sword | Short Sword | 193 | Ore x150, Wood x43 | 19 | 39 | 58 | 77 | 96 | 116 | 212 |
 | Crossbow | Crossbow | 171 | Ore x75, Wood x60, Fiber x36 | 17 | 34 | 51 | 68 | 86 | 103 | 188 |
-| Reinforced Wooden Shield | Reinforced Wooden Shield | 170 | Ore x125, Wood x45 | 17 | 34 | 51 | 68 | 85 | 102 | 187 |
-| Spear | Spear | 166 | Ore x125, Wood x41 | 17 | 33 | 50 | 66 | 83 | 100 | 183 |
-| Metal Shield | Metal Shield | 162 | Ore x125, Wood x37 | 16 | 32 | 49 | 65 | 81 | 97 | 178 |
-| Sickle | Sickle | 162 | Ore x125, Wood x37 | 16 | 32 | 49 | 65 | 81 | 97 | 178 |
-| Pickaxe | Pickaxe | 160 | Ore x125, Wood x35 | 16 | 32 | 48 | 64 | 80 | 96 | 176 |
-| Dagger | Dagger | 158 | Ore x125, Wood x33 | 16 | 32 | 47 | 63 | 79 | 95 | 174 |
+| Reinforced Wooden Shield | Reinforced Wooden Shield | 167 | Ore x125, Wood x42 | 17 | 33 | 50 | 67 | 84 | 100 | 184 |
+| Spear | Spear | 163 | Ore x125, Wood x38 | 16 | 33 | 49 | 65 | 82 | 98 | 179 |
+| Metal Shield | Metal Shield | 159 | Ore x125, Wood x34 | 16 | 32 | 48 | 64 | 80 | 95 | 175 |
+| Sickle | Sickle | 159 | Ore x125, Wood x34 | 16 | 32 | 48 | 64 | 80 | 95 | 175 |
+| Pickaxe | Pickaxe | 157 | Ore x125, Wood x32 | 16 | 31 | 47 | 63 | 78 | 94 | 173 |
+| Dagger | Dagger | 155 | Ore x125, Wood x30 | 16 | 31 | 46 | 62 | 78 | 93 | 171 |
 | Bow | Bow | 152 | Fiber x132, Wood x20 | 15 | 30 | 46 | 61 | 76 | 91 | 167 |
 | Leather Chest Armor | Leather Chest Armor | 150 | Hide x120, Wood x18, Bone x12 | 15 | 30 | 45 | 60 | 75 | 90 | 165 |
 | Leather Head Armor | Leather Head Armor | 150 | Hide x120, Wood x18, Bone x12 | 15 | 30 | 45 | 60 | 75 | 90 | 165 |
@@ -211,16 +211,17 @@ Crafting pays out two kinds of XP, which can land on different professions from 
 | Saddle | Saddle | 37 | Hide x32, Wood x3, Bone x2 | 4 | 7 | 11 | 15 | 18 | 22 | 41 |
 | Workbench | Workbench | 37 | Wood x30, Bone x4, Feather x1, Reed x1, Skin x1 | 4 | 7 | 11 | 15 | 18 | 22 | 41 |
 | Metal Barding | Metal Barding | 36 | Ore x20, Hide x12, Bone x2, Fish x2 | 4 | 7 | 11 | 14 | 18 | 22 | 40 |
+| Sling | Sling | 36 | Fiber x24, Hide x12 | 4 | 7 | 11 | 14 | 18 | 22 | 40 |
 | Spirit Rune | Spirit Rune | 36 | Essence x12, Bone x10, Monster Part x8, Stone x6 | 4 | 7 | 11 | 14 | 18 | 22 | 40 |
 | Tanning Rack | Tanning Rack | 34 | Wood x24, Ore x10 | 3 | 7 | 10 | 14 | 17 | 20 | 37 |
-| Shovel | Shovel | 33 | Ore x25, Wood x8 | 3 | 7 | 10 | 13 | 16 | 20 | 36 |
 | Venom Vial | Venom Vial | 33 | Herbs x12, Sand x12, Venom x9 | 3 | 7 | 10 | 13 | 16 | 20 | 36 |
 | Cart | Cart | 32 | Wood x32 | 3 | 6 | 10 | 13 | 16 | 19 | 35 |
+| Shovel | Shovel | 32 | Ore x25, Wood x7 | 3 | 6 | 10 | 13 | 16 | 19 | 35 |
 | Alchemy Stand | Alchemy Stand | 31 | Clay x18, Sand x6, Ore x5, Stone x2 | 3 | 6 | 9 | 12 | 16 | 19 | 34 |
-| Glass Lantern | Glass Lantern | 30 | Sand x12, Ore x10, Crystal x3, Meat x3, Bone x2 | 3 | 6 | 9 | 12 | 15 | 18 | 33 |
 | Wooden Shield | Wooden Shield | 28 | Wood x16, Hide x12 | 3 | 6 | 8 | 11 | 14 | 17 | 31 |
 | Leather Cloak | Leather Cloak | 26 | Hide x18, Fiber x6, Bone x1, Fish x1 | 3 | 5 | 8 | 10 | 13 | 16 | 29 |
 | Cloth Cloak | Cloth Cloak | 25 | Fiber x25 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
+| Glass Lantern | Glass Lantern | 25 | Sand x12, Ore x10, Crystal x3 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
 | Hearth Rune | Hearth Rune | 25 | Clay x12, Harvest x5, Meat x4, Sand x4 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
 | Road Rune | Road Rune | 25 | Reed x8, Hide x6, Stone x6, Sand x5 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
 | Spinning Wheel | Spinning Wheel | 25 | Wood x23, Bone x2 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
@@ -229,21 +230,21 @@ Crafting pays out two kinds of XP, which can land on different professions from 
 | Coin Rune | Coin Rune | 24 | Stone x8, Crystal x6, Sand x6, Fish x4 | 2 | 5 | 7 | 10 | 12 | 14 | 26 |
 | Fur Cloak | Fur Cloak | 24 | Hide x24 | 2 | 5 | 7 | 10 | 12 | 14 | 26 |
 | Quilted Cloak | Quilted Cloak | 24 | Feather x24 | 2 | 5 | 7 | 10 | 12 | 14 | 26 |
+| Shot Pouch | Shot Pouch | 24 | Fiber x12, Hide x12 | 2 | 5 | 7 | 10 | 12 | 14 | 26 |
 | Bridle | Bridle | 22 | Fiber x12, Hide x8, Bone x1, Fish x1 | 2 | 4 | 7 | 9 | 11 | 13 | 24 |
 | Hunters Charm | Hunters Charm | 22 | Monster Part x12, Bone x10 | 2 | 4 | 7 | 9 | 11 | 13 | 24 |
-| Jerky | Jerky | 22 | Meat x9, Bone x6, Wood x5, Herbs x2 | 2 | 4 | 7 | 9 | 11 | 13 | 24 |
+| Jerky | Jerky | 22 | Meat x9, Herbs x6, Wood x5, Harvest x2 | 2 | 4 | 7 | 9 | 11 | 13 | 24 |
 | Magic Staff | Magic Staff | 22 | Wood x16, Crystal x6 | 2 | 4 | 7 | 9 | 11 | 13 | 24 |
 | Quiver | Quiver | 22 | Wood x16, Ore x5, Skin x1 | 2 | 4 | 7 | 9 | 11 | 13 | 24 |
 | Chain | Chain | 20 | Ore x20 | 2 | 4 | 6 | 8 | 10 | 12 | 22 |
 | Mortar And Pestle | Mortar And Pestle | 20 | Clay x12, Sand x4, Stone x4 | 2 | 4 | 6 | 8 | 10 | 12 | 22 |
-| Smoked Fish | Smoked Fish | 20 | Bone x10, Fish x5, Wood x5 | 2 | 4 | 6 | 8 | 10 | 12 | 22 |
 | Wrench | Wrench | 20 | Ore x20 | 2 | 4 | 6 | 8 | 10 | 12 | 22 |
-| Pickled Fish | Pickled Fish | 19 | Sand x12, Bone x4, Fish x2, Herbs x1 | 2 | 4 | 6 | 8 | 10 | 11 | 21 |
 | Mirror | Mirror | 17 | Sand x12, Ore x5 | 2 | 3 | 5 | 7 | 8 | 10 | 19 |
 | Starlight Catcher | Starlight Catcher | 17 | Sand x12, Crystal x3, Reed x2 | 2 | 3 | 5 | 7 | 8 | 10 | 19 |
 | Fig Cake | Fig Cake | 15 | Harvest x8, Reed x4, Herbs x3 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Grappling Hook | Grappling Hook | 15 | Ore x15 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Manacles | Manacles | 15 | Ore x15 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
+| Pickled Fish | Pickled Fish | 15 | Sand x12, Fish x2, Herbs x1 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Roasted Nuts | Roasted Nuts | 15 | Harvest x10, Wood x5 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Ink Rune | Ink Rune | 14 | Pigment x8, Stone x6 | 1 | 3 | 4 | 6 | 7 | 8 | 15 |
 | Net | Net | 14 | Fiber x12, Wood x2 | 1 | 3 | 4 | 6 | 7 | 8 | 15 |
@@ -255,6 +256,7 @@ Crafting pays out two kinds of XP, which can land on different professions from 
 | Iron Ration | Iron Ration | 10 | Fiber x10 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
 | Lock And Key | Lock And Key | 10 | Ore x10 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
 | Signal Whistle | Signal Whistle | 10 | Bone x5, Reed x4, Fish x1 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
+| Smoked Fish | Smoked Fish | 10 | Fish x5, Wood x5 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
 | Whetstone | Whetstone | 10 | Stone x6, Sand x4 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
 | Holy Symbol | Holy Symbol | 9 | Hide x6, Crystal x3 | 1 | 2 | 3 | 4 | 4 | 5 | 10 |
 | Monster Trap | Monster Trap | 9 | Fiber x6, Wood x3 | 1 | 2 | 3 | 4 | 4 | 5 | 10 |
@@ -277,79 +279,54 @@ In both tables, raw materials are counted down the whole creation chain, and an 
 <!-- BEGIN generated: no-blueprint-xp -->
 | Item | Raw XP | Raw Materials |
 |---|---:|---|
-| Metal Bar | 158 | Ore x125, Wood x33 |
+| Metal Bar | 155 | Ore x125, Wood x30 |
 | Tent | 99 | Fiber x96, Wood x3 |
-| Writers Table | 34 | Wood x30, Bone x4 |
-| Metal Ingot | 31 | Ore x25, Wood x6 |
-| Tinkered Gearbox | 29 | Ore x25, Clockwork x4 |
-| Panel | 25 | Wood x15, Bone x10 |
-| Leather Lining | 24 | Hide x24 |
+| Metal Ingot | 30 | Ore x25, Wood x5 |
 | Woven Cloth | 24 | Fiber x24 |
-| Ink | 18 | Herbs x6, Sand x6, Wood x6 |
-| Fired Brick | 16 | Clay x12, Sand x4 |
+| Ink | 17 | Herbs x6, Sand x6, Wood x5 |
 | Metal Spikes | 15 | Ore x15 |
-| Clockwork Mechanism | 14 | Ore x10, Clockwork x4 |
-| Beam | 12 | Wood x12 |
-| Glass Bottle | 12 | Sand x12 |
 | Backpack | 10 | Hide x10 |
-| Stone Axe | 10 | Meat x3, Wood x3, Bone x2, Stone x2 |
-| Fish Chowder | 9 | Bone x4, Fish x2, Harvest x2, Herbs x1 |
-| Hearty Stew | 8 | Meat x3, Bone x2, Harvest x2, Herbs x1 |
-| Refined Clay | 8 | Clay x6, Sand x2 |
-| Sharpened Stick | 8 | Bone x4, Meat x3, Wood x1 |
-| Bangers | 7 | Meat x3, Bone x2, Herbs x2 |
-| Grilled Fish Skewer | 7 | Bone x4, Fish x2, Wood x1 |
-| Venomous Extract | 7 | Herbs x4, Venom x3 |
-| Alloy Dust | 6 | Ore x3, Crystal x2, Essence x1 |
-| Cooked Fish | 6 | Bone x4, Fish x2 |
+| Hearty Stew | 9 | Harvest x3, Herbs x3, Meat x3 |
+| Fish Chowder | 8 | Harvest x3, Herbs x3, Fish x2 |
+| Bangers | 7 | Herbs x3, Meat x3, Harvest x1 |
 | Glass Pane | 6 | Sand x6 |
 | Herbal Extract | 6 | Herbs x6 |
 | Leather | 6 | Hide x6 |
-| Medicinal Paste | 6 | Herbs x4, Harvest x2 |
-| Quilted Thread | 6 | Feather x6 |
 | Rope | 6 | Hide x6 |
+| Stone Axe | 6 | Wood x3, Stone x2, Hide x1 |
 | Thread | 6 | Fiber x6 |
 | Almost Lucky Pebble | 5 | Stone x3, Bone x2 |
-| Arcane Dust | 5 | Crystal x3, Essence x2 |
 | Bedroll | 5 | Hide x3, Fiber x2 |
 | Blabber Stone | 5 | Stone x3, Feather x2 |
-| Carcass | 5 | Meat x3, Bone x2 |
 | Club | 5 | Wood x5 |
-| Cured Chitin | 5 | Monster Part x5 |
-| Distilled Essence | 5 | Essence x3, Monster Part x2 |
-| Dressed Meat | 5 | Meat x3, Bone x2 |
 | Firewood | 5 | Wood x5 |
 | Glitter Stone | 5 | Stone x3, Crystal x2 |
 | Grunt Stone | 5 | Stone x3, Monster Part x2 |
 | Hiccup Stone | 5 | Stone x3, Harvest x2 |
 | Moon Spoon Stone | 5 | Stone x3, Sand x2 |
 | Puffing Pebble | 5 | Stone x3, Reed x2 |
-| Refined Ore | 5 | Ore x5 |
-| Reinforced Frame | 5 | Wood x3, Bone x2 |
-| Roast Haunch | 5 | Meat x3, Bone x2 |
 | Rude Rock | 5 | Stone x3, Skin x2 |
 | Smudgy Pebble | 5 | Stone x3, Pigment x2 |
-| Sponge | 5 | Fiber x5 |
 | Tiptoe Stone | 5 | Stone x3, Hide x2 |
 | Whatsit Stone | 5 | Stone x3, Fish x2 |
 | Wobbly Pebble | 5 | Stone x3, Clay x2 |
-| Ground Pigment | 4 | Pigment x4 |
+| Ground Spice | 4 | Herbs x3, Harvest x1 |
 | Parchment | 4 | Reed x4 |
 | Plank | 4 | Wood x4 |
 | Quill | 4 | Feather x4 |
-| Trimmed Pelt | 4 | Hide x4 |
-| Clean Fish | 3 | Bone x2, Fish x1 |
-| Coal | 3 | Wood x3 |
+| Sand | 4 | Stone x4 |
+| Sharpened Stick | 4 | Bone x2, Hide x1, Wood x1 |
 | Cut Crystal | 3 | Crystal x3 |
+| Grilled Fish Skewer | 3 | Fish x2, Wood x1 |
+| Roast Haunch | 3 | Meat x3 |
 | Tinderbox | 3 | Stone x2, Wood x1 |
-| Trophy Charm | 3 | Monster Part x3 |
 | Waterskin | 3 | Skin x3 |
 | Arrow | 2 | Bone x1, Feather x1 |
 | Bolt | 2 | Bone x1, Stone x1 |
-| Bone Blade | 2 | Bone x2 |
-| Bone Shard | 2 | Bone x2 |
 | Candle | 2 | Hide x1, Reed x1 |
+| Cooked Fish | 2 | Fish x2 |
 | Oil | 2 | Bone x1, Fish x1 |
+| Sling Stone | 2 | Stone x2 |
 | Torch | 2 | Bone x1, Reed x1 |
 <!-- END generated: no-blueprint-xp -->
 

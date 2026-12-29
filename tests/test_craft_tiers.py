@@ -8,7 +8,7 @@ import pytest
 
 from backend import crafting, players
 
-CROWBAR = crafting._RECIPES_BY_FAMILY["crowbar"]   # 2x refined_ore, anvil
+CROWBAR = crafting._RECIPES_BY_FAMILY["crowbar"]   # 10x ore, anvil
 
 
 def recipe_takes(family, stock, tier=1, count=1):
@@ -34,16 +34,16 @@ def _resolve(tier, stock, count=1):
 
 
 def test_higher_tier_fills_a_lower_requirement():
-    assert _resolve(2, {"refined_ore_4": 5}) == {"refined_ore_4": 2}
+    assert _resolve(2, {"ore_4": 25}) == {"ore_4": 10}
 
 
 def test_exact_tier_first_then_the_lowest_higher_one():
-    takes = _resolve(2, {"refined_ore_2": 1, "refined_ore_3": 1, "refined_ore_5": 3}, count=2)
-    assert takes == {"refined_ore_2": 1, "refined_ore_3": 1, "refined_ore_5": 2}
+    takes = _resolve(2, {"ore_2": 5, "ore_3": 5, "ore_5": 15}, count=2)
+    assert takes == {"ore_2": 5, "ore_3": 5, "ore_5": 10}
 
 
 def test_lower_tier_never_fills_a_higher_requirement():
-    assert _resolve(3, {"refined_ore_2": 10}) is None
+    assert _resolve(3, {"ore_2": 100}) is None
 
 
 def test_every_tool_and_kept_ingredient_is_a_tracked_item():
@@ -63,7 +63,7 @@ def test_every_tool_and_kept_ingredient_is_a_tracked_item():
 
 
 def test_tier_ids_run_from_the_exact_tier_up():
-    assert crafting._ingredient_tier_ids("refined_ore", 5) == ["refined_ore_5", "refined_ore_6"]
+    assert crafting._ingredient_tier_ids("ore", 5) == ["ore_5", "ore_6"]
     with pytest.raises(ValueError):
         crafting._ingredient_tier_ids("no_such_family", 1)
 

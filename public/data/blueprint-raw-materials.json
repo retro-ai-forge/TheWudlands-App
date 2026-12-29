@@ -1,6 +1,6 @@
 {
   "blueprint_wooden_shield": [
-    "skin",
+    "hide",
     "wood"
   ],
   "blueprint_reinforced_wooden_shield": [
@@ -19,16 +19,15 @@
   ],
   "blueprint_chitin_shield": [
     "herbs",
+    "hide",
     "monster_part",
     "pigment",
-    "skin",
     "wood"
   ],
   "blueprint_meteoric_shield": [
     "crystal",
     "essence",
-    "ore",
-    "wood"
+    "ore"
   ],
   "blueprint_darksteel_shield": [
     "clockwork",
@@ -166,7 +165,8 @@
   "blueprint_alchemy_stand": [
     "clay",
     "ore",
-    "sand"
+    "sand",
+    "stone"
   ],
   "blueprint_enchanters_table": [
     "bone",
@@ -178,12 +178,14 @@
   "blueprint_furnace": [
     "clay",
     "ore",
-    "sand"
+    "sand",
+    "stone"
   ],
   "blueprint_grinding_stone": [
     "clay",
     "ore",
-    "sand"
+    "sand",
+    "stone"
   ],
   "blueprint_oven": [
     "stone",
@@ -191,29 +193,30 @@
   ],
   "blueprint_kiln": [
     "clay",
-    "ore",
-    "sand"
+    "sand",
+    "stone"
   ],
   "blueprint_lapidary_bench": [
     "clay",
     "ore",
-    "sand"
+    "sand",
+    "stone"
   ],
   "blueprint_loom": [
-    "clockwork",
-    "ore",
+    "bone",
+    "fiber",
     "wood"
   ],
   "blueprint_mortar_and_pestle": [
     "clay",
-    "ore",
-    "sand"
+    "sand",
+    "stone"
   ],
   "blueprint_scriptorium": [
+    "bone",
     "feather",
     "fiber",
-    "ore",
-    "pigment",
+    "herbs",
     "sand",
     "wood"
   ],
@@ -227,10 +230,6 @@
   ],
   "blueprint_wrench": [
     "ore"
-  ],
-  "blueprint_writers_table": [
-    "bone",
-    "wood"
   ],
   "blueprint_dagger": [
     "ore",
@@ -279,7 +278,7 @@
     "wood"
   ],
   "blueprint_bolt_girdle": [
-    "skin",
+    "hide",
     "wood"
   ],
   "blueprint_magic_staff": [
@@ -291,7 +290,12 @@
     "wood"
   ],
   "blueprint_iron_ration": [
-    "fiber"
+    "fiber",
+    "harvest",
+    "herbs",
+    "meat",
+    "reed",
+    "wood"
   ],
   "blueprint_merchants_scale": [
     "stone",
@@ -302,7 +306,12 @@
     "wood"
   ],
   "blueprint_fishermans_ration": [
-    "fiber"
+    "fiber",
+    "fish",
+    "harvest",
+    "herbs",
+    "reed",
+    "wood"
   ],
   "blueprint_short_sword": [
     "ore",
@@ -314,34 +323,31 @@
     "meat"
   ],
   "blueprint_bridle": [
+    "bone",
     "fiber",
-    "hide",
-    "meat"
+    "fish",
+    "hide"
   ],
   "blueprint_saddle": [
     "bone",
     "hide",
-    "skin",
     "wood"
   ],
   "blueprint_saddlepack": [
     "fiber",
-    "hide",
-    "skin"
+    "hide"
   ],
   "blueprint_metal_barding": [
-    "fiber",
-    "meat",
-    "ore",
-    "skin"
+    "bone",
+    "fish",
+    "hide",
+    "ore"
   ],
   "blueprint_leather_barding": [
     "hide",
-    "monster_part",
-    "skin"
+    "monster_part"
   ],
   "blueprint_healing_potion": [
-    "crystal",
     "harvest",
     "herbs",
     "sand"
@@ -353,13 +359,11 @@
     "sand"
   ],
   "blueprint_antidote_potion": [
-    "crystal",
     "herbs",
     "sand",
     "venom"
   ],
   "blueprint_venom_vial": [
-    "crystal",
     "herbs",
     "sand",
     "venom"
@@ -371,29 +375,29 @@
   ],
   "blueprint_holy_symbol": [
     "crystal",
-    "hide",
-    "skin"
+    "hide"
   ],
   "blueprint_written_scroll": [
-    "skin"
+    "feather",
+    "herbs",
+    "reed",
+    "sand",
+    "skin",
+    "wood"
   ],
   "blueprint_spyglass": [
     "crystal",
     "ore"
   ],
   "blueprint_hourglass": [
-    "crystal",
     "sand"
   ],
   "blueprint_mirror": [
-    "crystal",
     "ore",
     "sand"
   ],
   "blueprint_glass_lantern": [
-    "bone",
     "crystal",
-    "meat",
     "ore",
     "sand"
   ],
@@ -410,15 +414,12 @@
     "ore"
   ],
   "blueprint_grappling_hook": [
+    "hide",
     "ore"
   ],
   "blueprint_signal_whistle": [
     "bone",
-    "fiber",
     "fish",
-    "harvest",
-    "meat",
-    "monster_part",
     "reed"
   ],
   "blueprint_whetstone": [
@@ -426,12 +427,10 @@
     "stone"
   ],
   "blueprint_pickaxe": [
-    "monster_part",
     "ore",
     "wood"
   ],
   "blueprint_shovel": [
-    "monster_part",
     "ore",
     "wood"
   ],
@@ -445,6 +444,7 @@
   ],
   "blueprint_monster_trap": [
     "fiber",
+    "ore",
     "wood"
   ],
   "blueprint_hunters_charm": [
@@ -472,8 +472,6 @@
     "stone"
   ],
   "blueprint_pickled_fish": [
-    "bone",
-    "crystal",
     "fish",
     "herbs",
     "sand"
@@ -482,14 +480,10 @@
     "bone",
     "fiber",
     "fish",
-    "harvest",
-    "hide",
-    "meat",
-    "monster_part",
-    "skin"
+    "hide"
   ],
   "blueprint_jerky": [
-    "bone",
+    "harvest",
     "herbs",
     "meat",
     "wood"
@@ -504,7 +498,6 @@
     "reed"
   ],
   "blueprint_smoked_fish": [
-    "bone",
     "fish",
     "wood"
   ],
@@ -515,8 +508,13 @@
   ],
   "blueprint_rune_mind": [
     "essence",
+    "feather",
+    "herbs",
+    "reed",
+    "sand",
     "skin",
-    "stone"
+    "stone",
+    "wood"
   ],
   "blueprint_rune_senses": [
     "crystal",
@@ -527,7 +525,9 @@
   "blueprint_rune_spirit": [
     "bone",
     "essence",
+    "hide",
     "monster_part",
+    "reed",
     "stone"
   ],
   "blueprint_rune_voice": [
@@ -598,14 +598,23 @@
     "stone"
   ],
   "blueprint_rune_ink": [
+    "feather",
     "pigment",
+    "reed",
     "stone"
   ],
   "blueprint_rune_yoke": [
     "bone",
     "harvest",
     "hide",
-    "skin",
     "stone"
+  ],
+  "blueprint_sling": [
+    "fiber",
+    "hide"
+  ],
+  "blueprint_shot_pouch": [
+    "fiber",
+    "hide"
   ]
 }

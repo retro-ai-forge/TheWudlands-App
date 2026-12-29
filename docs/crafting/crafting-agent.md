@@ -12,6 +12,19 @@ readable as it grows and the live app actually reflects what's drawn.
 "Runes"), the same recipes as in `craft-recipes.json`. It draws only the rune
 recipes; their parts are made as in `recipes.drawio.xml`.
 
+**Both sheets are generated** (since 2026-12-30, when 28 intermediates were
+folded into the recipes): `python scripts/generate_crafting_diagram.py` draws
+them from `backend/data/craft-recipes.json` and the item kinds, `--check` fails
+when they are out of date. Don't edit them by hand: change the recipes and run
+it again. The script follows the rules below (fresh node per edge, output
+centred under its inputs, interior inputs raised, the colour legend). Its
+sections: 1 every material recipe (raw into processed, a station's included,
+since every kept intermediate needs one), 2 the stations, 3 the products, one
+band per kind (weapons, shields, armour, adventuring gear, essentials, mounts,
+companions, food, potions). A section wraps into rows of its own, so a new
+recipe always lands in its section. `crafting-image.jpg` is exported from
+draw.io by hand after the sheet changes.
+
 This file intentionally holds only durable rules and reusable patterns,
 not a change log - the diagram, `backend/data/*.json`, and
 `recipe-viewer.html` are themselves the source of truth for what currently

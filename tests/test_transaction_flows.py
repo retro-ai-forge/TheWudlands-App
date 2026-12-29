@@ -124,13 +124,13 @@ async def test_a_failure_halfway_leaves_the_item_where_it_was(warm_pool, charact
 
 
 async def test_parallel_craft_starts_take_materials_and_tool_once(warm_pool, character_id):
-    # crowbar (blueprint learned): anvil (an item at home) + 2 refined_ore. Six starts at once:
+    # crowbar (blueprint learned): anvil (an item at home) + 10 ore. Six starts at once:
     # one craft, materials taken once, the anvil exactly once (borrowed).
     db = warm_pool
     anvil = _new_instance("anvil_1", "home")
     await db.character_homes.update_one(
         {"address": ADDRESS, "characterId": character_id},
-        {"$set": {"items": [anvil], "itemBalances": {"refined_ore_1": 10}}},
+        {"$set": {"items": [anvil], "itemBalances": {"ore_1": 50}}},
         upsert=True,
     )
     await db.character_blueprints.update_one(
@@ -145,8 +145,8 @@ async def test_parallel_craft_starts_take_materials_and_tool_once(warm_pool, cha
 
     home = await _home(db, character_id)
     char = await db.characters.find_one({"address": ADDRESS, "id": character_id})
-    assert home["itemBalances"].get("refined_ore_1") == 8
-    assert char["crafting"]["itemBalances"].get("refined_ore_1") == 2
+    assert home["itemBalances"].get("ore_1") == 40
+    assert char["crafting"]["itemBalances"].get("ore_1") == 10
     anvils = [i for i in home.get("items", []) + char["gear"]["items"] if i["instanceId"] == anvil["instanceId"]]
     assert len(anvils) == 1 and anvils[0]["location"] == "crafting"
     pc = await db.player_characters.find_one({"address": ADDRESS})
@@ -201,7 +201,7 @@ async def test_parallel_collects_hand_out_the_craft_once(warm_pool, character_id
     anvil = _new_instance("anvil_1", "home")
     await db.character_homes.update_one(
         {"address": ADDRESS, "characterId": character_id},
-        {"$set": {"items": [anvil], "itemBalances": {"refined_ore_1": 2}}}, upsert=True,
+        {"$set": {"items": [anvil], "itemBalances": {"ore_1": 10}}}, upsert=True,
     )
     await db.character_blueprints.update_one(
         {"address": ADDRESS, "characterId": character_id},

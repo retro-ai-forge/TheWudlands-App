@@ -1006,5 +1006,101 @@
     "tier": 6,
     "description": "A star-metal wrench of impossible sheen, cold and cosmic, humming with ancient craft.",
     "icon": "/images/items/wrench_t6.png"
+  },
+  {
+    "id": "sling_1",
+    "name": "Rough Leather Sling",
+    "familyId": "sling",
+    "tier": 1,
+    "description": "A frayed cradle of rough leather on twine cords, a shepherd's weapon.",
+    "icon": "/images/items/sling_t1.png"
+  },
+  {
+    "id": "sling_2",
+    "name": "Tanned Leather Sling",
+    "familyId": "sling",
+    "tier": 2,
+    "description": "A tanned leather sling with braided cords, light and quick.",
+    "icon": "/images/items/sling_t2.png"
+  },
+  {
+    "id": "sling_3",
+    "name": "Hardened Leather Sling",
+    "familyId": "sling",
+    "tier": 3,
+    "description": "A stiff dark leather cradle on waxed cords, made for war.",
+    "icon": "/images/items/sling_t3.png"
+  },
+  {
+    "id": "sling_4",
+    "name": "Runed Leather Sling",
+    "familyId": "sling",
+    "tier": 4,
+    "description": "Rune-tooled leather and a silver ring at the loop; the shot never seems to miss by much.",
+    "icon": "/images/items/sling_t4.png"
+  },
+  {
+    "id": "sling_5",
+    "name": "Spellbound Sling",
+    "familyId": "sling",
+    "tier": 5,
+    "description": "Black leather lined with violet sigils and gold fittings, whispering when whirled.",
+    "icon": "/images/items/sling_t5.png"
+  },
+  {
+    "id": "sling_6",
+    "name": "Astral Sling",
+    "familyId": "sling",
+    "tier": 6,
+    "description": "Indigo leather full of tiny stars on cords of moon thread, glowing faintly.",
+    "icon": "/images/items/sling_t6.png"
+  },
+  {
+    "id": "shot_pouch_1",
+    "name": "Rough Shot Pouch",
+    "familyId": "shot_pouch",
+    "tier": 1,
+    "description": "A rough leather pouch tied with twine, rattling with stones.",
+    "icon": "/images/items/shot_pouch_t1.png"
+  },
+  {
+    "id": "shot_pouch_2",
+    "name": "Tanned Shot Pouch",
+    "familyId": "shot_pouch",
+    "tier": 2,
+    "description": "A tanned leather pouch with a bone toggle and a belt loop.",
+    "icon": "/images/items/shot_pouch_t2.png"
+  },
+  {
+    "id": "shot_pouch_3",
+    "name": "Hardened Shot Pouch",
+    "familyId": "shot_pouch",
+    "tier": 3,
+    "description": "A hardened leather pouch with an iron buckle, holding its shape when empty.",
+    "icon": "/images/items/shot_pouch_t3.png"
+  },
+  {
+    "id": "shot_pouch_4",
+    "name": "Runed Shot Pouch",
+    "familyId": "shot_pouch",
+    "tier": 4,
+    "description": "A rune-tooled pouch with silver studs that keeps the shot from spilling.",
+    "icon": "/images/items/shot_pouch_t4.png"
+  },
+  {
+    "id": "shot_pouch_5",
+    "name": "Spellbound Shot Pouch",
+    "familyId": "shot_pouch",
+    "tier": 5,
+    "description": "A black spellbound pouch with gold fittings and violet sigils.",
+    "icon": "/images/items/shot_pouch_t5.png"
+  },
+  {
+    "id": "shot_pouch_6",
+    "name": "Astral Shot Pouch",
+    "familyId": "shot_pouch",
+    "tier": 6,
+    "description": "An indigo pouch full of tiny stars, faintly glowing at the seams.",
+    "icon": "/images/items/shot_pouch_t6.png"
   }
 ]

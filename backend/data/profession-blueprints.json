@@ -9,7 +9,7 @@
     "offered": ["cart", "fur_cloak", "leather_cloak", "leather_barding", "rune_heart", "rune_road"]
   },
   "hunter": {
-    "own": ["tanning_rack", "smokehouse", "bow", "quiver", "spear", "monster_trap", "hunters_charm"],
+    "own": ["tanning_rack", "smokehouse", "bow", "quiver", "spear", "monster_trap", "hunters_charm", "sling"],
     "offered": ["spyglass", "net", "whetstone", "fur_cloak", "leather_cloak", "leather_head_armor", "leather_chest_armor", "leather_leg_armor", "jerky", "rune_senses", "rune_motion", "rune_shadow"]
   },
   "fisher": {
@@ -45,7 +45,7 @@
     "offered": ["shovel"]
   },
   "leatherworker": {
-    "own": ["workbench", "leather_head_armor", "leather_chest_armor", "leather_leg_armor", "saddle", "saddlepack", "bolt_girdle", "leather_cloak"],
+    "own": ["workbench", "leather_head_armor", "leather_chest_armor", "leather_leg_armor", "saddle", "saddlepack", "bolt_girdle", "leather_cloak", "shot_pouch"],
     "offered": []
   },
   "tanner": {
@@ -110,7 +110,7 @@
   },
   "cook": {
     "own": ["oven", "roasted_nuts", "rune_hearth"],
-    "offered": ["iron_ration", "fig_cake", "smoked_fish", "pickled_fish"]
+    "offered": ["iron_ration", "fig_cake", "smoked_fish", "pickled_fish", "mortar_and_pestle"]
   },
   "soldier": {
     "own": ["rune_force"],

@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from backend import item_condition, legend
+from backend import crafting, item_condition, legend
 from backend.active_players import mark_active, remove_active_player
 from backend.character import Character
 from backend.db import get_database
@@ -159,178 +159,147 @@ async def _force_craft_ready(db, character_id: str) -> None:
     )
 
 
+# The chains below: cart (tool: workbench, blueprint_cart) <- 8 plank (processed,
+# tool: stone axe or axe) <- 4 wood each. Refined ore, the chain these tests
+# used before, was folded into the recipes on 2026-12-30.
+CART_PLANKS, WOOD_PER_PLANK = 8, 4
+CART_FINAL_SECONDS = min(crafting.CRAFT_SECONDS_PER_RAW * CART_PLANKS * WOOD_PER_PLANK,
+                         crafting.CRAFT_BLUEPRINT_MAX_SECONDS)
+PLANK_STEP_SECONDS = crafting.CRAFT_SECONDS_PER_RAW * WOOD_PER_PLANK   # one plank, tier 1
+
+
 @pytest.mark.asyncio
 async def test_craft_chain_auto_crafts_missing_intermediate_from_raw(mongodb_uri):
-    # crowbar (tool: anvil, blueprint_crowbar learned) <- 2x refined_ore (processed, no
-    # tool) <- 5x raw ore per refined_ore - a clean 2-level chain with no
-    # processed material pre-owned, so the whole thing must be auto-crafted
-    # from raw in one start_craft call.
+    # No plank owned: the whole chain is made from raw wood in one start_craft call,
+    # the plank step first (its own direct raw time), then the cart (its full-chain
+    # assembly time, capped by its blueprint).
     db = get_database()
     try:
         character_id = await _setup_craft_character(
-            db, item_balances={"ore_1": 100, "anvil_1": 1},
-            blueprints=["blueprint_crowbar_1"],
+            db, item_balances={"wood_1": 100, "workbench_1": 1, "stone_axe_1": 1},
+            blueprints=["blueprint_cart_1"],
         )
-        result = await start_craft(CRAFT_TEST_ADDRESS, character_id, "crowbar", 1, count=1)
+        result = await start_craft(CRAFT_TEST_ADDRESS, character_id, "cart", 1, count=1)
         assert result is not None
-        character = result.characters[0]
-        active = character["crafting"]["activeCraft"]
-        assert active["familyId"] == "crowbar"
-        assert active["count"] == 1
-        chain = active["chain"]
-        assert len(chain) == 1
-        assert chain[0]["familyId"] == "refined_ore"
-        assert chain[0]["count"] == 2
-        # 600s: 300 (30 CRAFT_SECONDS_PER_RAW * tier 1 * 10 raw ore - 5 per
-        # refined_ore * 2 needed) for the auto-crafted refined_ore step's
-        # own direct-only time, PLUS 300 for crowbar's own step - crowbar
-        # (the actually-requested item) always uses its full recursive
-        # chain (2 refined_ore * 5 ore = 10, same 10-raw-material total),
-        # added separately on top rather than replaced by a direct-only
-        # calc - crowbar's own assembly time doesn't disappear just
-        # because the refined_ore it needs got auto-crafted in the same
-        # action instead of a separate one beforehand.
+        active = result.characters[0]["crafting"]["activeCraft"]
+        assert active["familyId"] == "cart" and active["count"] == 1
+        assert [(step["familyId"], step["count"]) for step in active["chain"]] == [("plank", CART_PLANKS)]
         ready_at = datetime.fromisoformat(active["readyAt"])
-        started_at = ready_at - timedelta(seconds=600)
+        started_at = ready_at - timedelta(seconds=PLANK_STEP_SECONDS * CART_PLANKS + CART_FINAL_SECONDS)
         assert abs((datetime.now(timezone.utc) - started_at).total_seconds()) < 5
 
-        # 10 ore spent (5 per refined_ore * 2), pulled from home storage
-        # into the character's own crafting staging area; the anvil (an
-        # item instance) borrowed from home.
-        vault = await _vault_balances(db)
-        assert vault.get("ore_1", 0) == 90
+        # 32 wood pulled from home into the character's staging; both tools borrowed.
+        assert (await _vault_balances(db)).get("wood_1", 0) == 100 - CART_PLANKS * WOOD_PER_PLANK
         assert await _home_item_ids(db) == []
         char_doc = await _character_doc(db, character_id)
-        assert char_doc["crafting"]["itemBalances"].get("ore_1", 0) == 10
-        assert [i["itemId"] for i in char_doc["gear"]["items"] if i.get("location") == "crafting"] == ["anvil_1"]
+        assert char_doc["crafting"]["itemBalances"].get("wood_1", 0) == CART_PLANKS * WOOD_PER_PLANK
+        assert sorted(i["itemId"] for i in char_doc["gear"]["items"] if i.get("location") == "crafting") == [
+            "stone_axe_1", "workbench_1"]
 
         await _force_craft_ready(db, character_id)
         finished = await finish_craft(CRAFT_TEST_ADDRESS, character_id)
-        assert finished is not None
-        finished_char = finished.characters[0]
-        assert finished_char["crafting"].get("activeCraft") is None
-        # The anvil (never consumed, just borrowed) is back home, next to
-        # the crafted crowbar.
-        assert await _home_item_ids(db) == ["anvil_1", "crowbar_1"]
+        assert finished is not None and finished.characters[0]["crafting"].get("activeCraft") is None
+        # The tools (never consumed, only borrowed) are back home, next to the cart.
+        assert await _home_item_ids(db) == ["cart_1", "stone_axe_1", "workbench_1"]
     finally:
         await _purge_player(db, CRAFT_TEST_ADDRESS)
 
 
 @pytest.mark.asyncio
 async def test_craft_chain_skips_already_owned_processed_material(mongodb_uri):
-    # Same crowbar/refined_ore pair, but with the processed intermediate
-    # already fully owned - the chain collapses to just the top-level step
-    # (no refined_ore step at all, and no ore touched), but crowbar's own
-    # step still costs its usual full-chain-based time (see
-    # _craft_final_duration_seconds) - owning the refined_ore saves the
-    # smelting step, not the forging time crowbar's own assembly always
-    # costs, matching a plain single-recipe craft's behavior from before
-    # this feature existed.
+    # The planks already owned: no plank step and no wood touched, but the cart's
+    # own assembly time stays - owning the planks saves the sawing, not the building.
     db = get_database()
     try:
         character_id = await _setup_craft_character(
-            db, item_balances={"refined_ore_1": 5, "anvil_1": 1},
-            blueprints=["blueprint_crowbar_1"],
+            db, item_balances={"plank_1": 10, "workbench_1": 1},
+            blueprints=["blueprint_cart_1"],
         )
-        result = await start_craft(CRAFT_TEST_ADDRESS, character_id, "crowbar", 1, count=1)
+        result = await start_craft(CRAFT_TEST_ADDRESS, character_id, "cart", 1, count=1)
         assert result is not None
         active = result.characters[0]["crafting"]["activeCraft"]
         assert active["chain"] == []
         ready_at = datetime.fromisoformat(active["readyAt"])
-        started_at = ready_at - timedelta(seconds=300)
+        started_at = ready_at - timedelta(seconds=CART_FINAL_SECONDS)
         assert abs((datetime.now(timezone.utc) - started_at).total_seconds()) < 5
-
-        # 2 of the 5 pre-owned refined_ore pulled onto the character - none
-        # manufactured, no ore touched at all.
         vault = await _vault_balances(db)
-        assert vault.get("refined_ore_1", 0) == 3
-        assert vault.get("ore_1", 0) == 0
+        assert vault.get("plank_1", 0) == 10 - CART_PLANKS
+        assert vault.get("wood_1", 0) == 0
     finally:
         await _purge_player(db, CRAFT_TEST_ADDRESS)
 
 
 @pytest.mark.asyncio
 async def test_craft_chain_fails_atomically_on_missing_intermediate_tool(mongodb_uri):
-    # beam (tool: workbench) <- 3x plank (processed) <- raw wood, but plank
-    # itself needs an instance-tracked stone_axe/axe the player has none
-    # of - the whole chain must fail outright (start_craft raises CraftRefused),
-    # with nothing staged, even though beam's own tool (workbench) IS
-    # available.
+    # The plank needs a stone axe or an axe the hero doesn't have: the whole chain
+    # fails (CraftRefused) with nothing staged, though the cart's own workbench and
+    # blueprint are there.
     db = get_database()
     try:
         character_id = await _setup_craft_character(
-            db, item_balances={"wood_1": 100, "workbench_1": 1}
+            db, item_balances={"wood_1": 100, "workbench_1": 1}, blueprints=["blueprint_cart_1"]
         )
         with pytest.raises(CraftRefused):
-            await start_craft(CRAFT_TEST_ADDRESS, character_id, "beam", 1, count=1)
+            await start_craft(CRAFT_TEST_ADDRESS, character_id, "cart", 1, count=1)
 
         char_doc = await _character_doc(db, character_id)
         assert char_doc["crafting"]["activeCraft"] is None
         assert char_doc["crafting"]["itemBalances"] == {}
-        vault = await _vault_balances(db)
-        assert vault.get("wood_1", 0) == 100
-        assert await _home_item_ids(db) == ["workbench_1"]         # the workbench item stayed home
+        assert (await _vault_balances(db)).get("wood_1", 0) == 100
+        assert await _home_item_ids(db) == ["workbench_1"]         # the workbench stayed home
     finally:
         await _purge_player(db, CRAFT_TEST_ADDRESS)
 
 
 @pytest.mark.asyncio
 async def test_craft_chain_multi_count_only_manufactures_the_shortfall(mongodb_uri):
-    # count=3 crowbars need 6 refined_ore total; 2 already owned, so only
-    # the remaining 4 should be auto-crafted (not 6, and not per-unit
-    # double-credited for the 2 already on hand).
+    # Two carts need 16 planks; 6 are owned, so only the other 10 are made.
     db = get_database()
     try:
         character_id = await _setup_craft_character(
-            db, item_balances={"refined_ore_1": 2, "ore_1": 100, "anvil_1": 1},
-            blueprints=["blueprint_crowbar_1"],
+            db, item_balances={"plank_1": 6, "wood_1": 100, "workbench_1": 1, "stone_axe_1": 1},
+            blueprints=["blueprint_cart_1"],
         )
-        result = await start_craft(CRAFT_TEST_ADDRESS, character_id, "crowbar", 1, count=3)
+        result = await start_craft(CRAFT_TEST_ADDRESS, character_id, "cart", 1, count=2)
         assert result is not None
         active = result.characters[0]["crafting"]["activeCraft"]
-        assert active["count"] == 3
-        chain = active["chain"]
-        assert len(chain) == 1
-        assert chain[0]["familyId"] == "refined_ore"
-        assert chain[0]["count"] == 4
-
-        # 2 pre-owned refined_ore moved onto the character's own staging
-        # area + 20 ore spent making the other 4 (5 each).
+        assert active["count"] == 2
+        assert [(step["familyId"], step["count"]) for step in active["chain"]] == [("plank", 10)]
         vault = await _vault_balances(db)
-        assert vault.get("ore_1", 0) == 80
-        assert vault.get("refined_ore_1", 0) == 0
+        assert vault.get("wood_1", 0) == 100 - 10 * WOOD_PER_PLANK
+        assert vault.get("plank_1", 0) == 0
         char_doc = await _character_doc(db, character_id)
-        assert char_doc["crafting"]["itemBalances"].get("refined_ore_1", 0) == 2
-        assert char_doc["crafting"]["itemBalances"].get("ore_1", 0) == 20
+        assert char_doc["crafting"]["itemBalances"].get("plank_1", 0) == 6
+        assert char_doc["crafting"]["itemBalances"].get("wood_1", 0) == 10 * WOOD_PER_PLANK
     finally:
         await _purge_player(db, CRAFT_TEST_ADDRESS)
 
 
 @pytest.mark.asyncio
 async def test_craft_takes_from_home_then_backpack_and_finishes_into_home(mongodb_uri):
-    # crowbar = 2x refined_ore + anvil. One refined_ore at home, one in the
-    # backpack, the anvil at home; the vault holds plenty but is never used.
+    # crowbar = 10 ore + anvil. Five ore at home, five in the backpack, the anvil at
+    # home; the vault holds plenty but is never used.
     db = get_database()
     try:
-        character_id = await _setup_craft_character(db, item_balances={"refined_ore_1": 1, "anvil_1": 1}, blueprints=["blueprint_crowbar_1"])
+        character_id = await _setup_craft_character(db, item_balances={"ore_1": 5, "anvil_1": 1}, blueprints=["blueprint_crowbar_1"])
         await db.characters.update_one(
             {"address": CRAFT_TEST_ADDRESS, "id": character_id},
-            {"$set": {"gear.itemBalances.backpack": {"refined_ore_1": 1}}},
+            {"$set": {"gear.itemBalances.backpack": {"ore_1": 5}}},
         )
         await db.player_vaults.update_one(
-            {"address": CRAFT_TEST_ADDRESS}, {"$set": {"itemBalances": {"refined_ore_1": 50}}}, upsert=True)
+            {"address": CRAFT_TEST_ADDRESS}, {"$set": {"itemBalances": {"ore_1": 50}}}, upsert=True)
 
         result = await start_craft(CRAFT_TEST_ADDRESS, character_id, "crowbar", 1, count=1)
         assert result is not None
         char_doc = await _character_doc(db, character_id)
         assert char_doc["crafting"]["activeCraft"]["storage"] == "home"
-        assert char_doc["crafting"]["itemBalances"] == {"refined_ore_1": 2}
+        assert char_doc["crafting"]["itemBalances"] == {"ore_1": 10}
         anvil = next(i for i in char_doc["gear"]["items"] if i["itemId"] == "anvil_1")
         assert anvil["location"] == "crafting"                     # the anvil item is borrowed
-        assert "refined_ore_1" not in (char_doc["gear"]["itemBalances"].get("backpack") or {})
+        assert "ore_1" not in (char_doc["gear"]["itemBalances"].get("backpack") or {})
         assert await _vault_balances(db) == {}                     # home emptied
         vault = await db.player_vaults.find_one({"address": CRAFT_TEST_ADDRESS})
-        assert vault["itemBalances"]["refined_ore_1"] == 50          # vault untouched
+        assert vault["itemBalances"]["ore_1"] == 50                # vault untouched
 
         await _force_craft_ready(db, character_id)
         assert await finish_craft(CRAFT_TEST_ADDRESS, character_id) is not None
@@ -350,17 +319,17 @@ async def _wear_every_tool(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_a_kept_dagger_goes_back_to_its_hand_one_level_worn(mongodb_uri, monkeypatch):
-    # clean_fish = 1 fish + (a bone_blade used up, or a dagger kept): the dagger
-    # in the right hand is borrowed, and comes back there after the craft.
+    # quill = 4 feathers + a dagger kept: the dagger in the right hand is borrowed,
+    # and comes back there after the craft.
     db = get_database()
     try:
-        character_id = await _setup_craft_character(db, item_balances={"fish_1": 2})
+        character_id = await _setup_craft_character(db, item_balances={"feather_1": 8})
         dagger = {**_new_instance("dagger_1", "body"), "slotRef": ["Right Hand"]}
         await db.characters.update_one(
             {"address": CRAFT_TEST_ADDRESS, "id": character_id}, {"$push": {"gear.items": dagger}})
         await _wear_every_tool(monkeypatch)
 
-        assert await start_craft(CRAFT_TEST_ADDRESS, character_id, "clean_fish", 1, count=1) is not None
+        assert await start_craft(CRAFT_TEST_ADDRESS, character_id, "quill", 1, count=1) is not None
         char_doc = await _character_doc(db, character_id)
         active = char_doc["crafting"]["activeCraft"]
         assert [b["instanceId"] for b in active["borrowedInstances"]] == [dagger["instanceId"]]
@@ -373,7 +342,7 @@ async def test_a_kept_dagger_goes_back_to_its_hand_one_level_worn(mongodb_uri, m
         back = next(i for i in char_doc["gear"]["items"] if i["instanceId"] == dagger["instanceId"])
         assert (back["location"], back["slotRef"], back["quality"]) == ("body", ["Right Hand"], 3)
         assert char_doc["crafting"]["itemBalances"] == {}
-        assert await _vault_balances(db) == {"fish_1": 1, "clean_fish_1": 1}
+        assert await _vault_balances(db) == {"feather_1": 4, "quill_1": 1}
     finally:
         await _purge_player(db, CRAFT_TEST_ADDRESS)
 
@@ -382,7 +351,7 @@ async def test_a_kept_dagger_goes_back_to_its_hand_one_level_worn(mongodb_uri, m
 async def test_a_tool_worn_below_broken_is_gone_and_a_second_start_waits_for_collecting(mongodb_uri, monkeypatch):
     db = get_database()
     try:
-        character_id = await _setup_craft_character(db, item_balances={"refined_ore_1": 4},
+        character_id = await _setup_craft_character(db, item_balances={"ore_1": 20},
                                                     blueprints=["blueprint_crowbar_1"])
         anvil = {**_new_instance("anvil_1", "home"), "quality": 1}   # broken: one more wear and it's gone
         await db.character_homes.update_one(
@@ -398,7 +367,7 @@ async def test_a_tool_worn_below_broken_is_gone_and_a_second_start_waits_for_col
         assert await _home_item_ids(db) == ["crowbar_1"]            # the anvil broke for good
         char_doc = await _character_doc(db, character_id)
         assert not any(i["instanceId"] == anvil["instanceId"] for i in char_doc["gear"]["items"])
-        assert await _vault_balances(db) == {"refined_ore_1": 2}
+        assert await _vault_balances(db) == {"ore_1": 10}
     finally:
         await _purge_player(db, CRAFT_TEST_ADDRESS)
 
