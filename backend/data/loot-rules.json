@@ -1,0 +1,57 @@
+{
+  "_comment": "Loot items (base-items-loot.json, the kind `loot`; ARCHITECTURE.md \"Loot\", docs/GAME-SYSTEMS.md \"Loot items\"): only dropped in stories, never crafted; they can only be salvaged, opened or put together (none of the three is built yet). `chipsPerBlueprint`: how many chips of one station and tier make that station's blueprint of the tier (decided 2026-12-29: one chip per station and tier, so a set is gathered by drops and trade; the number still to be settled). `containers`: each kind of container, the skills that open it (any one of them, a skill check of data/skill-checks.json) and its lock levels, the four check levels, each a family of its own (`strongbox_hard`), rolled when it drops; the tier says how rich the loot is, a harder lock makes it richer. The coin pouch has no lock. Opened at home or at camp, the container's tier taken as the story's tier; a failure costs the skill's harm and the container stays shut, never lost (decided 2026-12-29); proposed: one try per container stack a day, since `unlock` has no harm.",
+  "chipsPerBlueprint": 5,
+  "containers": {
+    "strongbox": {
+      "opensWith": [
+        "unlock",
+        "force"
+      ],
+      "lockLevels": [
+        "easy",
+        "fair",
+        "hard",
+        "insane"
+      ]
+    },
+    "coin_pouch": {
+      "opensWith": [],
+      "lockLevels": []
+    },
+    "burial_urn": {
+      "opensWith": [
+        "force",
+        "exorcise"
+      ],
+      "lockLevels": [
+        "easy",
+        "fair",
+        "hard",
+        "insane"
+      ]
+    },
+    "sea_bottle": {
+      "opensWith": [
+        "decipher"
+      ],
+      "lockLevels": [
+        "easy",
+        "fair",
+        "hard",
+        "insane"
+      ]
+    },
+    "reliquary": {
+      "opensWith": [
+        "arcana",
+        "ward"
+      ],
+      "lockLevels": [
+        "easy",
+        "fair",
+        "hard",
+        "insane"
+      ]
+    }
+  }
+}

@@ -49,6 +49,7 @@ function kindIcon(kind: string): string {
     case "mount":
     case "adventuring_gear":
     case "rune":
+    case "loot":
     case "item":
       return "📦";
     case "processed":

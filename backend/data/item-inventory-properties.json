@@ -4264,5 +4264,389 @@
       ]
     ],
     "backpackable": true
+  },
+  {
+    "familyId": "chip_anvil",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_furnace",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_workbench",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_kiln",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_tanning_rack",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_loom",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_spinning_wheel",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_oven",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_smokehouse",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_grinding_stone",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_mortar_and_pestle",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_alchemy_stand",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_lapidary_bench",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_enchanters_table",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "chip_scriptorium",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "strongbox_easy",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its lock is easy: opened with a skill check (unlock, force) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "strongbox_fair",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its lock is fair: opened with a skill check (unlock, force) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "strongbox_hard",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its lock is hard: opened with a skill check (unlock, force) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "strongbox_insane",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its lock is insane: opened with a skill check (unlock, force) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "coin_pouch",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Opened freely for loot of its tier, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "burial_urn_easy",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its seal is easy: opened with a skill check (force, exorcise) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "burial_urn_fair",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its seal is fair: opened with a skill check (force, exorcise) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "burial_urn_hard",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its seal is hard: opened with a skill check (force, exorcise) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "burial_urn_insane",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its seal is insane: opened with a skill check (force, exorcise) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "sea_bottle_easy",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its script is easy: opened with a skill check (decipher) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "sea_bottle_fair",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its script is fair: opened with a skill check (decipher) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "sea_bottle_hard",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its script is hard: opened with a skill check (decipher) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "sea_bottle_insane",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its script is insane: opened with a skill check (decipher) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "reliquary_easy",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its ward is easy: opened with a skill check (arcana, ward) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "reliquary_fair",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its ward is fair: opened with a skill check (arcana, ward) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "reliquary_hard",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its ward is hard: opened with a skill check (arcana, ward) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "reliquary_insane",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot: a container, a stack (itemBalances). Its ward is insane: opened with a skill check (arcana, ward) for loot of its tier, richer for a harder one, or salvaged.",
+    "equipSlots": [],
+    "backpackable": true
   }
 ]

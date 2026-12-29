@@ -1,0 +1,1538 @@
+[
+  {
+    "id": "chip_anvil_1",
+    "name": "Hollow Anvil Chip",
+    "familyId": "chip_anvil",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Hollow Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_anvil_t1.png"
+  },
+  {
+    "id": "chip_anvil_2",
+    "name": "Bronze Anvil Chip",
+    "familyId": "chip_anvil",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Bronze Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_anvil_t2.png"
+  },
+  {
+    "id": "chip_anvil_3",
+    "name": "Iron Anvil Chip",
+    "familyId": "chip_anvil",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Iron Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_anvil_t3.png"
+  },
+  {
+    "id": "chip_anvil_4",
+    "name": "Silver Anvil Chip",
+    "familyId": "chip_anvil",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Silver Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_anvil_t4.png"
+  },
+  {
+    "id": "chip_anvil_5",
+    "name": "Gold Anvil Chip",
+    "familyId": "chip_anvil",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Gold Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_anvil_t5.png"
+  },
+  {
+    "id": "chip_anvil_6",
+    "name": "Star Metal Anvil Chip",
+    "familyId": "chip_anvil",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Star Metal Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_anvil_t6.png"
+  },
+  {
+    "id": "chip_furnace_1",
+    "name": "Uneven Stone Furnace Chip",
+    "familyId": "chip_furnace",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Uneven Stone Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_furnace_t1.png"
+  },
+  {
+    "id": "chip_furnace_2",
+    "name": "Granite Furnace Chip",
+    "familyId": "chip_furnace",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Granite Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_furnace_t2.png"
+  },
+  {
+    "id": "chip_furnace_3",
+    "name": "Marble Furnace Chip",
+    "familyId": "chip_furnace",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Marble Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_furnace_t3.png"
+  },
+  {
+    "id": "chip_furnace_4",
+    "name": "Deepslate Furnace Chip",
+    "familyId": "chip_furnace",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Deepslate Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_furnace_t4.png"
+  },
+  {
+    "id": "chip_furnace_5",
+    "name": "Basalt Furnace Chip",
+    "familyId": "chip_furnace",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Basalt Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_furnace_t5.png"
+  },
+  {
+    "id": "chip_furnace_6",
+    "name": "Worldstone Furnace Chip",
+    "familyId": "chip_furnace",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldstone Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_furnace_t6.png"
+  },
+  {
+    "id": "chip_workbench_1",
+    "name": "Crude Workbench Chip",
+    "familyId": "chip_workbench",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Crude Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_workbench_t1.png"
+  },
+  {
+    "id": "chip_workbench_2",
+    "name": "Oak Workbench Chip",
+    "familyId": "chip_workbench",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_workbench_t2.png"
+  },
+  {
+    "id": "chip_workbench_3",
+    "name": "Ash Workbench Chip",
+    "familyId": "chip_workbench",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_workbench_t3.png"
+  },
+  {
+    "id": "chip_workbench_4",
+    "name": "Cedar Workbench Chip",
+    "familyId": "chip_workbench",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_workbench_t4.png"
+  },
+  {
+    "id": "chip_workbench_5",
+    "name": "Ebony Workbench Chip",
+    "familyId": "chip_workbench",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_workbench_t5.png"
+  },
+  {
+    "id": "chip_workbench_6",
+    "name": "Worldroot Workbench Chip",
+    "familyId": "chip_workbench",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_workbench_t6.png"
+  },
+  {
+    "id": "chip_kiln_1",
+    "name": "Primitive Clay Kiln Chip",
+    "familyId": "chip_kiln",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Primitive Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_kiln_t1.png"
+  },
+  {
+    "id": "chip_kiln_2",
+    "name": "Red Clay Kiln Chip",
+    "familyId": "chip_kiln",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Red Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_kiln_t2.png"
+  },
+  {
+    "id": "chip_kiln_3",
+    "name": "Fire Clay Kiln Chip",
+    "familyId": "chip_kiln",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Fire Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_kiln_t3.png"
+  },
+  {
+    "id": "chip_kiln_4",
+    "name": "Porcelain Clay Kiln Chip",
+    "familyId": "chip_kiln",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Porcelain Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_kiln_t4.png"
+  },
+  {
+    "id": "chip_kiln_5",
+    "name": "Spirit Clay Kiln Chip",
+    "familyId": "chip_kiln",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Spirit Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_kiln_t5.png"
+  },
+  {
+    "id": "chip_kiln_6",
+    "name": "Worldclay Kiln Chip",
+    "familyId": "chip_kiln",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldclay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_kiln_t6.png"
+  },
+  {
+    "id": "chip_tanning_rack_1",
+    "name": "Primitive Tanning Rack Chip",
+    "familyId": "chip_tanning_rack",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Primitive Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_tanning_rack_t1.png"
+  },
+  {
+    "id": "chip_tanning_rack_2",
+    "name": "Oak Tanning Rack Chip",
+    "familyId": "chip_tanning_rack",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_tanning_rack_t2.png"
+  },
+  {
+    "id": "chip_tanning_rack_3",
+    "name": "Ash Tanning Rack Chip",
+    "familyId": "chip_tanning_rack",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_tanning_rack_t3.png"
+  },
+  {
+    "id": "chip_tanning_rack_4",
+    "name": "Cedar Tanning Rack Chip",
+    "familyId": "chip_tanning_rack",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_tanning_rack_t4.png"
+  },
+  {
+    "id": "chip_tanning_rack_5",
+    "name": "Ebony Tanning Rack Chip",
+    "familyId": "chip_tanning_rack",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_tanning_rack_t5.png"
+  },
+  {
+    "id": "chip_tanning_rack_6",
+    "name": "Worldroot Tanning Rack Chip",
+    "familyId": "chip_tanning_rack",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_tanning_rack_t6.png"
+  },
+  {
+    "id": "chip_loom_1",
+    "name": "Beginner's Loom Chip",
+    "familyId": "chip_loom",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Beginner's Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_loom_t1.png"
+  },
+  {
+    "id": "chip_loom_2",
+    "name": "Oak Loom Chip",
+    "familyId": "chip_loom",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_loom_t2.png"
+  },
+  {
+    "id": "chip_loom_3",
+    "name": "Ash Loom Chip",
+    "familyId": "chip_loom",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_loom_t3.png"
+  },
+  {
+    "id": "chip_loom_4",
+    "name": "Cedar Loom Chip",
+    "familyId": "chip_loom",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_loom_t4.png"
+  },
+  {
+    "id": "chip_loom_5",
+    "name": "Ebony Loom Chip",
+    "familyId": "chip_loom",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_loom_t5.png"
+  },
+  {
+    "id": "chip_loom_6",
+    "name": "Worldroot Loom Chip",
+    "familyId": "chip_loom",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_loom_t6.png"
+  },
+  {
+    "id": "chip_spinning_wheel_1",
+    "name": "Loose Spinning Wheel Chip",
+    "familyId": "chip_spinning_wheel",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Loose Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_spinning_wheel_t1.png"
+  },
+  {
+    "id": "chip_spinning_wheel_2",
+    "name": "Oak Spinning Wheel Chip",
+    "familyId": "chip_spinning_wheel",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_spinning_wheel_t2.png"
+  },
+  {
+    "id": "chip_spinning_wheel_3",
+    "name": "Ash Spinning Wheel Chip",
+    "familyId": "chip_spinning_wheel",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_spinning_wheel_t3.png"
+  },
+  {
+    "id": "chip_spinning_wheel_4",
+    "name": "Cedar Spinning Wheel Chip",
+    "familyId": "chip_spinning_wheel",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_spinning_wheel_t4.png"
+  },
+  {
+    "id": "chip_spinning_wheel_5",
+    "name": "Ebony Spinning Wheel Chip",
+    "familyId": "chip_spinning_wheel",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_spinning_wheel_t5.png"
+  },
+  {
+    "id": "chip_spinning_wheel_6",
+    "name": "Worldroot Spinning Wheel Chip",
+    "familyId": "chip_spinning_wheel",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_spinning_wheel_t6.png"
+  },
+  {
+    "id": "chip_oven_1",
+    "name": "Cracked Oven Chip",
+    "familyId": "chip_oven",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Cracked Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_oven_t1.png"
+  },
+  {
+    "id": "chip_oven_2",
+    "name": "Cook's Oven Chip",
+    "familyId": "chip_oven",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Cook's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_oven_t2.png"
+  },
+  {
+    "id": "chip_oven_3",
+    "name": "Chef's Oven Chip",
+    "familyId": "chip_oven",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Chef's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_oven_t3.png"
+  },
+  {
+    "id": "chip_oven_4",
+    "name": "Master Chef's Oven Chip",
+    "familyId": "chip_oven",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Master Chef's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_oven_t4.png"
+  },
+  {
+    "id": "chip_oven_5",
+    "name": "Royal Chef's Oven Chip",
+    "familyId": "chip_oven",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Royal Chef's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_oven_t5.png"
+  },
+  {
+    "id": "chip_oven_6",
+    "name": "Feastmaster's Oven Chip",
+    "familyId": "chip_oven",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Feastmaster's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_oven_t6.png"
+  },
+  {
+    "id": "chip_smokehouse_1",
+    "name": "Ramshackle Smokehouse Chip",
+    "familyId": "chip_smokehouse",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Ramshackle Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_smokehouse_t1.png"
+  },
+  {
+    "id": "chip_smokehouse_2",
+    "name": "Trapper's Smokehouse Chip",
+    "familyId": "chip_smokehouse",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Trapper's Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_smokehouse_t2.png"
+  },
+  {
+    "id": "chip_smokehouse_3",
+    "name": "Homestead Smokehouse Chip",
+    "familyId": "chip_smokehouse",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Homestead Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_smokehouse_t3.png"
+  },
+  {
+    "id": "chip_smokehouse_4",
+    "name": "Warden's Smokehouse Chip",
+    "familyId": "chip_smokehouse",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Warden's Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_smokehouse_t4.png"
+  },
+  {
+    "id": "chip_smokehouse_5",
+    "name": "Huntmaster's Smokehouse Chip",
+    "familyId": "chip_smokehouse",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Huntmaster's Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_smokehouse_t5.png"
+  },
+  {
+    "id": "chip_smokehouse_6",
+    "name": "Legendary Smokehouse Chip",
+    "familyId": "chip_smokehouse",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Legendary Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_smokehouse_t6.png"
+  },
+  {
+    "id": "chip_grinding_stone_1",
+    "name": "Curved Grinding Stone Chip",
+    "familyId": "chip_grinding_stone",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Curved Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_grinding_stone_t1.png"
+  },
+  {
+    "id": "chip_grinding_stone_2",
+    "name": "Granite Grinding Stone Chip",
+    "familyId": "chip_grinding_stone",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Granite Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_grinding_stone_t2.png"
+  },
+  {
+    "id": "chip_grinding_stone_3",
+    "name": "Marble Grinding Stone Chip",
+    "familyId": "chip_grinding_stone",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Marble Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_grinding_stone_t3.png"
+  },
+  {
+    "id": "chip_grinding_stone_4",
+    "name": "Deepslate Grinding Stone Chip",
+    "familyId": "chip_grinding_stone",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Deepslate Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_grinding_stone_t4.png"
+  },
+  {
+    "id": "chip_grinding_stone_5",
+    "name": "Basalt Grinding Stone Chip",
+    "familyId": "chip_grinding_stone",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Basalt Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_grinding_stone_t5.png"
+  },
+  {
+    "id": "chip_grinding_stone_6",
+    "name": "Worldstone Grinding Stone Chip",
+    "familyId": "chip_grinding_stone",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldstone Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_grinding_stone_t6.png"
+  },
+  {
+    "id": "chip_mortar_and_pestle_1",
+    "name": "Apprentice's Stone Mortar & Pestle Chip",
+    "familyId": "chip_mortar_and_pestle",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Apprentice's Stone Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_mortar_and_pestle_t1.png"
+  },
+  {
+    "id": "chip_mortar_and_pestle_2",
+    "name": "Granite Mortar & Pestle Chip",
+    "familyId": "chip_mortar_and_pestle",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Granite Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_mortar_and_pestle_t2.png"
+  },
+  {
+    "id": "chip_mortar_and_pestle_3",
+    "name": "Marble Mortar & Pestle Chip",
+    "familyId": "chip_mortar_and_pestle",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Marble Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_mortar_and_pestle_t3.png"
+  },
+  {
+    "id": "chip_mortar_and_pestle_4",
+    "name": "Deepslate Mortar & Pestle Chip",
+    "familyId": "chip_mortar_and_pestle",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Deepslate Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_mortar_and_pestle_t4.png"
+  },
+  {
+    "id": "chip_mortar_and_pestle_5",
+    "name": "Basalt Mortar & Pestle Chip",
+    "familyId": "chip_mortar_and_pestle",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Basalt Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_mortar_and_pestle_t5.png"
+  },
+  {
+    "id": "chip_mortar_and_pestle_6",
+    "name": "Worldstone Mortar & Pestle Chip",
+    "familyId": "chip_mortar_and_pestle",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldstone Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_mortar_and_pestle_t6.png"
+  },
+  {
+    "id": "chip_alchemy_stand_1",
+    "name": "Beginner's Alchemy Stand Chip",
+    "familyId": "chip_alchemy_stand",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Beginner's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_alchemy_stand_t1.png"
+  },
+  {
+    "id": "chip_alchemy_stand_2",
+    "name": "Journeyman's Alchemy Stand Chip",
+    "familyId": "chip_alchemy_stand",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Journeyman's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_alchemy_stand_t2.png"
+  },
+  {
+    "id": "chip_alchemy_stand_3",
+    "name": "Transmuter's Alchemy Stand Chip",
+    "familyId": "chip_alchemy_stand",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Transmuter's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_alchemy_stand_t3.png"
+  },
+  {
+    "id": "chip_alchemy_stand_4",
+    "name": "Philosopher's Alchemy Stand Chip",
+    "familyId": "chip_alchemy_stand",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Philosopher's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_alchemy_stand_t4.png"
+  },
+  {
+    "id": "chip_alchemy_stand_5",
+    "name": "Arcanist's Alchemy Stand Chip",
+    "familyId": "chip_alchemy_stand",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Arcanist's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_alchemy_stand_t5.png"
+  },
+  {
+    "id": "chip_alchemy_stand_6",
+    "name": "Grandmaster's Alchemy Stand Chip",
+    "familyId": "chip_alchemy_stand",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Grandmaster's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_alchemy_stand_t6.png"
+  },
+  {
+    "id": "chip_lapidary_bench_1",
+    "name": "Crude Lapidary Bench Chip",
+    "familyId": "chip_lapidary_bench",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Crude Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_lapidary_bench_t1.png"
+  },
+  {
+    "id": "chip_lapidary_bench_2",
+    "name": "Amethyst Lapidary Bench Chip",
+    "familyId": "chip_lapidary_bench",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Amethyst Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_lapidary_bench_t2.png"
+  },
+  {
+    "id": "chip_lapidary_bench_3",
+    "name": "Sapphire Lapidary Bench Chip",
+    "familyId": "chip_lapidary_bench",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Sapphire Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_lapidary_bench_t3.png"
+  },
+  {
+    "id": "chip_lapidary_bench_4",
+    "name": "Ruby Lapidary Bench Chip",
+    "familyId": "chip_lapidary_bench",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ruby Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_lapidary_bench_t4.png"
+  },
+  {
+    "id": "chip_lapidary_bench_5",
+    "name": "Mana Lapidary Bench Chip",
+    "familyId": "chip_lapidary_bench",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Mana Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_lapidary_bench_t5.png"
+  },
+  {
+    "id": "chip_lapidary_bench_6",
+    "name": "Astral Lapidary Bench Chip",
+    "familyId": "chip_lapidary_bench",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Astral Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_lapidary_bench_t6.png"
+  },
+  {
+    "id": "chip_enchanters_table_1",
+    "name": "Apprentice's Enchanter's Table Chip",
+    "familyId": "chip_enchanters_table",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Apprentice's Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_enchanters_table_t1.png"
+  },
+  {
+    "id": "chip_enchanters_table_2",
+    "name": "Amethyst Enchanter's Table Chip",
+    "familyId": "chip_enchanters_table",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Amethyst Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_enchanters_table_t2.png"
+  },
+  {
+    "id": "chip_enchanters_table_3",
+    "name": "Sapphire Enchanter's Table Chip",
+    "familyId": "chip_enchanters_table",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Sapphire Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_enchanters_table_t3.png"
+  },
+  {
+    "id": "chip_enchanters_table_4",
+    "name": "Ruby Enchanter's Table Chip",
+    "familyId": "chip_enchanters_table",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ruby Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_enchanters_table_t4.png"
+  },
+  {
+    "id": "chip_enchanters_table_5",
+    "name": "Mana Enchanter's Table Chip",
+    "familyId": "chip_enchanters_table",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Mana Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_enchanters_table_t5.png"
+  },
+  {
+    "id": "chip_enchanters_table_6",
+    "name": "Astral Enchanter's Table Chip",
+    "familyId": "chip_enchanters_table",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Astral Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_enchanters_table_t6.png"
+  },
+  {
+    "id": "chip_scriptorium_1",
+    "name": "Uneven Scriptorium Chip",
+    "familyId": "chip_scriptorium",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Uneven Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_scriptorium_t1.png"
+  },
+  {
+    "id": "chip_scriptorium_2",
+    "name": "Journal Scriptorium Chip",
+    "familyId": "chip_scriptorium",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Journal Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_scriptorium_t2.png"
+  },
+  {
+    "id": "chip_scriptorium_3",
+    "name": "Treatise Scriptorium Chip",
+    "familyId": "chip_scriptorium",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Treatise Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_scriptorium_t3.png"
+  },
+  {
+    "id": "chip_scriptorium_4",
+    "name": "Chronicle Scriptorium Chip",
+    "familyId": "chip_scriptorium",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Chronicle Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_scriptorium_t4.png"
+  },
+  {
+    "id": "chip_scriptorium_5",
+    "name": "Grimoire Scriptorium Chip",
+    "familyId": "chip_scriptorium",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Grimoire Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_scriptorium_t5.png"
+  },
+  {
+    "id": "chip_scriptorium_6",
+    "name": "Codex Scriptorium Chip",
+    "familyId": "chip_scriptorium",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Codex Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_scriptorium_t6.png"
+  },
+  {
+    "id": "strongbox_easy_1",
+    "name": "Battered Strongbox (Easy)",
+    "familyId": "strongbox_easy",
+    "tier": 1,
+    "description": "A small box of split planks and a rusted hasp. Whatever it holds was never worth much, and might still surprise you. Its lock is easy: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t1.png"
+  },
+  {
+    "id": "strongbox_easy_2",
+    "name": "Iron-Banded Strongbox (Easy)",
+    "familyId": "strongbox_easy",
+    "tier": 2,
+    "description": "Oak boards held by bands of black iron. Something shifts inside when you tilt it. Its lock is easy: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t2.png"
+  },
+  {
+    "id": "strongbox_easy_3",
+    "name": "Riveted Strongbox (Easy)",
+    "familyId": "strongbox_easy",
+    "tier": 3,
+    "description": "A box of riveted iron plates, heavy for its size, its keyhole scratched by other hands that gave up. Its lock is easy: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t3.png"
+  },
+  {
+    "id": "strongbox_easy_4",
+    "name": "Silver-Clasped Strongbox (Easy)",
+    "familyId": "strongbox_easy",
+    "tier": 4,
+    "description": "Dark wood with clasps of tarnished silver, made for someone who had things worth hiding. Its lock is easy: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t4.png"
+  },
+  {
+    "id": "strongbox_easy_5",
+    "name": "Gilded Strongbox (Easy)",
+    "familyId": "strongbox_easy",
+    "tier": 5,
+    "description": "A merchant prince's coffer, gilt worn thin at the corners, its lid sealed with old red wax. Its lock is easy: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t5.png"
+  },
+  {
+    "id": "strongbox_easy_6",
+    "name": "Star Metal Strongbox (Easy)",
+    "familyId": "strongbox_easy",
+    "tier": 6,
+    "description": "A box of pale star metal, cold to the touch and lighter than it should be. Few chests like it were ever made, and fewer were opened. Its lock is easy: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t6.png"
+  },
+  {
+    "id": "strongbox_fair_1",
+    "name": "Battered Strongbox (Fair)",
+    "familyId": "strongbox_fair",
+    "tier": 1,
+    "description": "A small box of split planks and a rusted hasp. Whatever it holds was never worth much, and might still surprise you. Its lock is fair: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t1.png"
+  },
+  {
+    "id": "strongbox_fair_2",
+    "name": "Iron-Banded Strongbox (Fair)",
+    "familyId": "strongbox_fair",
+    "tier": 2,
+    "description": "Oak boards held by bands of black iron. Something shifts inside when you tilt it. Its lock is fair: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t2.png"
+  },
+  {
+    "id": "strongbox_fair_3",
+    "name": "Riveted Strongbox (Fair)",
+    "familyId": "strongbox_fair",
+    "tier": 3,
+    "description": "A box of riveted iron plates, heavy for its size, its keyhole scratched by other hands that gave up. Its lock is fair: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t3.png"
+  },
+  {
+    "id": "strongbox_fair_4",
+    "name": "Silver-Clasped Strongbox (Fair)",
+    "familyId": "strongbox_fair",
+    "tier": 4,
+    "description": "Dark wood with clasps of tarnished silver, made for someone who had things worth hiding. Its lock is fair: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t4.png"
+  },
+  {
+    "id": "strongbox_fair_5",
+    "name": "Gilded Strongbox (Fair)",
+    "familyId": "strongbox_fair",
+    "tier": 5,
+    "description": "A merchant prince's coffer, gilt worn thin at the corners, its lid sealed with old red wax. Its lock is fair: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t5.png"
+  },
+  {
+    "id": "strongbox_fair_6",
+    "name": "Star Metal Strongbox (Fair)",
+    "familyId": "strongbox_fair",
+    "tier": 6,
+    "description": "A box of pale star metal, cold to the touch and lighter than it should be. Few chests like it were ever made, and fewer were opened. Its lock is fair: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t6.png"
+  },
+  {
+    "id": "strongbox_hard_1",
+    "name": "Battered Strongbox (Hard)",
+    "familyId": "strongbox_hard",
+    "tier": 1,
+    "description": "A small box of split planks and a rusted hasp. Whatever it holds was never worth much, and might still surprise you. Its lock is hard: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t1.png"
+  },
+  {
+    "id": "strongbox_hard_2",
+    "name": "Iron-Banded Strongbox (Hard)",
+    "familyId": "strongbox_hard",
+    "tier": 2,
+    "description": "Oak boards held by bands of black iron. Something shifts inside when you tilt it. Its lock is hard: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t2.png"
+  },
+  {
+    "id": "strongbox_hard_3",
+    "name": "Riveted Strongbox (Hard)",
+    "familyId": "strongbox_hard",
+    "tier": 3,
+    "description": "A box of riveted iron plates, heavy for its size, its keyhole scratched by other hands that gave up. Its lock is hard: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t3.png"
+  },
+  {
+    "id": "strongbox_hard_4",
+    "name": "Silver-Clasped Strongbox (Hard)",
+    "familyId": "strongbox_hard",
+    "tier": 4,
+    "description": "Dark wood with clasps of tarnished silver, made for someone who had things worth hiding. Its lock is hard: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t4.png"
+  },
+  {
+    "id": "strongbox_hard_5",
+    "name": "Gilded Strongbox (Hard)",
+    "familyId": "strongbox_hard",
+    "tier": 5,
+    "description": "A merchant prince's coffer, gilt worn thin at the corners, its lid sealed with old red wax. Its lock is hard: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t5.png"
+  },
+  {
+    "id": "strongbox_hard_6",
+    "name": "Star Metal Strongbox (Hard)",
+    "familyId": "strongbox_hard",
+    "tier": 6,
+    "description": "A box of pale star metal, cold to the touch and lighter than it should be. Few chests like it were ever made, and fewer were opened. Its lock is hard: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t6.png"
+  },
+  {
+    "id": "strongbox_insane_1",
+    "name": "Battered Strongbox (Insane)",
+    "familyId": "strongbox_insane",
+    "tier": 1,
+    "description": "A small box of split planks and a rusted hasp. Whatever it holds was never worth much, and might still surprise you. Its lock is insane: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t1.png"
+  },
+  {
+    "id": "strongbox_insane_2",
+    "name": "Iron-Banded Strongbox (Insane)",
+    "familyId": "strongbox_insane",
+    "tier": 2,
+    "description": "Oak boards held by bands of black iron. Something shifts inside when you tilt it. Its lock is insane: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t2.png"
+  },
+  {
+    "id": "strongbox_insane_3",
+    "name": "Riveted Strongbox (Insane)",
+    "familyId": "strongbox_insane",
+    "tier": 3,
+    "description": "A box of riveted iron plates, heavy for its size, its keyhole scratched by other hands that gave up. Its lock is insane: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t3.png"
+  },
+  {
+    "id": "strongbox_insane_4",
+    "name": "Silver-Clasped Strongbox (Insane)",
+    "familyId": "strongbox_insane",
+    "tier": 4,
+    "description": "Dark wood with clasps of tarnished silver, made for someone who had things worth hiding. Its lock is insane: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t4.png"
+  },
+  {
+    "id": "strongbox_insane_5",
+    "name": "Gilded Strongbox (Insane)",
+    "familyId": "strongbox_insane",
+    "tier": 5,
+    "description": "A merchant prince's coffer, gilt worn thin at the corners, its lid sealed with old red wax. Its lock is insane: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t5.png"
+  },
+  {
+    "id": "strongbox_insane_6",
+    "name": "Star Metal Strongbox (Insane)",
+    "familyId": "strongbox_insane",
+    "tier": 6,
+    "description": "A box of pale star metal, cold to the touch and lighter than it should be. Few chests like it were ever made, and fewer were opened. Its lock is insane: Unlock or Force opens it.",
+    "icon": "/images/loot/strongbox_t6.png"
+  },
+  {
+    "id": "coin_pouch_1",
+    "name": "Frayed Coin Pouch",
+    "familyId": "coin_pouch",
+    "tier": 1,
+    "description": "A sackcloth pouch tied with string, heavier than it looks. Open it to see what it holds.",
+    "icon": "/images/loot/coin_pouch_t1.png"
+  },
+  {
+    "id": "coin_pouch_2",
+    "name": "Leather Coin Pouch",
+    "familyId": "coin_pouch",
+    "tier": 2,
+    "description": "A worn leather drawstring pouch, the thong knotted twice. Open it to see what it holds.",
+    "icon": "/images/loot/coin_pouch_t2.png"
+  },
+  {
+    "id": "coin_pouch_3",
+    "name": "Studded Purse",
+    "familyId": "coin_pouch",
+    "tier": 3,
+    "description": "A studded leather purse with a brass buckle, its seams straining. Open it to see what it holds.",
+    "icon": "/images/loot/coin_pouch_t3.png"
+  },
+  {
+    "id": "coin_pouch_4",
+    "name": "Velvet Purse",
+    "familyId": "coin_pouch",
+    "tier": 4,
+    "description": "A velvet purse with a silver clasp, the kind a courtier forgets once. Open it to see what it holds.",
+    "icon": "/images/loot/coin_pouch_t4.png"
+  },
+  {
+    "id": "coin_pouch_5",
+    "name": "Brocade Purse",
+    "familyId": "coin_pouch",
+    "tier": 5,
+    "description": "A brocade purse stitched with gold thread and a single jewel, warm from a stranger's belt. Open it to see what it holds.",
+    "icon": "/images/loot/coin_pouch_t5.png"
+  },
+  {
+    "id": "coin_pouch_6",
+    "name": "Star-Silk Purse",
+    "familyId": "coin_pouch",
+    "tier": 6,
+    "description": "A purse of star-silk that shimmers in the dark, and something inside chimes. Open it to see what it holds.",
+    "icon": "/images/loot/coin_pouch_t6.png"
+  },
+  {
+    "id": "burial_urn_easy_1",
+    "name": "Cracked Burial Jar (Easy)",
+    "familyId": "burial_urn_easy",
+    "tier": 1,
+    "description": "A cracked clay jar with a cloth tied over its mouth, dust of the dead on its shoulders. Its seal is easy: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t1.png"
+  },
+  {
+    "id": "burial_urn_easy_2",
+    "name": "Painted Burial Urn (Easy)",
+    "familyId": "burial_urn_easy",
+    "tier": 2,
+    "description": "A red clay urn painted with faded bands, its lid stuck fast with old pitch. Its seal is easy: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t2.png"
+  },
+  {
+    "id": "burial_urn_easy_3",
+    "name": "Bronze-Lidded Urn (Easy)",
+    "familyId": "burial_urn_easy",
+    "tier": 3,
+    "description": "An urn with a bronze lid and handles, green with age, something rattling within. Its seal is easy: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t3.png"
+  },
+  {
+    "id": "burial_urn_easy_4",
+    "name": "Marble Urn (Easy)",
+    "familyId": "burial_urn_easy",
+    "tier": 4,
+    "description": "A marble urn carved with sleeping faces, a silver rim around its sealed lid. Its seal is easy: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t4.png"
+  },
+  {
+    "id": "burial_urn_easy_5",
+    "name": "Gilded Urn (Easy)",
+    "familyId": "burial_urn_easy",
+    "tier": 5,
+    "description": "A gilded urn set with gems, made for a king who wanted to take it all with him. Its seal is easy: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t5.png"
+  },
+  {
+    "id": "burial_urn_easy_6",
+    "name": "Star Metal Urn (Easy)",
+    "familyId": "burial_urn_easy",
+    "tier": 6,
+    "description": "An urn of pale star metal, a thin cold mist creeping from under its lid. Its seal is easy: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t6.png"
+  },
+  {
+    "id": "burial_urn_fair_1",
+    "name": "Cracked Burial Jar (Fair)",
+    "familyId": "burial_urn_fair",
+    "tier": 1,
+    "description": "A cracked clay jar with a cloth tied over its mouth, dust of the dead on its shoulders. Its seal is fair: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t1.png"
+  },
+  {
+    "id": "burial_urn_fair_2",
+    "name": "Painted Burial Urn (Fair)",
+    "familyId": "burial_urn_fair",
+    "tier": 2,
+    "description": "A red clay urn painted with faded bands, its lid stuck fast with old pitch. Its seal is fair: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t2.png"
+  },
+  {
+    "id": "burial_urn_fair_3",
+    "name": "Bronze-Lidded Urn (Fair)",
+    "familyId": "burial_urn_fair",
+    "tier": 3,
+    "description": "An urn with a bronze lid and handles, green with age, something rattling within. Its seal is fair: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t3.png"
+  },
+  {
+    "id": "burial_urn_fair_4",
+    "name": "Marble Urn (Fair)",
+    "familyId": "burial_urn_fair",
+    "tier": 4,
+    "description": "A marble urn carved with sleeping faces, a silver rim around its sealed lid. Its seal is fair: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t4.png"
+  },
+  {
+    "id": "burial_urn_fair_5",
+    "name": "Gilded Urn (Fair)",
+    "familyId": "burial_urn_fair",
+    "tier": 5,
+    "description": "A gilded urn set with gems, made for a king who wanted to take it all with him. Its seal is fair: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t5.png"
+  },
+  {
+    "id": "burial_urn_fair_6",
+    "name": "Star Metal Urn (Fair)",
+    "familyId": "burial_urn_fair",
+    "tier": 6,
+    "description": "An urn of pale star metal, a thin cold mist creeping from under its lid. Its seal is fair: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t6.png"
+  },
+  {
+    "id": "burial_urn_hard_1",
+    "name": "Cracked Burial Jar (Hard)",
+    "familyId": "burial_urn_hard",
+    "tier": 1,
+    "description": "A cracked clay jar with a cloth tied over its mouth, dust of the dead on its shoulders. Its seal is hard: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t1.png"
+  },
+  {
+    "id": "burial_urn_hard_2",
+    "name": "Painted Burial Urn (Hard)",
+    "familyId": "burial_urn_hard",
+    "tier": 2,
+    "description": "A red clay urn painted with faded bands, its lid stuck fast with old pitch. Its seal is hard: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t2.png"
+  },
+  {
+    "id": "burial_urn_hard_3",
+    "name": "Bronze-Lidded Urn (Hard)",
+    "familyId": "burial_urn_hard",
+    "tier": 3,
+    "description": "An urn with a bronze lid and handles, green with age, something rattling within. Its seal is hard: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t3.png"
+  },
+  {
+    "id": "burial_urn_hard_4",
+    "name": "Marble Urn (Hard)",
+    "familyId": "burial_urn_hard",
+    "tier": 4,
+    "description": "A marble urn carved with sleeping faces, a silver rim around its sealed lid. Its seal is hard: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t4.png"
+  },
+  {
+    "id": "burial_urn_hard_5",
+    "name": "Gilded Urn (Hard)",
+    "familyId": "burial_urn_hard",
+    "tier": 5,
+    "description": "A gilded urn set with gems, made for a king who wanted to take it all with him. Its seal is hard: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t5.png"
+  },
+  {
+    "id": "burial_urn_hard_6",
+    "name": "Star Metal Urn (Hard)",
+    "familyId": "burial_urn_hard",
+    "tier": 6,
+    "description": "An urn of pale star metal, a thin cold mist creeping from under its lid. Its seal is hard: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t6.png"
+  },
+  {
+    "id": "burial_urn_insane_1",
+    "name": "Cracked Burial Jar (Insane)",
+    "familyId": "burial_urn_insane",
+    "tier": 1,
+    "description": "A cracked clay jar with a cloth tied over its mouth, dust of the dead on its shoulders. Its seal is insane: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t1.png"
+  },
+  {
+    "id": "burial_urn_insane_2",
+    "name": "Painted Burial Urn (Insane)",
+    "familyId": "burial_urn_insane",
+    "tier": 2,
+    "description": "A red clay urn painted with faded bands, its lid stuck fast with old pitch. Its seal is insane: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t2.png"
+  },
+  {
+    "id": "burial_urn_insane_3",
+    "name": "Bronze-Lidded Urn (Insane)",
+    "familyId": "burial_urn_insane",
+    "tier": 3,
+    "description": "An urn with a bronze lid and handles, green with age, something rattling within. Its seal is insane: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t3.png"
+  },
+  {
+    "id": "burial_urn_insane_4",
+    "name": "Marble Urn (Insane)",
+    "familyId": "burial_urn_insane",
+    "tier": 4,
+    "description": "A marble urn carved with sleeping faces, a silver rim around its sealed lid. Its seal is insane: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t4.png"
+  },
+  {
+    "id": "burial_urn_insane_5",
+    "name": "Gilded Urn (Insane)",
+    "familyId": "burial_urn_insane",
+    "tier": 5,
+    "description": "A gilded urn set with gems, made for a king who wanted to take it all with him. Its seal is insane: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t5.png"
+  },
+  {
+    "id": "burial_urn_insane_6",
+    "name": "Star Metal Urn (Insane)",
+    "familyId": "burial_urn_insane",
+    "tier": 6,
+    "description": "An urn of pale star metal, a thin cold mist creeping from under its lid. Its seal is insane: Force or Exorcise opens it.",
+    "icon": "/images/loot/burial_urn_t6.png"
+  },
+  {
+    "id": "sea_bottle_easy_1",
+    "name": "Barnacled Bottle (Easy)",
+    "familyId": "sea_bottle_easy",
+    "tier": 1,
+    "description": "Murky green glass crusted with barnacles, a crumbling cork, a rolled note inside. Its script is easy: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t1.png"
+  },
+  {
+    "id": "sea_bottle_easy_2",
+    "name": "Wax-Sealed Bottle (Easy)",
+    "familyId": "sea_bottle_easy",
+    "tier": 2,
+    "description": "Brown glass with a wax-sealed cork and a strand of sea grass, a letter curled inside. Its script is easy: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t2.png"
+  },
+  {
+    "id": "sea_bottle_easy_3",
+    "name": "Rope-Netted Bottle (Easy)",
+    "familyId": "sea_bottle_easy",
+    "tier": 3,
+    "description": "A clear bottle in a net of knotted rope, a sailor's map scrap inside. Its script is easy: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t3.png"
+  },
+  {
+    "id": "sea_bottle_easy_4",
+    "name": "Silver-Stoppered Flask (Easy)",
+    "familyId": "sea_bottle_easy",
+    "tier": 4,
+    "description": "A blue glass flask with a silver stopper, a folded page of fine paper inside. Its script is easy: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t4.png"
+  },
+  {
+    "id": "sea_bottle_easy_5",
+    "name": "Gold-Stoppered Flask (Easy)",
+    "familyId": "sea_bottle_easy",
+    "tier": 5,
+    "description": "A crystal flask with a gold stopper and a gold-sealed scroll inside. Its script is easy: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t5.png"
+  },
+  {
+    "id": "sea_bottle_easy_6",
+    "name": "Star Glass Phial (Easy)",
+    "familyId": "sea_bottle_easy",
+    "tier": 6,
+    "description": "A phial of star glass, the note inside glowing softly as if it still remembers who wrote it. Its script is easy: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t6.png"
+  },
+  {
+    "id": "sea_bottle_fair_1",
+    "name": "Barnacled Bottle (Fair)",
+    "familyId": "sea_bottle_fair",
+    "tier": 1,
+    "description": "Murky green glass crusted with barnacles, a crumbling cork, a rolled note inside. Its script is fair: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t1.png"
+  },
+  {
+    "id": "sea_bottle_fair_2",
+    "name": "Wax-Sealed Bottle (Fair)",
+    "familyId": "sea_bottle_fair",
+    "tier": 2,
+    "description": "Brown glass with a wax-sealed cork and a strand of sea grass, a letter curled inside. Its script is fair: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t2.png"
+  },
+  {
+    "id": "sea_bottle_fair_3",
+    "name": "Rope-Netted Bottle (Fair)",
+    "familyId": "sea_bottle_fair",
+    "tier": 3,
+    "description": "A clear bottle in a net of knotted rope, a sailor's map scrap inside. Its script is fair: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t3.png"
+  },
+  {
+    "id": "sea_bottle_fair_4",
+    "name": "Silver-Stoppered Flask (Fair)",
+    "familyId": "sea_bottle_fair",
+    "tier": 4,
+    "description": "A blue glass flask with a silver stopper, a folded page of fine paper inside. Its script is fair: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t4.png"
+  },
+  {
+    "id": "sea_bottle_fair_5",
+    "name": "Gold-Stoppered Flask (Fair)",
+    "familyId": "sea_bottle_fair",
+    "tier": 5,
+    "description": "A crystal flask with a gold stopper and a gold-sealed scroll inside. Its script is fair: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t5.png"
+  },
+  {
+    "id": "sea_bottle_fair_6",
+    "name": "Star Glass Phial (Fair)",
+    "familyId": "sea_bottle_fair",
+    "tier": 6,
+    "description": "A phial of star glass, the note inside glowing softly as if it still remembers who wrote it. Its script is fair: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t6.png"
+  },
+  {
+    "id": "sea_bottle_hard_1",
+    "name": "Barnacled Bottle (Hard)",
+    "familyId": "sea_bottle_hard",
+    "tier": 1,
+    "description": "Murky green glass crusted with barnacles, a crumbling cork, a rolled note inside. Its script is hard: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t1.png"
+  },
+  {
+    "id": "sea_bottle_hard_2",
+    "name": "Wax-Sealed Bottle (Hard)",
+    "familyId": "sea_bottle_hard",
+    "tier": 2,
+    "description": "Brown glass with a wax-sealed cork and a strand of sea grass, a letter curled inside. Its script is hard: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t2.png"
+  },
+  {
+    "id": "sea_bottle_hard_3",
+    "name": "Rope-Netted Bottle (Hard)",
+    "familyId": "sea_bottle_hard",
+    "tier": 3,
+    "description": "A clear bottle in a net of knotted rope, a sailor's map scrap inside. Its script is hard: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t3.png"
+  },
+  {
+    "id": "sea_bottle_hard_4",
+    "name": "Silver-Stoppered Flask (Hard)",
+    "familyId": "sea_bottle_hard",
+    "tier": 4,
+    "description": "A blue glass flask with a silver stopper, a folded page of fine paper inside. Its script is hard: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t4.png"
+  },
+  {
+    "id": "sea_bottle_hard_5",
+    "name": "Gold-Stoppered Flask (Hard)",
+    "familyId": "sea_bottle_hard",
+    "tier": 5,
+    "description": "A crystal flask with a gold stopper and a gold-sealed scroll inside. Its script is hard: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t5.png"
+  },
+  {
+    "id": "sea_bottle_hard_6",
+    "name": "Star Glass Phial (Hard)",
+    "familyId": "sea_bottle_hard",
+    "tier": 6,
+    "description": "A phial of star glass, the note inside glowing softly as if it still remembers who wrote it. Its script is hard: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t6.png"
+  },
+  {
+    "id": "sea_bottle_insane_1",
+    "name": "Barnacled Bottle (Insane)",
+    "familyId": "sea_bottle_insane",
+    "tier": 1,
+    "description": "Murky green glass crusted with barnacles, a crumbling cork, a rolled note inside. Its script is insane: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t1.png"
+  },
+  {
+    "id": "sea_bottle_insane_2",
+    "name": "Wax-Sealed Bottle (Insane)",
+    "familyId": "sea_bottle_insane",
+    "tier": 2,
+    "description": "Brown glass with a wax-sealed cork and a strand of sea grass, a letter curled inside. Its script is insane: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t2.png"
+  },
+  {
+    "id": "sea_bottle_insane_3",
+    "name": "Rope-Netted Bottle (Insane)",
+    "familyId": "sea_bottle_insane",
+    "tier": 3,
+    "description": "A clear bottle in a net of knotted rope, a sailor's map scrap inside. Its script is insane: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t3.png"
+  },
+  {
+    "id": "sea_bottle_insane_4",
+    "name": "Silver-Stoppered Flask (Insane)",
+    "familyId": "sea_bottle_insane",
+    "tier": 4,
+    "description": "A blue glass flask with a silver stopper, a folded page of fine paper inside. Its script is insane: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t4.png"
+  },
+  {
+    "id": "sea_bottle_insane_5",
+    "name": "Gold-Stoppered Flask (Insane)",
+    "familyId": "sea_bottle_insane",
+    "tier": 5,
+    "description": "A crystal flask with a gold stopper and a gold-sealed scroll inside. Its script is insane: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t5.png"
+  },
+  {
+    "id": "sea_bottle_insane_6",
+    "name": "Star Glass Phial (Insane)",
+    "familyId": "sea_bottle_insane",
+    "tier": 6,
+    "description": "A phial of star glass, the note inside glowing softly as if it still remembers who wrote it. Its script is insane: Decipher reads it.",
+    "icon": "/images/loot/sea_bottle_t6.png"
+  },
+  {
+    "id": "reliquary_easy_1",
+    "name": "Carved Reliquary (Easy)",
+    "familyId": "reliquary_easy",
+    "tier": 1,
+    "description": "A crude carved wooden casket with a cloudy little window. Its ward is easy: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t1.png"
+  },
+  {
+    "id": "reliquary_easy_2",
+    "name": "Bone-Inlaid Reliquary (Easy)",
+    "familyId": "reliquary_easy",
+    "tier": 2,
+    "description": "A wooden casket inlaid with bone, warm to the touch for no good reason. Its ward is easy: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t2.png"
+  },
+  {
+    "id": "reliquary_easy_3",
+    "name": "Bronze Reliquary (Easy)",
+    "familyId": "reliquary_easy",
+    "tier": 3,
+    "description": "A bronze reliquary with a small round window, something pale resting behind it. Its ward is easy: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t3.png"
+  },
+  {
+    "id": "reliquary_easy_4",
+    "name": "Silver Reliquary (Easy)",
+    "familyId": "reliquary_easy",
+    "tier": 4,
+    "description": "A silver reliquary with engraved panels, its hinges sealed with a sigil. Its ward is easy: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t4.png"
+  },
+  {
+    "id": "reliquary_easy_5",
+    "name": "Gold Reliquary (Easy)",
+    "familyId": "reliquary_easy",
+    "tier": 5,
+    "description": "A gold reliquary set with gems, a warm light behind its window. Its ward is easy: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t5.png"
+  },
+  {
+    "id": "reliquary_easy_6",
+    "name": "Star Metal Reliquary (Easy)",
+    "familyId": "reliquary_easy",
+    "tier": 6,
+    "description": "A star metal reliquary with a cold blue-white light behind its window, humming when held. Its ward is easy: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t6.png"
+  },
+  {
+    "id": "reliquary_fair_1",
+    "name": "Carved Reliquary (Fair)",
+    "familyId": "reliquary_fair",
+    "tier": 1,
+    "description": "A crude carved wooden casket with a cloudy little window. Its ward is fair: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t1.png"
+  },
+  {
+    "id": "reliquary_fair_2",
+    "name": "Bone-Inlaid Reliquary (Fair)",
+    "familyId": "reliquary_fair",
+    "tier": 2,
+    "description": "A wooden casket inlaid with bone, warm to the touch for no good reason. Its ward is fair: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t2.png"
+  },
+  {
+    "id": "reliquary_fair_3",
+    "name": "Bronze Reliquary (Fair)",
+    "familyId": "reliquary_fair",
+    "tier": 3,
+    "description": "A bronze reliquary with a small round window, something pale resting behind it. Its ward is fair: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t3.png"
+  },
+  {
+    "id": "reliquary_fair_4",
+    "name": "Silver Reliquary (Fair)",
+    "familyId": "reliquary_fair",
+    "tier": 4,
+    "description": "A silver reliquary with engraved panels, its hinges sealed with a sigil. Its ward is fair: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t4.png"
+  },
+  {
+    "id": "reliquary_fair_5",
+    "name": "Gold Reliquary (Fair)",
+    "familyId": "reliquary_fair",
+    "tier": 5,
+    "description": "A gold reliquary set with gems, a warm light behind its window. Its ward is fair: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t5.png"
+  },
+  {
+    "id": "reliquary_fair_6",
+    "name": "Star Metal Reliquary (Fair)",
+    "familyId": "reliquary_fair",
+    "tier": 6,
+    "description": "A star metal reliquary with a cold blue-white light behind its window, humming when held. Its ward is fair: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t6.png"
+  },
+  {
+    "id": "reliquary_hard_1",
+    "name": "Carved Reliquary (Hard)",
+    "familyId": "reliquary_hard",
+    "tier": 1,
+    "description": "A crude carved wooden casket with a cloudy little window. Its ward is hard: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t1.png"
+  },
+  {
+    "id": "reliquary_hard_2",
+    "name": "Bone-Inlaid Reliquary (Hard)",
+    "familyId": "reliquary_hard",
+    "tier": 2,
+    "description": "A wooden casket inlaid with bone, warm to the touch for no good reason. Its ward is hard: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t2.png"
+  },
+  {
+    "id": "reliquary_hard_3",
+    "name": "Bronze Reliquary (Hard)",
+    "familyId": "reliquary_hard",
+    "tier": 3,
+    "description": "A bronze reliquary with a small round window, something pale resting behind it. Its ward is hard: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t3.png"
+  },
+  {
+    "id": "reliquary_hard_4",
+    "name": "Silver Reliquary (Hard)",
+    "familyId": "reliquary_hard",
+    "tier": 4,
+    "description": "A silver reliquary with engraved panels, its hinges sealed with a sigil. Its ward is hard: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t4.png"
+  },
+  {
+    "id": "reliquary_hard_5",
+    "name": "Gold Reliquary (Hard)",
+    "familyId": "reliquary_hard",
+    "tier": 5,
+    "description": "A gold reliquary set with gems, a warm light behind its window. Its ward is hard: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t5.png"
+  },
+  {
+    "id": "reliquary_hard_6",
+    "name": "Star Metal Reliquary (Hard)",
+    "familyId": "reliquary_hard",
+    "tier": 6,
+    "description": "A star metal reliquary with a cold blue-white light behind its window, humming when held. Its ward is hard: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t6.png"
+  },
+  {
+    "id": "reliquary_insane_1",
+    "name": "Carved Reliquary (Insane)",
+    "familyId": "reliquary_insane",
+    "tier": 1,
+    "description": "A crude carved wooden casket with a cloudy little window. Its ward is insane: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t1.png"
+  },
+  {
+    "id": "reliquary_insane_2",
+    "name": "Bone-Inlaid Reliquary (Insane)",
+    "familyId": "reliquary_insane",
+    "tier": 2,
+    "description": "A wooden casket inlaid with bone, warm to the touch for no good reason. Its ward is insane: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t2.png"
+  },
+  {
+    "id": "reliquary_insane_3",
+    "name": "Bronze Reliquary (Insane)",
+    "familyId": "reliquary_insane",
+    "tier": 3,
+    "description": "A bronze reliquary with a small round window, something pale resting behind it. Its ward is insane: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t3.png"
+  },
+  {
+    "id": "reliquary_insane_4",
+    "name": "Silver Reliquary (Insane)",
+    "familyId": "reliquary_insane",
+    "tier": 4,
+    "description": "A silver reliquary with engraved panels, its hinges sealed with a sigil. Its ward is insane: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t4.png"
+  },
+  {
+    "id": "reliquary_insane_5",
+    "name": "Gold Reliquary (Insane)",
+    "familyId": "reliquary_insane",
+    "tier": 5,
+    "description": "A gold reliquary set with gems, a warm light behind its window. Its ward is insane: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t5.png"
+  },
+  {
+    "id": "reliquary_insane_6",
+    "name": "Star Metal Reliquary (Insane)",
+    "familyId": "reliquary_insane",
+    "tier": 6,
+    "description": "A star metal reliquary with a cold blue-white light behind its window, humming when held. Its ward is insane: Arcana or Ward opens it.",
+    "icon": "/images/loot/reliquary_t6.png"
+  }
+]

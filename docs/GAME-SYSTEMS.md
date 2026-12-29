@@ -106,6 +106,19 @@ The transfer rules (`players._TRANSFER_RULES`, checked by `_check_reach`):
 - **Its power** comes from a place on the soul page (planned, `ARCHITECTURE.md` "Runes"): placing one will take a unit from the stack, and taking it out destroys it (decided 2026-12-29).
 - **Only a rune in a soul place counts** (decided 2026-12-29): carried, in a bag, a hand, on the girdle or at the side, it helps no check. A soulless hero's runes fall silent until the soul comes back. So until the soul page holds them a rune does nothing. `tests/test_rune_items.py` checks all of this, with a real craft.
 
+### Loot items
+
+Things that only drop in stories (ARCHITECTURE.md "Loot"), never crafted, a kind of their own, `loot` (`data/base-items-loot.json`, rules in `data/loot-rules.json`, decided 2026-12-29). They can only be salvaged, opened or put together; their pictures will live apart, in `public/images/loot/`. `tests/test_loot_items.py`.
+
+- **Blueprint chips:** one per crafting station and tier, 15 stations × 6 tiers = 90 (`chip_anvil` ... `chip_scriptorium`), named after the station of that tier ("Iron Anvil Chip"). A full set of one station and tier (`chipsPerBlueprint`, 5 for now, to be settled) makes that station's blueprint of the tier, the one way to get a blueprint through trade, since blueprints themselves can't be traded. Tiny stacks of 20; torn blueprint pages, coarse rag paper at tier 1 up to starlit vellum at 6, burnt, ripped, frozen, wet or caked with earth.
+- **Containers** (decided 2026-12-29, `containers` in `loot-rules.json`): five kinds in six tiers, the tier saying how rich the loot inside is. Four have a lock at one of the four check levels, each level a family of its own (`strongbox_hard`), rolled when it drops; a harder lock holds richer loot. Opening one is a skill check with any of its skills, at home or at camp, the container's tier taken as the story's tier; a failure costs the skill's harm and the container stays shut, never lost (proposed: one try per stack a day, since `unlock` has no harm).
+  - **Strongbox** (Battered up to Star Metal; `unlock` or `force`), medium, one per slot.
+  - **Burial urn** (Cracked Burial Jar up to Star Metal Urn; `force` or `exorcise`), medium, one per slot.
+  - **Sea bottle** (Barnacled Bottle up to Star Glass Phial; its note read with `decipher`), light.
+  - **Reliquary** (Carved up to Star Metal Reliquary; `arcana` or `ward`), light.
+  - **Coin pouch** (Frayed Coin Pouch up to Star-Silk Purse), no lock, tiny stacks of 10.
+- **Not built yet:** putting chips together, opening a container and salvaging loot (salvage reads a recipe today, and loot has none). Until then they can only be held, moved and traded.
+
 ### Salvage
 
 `recycling.py` and `storage.salvage_home`: the chopping block salvages selected instances and stacks in home or camp; what they give back goes there. The yield is a share of the recipe's raw materials: profession skill for that raw family, the best station the hero has (home or camp included), a worn hunter's charm, minus the condition penalty. A damaged or broken item with a big enough recipe still gives at least 1 of its most common raw per item (`salvageMinimum`). The preview (`preview_home_salvage`) shows what each row gives.

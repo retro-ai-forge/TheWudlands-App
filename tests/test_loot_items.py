@@ -1,0 +1,78 @@
+"""Loot items (data/base-items-loot.json, the kind `loot`): never crafted, only dropped
+in stories, then salvaged, opened or put together (ARCHITECTURE.md "Loot",
+docs/GAME-SYSTEMS.md "Loot items")."""
+
+import json
+
+from backend import craft_catalog, items_catalog
+from backend.crafting import _RECIPES_BY_FAMILY
+
+DATA = items_catalog._DATA_DIR
+LOOT = json.loads((DATA / "base-items-loot.json").read_text())
+RULES = json.loads((DATA / "loot-rules.json").read_text())
+# The crafting stations: the tools a recipe names whose kind is only `tool` (not the
+# axe, dagger or wrench, which are weapons first).
+STATIONS = {
+    tool
+    for recipe in _RECIPES_BY_FAMILY.values()
+    for tool in ([recipe["tool"]] if isinstance(recipe.get("tool"), str) else recipe.get("tool") or [])
+    if items_catalog.ITEM_FAMILIES_BY_ID[tool].kind == ("tool",)
+}
+
+
+def _loot_families():
+    return {f.family_id: f for f in items_catalog.ITEM_FAMILIES_BY_ID.values() if "loot" in f.kind}
+
+
+def test_every_crafting_station_has_a_chip_in_each_of_its_tiers():
+    # One chip per station and tier (decided 2026-12-29): a set is gathered by drops and trade.
+    assert len(STATIONS) == 15
+    chips = {f for f in _loot_families() if f.startswith("chip_")}
+    assert chips == {f"chip_{station}" for station in STATIONS}
+    for station in STATIONS:
+        for tier in range(1, 7):
+            chip = items_catalog.resolve_output_row(f"chip_{station}", tier)
+            tool = items_catalog.resolve_output_row(station, tier)
+            assert chip["name"] == f"{tool['name']} Chip"
+            # What a full set makes: the station's own blueprint of that tier.
+            assert any(b.id == f"blueprint_{station}_{tier}" for b in craft_catalog.BLUEPRINT_ITEMS)
+
+
+def test_containers_come_in_six_tiers_and_a_family_per_lock_level():
+    checks = json.loads((DATA / "skill-checks.json").read_text())
+    levels = [level["id"] for level in checks["levels"]]
+    skills = {skill["id"] for group in checks["groups"] for skill in group["skills"]}
+    families = set(_loot_families())
+    for kind, container in RULES["containers"].items():
+        assert set(container["opensWith"]) <= skills, kind
+        assert container["lockLevels"] in ([], levels), kind  # no lock, or all four check levels
+        assert bool(container["opensWith"]) == bool(container["lockLevels"]), kind
+        kind_families = [f"{kind}_{level}" for level in container["lockLevels"]] or [kind]
+        assert {f for f in families if f == kind or f.startswith(f"{kind}_")} == set(kind_families)
+        for family in kind_families:
+            assert [items_catalog.resolve_output_row(family, t)["id"] for t in range(1, 7)] == [
+                f"{family}_{t}" for t in range(1, 7)]
+    assert RULES["containers"]["coin_pouch"]["lockLevels"] == []
+
+
+def test_loot_is_never_crafted_and_carried_as_stacks():
+    families = _loot_families()
+    assert set(families) == {row["familyId"] for row in LOOT}
+    for family_id, family in families.items():
+        assert family_id not in _RECIPES_BY_FAMILY, family_id
+        assert not family.needs_item_definition and family.backpackable and not family.equip_slots
+        if family_id.startswith("chip_"):
+            assert (family.size_class, family.stack_size) == ("tiny", 20)
+    assert len({row["name"] for row in LOOT}) == len(LOOT) == 90 + 4 * 6 * 4 + 6
+    assert all(row["description"] for row in LOOT)
+
+
+def test_a_set_of_chips_has_a_size():
+    assert isinstance(RULES["chipsPerBlueprint"], int) and RULES["chipsPerBlueprint"] >= 2
+
+
+def test_every_loot_picture_exists():
+    # In public/images/loot/, one per kind and tier: a container's four lock levels share it.
+    public = DATA.parent.parent / "public"
+    for row in LOOT:
+        assert row["icon"].startswith("/images/loot/") and (public / row["icon"].lstrip("/")).is_file(), row["id"]
