@@ -902,3 +902,28 @@ def test_a_failed_check_may_come_back_through_another_scene():
         ("Cliff bottom", "[[Rest]]", []),
         ("Rest", "[[Back to the cliff|Cliff]]", []),
     ) == []
+
+
+def _genre_errors(genres, *checks):
+    init = ("StoryInit", f"<<set $meta_genres to {genres}>>" if genres else "", [])
+    text = " ".join(f'<<check {skill} fair "Try to {skill.replace("_", " ")}" [[Won]] [[Lost]]>>' for skill in checks)
+    return _check_errors(init, ("Scene", text, []), ("Won", "Won.", []), ("Lost", "Lost.", []))
+
+
+def test_a_dark_skill_needs_its_genre_so_players_are_warned():
+    from backend.skill_checks import SKILLS
+    dark = {skill: row["genre"] for skill, row in SKILLS.items() if row.get("genre")}
+    assert dark["torture"] == "gore" and dark["drain"] == "evil"
+    for skill, genre in dark.items():
+        errors = _genre_errors('["adventure"]', skill)
+        assert len(errors) == 1 and f'uses {skill}' in errors[0] and f'add "{genre}" to $meta_genres' in errors[0]
+        assert _genre_errors(f'["adventure", "{genre}"]', skill) == []
+    # One genre doesn't stand for the other, and each skill is said once.
+    assert len(_genre_errors('["evil"]', "drain", "torture")) == 1
+    assert len(_genre_errors('["adventure"]', "drain", "torture")) == 2
+
+
+def test_other_skills_need_no_genre():
+    assert _genre_errors('["adventure"]', "climb_up", "hide", "mock", "channel", "revive", "exorcise", "might") == []
+    # Without a list of genres the submit names that alone (submission.py).
+    assert _genre_errors(None, "torture") == []

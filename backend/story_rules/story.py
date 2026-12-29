@@ -13,6 +13,7 @@ from backend.story_rules.vocabulary import (
     _SYSTEM_WORD_RE,
     _WEB_ADDRESS,
     BLOCK,
+    CHECK_GENRES,
     CODE,
     FORMAT_NAME,
     FORMAT_VERSION,
@@ -312,6 +313,22 @@ def check_story(passages: list, story_data: dict, sources: Optional[dict] = None
                 f"Passage '{name}', line {line}: the check '{text}' fails into '{failure}', which leads straight "
                 f"back to '{name}' - a failed check can't be tried again at once: lead the way back through "
                 "another scene"
+            )
+
+    # A dark skill only in a story that warns its readers of it. Said once per skill;
+    # without a genre list that can be read, only the list itself is reported.
+    if result.genres is not None:
+        warned: set = set()
+        for name, check in checks:
+            skill = check["skill"]
+            genre = CHECK_GENRES.get(skill)
+            if genre is None or genre in result.genres or skill in warned:
+                continue
+            warned.add(skill)
+            result.errors.append(
+                f"Passage '{name}', line {check['line']}: the check '{check['label']}' uses {skill}, a skill only for "
+                f"stories with the genre {genre} - add \"{genre}\" to $meta_genres in StoryInit, so players are "
+                "warned, or take another skill"
             )
 
     # The Story JavaScript: allowed to be handed in, but the story waits until

@@ -507,6 +507,8 @@ AREA_CLASS_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,39}")
 # <<check>> (ARCHITECTURE.md "Skill checks"): the skills and levels of
 # data/skill-checks.json, and who takes it besides the lead.
 CHECK_SKILLS = frozenset(_CHECK_SKILLS)
+# The dark skills and the genre a story needs for them, so its readers are warned.
+CHECK_GENRES = {skill: row["genre"] for skill, row in _CHECK_SKILLS.items() if row.get("genre")}
 CHECK_LEVELS = _CHECK_LEVELS
 CHECK_TAKERS = ("pick", "party")
 _CHECK_EXAMPLE = '<<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>'

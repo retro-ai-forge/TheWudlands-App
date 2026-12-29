@@ -62,7 +62,7 @@ def test_every_skill_belongs_to_a_great_rune_and_attribute_checks_to_none():
     assert all(rune["id"] == f"rune_{rune['name'].lower()}" for rune in runes)
     helped = [skill for rune in runes for skill in rune["skills"]]
     # Giving life or a soul back, and drinking it, is the work of Spirit and of Life.
-    assert {skill for skill in helped if helped.count(skill) > 1} == {"channel", "raise_dead", "drain"}
+    assert {skill for skill in helped if helped.count(skill) > 1} == {"channel", "revive", "raise_dead", "drain"}
     assert all(len(rune["skills"]) == len(set(rune["skills"])) for rune in runes)
     assert set(helped) == {
         skill["id"] for group in CHECKS["groups"] if group["name"] != "Attributes" for skill in group["skills"]
@@ -116,7 +116,7 @@ def test_deeds_and_warnings_name_what_exists():
     # Trying it is the deed, whatever comes of it, and its readers are warned.
     dark = {skill["id"]: skill for skill in SKILLS if skill.get("genre")}
     assert {name: skill["genre"] for name, skill in dark.items()} == {
-        "torture": "gore", "punish": "gore", "use_poison": "evil", "tempt": "evil", "raise_dead": "evil",
+        "torture": "gore", "punish": "gore", "use_poison": "evil", "tempt": "evil", "raise_dead": "evil", "possess": "evil",
         "drain": "evil", "curse": "evil", "dominate": "evil",
     }
     assert all(skill["legend"]["success"] == skill["legend"]["failure"] for skill in dark.values())
@@ -198,7 +198,7 @@ def test_an_attribute_check_is_a_skill_with_empty_hands():
 def test_magic_needs_a_soul():
     soulless = _hero(11, "wand_6", "holy_symbol_6", will=0, insight=0, lore=0, presence=0)
     needs = sorted(skill["id"] for skill in SKILLS if skill.get("needsSoul"))
-    assert needs == ["arcana", "channel", "curse", "dominate", "drain", "pray", "raise_dead"]
+    assert needs == ["arcana", "channel", "curse", "dominate", "drain", "exorcise", "possess", "pray", "raise_dead", "revive"]
     for skill in needs:
         assert _odds(soulless, skill=skill) == [0, 0, 0, 0]
         assert not any(skill_checks.take(skill, "easy", 1, soulless).passed for _ in range(50))
@@ -313,7 +313,8 @@ def test_a_soul_drain_may_take_the_whole_soul_and_only_the_soul():
 @pytest.mark.parametrize("skill, roll, legend", [
     ("comfort", 0, {"mercy": 1}), ("comfort", 99, {}), ("steal", 0, {}), ("steal", 99, {"shame": 1}),
     ("torture", 0, {"cruelty": 2}), ("torture", 99, {"cruelty": 2}), ("climb_up", 0, {}),
-    ("drain", 0, {"corruption": 2}), ("raise_dead", 99, {"heresy": 2}), ("mock", 0, {}), ("channel", 0, {}),
+    ("drain", 0, {"corruption": 2}), ("raise_dead", 99, {"heresy": 2}), ("possess", 99, {"heresy": 2}), ("mock", 0, {}), ("channel", 0, {}),
+    ("revive", 0, {"mercy": 2}), ("revive", 99, {}), ("exorcise", 0, {"faith": 2}), ("exorcise", 99, {}),
 ])
 def test_some_deeds_leave_a_mark(skill, roll, legend):
     assert skill_checks.take(skill, "fair", 1, _hero(), _Roll(roll)).legend == legend

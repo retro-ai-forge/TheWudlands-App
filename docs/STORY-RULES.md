@@ -321,6 +321,7 @@ Not accepted:
 - The server rolls it with the hero's values and gear, and the failure's harm is the platform's. The player sees the button's text with the level beside it, never the skill or the scenes. In the editor's own Test, Run here and Play there is no roll: the button is shown as players see it but does nothing, and [✓] and [✗] after it lead to the first and the second scene, so you can walk both ways. Play on server rolls for real, with your test characters.
 - The button's text is plain words and counts as a choice like a link's: no other choice the scene shows at the same time has the same text. A scene may hold several checks beside its other choices; not inside `<<for>>`, nor between a button's tags.
 - The two links are scene names only, two different scenes, neither the check's own. No way on from the failure scene leads straight back to the check's scene: a failed check can't be tried again at once (the way back may go through another scene, and then the check is offered again, as hard as before).
+- Dark skills only in a story that warns its players (refused otherwise since 2026-12-29): `torture` and `punish` need the genre `gore` in `$meta_genres`, and `use_poison`, `tempt`, `raise_dead`, `possess`, `drain`, `curse` and `dominate` the genre `evil`. So `<<check torture hard "Make him talk" [[He talks]] [[He laughs]]>>` is accepted with `<<set $meta_genres to ["gore", "mystery"]>>` in `StoryInit`, and refused with `<<set $meta_genres to ["mystery"]>>`.
 
 Not accepted:
 

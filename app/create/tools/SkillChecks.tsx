@@ -124,6 +124,12 @@ export default function SkillChecks() {
           the two scenes you may add more, like anywhere else.
         </li>
         <li>
+          Dark skills need a warning on the cover: torture only in a story with the genre{" "}
+          <span className={styles.code}>gore</span>, a curse only in one with <span className={styles.code}>evil</span>.
+          Without it in <span className={styles.code}>$meta_genres</span> the story is refused. The list of skills says
+          which need one.
+        </li>
+        <li>
           Never make an insane check the only way on, unless failing leads to a good scene too.
         </li>
         <li>
