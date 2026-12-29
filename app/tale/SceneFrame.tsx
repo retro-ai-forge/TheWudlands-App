@@ -13,6 +13,7 @@ import {
   readPicks,
   setWaiting,
   showCheckNames,
+  setSolo,
   showScene,
   showStylesheet,
   turnCycle,
@@ -30,6 +31,7 @@ export function SceneFrame({
   choices,
   inputs,
   waiting,
+  solo,
   onChoice,
   checkNames,
   onCheck,
@@ -45,6 +47,8 @@ export function SceneFrame({
   inputs: TaleInput[];
   /** A click is on its way: the choices are greyed out and take no clicks. */
   waiting: boolean;
+  /** Only one hero can act: the checks show no mark of who takes them. */
+  solo: boolean;
   onChoice: (choice: TaleChoice, picks: string[]) => void;
   /** Who tries each `pick` check, by its place: shown as text by its button. */
   checkNames: Record<number, string>;
@@ -114,6 +118,10 @@ export function SceneFrame({
   useEffect(() => {
     if (doc) setWaiting(doc, waiting);
   }, [doc, waiting]);
+
+  useEffect(() => {
+    if (doc) setSolo(doc, solo);
+  }, [doc, solo]);
 
   return (
     <iframe

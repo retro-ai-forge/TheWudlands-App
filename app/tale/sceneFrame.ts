@@ -28,8 +28,8 @@ export type TaleInput =
   | { kind: "listbox" | "cycle"; options: string[]; picked: string | null };
 
 // The page's own rules, after the platform's: room under the scene so the
-// menu's handle never covers its last choice, and the choices greyed out
-// while a click is on its way (.wud-... is the platform's: no story may style it).
+// menu's handle never covers its last choice, the choices greyed out while a
+// click is on its way, and a check's mark and name hidden for a hero alone (.wud-... is the platform's: no story may style it).
 const FRAME_CSS = `
 .wud-room { display: block !important; height: 76px !important; }
 html.wud-waiting [data-choice],
@@ -37,6 +37,8 @@ html.wud-waiting [data-input],
 html.wud-waiting [data-check],
 html.wud-waiting [data-check-who] { opacity: 0.45 !important; pointer-events: none !important; }
 [data-check-who] { cursor: pointer !important; }
+html.wud-solo .wud-check-mark,
+html.wud-solo [data-check-who] { display: none !important; }
 `;
 
 // A skill check's mark (wudlands-runtime.ts draws the same placeholders in the
@@ -134,6 +136,12 @@ export function showScene(doc: Document, html: string): void {
 
 export function setWaiting(doc: Document, waiting: boolean): void {
   doc.documentElement.classList.toggle("wud-waiting", waiting);
+}
+
+/** Only one hero can act: lead, pick and party are the same there, so a
+ *  check shows no mark and no name, just its button and level. */
+export function setSolo(doc: Document, solo: boolean): void {
+  doc.documentElement.classList.toggle("wud-solo", solo);
 }
 
 function normalize(text: string | null | undefined): string {

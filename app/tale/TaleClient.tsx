@@ -274,6 +274,9 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
     void act("/check", { seq: view.seq, label: check.label, heroId }, { engine: true, scene: true });
   }
 
+  // Only one hero can act: lead, pick and party are the same, so no marks.
+  const solo = (view?.party.filter((hero) => !hero.fallen).length ?? 0) < 2;
+
   const checkNames = useMemo(() => {
     const names: Record<number, string> = {};
     for (const [place, heroId] of Object.entries(picked)) {
@@ -365,10 +368,11 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
           choices={view.status === "active" ? view.choices : []}
           inputs={view.inputs}
           waiting={busy || view.needLead}
+          solo={solo}
           onChoice={choose}
           checkNames={checkNames}
           onCheck={takeCheck}
-          onCheckWho={(place) => view.status === "active" && !view.needLead && setPickFor(place)}
+          onCheckWho={(place) => view.status === "active" && !view.needLead && !solo && setPickFor(place)}
         />
       )}
 
