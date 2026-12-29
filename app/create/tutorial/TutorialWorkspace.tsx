@@ -21,6 +21,7 @@ import {
 } from "@/app/lib/tutorials";
 import { QUEST_TEXTS } from "./questTexts";
 import TutorialConstellation from "./TutorialConstellation";
+import WelcomeWriter from "./WelcomeWriter";
 import { loadGifts } from "@/app/lib/gifts";
 import { HANDBOOK_ANCHORS } from "../tools/handbookAnchors";
 
@@ -41,6 +42,7 @@ import { HANDBOOK_ANCHORS } from "../tools/handbookAnchors";
 
 type Pick = { kind: "tutorial"; id: string };
 
+// Also in page.module.css (.contentPending, .editorLoading): change both together.
 const MIN_WIDTH = 950;
 const STORE_KEY = "wudlands_tutorial_pick";
 /** Steps of kind "told" done before logging in, as "tutorial/step"; sent once logged in. */
@@ -223,7 +225,10 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
 
   useEffect(() => {
     const mq = window.matchMedia(`(min-width: ${MIN_WIDTH}px)`);
-    const update = () => setWide(mq.matches);
+    // Only on the way up (2026-12-29): a page opened narrow turns into the editor once
+    // the window is wide enough, but an open editor stays when the window narrows, since
+    // the readable page would drop the editor's frame and reload it from scratch.
+    const update = () => setWide((was) => was === true || mq.matches);
     update();
     mq.addEventListener("change", update);
     const header = document.querySelector("header");
@@ -481,9 +486,18 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
   }, [current, step]);
 
   if (!wide) {
-    // The readable page: server-rendered, and on phones under the note.
+    // The readable page: server-rendered, and on phones under the note. Until the width
+    // is known (wide === null: the server's HTML and the first render) a wide screen sees
+    // only a loading line instead, by CSS alone, so the page doesn't flash before the
+    // editor; the words stay in the HTML for search engines (2026-12-29).
     return (
-      <div className={styles.content}>
+      <>
+      {wide === null && (
+        <p className={styles.editorLoading} role="status">
+          The quill is cut and the ink is mixed: the story editor opens in a moment.
+        </p>
+      )}
+      <div className={`${styles.content} ${wide === null ? styles.contentPending : ""}`}>
         {intro}
         {wide === false && <Notice />}
         {ALL_TUTORIALS.map(({ tutorial, index }) => (
@@ -491,6 +505,7 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
         ))}
         <HelpCard />
       </div>
+      </>
     );
   }
 
@@ -719,6 +734,7 @@ export default function TutorialWorkspace({ intro }: { intro: React.ReactNode })
         className={styles.editorFrame}
         onLoad={() => setFrameLoads((n) => n + 1)}
       />
+      <WelcomeWriter />
     </div>
   );
 }

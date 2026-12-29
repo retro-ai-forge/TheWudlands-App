@@ -423,8 +423,9 @@
   overflow: hidden;
   border-bottom: 1px solid var(--c-line);
   background: var(--c-paper);
-  /* On the paper and the drawing together, so they stay one colour. */
-  filter: brightness(0.92);
+  /* On the paper and the drawing together, so they stay one colour; half the
+     paper's colour taken out, so it reads less sepia (2026-12-29). */
+  filter: brightness(0.92) saturate(0.5);
 }
 
 .roadPicture .sectionImage {

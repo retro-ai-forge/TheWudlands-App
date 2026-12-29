@@ -719,3 +719,99 @@
 .level .questTitle {
   letter-spacing: 0.06em;
 }
+
+/* The welcome on the wide layout (WelcomeWriter.tsx), once per browser: the intro's
+   picture above a few words and one button. */
+.welcomeOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.welcomeBox {
+  width: 100%;
+  max-width: 900px;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-box);
+}
+
+.welcomePicture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid var(--c-line);
+  border-radius: var(--r-box) var(--r-box) 0 0;
+  /* As large as the box allows, but leaving room for the words on a laptop's
+     screen: cut at the top and bottom there rather than scrolled. */
+  max-height: 62vh;
+  object-fit: cover;
+  filter: sepia(0.2) brightness(0.9);
+}
+
+.welcomeText {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 1.5rem;
+  font-family: "Courier New", Courier, monospace;
+  line-height: 1.7;
+  color: var(--c-text);
+  text-align: center;
+}
+
+.welcomeText p {
+  margin: 0 0 1rem;
+}
+
+.welcomeTitle {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: var(--c-accent-hi);
+  text-shadow: var(--glow);
+}
+
+.welcomeButton {
+  margin-top: 0.25rem;
+  font: inherit;
+  padding: 0.6rem 1.4rem;
+  cursor: pointer;
+  color: var(--c-accent-hi);
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-accent);
+  border-radius: var(--r-box);
+}
+
+.welcomeButton:hover,
+.welcomeButton:focus-visible {
+  box-shadow: var(--glow);
+  outline: none;
+}
+
+/* Before the width is known: on a wide screen a loading line in place of the readable
+   page, which the editor replaces (TutorialWorkspace); on a narrow one the page itself. */
+.editorLoading {
+  display: none;
+}
+
+@media (min-width: 950px) {
+  .contentPending {
+    display: none;
+  }
+
+  .editorLoading {
+    display: block;
+    max-width: 800px;
+    margin: 4rem auto;
+    font-family: "Courier New", Courier, monospace;
+    color: var(--c-muted);
+    text-align: center;
+  }
+}
