@@ -1,5 +1,5 @@
 {
-  "_comment": "The skill checks a story can ask for (ARCHITECTURE.md \"Skill checks\"): rolled by backend/skill_checks.py, in test runs with the test party (backend/test_runs.py). Shown in Creator Tools (app/create/tools/SkillsAndGear.tsx). A skill: what it is for, the two attributes it averages, the item families that help (only the best one carried counts); an attribute check (the group Attributes) is a skill of one attribute that no item helps; `harm` what a failure costs the hero (how bad, and which attributes; the points per level in a tier 1 story, least to most, under `harm` above; each tier above adds `harmPerTier` times as much; gear softens it; a fall may kill; harm that finds its half already at 0, a soulless hero's or a dead one's, takes `otherHalf` times as much from the other half), `legend` the points the server adds by itself, `reputation` the Legend that counts for the odds (percent per point), `genre` a tag the story must have, `needsSoul` magic a soulless hero always fails. `party`: a check the whole party takes counts the average of the members who can act plus this share of the way from it to the strongest member's (for the attributes and for `reputation`). `odds` in percent: the level, minus `tier` for each story tier above 1, the average of both attributes (only those of a group still above 0), the gear (more in a higher tier, halved for each tier it is below that of the story), between `least` and `most`. Never rename an id once a live story uses it. tests/test_skill_checks.py.",
+  "_comment": "The skill checks a story can ask for (ARCHITECTURE.md \"Skill checks\"): rolled by backend/skill_checks.py, in test runs with the test party (backend/test_runs.py). Shown in Creator Tools (app/create/tools/SkillsAndGear.tsx). A skill: what it is for, the two attributes it averages, the item families that help (only the best one carried counts); an attribute check (the group Attributes) is a skill of one attribute that no item helps; `harm` what a failure costs the hero (how bad, and which attributes; the points per level in a tier 1 story, least to most, under `harm` above; each tier above adds `harmPerTier` times as much; gear softens it; a fall may kill; harm that finds its half already at 0, a soulless hero's or a dead one's, takes `otherHalf` times as much from the other half), `legend` the points the server adds by itself, `reputation` the Legend that counts for the odds (percent per point), `genre` a tag the story must have, `needsSoul` magic a soulless hero always fails. `party`: a check the whole party takes counts the average of the members who can act plus this share of the way from it to the strongest member's (for the attributes and for `reputation`). `odds` in percent: the level, minus `tier` for each story tier above 1, the average of both attributes (only those of a group still above 0), the gear (more in a higher tier, halved for each tier it is below that of the story), between `least` and `most`. `runes`: planned, no roll reads them yet (ARCHITECTURE.md \"Runes\"): each skill belongs to one (`channel`, `raise_dead` and `drain` to two, Spirit and Life), an attribute check to none; `lesserRunes`: weaker, two or three skills each, for any place on the soul page; `scratchedRunes`: the weakest, one skill each that seldom matters, for any place. Never rename an id once a live story uses it. tests/test_skill_checks.py.",
   "odds": {
     "level": {"easy": 80, "fair": 60, "hard": 30, "insane": 5},
     "tier": 8,
@@ -21,6 +21,38 @@
     {"id": "fair", "name": "Fair", "meaning": "A hero without gear makes it more often than not; the right gear makes it safe."},
     {"id": "hard", "name": "Hard", "meaning": "Bring the right gear: then it is about one in two, without it a long shot."},
     {"id": "insane", "name": "Insane", "meaning": "Even a strong hero with the right gear fails more often than not."}
+  ],
+  "runes": [
+    {"id": "rune_mind", "name": "Mind", "skills": ["decipher", "recall", "write", "navigate", "keep_mind", "dominate"]},
+    {"id": "rune_senses", "name": "Senses", "skills": ["search", "watch", "track", "reveal", "sense"]},
+    {"id": "rune_spirit", "name": "Spirit", "skills": ["arcana", "ward", "pray", "channel", "raise_dead", "drain", "curse", "keep_soul"]},
+    {"id": "rune_voice", "name": "Voice", "skills": ["convince", "trade", "lie", "threaten", "mock", "command", "gossip"]},
+    {"id": "rune_heart", "name": "Heart", "skills": ["charm", "tempt", "comfort", "resist", "sing", "rhyme", "tame"]},
+    {"id": "rune_shadow", "name": "Shadow", "skills": ["sneak", "hide", "steal", "disguise", "gamble", "use_poison"]},
+    {"id": "rune_force", "name": "Force", "skills": ["force", "carry", "subdue", "escape", "swim", "torture"]},
+    {"id": "rune_motion", "name": "Motion", "skills": ["climb_up", "climb_down", "jump", "run", "balance", "tumble", "squeeze", "dodge", "ride"]},
+    {"id": "rune_craft", "name": "Craft", "skills": ["repair", "unlock", "lock", "trap", "sabotage", "steer"]},
+    {"id": "rune_life", "name": "Life", "skills": ["endure", "drink", "poison", "heal", "shelter", "channel", "raise_dead", "drain"]}
+  ],
+  "lesserRunes": [
+    {"id": "rune_goat", "name": "Goat", "skills": ["climb_up", "climb_down", "balance"]},
+    {"id": "rune_ox", "name": "Ox", "skills": ["force", "carry"]},
+    {"id": "rune_hare", "name": "Hare", "skills": ["run", "jump", "dodge"]},
+    {"id": "rune_otter", "name": "Otter", "skills": ["swim", "steer"]},
+    {"id": "rune_bear", "name": "Bear", "skills": ["endure", "drink"]},
+    {"id": "rune_magpie", "name": "Magpie", "skills": ["steal", "unlock"]},
+    {"id": "rune_fox", "name": "Fox", "skills": ["sneak", "lie"]},
+    {"id": "rune_hound", "name": "Hound", "skills": ["search", "track"]}
+  ],
+  "scratchedRunes": [
+    {"id": "rune_hiccup_stone", "name": "Hiccup Stone", "skills": ["drink"]},
+    {"id": "rune_almost_lucky_pebble", "name": "Almost Lucky Pebble", "skills": ["gamble"]},
+    {"id": "rune_blabber_stone", "name": "Blabber Stone", "skills": ["gossip"]},
+    {"id": "rune_rude_rock", "name": "Rude Rock", "skills": ["mock"]},
+    {"id": "rune_whatsit_stone", "name": "Whatsit Stone", "skills": ["recall"]},
+    {"id": "rune_moon_spoon_stone", "name": "Moon Spoon Stone", "skills": ["rhyme"]},
+    {"id": "rune_glitter_stone", "name": "Glitter Stone", "skills": ["sing"]},
+    {"id": "rune_smudgy_pebble", "name": "Smudgy Pebble", "skills": ["write"]}
   ],
   "groups": [
     {
@@ -68,12 +100,17 @@
       "name": "Cunning",
       "skills": [
         {"id": "sneak", "use": "Past guards and beasts", "attributes": ["agil", "insi"], "gear": ["cloth_cloak", "leather_cloak", "dark_companion"]},
+        {"id": "hide", "use": "Make a thing vanish: loot, a body, a friend, your own tracks", "attributes": ["insi", "prec"], "gear": ["shovel", "cloth_cloak", "leather_cloak"]},
         {"id": "steal", "use": "Pockets and small things", "attributes": ["prec", "agil"], "gear": ["dagger", "critter_companion"], "legend": {"failure": {"shame": 1}}},
         {"id": "unlock", "use": "Locks and chests", "attributes": ["prec", "insi"], "gear": ["lock_and_key", "wrench"]},
+        {"id": "lock", "use": "Shut a way for good: lock a door behind you, bar a gate, seal a chest", "attributes": ["prec", "migh"], "gear": ["lock_and_key", "chain", "metal_spikes"]},
         {"id": "trap", "use": "Set a trap or disarm one", "attributes": ["prec", "lore"], "gear": ["monster_trap", "net", "wrench"], "harm": {"size": "heavy", "to": ["prec", "endu"]}},
+        {"id": "sabotage", "use": "Cut the rope halfway, loosen the wheel, foul the works", "attributes": ["prec", "insi"], "gear": ["wrench", "crowbar", "dagger", "oil"], "harm": {"size": "light", "to": ["prec"]}},
         {"id": "disguise", "use": "Pass as someone else", "attributes": ["pres", "prec"], "gear": ["mirror", "quilted_cloak"]},
+        {"id": "reveal", "use": "Unmask an impostor, see through a disguise, expose a secret", "attributes": ["insi", "lore"], "gear": ["mirror", "spyglass", "glass_lantern", "candle", "parchment"]},
         {"id": "gamble", "use": "Dice, cards, bets", "attributes": ["will", "insi"], "gear": ["hunters_charm", "mirror"]},
-        {"id": "torture", "use": "Break a prisoner, force the truth out", "attributes": ["will", "migh"], "gear": ["manacles", "chain", "dagger"], "harm": {"size": "light", "to": ["will"]}, "legend": {"success": {"cruelty": 2}, "failure": {"cruelty": 2}}, "reputation": {"cruelty": 0.2, "mercy": -0.2}, "genre": "gore"}
+        {"id": "torture", "use": "Break a prisoner, force the truth out", "attributes": ["will", "migh"], "gear": ["manacles", "chain", "dagger"], "harm": {"size": "light", "to": ["will"]}, "legend": {"success": {"cruelty": 2}, "failure": {"cruelty": 2}}, "reputation": {"cruelty": 0.2, "mercy": -0.2}, "genre": "gore"},
+        {"id": "use_poison", "use": "Poison a cup, a well or a blade", "attributes": ["prec", "lore"], "gear": ["dagger", "waterskin"], "harm": {"size": "medium", "to": ["endu", "prec"]}, "legend": {"success": {"treachery": 1}, "failure": {"treachery": 1}}, "genre": "evil"}
       ]
     },
     {
@@ -94,7 +131,7 @@
         {"id": "recall", "use": "History, legends, names", "attributes": ["lore", "will"], "gear": ["parchment", "spirit_companion"]},
         {"id": "heal", "use": "Wounds and fever", "attributes": ["lore", "prec"], "gear": ["healing_potion", "antidote_potion"], "legend": {"success": {"mercy": 1}}},
         {"id": "repair", "use": "Bridges, carts, tools", "attributes": ["prec", "migh"], "gear": ["wrench", "axe", "metal_spikes"], "harm": {"size": "light", "to": ["prec"]}},
-        {"id": "write", "use": "Letters, contracts, false papers", "attributes": ["lore", "prec"], "gear": ["quill", "ink", "parchment"]}
+        {"id": "write", "use": "Letters, contracts, false papers, ciphers", "attributes": ["lore", "prec"], "gear": ["quill", "ink", "parchment"]}
       ]
     },
     {
@@ -104,6 +141,7 @@
         {"id": "trade", "use": "Haggle, judge what a thing is worth, spot a fake", "attributes": ["insi", "pres"], "gear": ["merchants_scale"]},
         {"id": "lie", "use": "Bluff, tell a false story", "attributes": ["pres", "will"], "gear": ["parchment", "fey_companion"], "legend": {"failure": {"shame": 1}}},
         {"id": "threaten", "use": "Scare someone into it", "attributes": ["migh", "pres"], "gear": ["battle_axe", "greatsword", "manacles", "beast_mount", "exotic_mount", "dark_companion"]},
+        {"id": "mock", "use": "Taunt, humiliate, break someone's pride", "attributes": ["pres", "insi"], "gear": ["mirror", "fey_companion"], "harm": {"size": "light", "to": ["pres"]}},
         {"id": "command", "use": "Lead, rally a crowd", "attributes": ["pres", "migh"], "gear": ["signal_whistle", "sword"]},
         {"id": "gossip", "use": "Rumours and tavern talk", "attributes": ["pres", "insi"], "gear": ["cloth_cloak", "critter_companion"]}
       ]
@@ -112,6 +150,7 @@
       "name": "Heart",
       "skills": [
         {"id": "charm", "use": "Flirt, win a heart", "attributes": ["pres", "insi"], "gear": ["mirror", "quilted_cloak", "fey_companion"], "harm": {"size": "light", "to": ["pres"]}},
+        {"id": "tempt", "use": "Lead someone astray: a forbidden wish, a betrayal, their ruin", "attributes": ["pres", "will"], "gear": ["mirror", "fey_companion", "dark_companion"], "harm": {"size": "light", "to": ["will"]}, "legend": {"success": {"corruption": 1}, "failure": {"corruption": 1}}, "genre": "evil"},
         {"id": "comfort", "use": "Show affection, console the grieving", "attributes": ["insi", "pres"], "gear": ["hearty_stew", "quilted_cloak"], "legend": {"success": {"mercy": 1}}},
         {"id": "sense", "use": "Read feelings, catch a lie", "attributes": ["insi", "will"], "gear": ["mirror", "spirit_companion"]},
         {"id": "resist", "use": "Fear, temptation, a sweet voice: danger from your own heart", "attributes": ["will", "endu"], "gear": ["holy_symbol", "spirit_companion"], "harm": {"size": "medium", "to": ["will", "insi"]}, "legend": {"success": {"courage": 1}}},
@@ -124,9 +163,14 @@
       "skills": [
         {"id": "arcana", "use": "The magic a story offers: a scroll, a wand, a rune circle; feel magic, break an enchantment", "attributes": ["lore", "will"], "gear": ["wand", "magic_staff", "mana_potion", "arcane_companion"], "harm": {"size": "heavy", "to": ["will", "lore"]}, "needsSoul": true},
         {"id": "pray", "use": "Blessings, seals, the restless dead", "attributes": ["will", "lore"], "gear": ["holy_symbol", "candle", "chalk"], "harm": {"size": "medium", "to": ["will"]}, "needsSoul": true},
+        {"id": "channel", "use": "Call a lost soul back, let a spirit speak through you", "attributes": ["will", "insi"], "gear": ["spirit_companion", "ghost_charm", "holy_symbol", "candle"], "harm": {"size": "medium", "to": ["will", "insi"]}, "needsSoul": true},
+        {"id": "raise_dead", "use": "Dark rites: call up the dead and command them", "attributes": ["lore", "pres"], "gear": ["candle", "chalk", "ghost_charm"], "harm": {"size": "heavy", "to": ["lore", "pres"]}, "legend": {"success": {"heresy": 2}, "failure": {"heresy": 2}}, "needsSoul": true, "genre": "evil"},
+        {"id": "drain", "use": "Drink the life from another, through a relic or a rite", "attributes": ["will", "lore"], "gear": ["ghost_charm", "dark_companion", "dagger"], "harm": {"size": "heavy", "to": ["will", "lore"]}, "legend": {"success": {"corruption": 2}, "failure": {"corruption": 2}}, "needsSoul": true, "genre": "evil"},
+        {"id": "curse", "use": "Lay a curse on someone: a doll, a rite, a name on parchment", "attributes": ["will", "pres"], "gear": ["candle", "chalk", "parchment"], "harm": {"size": "medium", "to": ["will", "pres"]}, "legend": {"success": {"corruption": 1}, "failure": {"corruption": 1}}, "needsSoul": true, "genre": "evil"},
+        {"id": "dominate", "use": "Bend another's mind to your will, with a relic or a rite", "attributes": ["pres", "will"], "gear": ["mirror", "wand"], "harm": {"size": "medium", "to": ["pres", "will"]}, "legend": {"success": {"cruelty": 2}, "failure": {"cruelty": 2}}, "needsSoul": true, "genre": "evil"},
         {"id": "ward", "use": "Withstand magic from outside: a spell, a curse, an illusion", "attributes": ["will", "insi"], "gear": ["holy_symbol", "other_charm", "arcane_companion"], "harm": {"size": "heavy", "to": ["will", "insi"]}},
-        {"id": "mind_control", "use": "Keep your own mind: against domination, possession, a voice that commands", "attributes": ["will", "pres"], "gear": ["spirit_companion", "mirror"], "harm": {"size": "medium", "to": ["will", "pres"]}},
-        {"id": "soul_drain", "use": "Hold on to your soul: a wraith's touch, a lich, a cursed relic", "attributes": ["will", "endu"], "gear": ["ghost_charm", "holy_symbol"], "harm": {"size": "heavy", "to": ["will", "insi", "lore", "pres"]}}
+        {"id": "keep_mind", "use": "Keep your own mind: against domination, possession, a voice that commands", "attributes": ["will", "pres"], "gear": ["spirit_companion", "mirror"], "harm": {"size": "medium", "to": ["will", "pres"]}},
+        {"id": "keep_soul", "use": "Hold on to your soul: a wraith's touch, a lich, a cursed relic", "attributes": ["will", "endu"], "gear": ["ghost_charm", "holy_symbol"], "harm": {"size": "heavy", "to": ["will", "insi", "lore", "pres"]}}
       ]
     }
   ]

@@ -28,6 +28,15 @@ type Skill = {
 };
 
 const GROUPS = checks.groups as { name: string; skills: Skill[] }[];
+/** Planned: no roll reads them yet (ARCHITECTURE.md "Runes"). */
+const RUNES = checks.runes;
+const RUNE_LISTS = [
+  { heading: "Great runes", runes: checks.runes },
+  { heading: "Lesser runes", runes: checks.lesserRunes },
+  { heading: "Scratched runes", runes: checks.scratchedRunes },
+];
+/** The skills a soulless hero always fails. */
+const MAGIC = GROUPS.flatMap((group) => group.skills).filter((skill) => skill.needsSoul).map((skill) => skill.id);
 export const SKILL_COUNT = GROUPS.reduce((n, group) => n + group.skills.length, 0);
 
 const ODDS = checks.odds;
@@ -250,7 +259,7 @@ export default function SkillsAndGear() {
           skill&apos;s attribute of the other half counts. Harm that finds its half already gone takes{" "}
           {checks.otherHalf === 0.5 ? "half" : `${checks.otherHalf} times`} as much from the other: a curse that finds no
           soul tears at the body. Magic needs a soul: a soulless hero always fails{" "}
-          {GROUPS.flatMap((group) => group.skills).filter((skill) => skill.needsSoul).map((skill) => skill.id).join(" and ")}.
+          {MAGIC.slice(0, -1).join(", ")} and {MAGIC[MAGIC.length - 1]}.
         </li>
       </ul>
 
@@ -319,6 +328,38 @@ export default function SkillsAndGear() {
                   <tr key={family}>
                     <td>{gearName(family)}</td>
                     <td className={styles.highlight}>{skills.join(", ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ))}
+
+      <h5 className={`${h.sub} ${h.muted}`}>The {RUNE_LISTS.reduce((n, list) => n + list.runes.length, 0)} runes that will help</h5>
+      <p className={styles.body}>
+        One day a hero will carve power into the soul itself. Each of the {RUNES.length} great runes will wake a whole kin
+        of skills, but only in its own place on the soul. The {checks.lesserRunes.length} lesser runes, named after beasts,
+        will be weaker and help with two or three skills, and will fit any open place. Weakest of all are the{" "}
+        {checks.scratchedRunes.length} scratched runes, cut into a pebble by a shaky hand: each will help with a single skill,
+        and seldom one that saves a life. They will fit any open place too. None of them are in the game yet, and no check
+        counts them today. An attribute check will have no rune.
+      </p>
+      {RUNE_LISTS.map(({ heading, runes }) => (
+        <details key={heading} className={`${fold.fold} ${fold.inner}`}>
+          <summary className={fold.summary}>
+            {heading} ({runes.length}): {runes.map((rune) => rune.name).join(", ")}
+          </summary>
+          <div className={fold.body}>
+            <table className={`${styles.table} ${styles.skillTable} ${styles.itemHelps}`}>
+              <thead>
+                <tr><th>Rune</th><th>Will help with</th></tr>
+              </thead>
+              <tbody>
+                {runes.map((rune) => (
+                  <tr key={rune.id}>
+                    <td>{rune.name}</td>
+                    <td className={styles.highlight}>{rune.skills.join(", ")}</td>
                   </tr>
                 ))}
               </tbody>

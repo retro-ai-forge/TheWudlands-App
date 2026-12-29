@@ -56,6 +56,32 @@ def test_every_attribute_has_a_check_of_its_own_that_no_item_helps():
         assert [skill_checks.STORY_NAMES[a] for a in check["attributes"]] == [check["id"]]
 
 
+def test_every_skill_belongs_to_a_great_rune_and_attribute_checks_to_none():
+    runes = CHECKS["runes"]
+    assert len(runes) == 10 == len({rune["id"] for rune in runes})  # one for each place on the soul page
+    assert all(rune["id"] == f"rune_{rune['name'].lower()}" for rune in runes)
+    helped = [skill for rune in runes for skill in rune["skills"]]
+    # Giving life or a soul back, and drinking it, is the work of Spirit and of Life.
+    assert {skill for skill in helped if helped.count(skill) > 1} == {"channel", "raise_dead", "drain"}
+    assert all(len(rune["skills"]) == len(set(rune["skills"])) for rune in runes)
+    assert set(helped) == {
+        skill["id"] for group in CHECKS["groups"] if group["name"] != "Attributes" for skill in group["skills"]
+    }
+
+
+def test_weaker_runes_help_with_a_few_skills_of_the_great_ones():
+    great, lesser, scratched = CHECKS["runes"], CHECKS["lesserRunes"], CHECKS["scratchedRunes"]
+    ids = [rune["id"] for rune in great + lesser + scratched]
+    assert len(ids) == len(set(ids)) and all(rune["id"] == "rune_" + rune["name"].lower().replace(" ", "_") for rune in lesser + scratched)
+    helped = [skill for rune in lesser for skill in rune["skills"]]
+    assert len(helped) == len(set(helped)) and set(helped) <= {skill for rune in great for skill in rune["skills"]}
+    single = [rune["skills"] for rune in scratched]
+    assert all(len(skills) == 1 for skills in single) and len({skills[0] for skills in single}) == len(single)
+    assert {skills[0] for skills in single} <= {skill for rune in great for skill in rune["skills"]}
+    # Weaker: always fewer skills than any great rune.
+    assert all(2 <= len(rune["skills"]) <= 3 for rune in lesser) and min(len(rune["skills"]) for rune in great) > 3
+
+
 def test_no_kind_of_hero_is_left_out():
     used = [attribute for skill in SKILLS for attribute in skill["attributes"]]
     assert min(used.count(attribute) for attribute in ATTRIBUTES) >= 8
@@ -88,8 +114,12 @@ def test_deeds_and_warnings_name_what_exists():
         assert all(name in LEGEND_KEYS and points > 0 for part in legend.values() for name, points in part.items())
         assert skill.get("genre") is None or skill["genre"] in genres, skill["id"]
     # Trying it is the deed, whatever comes of it, and its readers are warned.
-    torture = next(skill for skill in SKILLS if skill["id"] == "torture")
-    assert torture["legend"]["success"] == torture["legend"]["failure"] and torture["genre"] == "gore"
+    dark = {skill["id"]: skill for skill in SKILLS if skill.get("genre")}
+    assert {name: skill["genre"] for name, skill in dark.items()} == {
+        "torture": "gore", "use_poison": "evil", "tempt": "evil", "raise_dead": "evil",
+        "drain": "evil", "curse": "evil", "dominate": "evil",
+    }
+    assert all(skill["legend"]["success"] == skill["legend"]["failure"] for skill in dark.values())
 
 
 # --- the rolling ---------------------------------------------------------------
@@ -168,7 +198,7 @@ def test_an_attribute_check_is_a_skill_with_empty_hands():
 def test_magic_needs_a_soul():
     soulless = _hero(11, "wand_6", "holy_symbol_6", will=0, insight=0, lore=0, presence=0)
     needs = sorted(skill["id"] for skill in SKILLS if skill.get("needsSoul"))
-    assert needs == ["arcana", "pray"]
+    assert needs == ["arcana", "channel", "curse", "dominate", "drain", "pray", "raise_dead"]
     for skill in needs:
         assert _odds(soulless, skill=skill) == [0, 0, 0, 0]
         assert not any(skill_checks.take(skill, "easy", 1, soulless).passed for _ in range(50))
@@ -270,7 +300,7 @@ def test_taking_a_check():
 
 
 def test_a_soul_drain_may_take_the_whole_soul_and_only_the_soul():
-    drained = skill_checks.take("soul_drain", "insane", 3, _hero(3), _Roll(99))
+    drained = skill_checks.take("keep_soul", "insane", 3, _hero(3), _Roll(99))
     assert drained.lost_soul and not drained.died
     assert set(drained.harm) == {"will", "insi", "lore", "pres"} and sum(drained.harm.values()) == 12
     # Old magic bites like a fall.
@@ -283,6 +313,7 @@ def test_a_soul_drain_may_take_the_whole_soul_and_only_the_soul():
 @pytest.mark.parametrize("skill, roll, legend", [
     ("comfort", 0, {"mercy": 1}), ("comfort", 99, {}), ("steal", 0, {}), ("steal", 99, {"shame": 1}),
     ("torture", 0, {"cruelty": 2}), ("torture", 99, {"cruelty": 2}), ("climb_up", 0, {}),
+    ("drain", 0, {"corruption": 2}), ("raise_dead", 99, {"heresy": 2}), ("mock", 0, {}), ("channel", 0, {}),
 ])
 def test_some_deeds_leave_a_mark(skill, roll, legend):
     assert skill_checks.take(skill, "fair", 1, _hero(), _Roll(roll)).legend == legend
