@@ -3,6 +3,7 @@ import styles from "../CharacterTabs.module.css";
 import { burnLine, formatResourceLabel, getTierIndicator, foodLine } from "./labels";
 import type { BlueprintTierInfo } from "./types";
 import { ItemIcon } from "./ItemIcon";
+import { runeLines } from "@/app/lib/runes";
 
 /**
  * The display part of an item popup - tier badge, image, name, description,
@@ -58,6 +59,11 @@ export function ItemInfoBody({
         </p>
       )}
       {!!info?.foodKind && <p className={styles.itemPopupGathering}>{foodLine(info.foodKind, info.feeds)}</p>}
+      {runeLines(info?.familyId).map((line) => (
+        <p key={line} className={styles.itemPopupGathering}>
+          {line}
+        </p>
+      ))}
       <div className={styles.itemPopupMeta}>
         <span>Size: {info?.sizeClass ?? "tiny"}</span>
         {meta ?? (

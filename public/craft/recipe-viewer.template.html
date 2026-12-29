@@ -949,6 +949,7 @@ function showItemPopup(famId, tier) {
       el("p", "itemPopupGathering", "Helps gather: " + props.gatheringBonuses.map(formatFamilyIdLabel).join(", "))
     );
   }
+  for (const line of props.runeLines || []) card.appendChild(el("p", "itemPopupGathering", line));
 
   const meta = el("div", "itemPopupMeta");
   meta.appendChild(el("span", "", "Size: " + (props.sizeClass || "tiny")));

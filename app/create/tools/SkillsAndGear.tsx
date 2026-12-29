@@ -380,8 +380,8 @@ export default function SkillsAndGear() {
       <h5 className={`${h.sub} ${h.muted}`}>The {RUNE_LISTS.reduce((n, list) => n + list.runes.length, 0)} runes that will help</h5>
       <p className={styles.body}>
         One day a hero will carve power into the soul itself. Each of the {RUNES.length} great runes will wake the skills
-        of one field, and burn brightest in its own place on the soul, from Mind at the crown to Shadow at the feet: any open
-        place will hold it, but only its own gives the further bonus. The {checks.generalRunes.length} general runes will help
+        of one field, and fit only its own place on the soul, from Mind at the crown to Shadow at the feet, once that place
+        is open. The {checks.generalRunes.length} general runes will help
         with everyday skills and are at home nowhere, so every place serves them alike. Both will come in six tiers, and a
         higher tier will help more in a higher story, as with items.
       </p>

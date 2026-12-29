@@ -73,7 +73,7 @@ def test_each_great_rune_has_its_own_place_and_field():
     assert {skill for skill in helped if helped.count(skill) > 1} == {"channel"}
 
 
-def test_the_places_open_along_the_lines_of_the_soul_page():
+def test_the_lines_of_the_soul_page_join_the_places_as_painted():
     names = {rune["place"]: rune["name"] for rune in CHECKS["runes"]}
     links = {rune["name"]: {names[place] for place in rune["links"]} for rune in CHECKS["runes"]}
     assert all(name in links[other] and other != name for name in links for other in links[name])  # both ways
@@ -81,10 +81,23 @@ def test_the_places_open_along_the_lines_of_the_soul_page():
     def next_after(*opened):
         return set().union(*(links[name] for name in opened)) - set(opened)
 
+    # As painted: the places on a crossing are all joined, below Mind (Mind, Senses, Spirit, Voice) and above
+    # Shadow (Force, Motion, Craft, Shadow); Heart and Life only to Force.
     assert next_after("Mind") == {"Senses", "Voice", "Spirit"}
-    assert next_after("Mind", "Senses") == {"Voice", "Spirit"}
+    assert next_after("Senses") == {"Mind", "Voice", "Spirit"}
     assert next_after("Mind", "Voice") == {"Force", "Senses", "Spirit"}
-    # Four places, 40 Soul, are enough for any rune's own place, and all ten can be reached.
+    assert next_after("Heart") == next_after("Life") == {"Force"}
+    # Force is the crossroads between the two crossings (ARCHITECTURE.md "Runes").
+    # Two painted paths count two connections: Senses and Spirit with Voice, Heart and Life with Force.
+    two = {rune["name"]: {names[place] for place in rune.get("twoLines", [])} for rune in CHECKS["runes"]}
+    assert all(two[name] <= links[name] and all(name in two[other] for other in two[name]) for name in two)
+    assert {frozenset((name, other)) for name in two for other in two[name]} == {
+        frozenset(pair) for pair in (("Senses", "Voice"), ("Spirit", "Voice"), ("Heart", "Force"), ("Life", "Force"))
+    }
+    assert next_after("Shadow") == {"Force", "Motion", "Craft"}
+    assert next_after("Shadow", "Motion") == {"Force", "Craft"}
+    assert next_after("Shadow", "Force") == {"Voice", "Heart", "Life", "Motion", "Craft"}
+    # Three places joined by lines neighbour every other place, and all ten hang together.
     assert next_after("Mind", "Voice", "Force") == set(links) - {"Mind", "Voice", "Force"}
 
 

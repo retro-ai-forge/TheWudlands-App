@@ -51,6 +51,17 @@ def _load_gathering_bonuses_by_item() -> dict[str, list[str]]:
     return by_item
 
 
+def _load_rune_lines() -> dict[str, list[str]]:
+    # The "Rune place" and "Helps with" lines of each rune family, from the
+    # rune lists in skill-checks.json - the same words as app/lib/runes.ts.
+    checks = json.loads((DATA_DIR / "skill-checks.json").read_text())
+    lines: dict[str, list[str]] = {}
+    for rune in checks["runes"] + checks["generalRunes"] + checks["scratchedRunes"]:
+        place = f"Rune place: {rune['name']}" if "place" in rune else "Rune place: any"
+        lines[rune["id"]] = [place, "Helps with: " + ", ".join(s.replace("_", " ") for s in rune["skills"])]
+    return lines
+
+
 def build_families() -> dict:
     # familyId -> its full item-inventory-properties.json row - the same
     # equip/instance-tracking reference data backend.items_catalog loads.
@@ -68,6 +79,7 @@ def build_families() -> dict:
         for row in json.loads((DATA_DIR / "item-inventory-properties.json").read_text())
     }
     gathering_by_item = _load_gathering_bonuses_by_item()
+    rune_lines = _load_rune_lines()
 
     families: dict[str, dict] = {}
     for category, filename in CATALOG_FILES.items():
@@ -104,6 +116,7 @@ def build_families() -> dict:
                     "backpackable": props.get("backpackable", False),
                     "gatheringBonuses": gathering_by_item.get(family_id, []),
                     "armorClass": props.get("armorClass"),
+                    **({"runeLines": rune_lines[family_id]} if family_id in rune_lines else {}),
                 }
             families[family_id] = family
     return families
