@@ -50,6 +50,21 @@ def has_recipe(family_id: str) -> bool:
     return family_id in _RECIPES_BY_FAMILY
 
 
+def _load_salvage_yields() -> dict[str, dict[str, int]]:
+    data = json.loads((_DATA_DIR / "salvage-yields.json").read_text())
+    return data["yields"]
+
+
+# Fixed yields for families without a recipe (data/salvage-yields.json): raw family ->
+# units per unit salvaged, of the salvaged thing's own tier (raw clockwork into ore).
+SALVAGE_YIELDS: dict[str, dict[str, int]] = _load_salvage_yields()
+
+
+def is_salvageable(family_id: str) -> bool:
+    """Has a recipe to walk back, or a fixed yield of its own."""
+    return family_id in _RECIPES_BY_FAMILY or family_id in SALVAGE_YIELDS
+
+
 # Both raw and processed id lookups now go through the unified catalog.
 # FINAL_ITEM_ROWS_BY_FAMILY_TIER maps (family_id, tier) -> {"id": ...,
 # "name": ..., ...} for every tiered catalog row (raw, processed, tools,
@@ -330,11 +345,17 @@ def resolve_salvage_preview(
     least "units" of its most common raw material per item; the units added
     are in minimum_bonus.
     """
-    if family_id not in _RECIPES_BY_FAMILY:
+    if not is_salvageable(family_id):
         raise ValueError(f"Unknown recipe family: {family_id}")
     condition_penalty = CONDITION_PENALTY.get(condition, 0)
 
-    buckets = _accumulate_recovery(family_id, "processed", count)
+    if family_id in _RECIPES_BY_FAMILY:
+        buckets = _accumulate_recovery(family_id, "processed", count)
+    else:  # a fixed yield: handed back as raw units of the same tier
+        buckets = {
+            raw: _RecoveryBucket(units * count, {raw: RecoveryDenomination(raw, "raw", 1)})
+            for raw, units in SALVAGE_YIELDS[family_id].items()
+        }
 
     # Worn-item minimum: the most common raw material of a big enough
     # recipe (first one on a tie) always gives something back.

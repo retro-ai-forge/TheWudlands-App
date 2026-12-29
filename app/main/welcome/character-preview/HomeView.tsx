@@ -462,7 +462,8 @@ export function HomeView({
           characterId={character.id}
           onPlayerDataUpdated={(data) => { onPlayerDataUpdated?.(data); exitSelectMode(); }}
           onClose={() => setShowSalvagePopup(false)}
-          preSelectedIds={new Set([...selectedIds].filter((k) => !k.startsWith("res:")).map(stripStackSuffix))}
+          // Raw materials too: the server lists only what can be salvaged (raw clockwork, 2026-12-29).
+          preSelectedIds={new Set([...selectedIds].map((k) => stripStackSuffix(k.replace(/^res:/, ""))))}
           source={storageType}
         />
       )}

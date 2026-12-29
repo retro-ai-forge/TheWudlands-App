@@ -117,11 +117,14 @@ Things that only drop in stories (ARCHITECTURE.md "Loot"), never crafted, a kind
   - **Sea bottle** (Barnacled Bottle up to Star Glass Phial; its note read with `decipher`), light.
   - **Reliquary** (Carved up to Star Metal Reliquary; `arcana` or `ward`), light.
   - **Coin pouch** (Frayed Coin Pouch up to Star-Silk Purse), no lock, tiny stacks of 10.
-- **Not built yet:** putting chips together, opening a container and salvaging loot (salvage reads a recipe today, and loot has none). Until then they can only be held, moved and traded.
+- **Loot to salvage** (2026-12-29): 19 kinds in six tiers that are only broken up, each into a mix of raws of its tier (`salvage-yields.json`), so loot feeds every trade. Its units follow the room it takes, so a bag slot of loot holds about what a slot of raws does (40): 3-4 for a tiny piece (ten to a slot), 12 for a light one, 25 for a medium one (two slots); the salvage share (base, skill, tool, charm) is taken from them as for any item. Trophies lean on wood, ore and fiber (plaques, fittings, backing), the scarce raws, rather than bone, of which foraging already finds more than the game uses (`docs/balance/raw-material-markets.md`). Trinkets: ring, amulet, idol, goblet, dice. Beast parts: claw, scale, horn, eye in a jar. Scrap: broken hilt, shield boss, torn banner, cracked mirror, clockwork gizmo. Trophies: mounted head, horned skull, pelt, drinking horn, stuffed bird. The chopping block takes them like any item.
+- **Not built yet:** putting chips together and opening a container. Until then they can only be held, moved and traded.
 
 ### Salvage
 
 `recycling.py` and `storage.salvage_home`: the chopping block salvages selected instances and stacks in home or camp; what they give back goes there. The yield is a share of the recipe's raw materials: profession skill for that raw family, the best station the hero has (home or camp included), a worn hunter's charm, minus the condition penalty. A damaged or broken item with a big enough recipe still gives at least 1 of its most common raw per item (`salvageMinimum`). The preview (`preview_home_salvage`) shows what each row gives.
+
+**Without a recipe** (`data/salvage-yields.json`, `recycling.SALVAGE_YIELDS`, 2026-12-29): a family with a fixed yield is salvaged too, its raw units of the same tier taken through the same share. So far raw clockwork, broken into ore one for one when it isn't needed; the loot items get theirs there. Raw materials can be selected for the chopping block, and only those with a yield are offered.
 
 ## Crafting
 

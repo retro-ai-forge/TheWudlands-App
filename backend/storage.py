@@ -454,15 +454,16 @@ async def destroy_item_balance(address: str, character_id: str, item_id: str, am
 
 def _salvageable(stored: dict):
     """(kind, id, catalog entry, count, instance) for every instance and stack in
-    home or camp whose family has a recipe. A bag lying there is empty: taking
+    home or camp whose family can be salvaged: it has a recipe or a fixed yield
+    (raw clockwork, recycling.SALVAGE_YIELDS). A bag lying there is empty: taking
     it off emptied it into storage."""
     for instance in stored.get("items", []):
         entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(instance["itemId"])
-        if entry and recycling.has_recipe(entry.family_id):
+        if entry and recycling.is_salvageable(entry.family_id):
             yield "instance", instance["instanceId"], entry, 1, instance
     for item_id, qty in stored.get("itemBalances", {}).items():
         entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(item_id)
-        if qty > 0 and entry and recycling.has_recipe(entry.family_id):
+        if qty > 0 and entry and recycling.is_salvageable(entry.family_id):
             yield "balance", item_id, entry, qty, None
 
 

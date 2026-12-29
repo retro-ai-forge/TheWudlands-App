@@ -4648,5 +4648,233 @@
     "note": "Loot: a container, a stack (itemBalances). Its ward is insane: opened with a skill check (arcana, ward) for loot of its tier, richer for a harder one, or salvaged.",
     "equipSlots": [],
     "backpackable": true
+  },
+  {
+    "familyId": "ring",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "amulet",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "idol",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "goblet",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "dice",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "beast_claw",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "beast_scale",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "beast_horn",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "eye_jar",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "broken_hilt",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "shield_boss",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "torn_banner",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "cracked_mirror",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "clockwork_gizmo",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "mounted_head",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "horned_skull",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "trophy_pelt",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "medium",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "drinking_horn",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "stuffed_bird",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "light",
+    "stackSize": 1,
+    "needsItemDefinition": false,
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "equipSlots": [],
+    "backpackable": true
   }
 ]

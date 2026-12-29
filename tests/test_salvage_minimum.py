@@ -71,3 +71,20 @@ def test_a_higher_yield_is_not_cut_back(monkeypatch):
     monkeypatch.setattr(recycling, "resolve_yield", lambda *a, **k: recycling.YieldBreakdown(25, 30, 30, 6))
     common = max(_preview(family, "broken"), key=lambda m: m.total_units)
     assert common.minimum_bonus == 0 and common.recovered_units > 1
+
+
+def test_raw_clockwork_salvages_into_ore_of_its_tier():
+    # A fixed yield (data/salvage-yields.json, decided 2026-12-29): no recipe needed.
+    assert recycling.is_salvageable("clockwork") and not recycling.has_recipe("clockwork")
+    assert not recycling.is_salvageable("ore")  # other raws stay raws
+    (ore,) = _preview("clockwork", "new", count=10)
+    assert ore.raw_family_id == "ore" and ore.total_units == 10
+    # The usual salvage share applies: 25% with no station, profession or charm, 2.5 rounded up.
+    assert recycling.SALVAGE_BASE_PERCENT == 25 and ore.recovered_units == 3
+    assert recycling.flatten_recovery([ore]) == {f"ore_{TIER}": ore.recovered_units}
+
+
+def test_every_fixed_yield_is_for_a_family_without_a_recipe():
+    for family, raws in recycling.SALVAGE_YIELDS.items():
+        assert not recycling.has_recipe(family), family
+        assert all(isinstance(units, int) and units > 0 for units in raws.values())

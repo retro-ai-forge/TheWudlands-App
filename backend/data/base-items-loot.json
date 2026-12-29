@@ -1534,5 +1534,917 @@
     "tier": 6,
     "description": "A star metal reliquary with a cold blue-white light behind its window, humming when held. Its ward is insane: Arcana or Ward opens it.",
     "icon": "/images/loot/reliquary_t6.png"
+  },
+  {
+    "id": "ring_1",
+    "name": "Bent Copper Ring",
+    "familyId": "ring",
+    "tier": 1,
+    "description": "A ring lost from a finger that no longer needs it. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/ring_t1.png"
+  },
+  {
+    "id": "ring_2",
+    "name": "Bronze Sign Ring",
+    "familyId": "ring",
+    "tier": 2,
+    "description": "A ring lost from a finger that no longer needs it. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/ring_t2.png"
+  },
+  {
+    "id": "ring_3",
+    "name": "Iron Signet Ring",
+    "familyId": "ring",
+    "tier": 3,
+    "description": "A ring lost from a finger that no longer needs it. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/ring_t3.png"
+  },
+  {
+    "id": "ring_4",
+    "name": "Silver Sapphire Ring",
+    "familyId": "ring",
+    "tier": 4,
+    "description": "A ring lost from a finger that no longer needs it. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/ring_t4.png"
+  },
+  {
+    "id": "ring_5",
+    "name": "Gold Ruby Ring",
+    "familyId": "ring",
+    "tier": 5,
+    "description": "A ring lost from a finger that no longer needs it. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/ring_t5.png"
+  },
+  {
+    "id": "ring_6",
+    "name": "Star Metal Ring",
+    "familyId": "ring",
+    "tier": 6,
+    "description": "A ring lost from a finger that no longer needs it. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/ring_t6.png"
+  },
+  {
+    "id": "amulet_1",
+    "name": "Tooth Charm",
+    "familyId": "amulet",
+    "tier": 1,
+    "description": "An amulet that protected someone, once. Worth only what it breaks into: ore, crystal and bone.",
+    "icon": "/images/loot/amulet_t1.png"
+  },
+  {
+    "id": "amulet_2",
+    "name": "Carved Wooden Amulet",
+    "familyId": "amulet",
+    "tier": 2,
+    "description": "An amulet that protected someone, once. Worth only what it breaks into: ore, crystal and bone.",
+    "icon": "/images/loot/amulet_t2.png"
+  },
+  {
+    "id": "amulet_3",
+    "name": "Bronze Moonstone Amulet",
+    "familyId": "amulet",
+    "tier": 3,
+    "description": "An amulet that protected someone, once. Worth only what it breaks into: ore, crystal and bone.",
+    "icon": "/images/loot/amulet_t3.png"
+  },
+  {
+    "id": "amulet_4",
+    "name": "Silver Locket",
+    "familyId": "amulet",
+    "tier": 4,
+    "description": "An amulet that protected someone, once. Worth only what it breaks into: ore, crystal and bone.",
+    "icon": "/images/loot/amulet_t4.png"
+  },
+  {
+    "id": "amulet_5",
+    "name": "Gold Locket",
+    "familyId": "amulet",
+    "tier": 5,
+    "description": "An amulet that protected someone, once. Worth only what it breaks into: ore, crystal and bone.",
+    "icon": "/images/loot/amulet_t5.png"
+  },
+  {
+    "id": "amulet_6",
+    "name": "Star Stone Amulet",
+    "familyId": "amulet",
+    "tier": 6,
+    "description": "An amulet that protected someone, once. Worth only what it breaks into: ore, crystal and bone.",
+    "icon": "/images/loot/amulet_t6.png"
+  },
+  {
+    "id": "idol_1",
+    "name": "Clay Idol",
+    "familyId": "idol",
+    "tier": 1,
+    "description": "A squat little god nobody prays to any more. Worth only what it breaks into: stone, clay and crystal.",
+    "icon": "/images/loot/idol_t1.png"
+  },
+  {
+    "id": "idol_2",
+    "name": "Grey Stone Idol",
+    "familyId": "idol",
+    "tier": 2,
+    "description": "A squat little god nobody prays to any more. Worth only what it breaks into: stone, clay and crystal.",
+    "icon": "/images/loot/idol_t2.png"
+  },
+  {
+    "id": "idol_3",
+    "name": "Dark Stone Idol",
+    "familyId": "idol",
+    "tier": 3,
+    "description": "A squat little god nobody prays to any more. Worth only what it breaks into: stone, clay and crystal.",
+    "icon": "/images/loot/idol_t3.png"
+  },
+  {
+    "id": "idol_4",
+    "name": "Marble Idol",
+    "familyId": "idol",
+    "tier": 4,
+    "description": "A squat little god nobody prays to any more. Worth only what it breaks into: stone, clay and crystal.",
+    "icon": "/images/loot/idol_t4.png"
+  },
+  {
+    "id": "idol_5",
+    "name": "Gilded Idol",
+    "familyId": "idol",
+    "tier": 5,
+    "description": "A squat little god nobody prays to any more. Worth only what it breaks into: stone, clay and crystal.",
+    "icon": "/images/loot/idol_t5.png"
+  },
+  {
+    "id": "idol_6",
+    "name": "Star Glass Idol",
+    "familyId": "idol",
+    "tier": 6,
+    "description": "A squat little god nobody prays to any more. Worth only what it breaks into: stone, clay and crystal.",
+    "icon": "/images/loot/idol_t6.png"
+  },
+  {
+    "id": "goblet_1",
+    "name": "Dented Tin Cup",
+    "familyId": "goblet",
+    "tier": 1,
+    "description": "A cup from a feast that ended badly. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/goblet_t1.png"
+  },
+  {
+    "id": "goblet_2",
+    "name": "Pewter Goblet",
+    "familyId": "goblet",
+    "tier": 2,
+    "description": "A cup from a feast that ended badly. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/goblet_t2.png"
+  },
+  {
+    "id": "goblet_3",
+    "name": "Bronze Goblet",
+    "familyId": "goblet",
+    "tier": 3,
+    "description": "A cup from a feast that ended badly. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/goblet_t3.png"
+  },
+  {
+    "id": "goblet_4",
+    "name": "Silver Goblet",
+    "familyId": "goblet",
+    "tier": 4,
+    "description": "A cup from a feast that ended badly. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/goblet_t4.png"
+  },
+  {
+    "id": "goblet_5",
+    "name": "Jewelled Gold Chalice",
+    "familyId": "goblet",
+    "tier": 5,
+    "description": "A cup from a feast that ended badly. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/goblet_t5.png"
+  },
+  {
+    "id": "goblet_6",
+    "name": "Star Metal Chalice",
+    "familyId": "goblet",
+    "tier": 6,
+    "description": "A cup from a feast that ended badly. Worth only what it breaks into: ore and crystal.",
+    "icon": "/images/loot/goblet_t6.png"
+  },
+  {
+    "id": "dice_1",
+    "name": "Bone Dice",
+    "familyId": "dice",
+    "tier": 1,
+    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "icon": "/images/loot/dice_t1.png"
+  },
+  {
+    "id": "dice_2",
+    "name": "Wooden Dice",
+    "familyId": "dice",
+    "tier": 2,
+    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "icon": "/images/loot/dice_t2.png"
+  },
+  {
+    "id": "dice_3",
+    "name": "Ivory Dice",
+    "familyId": "dice",
+    "tier": 3,
+    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "icon": "/images/loot/dice_t3.png"
+  },
+  {
+    "id": "dice_4",
+    "name": "Silver Dice",
+    "familyId": "dice",
+    "tier": 4,
+    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "icon": "/images/loot/dice_t4.png"
+  },
+  {
+    "id": "dice_5",
+    "name": "Gold Dice",
+    "familyId": "dice",
+    "tier": 5,
+    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "icon": "/images/loot/dice_t5.png"
+  },
+  {
+    "id": "dice_6",
+    "name": "Star Glass Dice",
+    "familyId": "dice",
+    "tier": 6,
+    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "icon": "/images/loot/dice_t6.png"
+  },
+  {
+    "id": "beast_claw_1",
+    "name": "Wolf Claw",
+    "familyId": "beast_claw",
+    "tier": 1,
+    "description": "A claw taken from something that will not need it again. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_claw_t1.png"
+  },
+  {
+    "id": "beast_claw_2",
+    "name": "Bear Claw",
+    "familyId": "beast_claw",
+    "tier": 2,
+    "description": "A claw taken from something that will not need it again. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_claw_t2.png"
+  },
+  {
+    "id": "beast_claw_3",
+    "name": "Panther Claw",
+    "familyId": "beast_claw",
+    "tier": 3,
+    "description": "A claw taken from something that will not need it again. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_claw_t3.png"
+  },
+  {
+    "id": "beast_claw_4",
+    "name": "Griffin Talon",
+    "familyId": "beast_claw",
+    "tier": 4,
+    "description": "A claw taken from something that will not need it again. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_claw_t4.png"
+  },
+  {
+    "id": "beast_claw_5",
+    "name": "Wyvern Talon",
+    "familyId": "beast_claw",
+    "tier": 5,
+    "description": "A claw taken from something that will not need it again. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_claw_t5.png"
+  },
+  {
+    "id": "beast_claw_6",
+    "name": "Giant's Claw",
+    "familyId": "beast_claw",
+    "tier": 6,
+    "description": "A claw taken from something that will not need it again. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_claw_t6.png"
+  },
+  {
+    "id": "beast_scale_1",
+    "name": "Snake Scale",
+    "familyId": "beast_scale",
+    "tier": 1,
+    "description": "A scale as big as a palm, still hard as armour. Worth only what it breaks into: hide and monster parts.",
+    "icon": "/images/loot/beast_scale_t1.png"
+  },
+  {
+    "id": "beast_scale_2",
+    "name": "Lizard Scale",
+    "familyId": "beast_scale",
+    "tier": 2,
+    "description": "A scale as big as a palm, still hard as armour. Worth only what it breaks into: hide and monster parts.",
+    "icon": "/images/loot/beast_scale_t2.png"
+  },
+  {
+    "id": "beast_scale_3",
+    "name": "Crocodile Scale",
+    "familyId": "beast_scale",
+    "tier": 3,
+    "description": "A scale as big as a palm, still hard as armour. Worth only what it breaks into: hide and monster parts.",
+    "icon": "/images/loot/beast_scale_t3.png"
+  },
+  {
+    "id": "beast_scale_4",
+    "name": "Sea Serpent Scale",
+    "familyId": "beast_scale",
+    "tier": 4,
+    "description": "A scale as big as a palm, still hard as armour. Worth only what it breaks into: hide and monster parts.",
+    "icon": "/images/loot/beast_scale_t4.png"
+  },
+  {
+    "id": "beast_scale_5",
+    "name": "Dragon Scale",
+    "familyId": "beast_scale",
+    "tier": 5,
+    "description": "A scale as big as a palm, still hard as armour. Worth only what it breaks into: hide and monster parts.",
+    "icon": "/images/loot/beast_scale_t5.png"
+  },
+  {
+    "id": "beast_scale_6",
+    "name": "Star Dragon Scale",
+    "familyId": "beast_scale",
+    "tier": 6,
+    "description": "A scale as big as a palm, still hard as armour. Worth only what it breaks into: hide and monster parts.",
+    "icon": "/images/loot/beast_scale_t6.png"
+  },
+  {
+    "id": "beast_horn_1",
+    "name": "Goat Horn",
+    "familyId": "beast_horn",
+    "tier": 1,
+    "description": "A horn broken from a beast's head, heavy and cold. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_horn_t1.png"
+  },
+  {
+    "id": "beast_horn_2",
+    "name": "Ram Horn",
+    "familyId": "beast_horn",
+    "tier": 2,
+    "description": "A horn broken from a beast's head, heavy and cold. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_horn_t2.png"
+  },
+  {
+    "id": "beast_horn_3",
+    "name": "Twisted Antelope Horn",
+    "familyId": "beast_horn",
+    "tier": 3,
+    "description": "A horn broken from a beast's head, heavy and cold. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_horn_t3.png"
+  },
+  {
+    "id": "beast_horn_4",
+    "name": "Minotaur Horn",
+    "familyId": "beast_horn",
+    "tier": 4,
+    "description": "A horn broken from a beast's head, heavy and cold. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_horn_t4.png"
+  },
+  {
+    "id": "beast_horn_5",
+    "name": "Demon Horn",
+    "familyId": "beast_horn",
+    "tier": 5,
+    "description": "A horn broken from a beast's head, heavy and cold. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_horn_t5.png"
+  },
+  {
+    "id": "beast_horn_6",
+    "name": "Celestial Horn",
+    "familyId": "beast_horn",
+    "tier": 6,
+    "description": "A horn broken from a beast's head, heavy and cold. Worth only what it breaks into: bone and monster parts.",
+    "icon": "/images/loot/beast_horn_t6.png"
+  },
+  {
+    "id": "eye_jar_1",
+    "name": "Fish Eye in Brine",
+    "familyId": "eye_jar",
+    "tier": 1,
+    "description": "An eye in a jar, and it seems to follow you. Worth only what it breaks into: monster parts, venom and sand.",
+    "icon": "/images/loot/eye_jar_t1.png"
+  },
+  {
+    "id": "eye_jar_2",
+    "name": "Cat's Eye Jar",
+    "familyId": "eye_jar",
+    "tier": 2,
+    "description": "An eye in a jar, and it seems to follow you. Worth only what it breaks into: monster parts, venom and sand.",
+    "icon": "/images/loot/eye_jar_t2.png"
+  },
+  {
+    "id": "eye_jar_3",
+    "name": "Wolf's Eye Jar",
+    "familyId": "eye_jar",
+    "tier": 3,
+    "description": "An eye in a jar, and it seems to follow you. Worth only what it breaks into: monster parts, venom and sand.",
+    "icon": "/images/loot/eye_jar_t3.png"
+  },
+  {
+    "id": "eye_jar_4",
+    "name": "Spider's Eyes Jar",
+    "familyId": "eye_jar",
+    "tier": 4,
+    "description": "An eye in a jar, and it seems to follow you. Worth only what it breaks into: monster parts, venom and sand.",
+    "icon": "/images/loot/eye_jar_t4.png"
+  },
+  {
+    "id": "eye_jar_5",
+    "name": "Basilisk Eye Jar",
+    "familyId": "eye_jar",
+    "tier": 5,
+    "description": "An eye in a jar, and it seems to follow you. Worth only what it breaks into: monster parts, venom and sand.",
+    "icon": "/images/loot/eye_jar_t5.png"
+  },
+  {
+    "id": "eye_jar_6",
+    "name": "Ancient Eye Jar",
+    "familyId": "eye_jar",
+    "tier": 6,
+    "description": "An eye in a jar, and it seems to follow you. Worth only what it breaks into: monster parts, venom and sand.",
+    "icon": "/images/loot/eye_jar_t6.png"
+  },
+  {
+    "id": "broken_hilt_1",
+    "name": "Splintered Grip",
+    "familyId": "broken_hilt",
+    "tier": 1,
+    "description": "All that is left of a sword after its last fight. Worth only what it breaks into: ore, wood and hide.",
+    "icon": "/images/loot/broken_hilt_t1.png"
+  },
+  {
+    "id": "broken_hilt_2",
+    "name": "Bronze Hilt",
+    "familyId": "broken_hilt",
+    "tier": 2,
+    "description": "All that is left of a sword after its last fight. Worth only what it breaks into: ore, wood and hide.",
+    "icon": "/images/loot/broken_hilt_t2.png"
+  },
+  {
+    "id": "broken_hilt_3",
+    "name": "Iron Hilt",
+    "familyId": "broken_hilt",
+    "tier": 3,
+    "description": "All that is left of a sword after its last fight. Worth only what it breaks into: ore, wood and hide.",
+    "icon": "/images/loot/broken_hilt_t3.png"
+  },
+  {
+    "id": "broken_hilt_4",
+    "name": "Silver-Inlaid Hilt",
+    "familyId": "broken_hilt",
+    "tier": 4,
+    "description": "All that is left of a sword after its last fight. Worth only what it breaks into: ore, wood and hide.",
+    "icon": "/images/loot/broken_hilt_t4.png"
+  },
+  {
+    "id": "broken_hilt_5",
+    "name": "Ruby-Pommel Hilt",
+    "familyId": "broken_hilt",
+    "tier": 5,
+    "description": "All that is left of a sword after its last fight. Worth only what it breaks into: ore, wood and hide.",
+    "icon": "/images/loot/broken_hilt_t5.png"
+  },
+  {
+    "id": "broken_hilt_6",
+    "name": "Star Metal Hilt",
+    "familyId": "broken_hilt",
+    "tier": 6,
+    "description": "All that is left of a sword after its last fight. Worth only what it breaks into: ore, wood and hide.",
+    "icon": "/images/loot/broken_hilt_t6.png"
+  },
+  {
+    "id": "shield_boss_1",
+    "name": "Rusted Shield Boss",
+    "familyId": "shield_boss",
+    "tier": 1,
+    "description": "The iron heart of a shield, torn from the wood. Worth only what it breaks into: ore.",
+    "icon": "/images/loot/shield_boss_t1.png"
+  },
+  {
+    "id": "shield_boss_2",
+    "name": "Bronze Shield Boss",
+    "familyId": "shield_boss",
+    "tier": 2,
+    "description": "The iron heart of a shield, torn from the wood. Worth only what it breaks into: ore.",
+    "icon": "/images/loot/shield_boss_t2.png"
+  },
+  {
+    "id": "shield_boss_3",
+    "name": "Spiked Iron Boss",
+    "familyId": "shield_boss",
+    "tier": 3,
+    "description": "The iron heart of a shield, torn from the wood. Worth only what it breaks into: ore.",
+    "icon": "/images/loot/shield_boss_t3.png"
+  },
+  {
+    "id": "shield_boss_4",
+    "name": "Silver Lion Boss",
+    "familyId": "shield_boss",
+    "tier": 4,
+    "description": "The iron heart of a shield, torn from the wood. Worth only what it breaks into: ore.",
+    "icon": "/images/loot/shield_boss_t4.png"
+  },
+  {
+    "id": "shield_boss_5",
+    "name": "Gilded Dragon Boss",
+    "familyId": "shield_boss",
+    "tier": 5,
+    "description": "The iron heart of a shield, torn from the wood. Worth only what it breaks into: ore.",
+    "icon": "/images/loot/shield_boss_t5.png"
+  },
+  {
+    "id": "shield_boss_6",
+    "name": "Star Metal Boss",
+    "familyId": "shield_boss",
+    "tier": 6,
+    "description": "The iron heart of a shield, torn from the wood. Worth only what it breaks into: ore.",
+    "icon": "/images/loot/shield_boss_t6.png"
+  },
+  {
+    "id": "torn_banner_1",
+    "name": "Ragged Flag",
+    "familyId": "torn_banner",
+    "tier": 1,
+    "description": "A banner nobody marches under any more. Worth only what it breaks into: fiber and pigment.",
+    "icon": "/images/loot/torn_banner_t1.png"
+  },
+  {
+    "id": "torn_banner_2",
+    "name": "Faded Banner",
+    "familyId": "torn_banner",
+    "tier": 2,
+    "description": "A banner nobody marches under any more. Worth only what it breaks into: fiber and pigment.",
+    "icon": "/images/loot/torn_banner_t2.png"
+  },
+  {
+    "id": "torn_banner_3",
+    "name": "Red Eagle Banner",
+    "familyId": "torn_banner",
+    "tier": 3,
+    "description": "A banner nobody marches under any more. Worth only what it breaks into: fiber and pigment.",
+    "icon": "/images/loot/torn_banner_t3.png"
+  },
+  {
+    "id": "torn_banner_4",
+    "name": "Blue and Silver Banner",
+    "familyId": "torn_banner",
+    "tier": 4,
+    "description": "A banner nobody marches under any more. Worth only what it breaks into: fiber and pigment.",
+    "icon": "/images/loot/torn_banner_t4.png"
+  },
+  {
+    "id": "torn_banner_5",
+    "name": "Crimson and Gold Standard",
+    "familyId": "torn_banner",
+    "tier": 5,
+    "description": "A banner nobody marches under any more. Worth only what it breaks into: fiber and pigment.",
+    "icon": "/images/loot/torn_banner_t5.png"
+  },
+  {
+    "id": "torn_banner_6",
+    "name": "Star-Woven Banner",
+    "familyId": "torn_banner",
+    "tier": 6,
+    "description": "A banner nobody marches under any more. Worth only what it breaks into: fiber and pigment.",
+    "icon": "/images/loot/torn_banner_t6.png"
+  },
+  {
+    "id": "cracked_mirror_1",
+    "name": "Cracked Tin Mirror",
+    "familyId": "cracked_mirror",
+    "tier": 1,
+    "description": "A hand mirror, cracked; seven years of bad luck are someone else's. Worth only what it breaks into: sand and ore.",
+    "icon": "/images/loot/cracked_mirror_t1.png"
+  },
+  {
+    "id": "cracked_mirror_2",
+    "name": "Bronze Hand Mirror",
+    "familyId": "cracked_mirror",
+    "tier": 2,
+    "description": "A hand mirror, cracked; seven years of bad luck are someone else's. Worth only what it breaks into: sand and ore.",
+    "icon": "/images/loot/cracked_mirror_t2.png"
+  },
+  {
+    "id": "cracked_mirror_3",
+    "name": "Iron-Framed Mirror",
+    "familyId": "cracked_mirror",
+    "tier": 3,
+    "description": "A hand mirror, cracked; seven years of bad luck are someone else's. Worth only what it breaks into: sand and ore.",
+    "icon": "/images/loot/cracked_mirror_t3.png"
+  },
+  {
+    "id": "cracked_mirror_4",
+    "name": "Silver Hand Mirror",
+    "familyId": "cracked_mirror",
+    "tier": 4,
+    "description": "A hand mirror, cracked; seven years of bad luck are someone else's. Worth only what it breaks into: sand and ore.",
+    "icon": "/images/loot/cracked_mirror_t4.png"
+  },
+  {
+    "id": "cracked_mirror_5",
+    "name": "Jewelled Gold Mirror",
+    "familyId": "cracked_mirror",
+    "tier": 5,
+    "description": "A hand mirror, cracked; seven years of bad luck are someone else's. Worth only what it breaks into: sand and ore.",
+    "icon": "/images/loot/cracked_mirror_t5.png"
+  },
+  {
+    "id": "cracked_mirror_6",
+    "name": "Star Glass Mirror",
+    "familyId": "cracked_mirror",
+    "tier": 6,
+    "description": "A hand mirror, cracked; seven years of bad luck are someone else's. Worth only what it breaks into: sand and ore.",
+    "icon": "/images/loot/cracked_mirror_t6.png"
+  },
+  {
+    "id": "clockwork_gizmo_1",
+    "name": "Rusty Cogs",
+    "familyId": "clockwork_gizmo",
+    "tier": 1,
+    "description": "A clever little mechanism that stopped working long ago. Worth only what it breaks into: ore and clockwork.",
+    "icon": "/images/loot/clockwork_gizmo_t1.png"
+  },
+  {
+    "id": "clockwork_gizmo_2",
+    "name": "Brass Gear Train",
+    "familyId": "clockwork_gizmo",
+    "tier": 2,
+    "description": "A clever little mechanism that stopped working long ago. Worth only what it breaks into: ore and clockwork.",
+    "icon": "/images/loot/clockwork_gizmo_t2.png"
+  },
+  {
+    "id": "clockwork_gizmo_3",
+    "name": "Iron Clockwork Box",
+    "familyId": "clockwork_gizmo",
+    "tier": 3,
+    "description": "A clever little mechanism that stopped working long ago. Worth only what it breaks into: ore and clockwork.",
+    "icon": "/images/loot/clockwork_gizmo_t3.png"
+  },
+  {
+    "id": "clockwork_gizmo_4",
+    "name": "Clockwork Bird",
+    "familyId": "clockwork_gizmo",
+    "tier": 4,
+    "description": "A clever little mechanism that stopped working long ago. Worth only what it breaks into: ore and clockwork.",
+    "icon": "/images/loot/clockwork_gizmo_t4.png"
+  },
+  {
+    "id": "clockwork_gizmo_5",
+    "name": "Clockwork Heart",
+    "familyId": "clockwork_gizmo",
+    "tier": 5,
+    "description": "A clever little mechanism that stopped working long ago. Worth only what it breaks into: ore and clockwork.",
+    "icon": "/images/loot/clockwork_gizmo_t5.png"
+  },
+  {
+    "id": "clockwork_gizmo_6",
+    "name": "Star Metal Mechanism",
+    "familyId": "clockwork_gizmo",
+    "tier": 6,
+    "description": "A clever little mechanism that stopped working long ago. Worth only what it breaks into: ore and clockwork.",
+    "icon": "/images/loot/clockwork_gizmo_t6.png"
+  },
+  {
+    "id": "mounted_head_1",
+    "name": "Mounted Stag Head",
+    "familyId": "mounted_head",
+    "tier": 1,
+    "description": "A hunter's pride on a carved plaque, dusty and staring. Worth only what it breaks into: wood, hide and bone.",
+    "icon": "/images/loot/mounted_head_t1.png"
+  },
+  {
+    "id": "mounted_head_2",
+    "name": "Mounted Bison Head",
+    "familyId": "mounted_head",
+    "tier": 2,
+    "description": "A hunter's pride on a carved plaque, dusty and staring. Worth only what it breaks into: wood, hide and bone.",
+    "icon": "/images/loot/mounted_head_t2.png"
+  },
+  {
+    "id": "mounted_head_3",
+    "name": "Mounted Ram Head",
+    "familyId": "mounted_head",
+    "tier": 3,
+    "description": "A hunter's pride on a carved plaque, dusty and staring. Worth only what it breaks into: wood, hide and bone.",
+    "icon": "/images/loot/mounted_head_t3.png"
+  },
+  {
+    "id": "mounted_head_4",
+    "name": "Mounted Boar Head",
+    "familyId": "mounted_head",
+    "tier": 4,
+    "description": "A hunter's pride on a carved plaque, dusty and staring. Worth only what it breaks into: wood, hide and bone.",
+    "icon": "/images/loot/mounted_head_t4.png"
+  },
+  {
+    "id": "mounted_head_5",
+    "name": "Mounted Bear Head",
+    "familyId": "mounted_head",
+    "tier": 5,
+    "description": "A hunter's pride on a carved plaque, dusty and staring. Worth only what it breaks into: wood, hide and bone.",
+    "icon": "/images/loot/mounted_head_t5.png"
+  },
+  {
+    "id": "mounted_head_6",
+    "name": "Mounted Wolf Head",
+    "familyId": "mounted_head",
+    "tier": 6,
+    "description": "A hunter's pride on a carved plaque, dusty and staring. Worth only what it breaks into: wood, hide and bone.",
+    "icon": "/images/loot/mounted_head_t6.png"
+  },
+  {
+    "id": "horned_skull_1",
+    "name": "Stag Skull",
+    "familyId": "horned_skull",
+    "tier": 1,
+    "description": "A skull bleached by sun and years, still keeping its horns or teeth. Worth only what it breaks into: bone.",
+    "icon": "/images/loot/horned_skull_t1.png"
+  },
+  {
+    "id": "horned_skull_2",
+    "name": "Bison Skull",
+    "familyId": "horned_skull",
+    "tier": 2,
+    "description": "A skull bleached by sun and years, still keeping its horns or teeth. Worth only what it breaks into: bone.",
+    "icon": "/images/loot/horned_skull_t2.png"
+  },
+  {
+    "id": "horned_skull_3",
+    "name": "Ram Skull",
+    "familyId": "horned_skull",
+    "tier": 3,
+    "description": "A skull bleached by sun and years, still keeping its horns or teeth. Worth only what it breaks into: bone.",
+    "icon": "/images/loot/horned_skull_t3.png"
+  },
+  {
+    "id": "horned_skull_4",
+    "name": "Boar Skull",
+    "familyId": "horned_skull",
+    "tier": 4,
+    "description": "A skull bleached by sun and years, still keeping its horns or teeth. Worth only what it breaks into: bone.",
+    "icon": "/images/loot/horned_skull_t4.png"
+  },
+  {
+    "id": "horned_skull_5",
+    "name": "Sabre-Cat Skull",
+    "familyId": "horned_skull",
+    "tier": 5,
+    "description": "A skull bleached by sun and years, still keeping its horns or teeth. Worth only what it breaks into: bone.",
+    "icon": "/images/loot/horned_skull_t5.png"
+  },
+  {
+    "id": "horned_skull_6",
+    "name": "Dire Wolf Skull",
+    "familyId": "horned_skull",
+    "tier": 6,
+    "description": "A skull bleached by sun and years, still keeping its horns or teeth. Worth only what it breaks into: bone.",
+    "icon": "/images/loot/horned_skull_t6.png"
+  },
+  {
+    "id": "trophy_pelt_1",
+    "name": "Lynx Pelt",
+    "familyId": "trophy_pelt",
+    "tier": 1,
+    "description": "A pelt laid out with its head still on, the fur matted with old dust. Worth only what it breaks into: skin and fiber.",
+    "icon": "/images/loot/trophy_pelt_t1.png"
+  },
+  {
+    "id": "trophy_pelt_2",
+    "name": "Yak Pelt",
+    "familyId": "trophy_pelt",
+    "tier": 2,
+    "description": "A pelt laid out with its head still on, the fur matted with old dust. Worth only what it breaks into: skin and fiber.",
+    "icon": "/images/loot/trophy_pelt_t2.png"
+  },
+  {
+    "id": "trophy_pelt_3",
+    "name": "Ram Fleece",
+    "familyId": "trophy_pelt",
+    "tier": 3,
+    "description": "A pelt laid out with its head still on, the fur matted with old dust. Worth only what it breaks into: skin and fiber.",
+    "icon": "/images/loot/trophy_pelt_t3.png"
+  },
+  {
+    "id": "trophy_pelt_4",
+    "name": "Boar Hide",
+    "familyId": "trophy_pelt",
+    "tier": 4,
+    "description": "A pelt laid out with its head still on, the fur matted with old dust. Worth only what it breaks into: skin and fiber.",
+    "icon": "/images/loot/trophy_pelt_t4.png"
+  },
+  {
+    "id": "trophy_pelt_5",
+    "name": "Bear Skin",
+    "familyId": "trophy_pelt",
+    "tier": 5,
+    "description": "A pelt laid out with its head still on, the fur matted with old dust. Worth only what it breaks into: skin and fiber.",
+    "icon": "/images/loot/trophy_pelt_t5.png"
+  },
+  {
+    "id": "trophy_pelt_6",
+    "name": "Wolf Pelt",
+    "familyId": "trophy_pelt",
+    "tier": 6,
+    "description": "A pelt laid out with its head still on, the fur matted with old dust. Worth only what it breaks into: skin and fiber.",
+    "icon": "/images/loot/trophy_pelt_t6.png"
+  },
+  {
+    "id": "drinking_horn_1",
+    "name": "Plain Drinking Horn",
+    "familyId": "drinking_horn",
+    "tier": 1,
+    "description": "A drinking horn from a hall where songs are no longer sung. Worth only what it breaks into: ore and bone.",
+    "icon": "/images/loot/drinking_horn_t1.png"
+  },
+  {
+    "id": "drinking_horn_2",
+    "name": "Banded Drinking Horn",
+    "familyId": "drinking_horn",
+    "tier": 2,
+    "description": "A drinking horn from a hall where songs are no longer sung. Worth only what it breaks into: ore and bone.",
+    "icon": "/images/loot/drinking_horn_t2.png"
+  },
+  {
+    "id": "drinking_horn_3",
+    "name": "Carved Drinking Horn",
+    "familyId": "drinking_horn",
+    "tier": 3,
+    "description": "A drinking horn from a hall where songs are no longer sung. Worth only what it breaks into: ore and bone.",
+    "icon": "/images/loot/drinking_horn_t3.png"
+  },
+  {
+    "id": "drinking_horn_4",
+    "name": "Engraved Drinking Horn",
+    "familyId": "drinking_horn",
+    "tier": 4,
+    "description": "A drinking horn from a hall where songs are no longer sung. Worth only what it breaks into: ore and bone.",
+    "icon": "/images/loot/drinking_horn_t4.png"
+  },
+  {
+    "id": "drinking_horn_5",
+    "name": "Chieftain's Drinking Horn",
+    "familyId": "drinking_horn",
+    "tier": 5,
+    "description": "A drinking horn from a hall where songs are no longer sung. Worth only what it breaks into: ore and bone.",
+    "icon": "/images/loot/drinking_horn_t5.png"
+  },
+  {
+    "id": "drinking_horn_6",
+    "name": "Jarl's Drinking Horn",
+    "familyId": "drinking_horn",
+    "tier": 6,
+    "description": "A drinking horn from a hall where songs are no longer sung. Worth only what it breaks into: ore and bone.",
+    "icon": "/images/loot/drinking_horn_t6.png"
+  },
+  {
+    "id": "stuffed_bird_1",
+    "name": "Stuffed Kestrel",
+    "familyId": "stuffed_bird",
+    "tier": 1,
+    "description": "A stuffed bird on a carved stand, glass eyes glinting. Worth only what it breaks into: feathers, wood and fiber.",
+    "icon": "/images/loot/stuffed_bird_t1.png"
+  },
+  {
+    "id": "stuffed_bird_2",
+    "name": "Stuffed Raven",
+    "familyId": "stuffed_bird",
+    "tier": 2,
+    "description": "A stuffed bird on a carved stand, glass eyes glinting. Worth only what it breaks into: feathers, wood and fiber.",
+    "icon": "/images/loot/stuffed_bird_t2.png"
+  },
+  {
+    "id": "stuffed_bird_3",
+    "name": "Stuffed Owl",
+    "familyId": "stuffed_bird",
+    "tier": 3,
+    "description": "A stuffed bird on a carved stand, glass eyes glinting. Worth only what it breaks into: feathers, wood and fiber.",
+    "icon": "/images/loot/stuffed_bird_t3.png"
+  },
+  {
+    "id": "stuffed_bird_4",
+    "name": "Stuffed Falcon",
+    "familyId": "stuffed_bird",
+    "tier": 4,
+    "description": "A stuffed bird on a carved stand, glass eyes glinting. Worth only what it breaks into: feathers, wood and fiber.",
+    "icon": "/images/loot/stuffed_bird_t4.png"
+  },
+  {
+    "id": "stuffed_bird_5",
+    "name": "Stuffed Eagle",
+    "familyId": "stuffed_bird",
+    "tier": 5,
+    "description": "A stuffed bird on a carved stand, glass eyes glinting. Worth only what it breaks into: feathers, wood and fiber.",
+    "icon": "/images/loot/stuffed_bird_t5.png"
+  },
+  {
+    "id": "stuffed_bird_6",
+    "name": "Stuffed Pheasant",
+    "familyId": "stuffed_bird",
+    "tier": 6,
+    "description": "A stuffed bird on a carved stand, glass eyes glinting. Worth only what it breaks into: feathers, wood and fiber.",
+    "icon": "/images/loot/stuffed_bird_t6.png"
   }
 ]

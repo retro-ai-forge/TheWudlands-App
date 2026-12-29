@@ -229,3 +229,21 @@ async def test_a_backpack_lying_at_home_salvages_alone(mongodb_uri):
         assert doc["stats"]["salvaged"] == 4  # the bag and three planks
     finally:
         await _purge_player(db)
+
+
+@pytest.mark.asyncio
+async def test_raw_clockwork_at_home_salvages_into_ore(mongodb_uri):
+    """Raw clockwork has a fixed yield (data/salvage-yields.json): it is listed and
+    broken into ore of its tier; other raws beside it are never offered."""
+    db = get_database()
+    try:
+        character = await _character_with_home(db, {"clockwork_2": 10, "ore_2": 4}, [])
+        rows = await preview_home_salvage(TEST_ADDRESS, character.id)
+        assert [row["id"] for row in rows] == ["clockwork_2"]
+
+        assert await salvage_home(TEST_ADDRESS, character.id, ["clockwork_2", "ore_2"]) is not None
+        home = await _home(db, character.id)
+        assert home["itemBalances"].get("clockwork_2", 0) == 0
+        assert home["itemBalances"]["ore_2"] == 4 + 3  # 10 units at the base 25%, rounded up
+    finally:
+        await _purge_player(db)

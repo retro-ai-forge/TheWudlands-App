@@ -1,0 +1,88 @@
+{
+  "_comment": "What salvaging one unit hands back for a family without a recipe (backend/recycling.py, docs/GAME-SYSTEMS.md \"Salvage\"): raw family -> units per unit salvaged, of the salvaged thing's own tier, before the salvage yield (base, station, profession, charm) and the condition penalty, as for an item's recipe. A family with a recipe never needs one here. clockwork (decided 2026-12-29): a raw no recipe needs much, broken up for its metal when not needed. The loot to salvage (base-items-loot.json, decided 2026-12-29): trinkets, beast parts, scrap and trophies, each a mix of raws, so loot feeds every trade; chips and containers are put together or opened instead.",
+  "yields": {
+    "clockwork": {
+      "ore": 1
+    },
+    "ring": {
+      "ore": 2,
+      "crystal": 1
+    },
+    "amulet": {
+      "ore": 1,
+      "crystal": 1,
+      "bone": 1
+    },
+    "idol": {
+      "stone": 2,
+      "clay": 1,
+      "crystal": 1
+    },
+    "goblet": {
+      "ore": 3,
+      "crystal": 1
+    },
+    "dice": {
+      "bone": 2,
+      "crystal": 1
+    },
+    "beast_claw": {
+      "bone": 2,
+      "monster_part": 1
+    },
+    "beast_scale": {
+      "hide": 2,
+      "monster_part": 1
+    },
+    "beast_horn": {
+      "bone": 9,
+      "monster_part": 3
+    },
+    "eye_jar": {
+      "monster_part": 2,
+      "venom": 1,
+      "sand": 1
+    },
+    "broken_hilt": {
+      "ore": 6,
+      "wood": 3,
+      "hide": 3
+    },
+    "shield_boss": {
+      "ore": 12
+    },
+    "torn_banner": {
+      "fiber": 9,
+      "pigment": 3
+    },
+    "cracked_mirror": {
+      "sand": 2,
+      "ore": 1
+    },
+    "clockwork_gizmo": {
+      "ore": 3,
+      "clockwork": 1
+    },
+    "mounted_head": {
+      "wood": 12,
+      "hide": 8,
+      "bone": 5
+    },
+    "horned_skull": {
+      "bone": 12
+    },
+    "trophy_pelt": {
+      "skin": 20,
+      "fiber": 5
+    },
+    "drinking_horn": {
+      "ore": 6,
+      "bone": 6
+    },
+    "stuffed_bird": {
+      "feather": 5,
+      "wood": 4,
+      "fiber": 3
+    }
+  }
+}

@@ -4,7 +4,7 @@ docs/GAME-SYSTEMS.md "Loot items")."""
 
 import json
 
-from backend import craft_catalog, items_catalog
+from backend import craft_catalog, items_catalog, recycling
 from backend.crafting import _RECIPES_BY_FAMILY
 
 DATA = items_catalog._DATA_DIR
@@ -63,7 +63,7 @@ def test_loot_is_never_crafted_and_carried_as_stacks():
         assert not family.needs_item_definition and family.backpackable and not family.equip_slots
         if family_id.startswith("chip_"):
             assert (family.size_class, family.stack_size) == ("tiny", 20)
-    assert len({row["name"] for row in LOOT}) == len(LOOT) == 90 + 4 * 6 * 4 + 6
+    assert len({row["name"] for row in LOOT}) == len(LOOT) == 90 + 4 * 6 * 4 + 6 + 19 * 6
     assert all(row["description"] for row in LOOT)
 
 
@@ -76,3 +76,24 @@ def test_every_loot_picture_exists():
     public = DATA.parent.parent / "public"
     for row in LOOT:
         assert row["icon"].startswith("/images/loot/") and (public / row["icon"].lstrip("/")).is_file(), row["id"]
+
+
+def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
+    # Everything that is neither a chip nor a container is only broken up (decided 2026-12-29).
+    containers = set(RULES["containers"])
+    raws = {row["familyId"] for row in json.loads((DATA / "base-resources.json").read_text())}
+    to_salvage = {
+        f for f in _loot_families()
+        if not f.startswith("chip_") and not any(f == c or f.startswith(f"{c}_") for c in containers)
+    }
+    assert len(to_salvage) == 19
+    for family in to_salvage:
+        assert recycling.is_salvageable(family), family
+        yields = recycling.SALVAGE_YIELDS[family]
+        assert yields and set(yields) <= raws, family
+        # Units follow the room it takes: a bag slot of loot holds about a slot of raws (40).
+        size = items_catalog.ITEM_FAMILIES_BY_ID[family].size_class
+        assert sum(yields.values()) in {"tiny": (3, 4), "light": (12,), "medium": (25,)}[size], family
+        assert [items_catalog.resolve_output_row(family, t)["id"] for t in range(1, 7)] == [f"{family}_{t}" for t in range(1, 7)]
+    # Chips and containers are put together or opened, not broken up (yet).
+    assert not any(recycling.is_salvageable(f) for f in set(_loot_families()) - to_salvage)
