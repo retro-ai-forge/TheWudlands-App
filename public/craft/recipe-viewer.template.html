@@ -1527,8 +1527,8 @@ function populateSelectBase(filterText, tier) {
     // Also list what the matched item(s) are used in - as an ingredient,
     // an ingredient-alternative, or a tool - right below the name matches.
     // Capped to a small handful of matches: a narrow search (one item, or
-    // a few closely-related tier/family variants like "refined" matching
-    // both refined_ore and refined_clay) benefits from this every time,
+    // a few closely-related tier/family variants like "metal" matching
+    // both metal_ingot and metal_bar) benefits from this every time,
     // but a search broad enough to match many unrelated items would make
     // the lookup slow and the results noise rather than signal.
     if (ft.length > 0 && totalNameMatches <= 10) {

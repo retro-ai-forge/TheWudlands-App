@@ -2446,5 +2446,53 @@
     "tier": 6,
     "description": "A stuffed bird on a carved stand, glass eyes glinting. Worth only what it breaks into: feathers, wood and fiber.",
     "icon": "/images/loot/stuffed_bird_t6.png"
+  },
+  {
+    "id": "coin_1",
+    "name": "Copper Coin",
+    "familyId": "coin",
+    "tier": 1,
+    "description": "A crude copper coin, worn green at the rim, a grinning face in a cap stamped on it. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "icon": "/images/loot/coin_t1.png"
+  },
+  {
+    "id": "coin_2",
+    "name": "Bronze Coin",
+    "familyId": "coin",
+    "tier": 2,
+    "description": "A bronze coin with a beaded rim and the same grinning face in a cap. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "icon": "/images/loot/coin_t2.png"
+  },
+  {
+    "id": "coin_3",
+    "name": "Iron Coin",
+    "familyId": "coin",
+    "tier": 3,
+    "description": "A dark iron coin with a square hole, rust in the stamp. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "icon": "/images/loot/coin_t3.png"
+  },
+  {
+    "id": "coin_4",
+    "name": "Silver Coin",
+    "familyId": "coin",
+    "tier": 4,
+    "description": "A bright silver coin with a ridged edge, the face crisp and sharp. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "icon": "/images/loot/coin_t4.png"
+  },
+  {
+    "id": "coin_5",
+    "name": "Gold Coin",
+    "familyId": "coin",
+    "tier": 5,
+    "description": "A heavy gold coin ringed with small runes, warm in the hand. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "icon": "/images/loot/coin_t5.png"
+  },
+  {
+    "id": "coin_6",
+    "name": "Star Metal Coin",
+    "familyId": "coin",
+    "tier": 6,
+    "description": "A pale star metal coin full of tiny glints, cold and faintly shimmering. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "icon": "/images/loot/coin_t6.png"
   }
 ]

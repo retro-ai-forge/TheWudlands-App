@@ -63,7 +63,7 @@ def test_loot_is_never_crafted_and_carried_as_stacks():
         assert not family.needs_item_definition and family.backpackable and not family.equip_slots
         if family_id.startswith("chip_"):
             assert (family.size_class, family.stack_size) == ("tiny", 20)
-    assert len({row["name"] for row in LOOT}) == len(LOOT) == 90 + 4 * 6 * 4 + 6 + 19 * 6
+    assert len({row["name"] for row in LOOT}) == len(LOOT) == 90 + 4 * 6 * 4 + 6 + 19 * 6 + 6
     assert all(row["description"] for row in LOOT)
 
 
@@ -84,7 +84,7 @@ def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
     raws = {row["familyId"] for row in json.loads((DATA / "base-resources.json").read_text())}
     to_salvage = {
         f for f in _loot_families()
-        if not f.startswith("chip_") and not any(f == c or f.startswith(f"{c}_") for c in containers)
+        if not f.startswith("chip_") and f != "coin" and not any(f == c or f.startswith(f"{c}_") for c in containers)
     }
     assert len(to_salvage) == 19
     for family in to_salvage:
@@ -97,3 +97,21 @@ def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
         assert [items_catalog.resolve_output_row(family, t)["id"] for t in range(1, 7)] == [f"{family}_{t}" for t in range(1, 7)]
     # Chips and containers are put together or opened, not broken up (yet).
     assert not any(recycling.is_salvageable(f) for f in set(_loot_families()) - to_salvage)
+
+
+def test_a_hundred_coins_smelt_into_an_ingot_of_their_tier():
+    # Coins are no currency (decided 2026-12-29): only smelted, at the furnace.
+    from tests.test_craft_tiers import recipe_takes
+    assert [items_catalog.resolve_output_row("coin", t)["id"] for t in range(1, 7)] == [f"coin_{t}" for t in range(1, 7)]
+    assert not recycling.is_salvageable("coin")
+    assert crafting_recipe("metal_ingot")["tool"] == "furnace"
+    stock = {"coin_3": 100, "firewood_3": 1}
+    assert recipe_takes("metal_ingot", stock, tier=3) == {"coin_3": 100, "firewood_3": 1}
+    assert recipe_takes("metal_ingot", {"coin_2": 100, "firewood_3": 1}, tier=3) is None   # never a lower tier
+    # Ore comes first, so salvage still walks an ingot back to its ore.
+    options = crafting_recipe("metal_ingot")["ingredients"][0]["alternatives"]
+    assert [o["familyId"] for o in options] == ["ore", "coin"]
+
+
+def crafting_recipe(family):
+    return _RECIPES_BY_FAMILY[family]

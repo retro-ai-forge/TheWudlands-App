@@ -2557,10 +2557,20 @@
     "familyId": "metal_ingot",
     "ingredients": [
       {
-        "category": "raw",
-        "familyId": "ore",
-        "qty": 25,
-        "consumed": true
+        "alternatives": [
+          {
+            "category": "raw",
+            "familyId": "ore",
+            "qty": 25,
+            "consumed": true
+          },
+          {
+            "category": "final",
+            "familyId": "coin",
+            "qty": 100,
+            "consumed": true
+          }
+        ]
       },
       {
         "category": "processed",

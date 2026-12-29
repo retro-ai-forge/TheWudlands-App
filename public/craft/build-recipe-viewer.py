@@ -33,8 +33,12 @@ CATALOG_FILES = {
     "companion": "base-items-companion.json",
     "mount": "base-items-mount.json",
     "rune": "base-items-rune.json",
+    "loot": "base-items-loot.json",
     "blueprint": "base-blueprint.json",
 }
+# Loot is listed only where a recipe uses it (the coins, smelted into ingots):
+# the rest is never crafted nor an ingredient, and would only crowd the list.
+LOOT_ONLY_AS_INGREDIENT = "loot"
 
 
 def _load_gathering_bonuses_by_item() -> dict[str, list[str]]:
@@ -82,8 +86,16 @@ def build_families() -> dict:
     rune_lines = _load_rune_lines()
 
     families: dict[str, dict] = {}
+    used_as_ingredient = {
+        option["familyId"]
+        for recipe in json.loads((DATA_DIR / "craft-recipes.json").read_text())
+        for ingredient in recipe["ingredients"]
+        for option in ingredient.get("alternatives", [ingredient])
+    }
     for category, filename in CATALOG_FILES.items():
         items = json.loads((DATA_DIR / filename).read_text())
+        if category == LOOT_ONLY_AS_INGREDIENT:
+            items = [item for item in items if item["familyId"] in used_as_ingredient]
         by_family: dict[str, list[dict]] = {}
         for item in items:
             by_family.setdefault(item["familyId"], []).append(item)

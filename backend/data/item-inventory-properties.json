@@ -4645,5 +4645,17 @@
       ]
     ],
     "backpackable": true
+  },
+  {
+    "familyId": "coin",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 100,
+    "needsItemDefinition": false,
+    "note": "Loot: coins, a stack of up to 100 per slot (itemBalances). No currency: a hundred of one tier are smelted into an ingot of that tier at the furnace (craft-recipes.json metal_ingot).",
+    "equipSlots": [],
+    "backpackable": true
   }
 ]
