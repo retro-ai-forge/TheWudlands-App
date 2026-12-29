@@ -105,7 +105,10 @@ def _macro_end(s: str, start: int) -> int:
     return -1
 
 
-_ARGUMENT_WORD = re.compile(r"-?\d+(?:\.\d+)?(?![\w.])|[A-Za-z]+(?![\w$.])")
+# A bare word starts with a letter and may hold digits and _ (a skill such as
+# climb_up): SugarCube passes such a word to a command as text, since only a
+# word starting with $ or _ is a variable.
+_ARGUMENT_WORD = re.compile(r"-?\d+(?:\.\d+)?(?![\w.])|[A-Za-z][A-Za-z0-9_]*(?![\w$.])")
 
 
 def _macro_arguments(raw: str) -> list:

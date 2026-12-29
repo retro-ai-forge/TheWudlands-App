@@ -140,7 +140,7 @@ Not accepted:
 
 A story never injures a character or changes its attributes itself. That will come from tags the platform defines:
 
-- **Checks:** you mark where a check happens, such as a difficult jump. The server rolls it with the hero's values and gear and decides what a failure costs, such as an injury. The form and the list of skills are in Creator Tools' Handbook, "Skill Checks"; the check accepts it once it is built.
+- **Checks:** you mark where a check happens, such as a difficult jump, with `<<check>>` (see "Skill checks" under Accepted forms). The server rolls it with the hero's values and gear and decides what a failure costs, such as an injury. The list of skills is in Creator Tools' "Skills and gear".
 - **Fights:** fight scenes come from the platform, not from your story, and have a fixed layout. When a fight ends, the player returns to the scene of your story where it began. A fight can injure characters.
 
 Comparing character values with `<<if>>` only steers your story. It never costs a character anything.
@@ -306,6 +306,35 @@ Not accepted:
 - Button and link texts are written out, never built from variables.
 - Between the opening and the closing tag: `<<set>>` and `<<if>>`. They run when the player clicks, before the story moves on.
 - Also accepted: the destination as quoted text, `<<button "Go to the cave" "Cave">>`, and `<<goto "Scene">>` between a button's or link's tags. Neither draws a line in the editor, but both count as the scene's ways on (a scene whose only exit is such a button is no ending). `<<goto>>` is only allowed there, so a scene never jumps on its own. The scene must exist, and it is never `LastResort`.
+
+### Skill checks
+
+```
+<<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>
+<<check climb_up hard pick "Send a climber up" [[Cliff top]] [[Cliff bottom]]>>
+<<check swim fair party "Swim the river" [[Far bank]] [[Swept away]]>>
+<<check might easy "Lift the stone" [[Under the stone]] [[Strained]]>>
+<<if $rope>><<check climb_down fair "Climb down" [[Ledge]] [[Fallen]]>><<else>>[[Climb down|Long way]]<</if>>
+```
+
+- A check (accepted 2026-12-29): the skill, the level, who takes it, the button's text, then two scenes - the first where it goes on after a success, the second after a failure. The skills are those of Creator Tools' "Skills and gear" (and the eight attributes, such as `might`), the levels `easy`, `fair`, `hard` and `insane`. Who takes it: nothing for the lead, `pick` when there is time and the player chooses, `party` for the whole party in one roll.
+- The server rolls it with the hero's values and gear, and the failure's harm is the platform's. The player sees the button's text with the level beside it, never the skill or the scenes. In the editor's own Test, Run here and Play there is no roll: the button is shown as players see it but does nothing, and [✓] and [✗] after it lead to the first and the second scene, so you can walk both ways. Play on server rolls for real, with your test characters.
+- The button's text is plain words and counts as a choice like a link's: no other choice the scene shows at the same time has the same text. A scene may hold several checks beside its other choices; not inside `<<for>>`, nor between a button's tags.
+- The two links are scene names only, two different scenes, neither the check's own. No way on from the failure scene leads straight back to the check's scene: a failed check can't be tried again at once (the way back may go through another scene, and then the check is offered again, as hard as before).
+
+Not accepted:
+
+```
+<<check fly hard "Fly over" [[Far side]] [[Fallen]]>>
+<<check climb_up tough "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>
+<<check climb_up hard lead "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>
+<<check climb_up hard "Climb the cliff" [[Cliff top]]>>
+<<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff top]]>>
+<<check climb_up hard "Climb the cliff" [[Scene]] [[Cliff bottom]]>>
+<<check climb_up hard "Climb the cliff" [[Up->Cliff top]] [[Cliff bottom]]>>
+<<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>> [[Climb the cliff|Path]]
+<<for _i, _c range $char>><<check swim fair "Swim" [[Far bank]] [[Swept away]]>><</for>>
+```
 
 ### Random jumps
 

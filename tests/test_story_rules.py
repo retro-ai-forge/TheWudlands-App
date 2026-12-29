@@ -868,3 +868,37 @@ def test_options_are_written_out_never_taken_from_a_variable():
         '<<if $hasRope>><label><<radiobutton "$tool" "rope">> Rope</label><</if>>'
         '<label><<radiobutton "$tool" "torch">> Torch</label>',
     ) == []
+
+
+# ── Skill checks (ARCHITECTURE.md "Skill checks") ──────────────────────────
+
+_FORMAT = {"storyFormat": "SugarCube", "storyFormatVersion": "2.37.3"}
+
+
+def _check_errors(*scenes):
+    return [e for e in check_story(_passages(*scenes), _FORMAT).errors if "check" in e]
+
+
+def test_every_skill_and_level_of_the_data_file_is_a_check():
+    from backend.skill_checks import LEVELS, SKILLS
+    for skill in SKILLS:
+        for level in LEVELS:
+            assert check_scene("Scene", f'<<check {skill} {level} "Try it" [[Won]] [[Lost]]>>') == [], skill
+
+
+def test_a_failed_check_never_leads_straight_back_to_its_scene():
+    cliff = ("Cliff", '<<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>', [])
+    top = ("Cliff top", "You made it.", [])
+    errors = _check_errors(cliff, top, ("Cliff bottom", "[[Try again|Cliff]]", []))
+    assert errors and "leads straight back to 'Cliff'" in errors[0]
+    # Also by a button's quoted destination, which isn't a [[link]].
+    assert _check_errors(cliff, top, ("Cliff bottom", '<<button "Try again" "Cliff">><</button>>', []))
+
+
+def test_a_failed_check_may_come_back_through_another_scene():
+    assert _check_errors(
+        ("Cliff", '<<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>', []),
+        ("Cliff top", "You made it.", []),
+        ("Cliff bottom", "[[Rest]]", []),
+        ("Rest", "[[Back to the cliff|Cliff]]", []),
+    ) == []

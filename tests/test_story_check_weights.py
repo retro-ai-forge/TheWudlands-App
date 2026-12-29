@@ -103,7 +103,6 @@ def test_what_the_check_cant_read_or_the_platform_cant_play_waits(text, kind):
         "/* a note */",
         "<<unset $x>>",
         '<span id="x">y</span>',
-        "<table><tr><td>x</td></tr></table>",
         "<<print>>",
     ],
 )

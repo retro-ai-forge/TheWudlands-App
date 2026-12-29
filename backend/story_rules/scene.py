@@ -19,6 +19,8 @@ from backend.story_rules.markup import (
 )
 from backend.story_rules.vocabulary import (
     _ACTION_MACROS,
+    _CHECK_EXAMPLE,
+    _CHECK_PICK_EXAMPLE,
     _BLOCK_COMMENT,
     _CHOICE_LISTS,
     _CHOICE_VARIABLE_RE,
@@ -58,6 +60,9 @@ from backend.story_rules.vocabulary import (
     _WEB_ADDRESS,
     ALLOWED_HTML_TAGS,
     AREA_CLASS_RE,
+    CHECK_LEVELS,
+    CHECK_SKILLS,
+    CHECK_TAKERS,
     BLOCK,
     CODE,
     NOTE,
@@ -100,6 +105,7 @@ class _Scene:
         self.destinations: list = []  # (scene, leads there)
         self.labels: dict = {}  # choice text -> the branches it was found in, see choice_label
         self.first_area: Optional[int] = None  # where the first <<area>> is, see cmd_area
+        self.checks: list = []  # (button text, failure scene, line) of each <<check>>, for check_story's way-back rule
         self._branching = 0  # numbers each <<if>> and <<switch>>, see branch_path
         self.open_label: Optional[dict] = None  # the <label> being read, see open_label_tag
         self.source = None  # story_paste.SourceMap when widgets or includes were pasted in
@@ -808,6 +814,48 @@ class _Scene:
         # by its text, which players don't get (engine/src/clean.js), so two areas
         # - or an area and a link - may have the same text.
 
+    def cmd_check(self, pos: int, raw: str) -> None:
+        """A skill check (ARCHITECTURE.md "Skill checks"): the skill, the level, who takes
+        it (nothing: the lead; `pick` or `party`), the button's text, then the scene of
+        success and the scene of failure. The server rolls it; the editor's own Test
+        offers [✓] and [✗] for the two scenes instead (wudlands-runtime.ts)."""
+        if not self.content_allowed(pos):
+            return
+        example = _CHECK_EXAMPLE
+        args = _macro_arguments(raw)
+        who = None
+        if len(args) == 6 and args[2][0] == "word":
+            who = args[2][1]
+            args = args[:2] + args[3:]
+        if (len(args) != 5 or args[0][0] != "word" or args[1][0] != "word" or args[2][0] != "str"
+                or args[3][0] != "link" or args[4][0] != "link"):
+            raise _Refused(f"write the skill, the level, the button's text and two scenes, the success first, "
+                           f"like {example}")
+        skill, level, text = args[0][1], args[1][1], args[2][1]
+        if skill not in CHECK_SKILLS:
+            raise _Refused(f"'{skill}' is no skill - take one from Creator Tools' Skills and gear, like {example}")
+        if level not in CHECK_LEVELS:
+            raise _Refused(f"'{level}' is no level - write {', '.join(CHECK_LEVELS)}, like {example}")
+        if who is not None and who not in CHECK_TAKERS:
+            raise _Refused(f"after the level comes only pick or party (nothing: the lead takes it), "
+                           f"like {_CHECK_PICK_EXAMPLE}")
+        problem = plain_text_problem(text)
+        if problem:
+            raise _Refused(f"{problem}, like {example}")
+        success, failure = args[3][1], args[4][1]
+        for link in (success, failure):
+            if link.setter is not None or link.text is not None:
+                raise _Refused(f"write only the scene's name in a check's links, like {example}")
+        if success.target == failure.target:
+            raise _Refused(f"success and failure lead to two different scenes, like {example}", BLOCK)
+        if self.name in (success.target, failure.target):
+            raise _Refused("a check leads away from its scene - the success and the failure are scenes of their own",
+                           BLOCK)
+        self.choice_label(pos, text)
+        # Its two [[links]] are found like every other (twine_graph.passage_links), so the
+        # editor draws both lines and the step graph knows both ways on.
+        self.checks.append((text, failure.target, self.line(pos)))
+
     def choice_variable(self, arg: tuple, example: str) -> None:
         kind, value = arg
         m = _CHOICE_VARIABLE_RE.fullmatch(value) if kind == "str" else None
@@ -910,7 +958,7 @@ _HANDLERS = {
     "set": _Scene.cmd_set, "if": _Scene.cmd_if, "elseif": _Scene.cmd_elseif, "else": _Scene.cmd_else,
     "switch": _Scene.cmd_switch, "case": _Scene.cmd_case, "default": _Scene.cmd_default,
     "for": _Scene.cmd_for, "print": _Scene.cmd_print, "link": _Scene.cmd_link,
-    "button": _Scene.cmd_button, "goto": _Scene.cmd_goto, "area": _Scene.cmd_area,
+    "button": _Scene.cmd_button, "goto": _Scene.cmd_goto, "area": _Scene.cmd_area, "check": _Scene.cmd_check,
     "radiobutton": _Scene.cmd_radiobutton, "checkbox": _Scene.cmd_checkbox,
     "listbox": _Scene.cmd_listbox, "cycle": _Scene.cmd_cycle, "option": _Scene.cmd_option,
     "optionsfrom": _Scene.cmd_optionsfrom, "nobr": _Scene.cmd_nobr,

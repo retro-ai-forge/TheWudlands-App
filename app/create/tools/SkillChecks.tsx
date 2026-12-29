@@ -5,7 +5,7 @@ import { SKILL_COUNT } from "./SkillsAndGear";
 
 // The Handbook's "Skill checks": what a writer writes and what the game does. Every skill,
 // the gear that helps and the numbers: Creator Tools' "Skills and gear" (SkillsAndGear.tsx).
-// Planned: ARCHITECTURE.md "Skill checks".
+// ARCHITECTURE.md "Skill checks"; the story check's rules: docs/STORY-RULES.md "Skill checks".
 
 const CHECK_EXAMPLE = `:: Cliff
 The path ends at a sheer cliff.
@@ -24,8 +24,9 @@ export default function SkillChecks() {
   return (
     <>
       <p className={styles.soon}>
-        <span className={styles.soonLabel}>Coming soon:</span> <span className={styles.code}>&lt;&lt;check&gt;&gt;</span> is
-        planned. The editor and the submit check don&apos;t accept it yet, and details may still change.
+        <span className={styles.soonLabel}>Coming soon:</span> the roll. The editor and the submit check accept{" "}
+        <span className={styles.code}>&lt;&lt;check&gt;&gt;</span>, but the game doesn&apos;t roll it yet: Play on server
+        shows the button without opening a scene, until the dice come.
       </p>
       <p className={styles.body}>
         A leap over the chasm, a lie to a king&apos;s face: some deeds can go wrong. Name the skill, how hard it is, what
@@ -89,6 +90,11 @@ export default function SkillChecks() {
           straight back to the check: nobody leaps again while still bleeding on the rocks. Whenever your story comes back
           to the check&apos;s scene, the check can be tried again, as hard as the first time. Want the next try harder? Count
           the tries in a variable and write a harder level for it.
+        </li>
+        <li>
+          In the editor&apos;s Test, Run here and Play nothing rolls: the button stands as players will see it, and{" "}
+          <span className={styles.code}>✓</span> and <span className={styles.code}>✗</span> after it open the success
+          and the failure scene, so you can walk both roads. Play on server rolls for real, with your test characters.
         </li>
         <li>
           You never roll and never write the tier: the game takes it from <span className={styles.code}>$meta_adventureTier</span>.

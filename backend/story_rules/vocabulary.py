@@ -12,6 +12,7 @@ from backend import legend as _legend
 from backend.character_creation import BIRTHSIGNS, GENDERS, NO_PROFESSION, RACE_GROUPS
 from backend.items_catalog import ITEM_CATALOG_ENTRIES
 from backend.professions_catalog import PROFESSION_CATEGORIES
+from backend.skill_checks import LEVELS as _CHECK_LEVELS, SKILLS as _CHECK_SKILLS
 
 # The one story format the platform runs (the editor's built-in SugarCube, and
 # the engine's). A story names it in storyData; nothing else is accepted, so a
@@ -502,3 +503,11 @@ PLATFORM_ID_RE = re.compile(r"passages|story|ui-[\w-]*", re.I)
 # 2026-12-28): one word, a letter first. The editor (twinejs-integrated
 # src/util/hotspots.ts AREA_CLASS_RE) and its runtime keep the same rule.
 AREA_CLASS_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,39}")
+
+# <<check>> (ARCHITECTURE.md "Skill checks"): the skills and levels of
+# data/skill-checks.json, and who takes it besides the lead.
+CHECK_SKILLS = frozenset(_CHECK_SKILLS)
+CHECK_LEVELS = _CHECK_LEVELS
+CHECK_TAKERS = ("pick", "party")
+_CHECK_EXAMPLE = '<<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>'
+_CHECK_PICK_EXAMPLE = '<<check climb_up hard pick "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>'

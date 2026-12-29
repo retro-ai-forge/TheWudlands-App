@@ -28,7 +28,7 @@ from backend.story_rules.vocabulary import (
     finding,
     pair_key,
 )
-from backend.twine_graph import LAST_RESORT_PASSAGE, TEST_CHARACTERS_PASSAGE
+from backend.twine_graph import LAST_RESORT_PASSAGE, TEST_CHARACTERS_PASSAGE, passage_links
 
 # ── Stylesheet ───────────────────────────────────────────────────────────────
 
@@ -221,6 +221,8 @@ def check_story(passages: list, story_data: dict, sources: Optional[dict] = None
     result = StoryCheck()
     names = {p.get("name", "") for p in passages}
     changes: list = []
+    ways_on: dict = {}  # scene -> every scene it leads to, for the checks' way-back rule
+    checks: list = []  # (scene, button text, failure scene, line) of every <<check>>
 
     def add(name: str, findings: list) -> None:
         place = f"Passage '{name}'"
@@ -271,6 +273,8 @@ def check_story(passages: list, story_data: dict, sources: Optional[dict] = None
         scene.check()
         add(name, scene.findings())
         changes.extend(scene.legend)
+        ways_on[name] = set(passage_links(text)) | {d for d, leads in scene.destinations if leads}
+        checks.extend((name, *check) for check in scene.checks)
         if scene.endings:
             result.endings[name] = list(scene.endings)
         if scene.ends:
@@ -295,6 +299,16 @@ def check_story(passages: list, story_data: dict, sources: Optional[dict] = None
             shown = ", ".join(f"'{d}'" for d in missing[:3])
             result.errors.append(
                 f"Passage '{name}' names the scenes {shown} and {len(missing) - 3} more, which do not exist"
+            )
+
+    # A failed check is never tried again at once (ARCHITECTURE.md "Skill checks",
+    # "Trying again"): no way on from its failure scene leads straight back to it.
+    for name, text, failure, line in checks:
+        if name in ways_on.get(failure, ()):
+            result.errors.append(
+                f"Passage '{name}', line {line}: the check '{text}' fails into '{failure}', which leads straight "
+                f"back to '{name}' - a failed check can't be tried again at once: lead the way back through "
+                "another scene"
             )
 
     # The Story JavaScript: allowed to be handed in, but the story waits until
