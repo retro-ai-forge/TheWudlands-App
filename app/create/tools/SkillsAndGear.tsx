@@ -30,6 +30,8 @@ type Skill = {
 const GROUPS = checks.groups as { name: string; skills: Skill[] }[];
 /** Planned: no roll reads them yet (ARCHITECTURE.md "Runes"). */
 const RUNES = checks.runes;
+/** A rune's set: how it looks and is described, not what it does (ARCHITECTURE.md "Runes"). */
+const RUNE_SIDE: Record<string, string> = { light: "Light", grey: "Grey", dark: "Dark" };
 const RUNE_LISTS = [
   { heading: "Great runes", runes: checks.runes },
   { heading: "General runes", runes: checks.generalRunes },
@@ -385,7 +387,9 @@ export default function SkillsAndGear() {
       </p>
       <p className={styles.body}>
         Beginners start with the {checks.scratchedRunes.length} scratched runes, cut into a pebble by a shaky hand: easy to
-        craft, much weaker, at home nowhere, and each will help with a single skill, seldom one that saves a life. None of them are in the game yet: until they are, a
+        craft, much weaker, at home nowhere, and each will help with a single skill, seldom one that saves a life. A pebble
+        can be scratched, carved or polished, tiers 1 to 3, and never more: it stays a stone and never turns to magic. Every
+        rune belongs to one of three sets, light, grey or dark, which shows in its stone and its glow. None of them are in the game yet: until they are, a
         check counts the best item alone, for as much as item and rune will give together. An attribute check will have
         no rune.
       </p>
@@ -397,12 +401,13 @@ export default function SkillsAndGear() {
           <div className={fold.body}>
             <table className={`${styles.table} ${styles.skillTable} ${styles.itemHelps}`}>
               <thead>
-                <tr><th>Rune</th><th>Will help with</th></tr>
+                <tr><th>Rune</th><th>Set</th><th>Will help with</th></tr>
               </thead>
               <tbody>
                 {runes.map((rune) => (
                   <tr key={rune.id}>
                     <td>{rune.name}</td>
+                    <td>{RUNE_SIDE[rune.side]}</td>
                     <td className={styles.highlight}>{rune.skills.join(", ")}</td>
                   </tr>
                 ))}

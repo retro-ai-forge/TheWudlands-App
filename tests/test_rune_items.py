@@ -43,9 +43,12 @@ def test_great_and_general_runes_have_six_tiers_and_a_blueprint_each():
             assert item["name"].endswith(f" {name} Rune") and blueprint.name == f"Blueprint: {item['name']}"
 
 
-def test_scratched_runes_have_one_tier_and_need_a_tool_but_no_blueprint():
+def test_scratched_runes_have_three_tiers_and_need_a_tool_but_no_blueprint():
+    # Tiers 1-3 only (decided 2026-12-29): scratched, carved, polished - mundane, never magic.
     for family, name in SCRATCHED.items():
-        assert _tiers(family) == [1] and items_catalog.resolve_output_row(family, 1)["name"] == name
+        assert _tiers(family) == [1, 2, 3]
+        assert [items_catalog.resolve_output_row(family, t)["name"] for t in (1, 2, 3)] == [
+            name, f"Carved {name}", f"Polished {name}"]
         recipe = _RECIPES_BY_FAMILY[family]
         assert recipe["blueprintFamilyId"] is None and recipe["tool"]
         assert all(ingredient["category"] == "raw" for ingredient in recipe["ingredients"])
@@ -126,3 +129,16 @@ async def test_a_rune_goes_into_each_bag_and_onto_the_body(mongodb_uri):
         assert home["itemBalances"][rune] == 2 and not home.get("items")
     finally:
         await _purge(db)
+
+
+def test_every_rune_belongs_to_one_set_and_its_skills_fit():
+    # Light, grey or dark (decided 2026-12-29): how a rune looks; no evil skill on a light rune.
+    runes = CHECKS["runes"] + CHECKS["generalRunes"] + CHECKS["scratchedRunes"]
+    assert {rune["side"] for rune in runes} == {"light", "grey", "dark"}
+    assert [sum(r["side"] == side for r in CHECKS["runes"]) for side in ("light", "grey", "dark")] == [3, 4, 3]
+    evil = {skill["id"] for group in CHECKS["groups"] for skill in group["skills"] if skill.get("genre")}
+    for rune in runes:
+        if rune["side"] == "light":
+            assert not evil & set(rune["skills"]), rune["id"]
+    for rune in CHECKS["runes"]:
+        assert 5 <= len(rune["skills"]) <= 7, rune["id"]

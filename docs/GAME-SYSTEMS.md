@@ -98,13 +98,13 @@ The transfer rules (`players._TRANSFER_RULES`, checked by `_check_reach`):
 
 ### Runes
 
-27 families of the kind `rune` (`data/base-items-rune.json`, the ids of `data/skill-checks.json`): ten great and five general ones in six tiers, twelve scratched ones at tier 1 only.
+27 families of the kind `rune` (`data/base-items-rune.json`, the ids of `data/skill-checks.json`): ten great and five general ones in six tiers, twelve scratched ones in tiers 1 to 3 (scratched, carved, polished; decided 2026-12-29). Each belongs to a set, light, grey or dark (`side`), which shows in its stone and glow; its description says so.
 
 - **A stack, never an instance:** an id and a count in `itemBalances` (`rune_mind_3`: 2), each tier its own stack. No `quality`: a rune never wears out, breaks or loses a unit by use, and salvage takes nothing off for its condition.
 - **Tiny:** ten of one tier share one bag slot. Vault, home, camp, bags and trade treat it like any other stack.
 - **Carried** in the backpack, saddlepack or cart, or worn in either hand, on the girdle or at the side, as chalk or a candle is.
 - **Its power** comes from a place on the soul page (planned, `ARCHITECTURE.md` "Runes"): placing one will take a unit from the stack, taking it out put it back.
-- **Until the soul page holds them** a rune does nothing, wherever it is carried. `tests/test_rune_items.py` checks all of this, with a real craft.
+- **Only a rune in a soul place counts** (decided 2026-12-29): carried, in a bag, a hand, on the girdle or at the side, it helps no check. A soulless hero's runes fall silent until the soul comes back. So until the soul page holds them a rune does nothing. `tests/test_rune_items.py` checks all of this, with a real craft.
 
 ### Salvage
 

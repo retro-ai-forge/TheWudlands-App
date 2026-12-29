@@ -40,9 +40,10 @@ def family_name(family_id: str) -> str:
     """A family as a plain name ("darksteel_head_armor" -> "Darksteel Head
     Armor") - not a tier's flavor name, since a row covers every tier."""
     if family_id.startswith("rune_"):
-        # "Mind Rune", as its items are named; a scratched one ("Hiccup Stone") has one tier and its own name.
+        # "Mind Rune", as its items are named; a scratched one keeps its own name ("Hiccup Stone",
+        # carved and polished in tiers 2 and 3), as it never reaches tier 4.
         name = family_id.removeprefix("rune_").replace("_", " ").title()
-        return f"{name} Rune" if resolve_output_row(family_id, 2) else name
+        return f"{name} Rune" if resolve_output_row(family_id, 4) else name
     return family_id.replace("_", " ").title().replace("'S ", "'s ")
 
 
