@@ -524,6 +524,19 @@ No trade covers everything it needs. Foraging finds plenty of some raw materials
 - Posting and accepting offers needs a wallet login; a free login can look but not trade.
 - You can't accept your own offers. Blueprints can't be traded.
 
+## Tales Fade
+
+**What is magic will stay with you for eternity. The rest fades.**
+
+Iron rusts, rope rots, and the world forgets the ones who stop walking it. Only the eternal ledger remembers. What is written to the blockchain stays forever: your NFTs, and later your heroes' greatest deeds. Everything else is a tool for the road, there to carry your heroes through their tales and to grow their body and soul, and then to be worn out, traded away or left behind.
+
+So spend it. Swing the common sword, burn the torches, eat the rations, craft and break and craft again: every mundane thing is there to push your heroes further, not to be hoarded. What you want to keep, raise into real magic: an item upgraded and minted as an NFT is yours forever (first for the great runes, tier 4 to 6).
+
+- Everything about a story is deleted 364 days after you last played it or it last changed for you: its runs left, paid ones too, what the tale remembers of your heroes, the things left behind in it and its page in their chronicle. Starting a run counts as playing. Play your runs within a year.
+- Mundane items and materials, which live only in the game and not on the blockchain, are lost when you stay away for a year. When you come back, your heroes rise again from what the ledger holds, and your magic NFTs are still yours.
+
+This comes with adventures and the blockchain, once they open to every player.
+
 ## Crafting Diagram
 
 The crafting recipes drawn as one map: which raw materials and tools make which item. Download it to enlarge. To search the recipes by item or ingredient, use the recipe viewer in the game, on the Trappings page of character creation and on a character's crafting page. The viewer always shows the current recipes; the diagram may lag behind.

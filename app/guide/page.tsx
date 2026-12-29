@@ -135,7 +135,8 @@ export default function Guide() {
           <h2 className={h.section}>What it costs</h2>
           <p className={styles.body}>
             Some stories are free, some give you one free try. Others ask a small price for three runs, like a seat
-            at the storyteller&apos;s fire. A run broken off by the platform comes back.
+            at the storyteller&apos;s fire: walk them within a year, or they fade. A run broken off by the platform
+            comes back.
           </p>
         </Topic>
 
@@ -209,8 +210,9 @@ export default function Guide() {
               </p>
               {/* Keep your heroes was a card of its own beside the folds (until 2026-12-23). */}
               <p id="keep-your-heroes" className={`${styles.body} ${styles.anchor}`}>
-                <strong>Make it eternal.</strong> A free login holds your heroes while you return within 30
-                days; bind them to a wallet and they are yours for good.
+                <strong>Make it eternal.</strong> What is magic will stay with you for eternity, written into the
+                ledger; the rest fades. Mundane gear is for the road: spend it. Whatever lies untouched for a year is
+                forgotten, a free login&apos;s heroes after 30 days. Bind your heroes to a wallet to keep them.
               </p>
               <Link href="/guide/wallet" className={styles.cta}>[ Keep your heroes ]</Link>
             </div>

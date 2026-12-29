@@ -6,7 +6,7 @@ import h from "@/app/styles/headings.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions",
-  description: "Terms and conditions of The Wudlands: rights to submitted content, revenue share, wallets and free logins, content standards, age restrictions and third-party credits.",
+  description: "Terms and conditions of The Wudlands: rights to submitted content, revenue share, wallets and free logins, what data is kept and for how long, content standards, age restrictions and third-party credits.",
   path: "/gtc",
 });
 
@@ -219,6 +219,10 @@ export default function GTC() {
               <td>Free Login</td>
               <td>A login key is the account: a lost key is a lost account. Deleted after 30 days without a visit, unless it moved to a wallet.</td>
             </tr>
+            <tr>
+              <td>What Stays, What Fades</td>
+              <td>What is on the blockchain is permanent. Other game data, paid runs included, is deleted after a year without use, without refund.</td>
+            </tr>
           </tbody>
         </table>
 
@@ -288,6 +292,25 @@ export default function GTC() {
           Paid stories, the market and submitting stories need a wallet. To stop new free logins being made in bulk, the
           site counts them per network address and day; the network address is stored only in a form that cannot be read
           back (a salted hash) and deleted after two days.
+        </p>
+
+        <h3 id="data-retention" className={`${h.sub} ${h.muted}`}>12. What Stays and What Fades</h3>
+
+        <p className={styles.body}>
+          The Wudlands is a game for active play. <span className={styles.highlight}>What is written to the blockchain
+          is permanent</span>: NFTs, payments and the records made with them, and later the character data The Wudlands
+          chooses to record there. Neither The Wudlands nor you can delete it once written, also not on request.
+        </p>
+
+        <p className={styles.body}>
+          <span className={styles.highlight}>All other game data is temporary.</span> Everything kept about a story
+          you play (the runs you have left, what the story remembers of your heroes, the items left behind in it, its
+          loot and its entry in your heroes&apos; chronicle) is deleted 364 days after you last played it or it last
+          changed for you; starting a run counts as playing. <span className={styles.highlight}>Runs you bought and did
+          not start within that time expire without refund.</span> Characters, items, materials and the rest of your game
+          data that is not on the blockchain may be deleted after a year without activity. Where character data was
+          recorded on the blockchain, a character can be made again from it; items that are not NFTs are not restored.
+          A free login is deleted sooner, see 11.
         </p>
       </section>
 

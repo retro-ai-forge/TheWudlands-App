@@ -41,8 +41,8 @@ export default function KeepYourHeroes() {
         <h1 className={h.pageTitle}>Keep your heroes</h1>
 
         <p className={`${styles.body} ${styles.walletOpening} ${initialParagraph}`}>
-          A free login is kept while you visit within 30 days. A wallet keeps your heroes for good, and paid
-          stories, the market and your own stories need one.
+          A free login is kept while you visit within 30 days. A wallet keeps your heroes while you play, and what
+          is magic for eternity. Paid stories, the market and your own stories need one.
         </p>
 
         <div className={`${styles.textCard} ${styles.walletBox}`}>
