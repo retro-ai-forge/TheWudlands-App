@@ -33,7 +33,6 @@ const RUNES = checks.runes;
 const RUNE_LISTS = [
   { heading: "Great runes", runes: checks.runes },
   { heading: "General runes", runes: checks.generalRunes },
-  { heading: "Lesser runes", runes: checks.lesserRunes },
   { heading: "Scratched runes", runes: checks.scratchedRunes },
 ];
 /** The skills a soulless hero always fails. */
@@ -385,9 +384,8 @@ export default function SkillsAndGear() {
         higher tier will help more in a higher story, as with items.
       </p>
       <p className={styles.body}>
-        The {checks.lesserRunes.length} lesser runes, named after beasts, will be weaker and help with two or three skills.
-        Weakest of all are the {checks.scratchedRunes.length} scratched runes, cut into a pebble by a shaky hand: each will
-        help with a single skill, and seldom one that saves a life. None of them are in the game yet: until they are, a
+        Beginners start with the {checks.scratchedRunes.length} scratched runes, cut into a pebble by a shaky hand: easy to
+        craft, much weaker, at home nowhere, and each will help with a single skill, seldom one that saves a life. None of them are in the game yet: until they are, a
         check counts the best item alone, for as much as item and rune will give together. An attribute check will have
         no rune.
       </p>

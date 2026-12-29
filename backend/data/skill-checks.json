@@ -1,5 +1,5 @@
 {
-  "_comment": "The skill checks a story can ask for (ARCHITECTURE.md \"Skill checks\"): rolled by backend/skill_checks.py, in test runs with the test party (backend/test_runs.py). Shown in Creator Tools (app/create/tools/SkillsAndGear.tsx). A skill: what it is for, the two attributes it averages, the item families that help (only the best one carried counts); an attribute check (the group Attributes) is a skill of one attribute that no item helps; `harm` what a failure costs the hero (how bad, and which attributes; the points per level in a tier 1 story, least to most, under `harm` above; each tier above adds `harmPerTier` times as much; gear softens it; a fall may kill; harm that finds its half already at 0, a soulless hero's or a dead one's, takes `otherHalf` times as much from the other half), `legend` the points the server adds by itself, `reputation` the Legend that counts for the odds (percent per point), `genre` a tag the story must have, `needsSoul` magic a soulless hero always fails. `party`: a check the whole party takes counts the average of the members who can act plus this share of the way from it to the strongest member's (for the attributes and for `reputation`). `odds` in percent: the level, minus `tier` for each story tier above 1, the average of both attributes (only those of a group still above 0), the gear (more in a higher tier, times `tierBelow` for each tier it is below that of the story), between `least` and `most`. `runes`: planned, no roll reads them yet (ARCHITECTURE.md \"Runes\"): the ten great ones, each with the skills of its own field, strongest in its own `place` on the soul page (`number` in app/main/welcome/character-preview/chakras.ts); `runeOdds`: for the day runes are in the game: the best item (then instead of `odds.gear`) and a great rune in its own place, the better of the two in full, the other adds `other`, and each lifts the least chance by `least` (all four times `tierBelow` for each tier below, the last two never under `always`), Creator Tools shows it already; `generalRunes`: at home nowhere, for the everyday skills no great rune has and one or two it has; `lesserRunes`: weaker, two or three skills each; `scratchedRunes`: the weakest, one skill each that seldom matters. Every skill has a great or a general rune, an attribute check none. Never rename an id once a live story uses it. tests/test_skill_checks.py.",
+  "_comment": "The skill checks a story can ask for (ARCHITECTURE.md \"Skill checks\"): rolled by backend/skill_checks.py, in test runs with the test party (backend/test_runs.py). Shown in Creator Tools (app/create/tools/SkillsAndGear.tsx). A skill: what it is for, the two attributes it averages, the item families that help (only the best one carried counts); an attribute check (the group Attributes) is a skill of one attribute that no item helps; `harm` what a failure costs the hero (how bad, and which attributes; the points per level in a tier 1 story, least to most, under `harm` above; each tier above adds `harmPerTier` times as much; gear softens it; a fall may kill; harm that finds its half already at 0, a soulless hero's or a dead one's, takes `otherHalf` times as much from the other half), `legend` the points the server adds by itself, `reputation` the Legend that counts for the odds (percent per point), `genre` a tag the story must have, `needsSoul` magic a soulless hero always fails. `party`: a check the whole party takes counts the average of the members who can act plus this share of the way from it to the strongest member's (for the attributes and for `reputation`). `odds` in percent: the level, minus `tier` for each story tier above 1, the average of both attributes (only those of a group still above 0), the gear (more in a higher tier, times `tierBelow` for each tier it is below that of the story), between `least` and `most`. `runes`: planned, no roll reads them yet (ARCHITECTURE.md \"Runes\"): the ten great ones, each with the skills of its own field, strongest in its own `place` on the soul page (`number` in app/main/welcome/character-preview/chakras.ts), `links` the places its lines lead to: a hero opens one place for every 10 Soul, Mind first, then along the lines; `runeOdds`: for the day runes are in the game: the best item (then instead of `odds.gear`) and a great rune in its own place, the better of the two in full, the other adds `other`, and each lifts the least chance by `least` (all four times `tierBelow` for each tier below, the last two never under `always`), Creator Tools shows it already; `generalRunes`: at home nowhere, for the everyday skills no great rune has and one or two it has; `scratchedRunes`: starters, easy to craft and much weaker, one skill each that seldom matters. Every skill has a great or a general rune, an attribute check none. Never rename an id once a live story uses it. tests/test_skill_checks.py.",
   "odds": {
     "level": {"easy": 80, "fair": 60, "hard": 30, "insane": 5},
     "tier": 8,
@@ -23,16 +23,16 @@
     {"id": "insane", "name": "Insane", "meaning": "Even a strong hero with the right gear fails more often than not."}
   ],
   "runes": [
-    {"id": "rune_mind", "name": "Mind", "place": 1, "skills": ["decipher", "recall", "arcana", "keep_mind", "dominate"]},
-    {"id": "rune_senses", "name": "Senses", "place": 2, "skills": ["search", "watch", "track", "reveal", "sense"]},
-    {"id": "rune_spirit", "name": "Spirit", "place": 3, "skills": ["pray", "channel", "possess", "exorcise", "curse", "ward", "keep_soul"]},
-    {"id": "rune_voice", "name": "Voice", "place": 4, "skills": ["convince", "lie", "threaten", "mock", "lead_squad", "lead_army"]},
-    {"id": "rune_heart", "name": "Heart", "place": 5, "skills": ["charm", "tempt", "comfort", "resist", "tame", "encourage"]},
-    {"id": "rune_life", "name": "Life", "place": 6, "skills": ["endure", "poison", "heal", "channel", "revive", "raise_dead", "drain"]},
-    {"id": "rune_force", "name": "Force", "place": 7, "skills": ["force", "subdue", "escape", "torture", "punish", "inspire", "fanatic"]},
-    {"id": "rune_motion", "name": "Motion", "place": 8, "skills": ["climb_up", "climb_down", "jump", "run", "balance", "tumble", "dodge"]},
-    {"id": "rune_craft", "name": "Craft", "place": 9, "skills": ["repair", "unlock", "lock", "trap", "sabotage"]},
-    {"id": "rune_shadow", "name": "Shadow", "place": 10, "skills": ["sneak", "hide", "steal", "disguise", "squeeze", "use_poison"]}
+    {"id": "rune_mind", "name": "Mind", "place": 1, "links": [2, 3, 4], "skills": ["decipher", "recall", "arcana", "keep_mind", "dominate"]},
+    {"id": "rune_senses", "name": "Senses", "place": 2, "links": [1, 4], "skills": ["search", "watch", "track", "reveal", "sense"]},
+    {"id": "rune_spirit", "name": "Spirit", "place": 3, "links": [1, 4], "skills": ["pray", "channel", "possess", "exorcise", "curse", "ward", "keep_soul"]},
+    {"id": "rune_voice", "name": "Voice", "place": 4, "links": [1, 2, 3, 7], "skills": ["convince", "lie", "threaten", "mock", "lead_squad", "lead_army"]},
+    {"id": "rune_heart", "name": "Heart", "place": 5, "links": [7], "skills": ["charm", "tempt", "comfort", "resist", "tame", "encourage"]},
+    {"id": "rune_life", "name": "Life", "place": 6, "links": [7], "skills": ["endure", "poison", "heal", "channel", "revive", "raise_dead", "drain"]},
+    {"id": "rune_force", "name": "Force", "place": 7, "links": [4, 5, 6, 8, 9, 10], "skills": ["force", "subdue", "escape", "torture", "punish", "inspire", "fanatic"]},
+    {"id": "rune_motion", "name": "Motion", "place": 8, "links": [7], "skills": ["climb_up", "climb_down", "jump", "run", "balance", "tumble", "dodge"]},
+    {"id": "rune_craft", "name": "Craft", "place": 9, "links": [7], "skills": ["repair", "unlock", "lock", "trap", "sabotage"]},
+    {"id": "rune_shadow", "name": "Shadow", "place": 10, "links": [7], "skills": ["sneak", "hide", "steal", "disguise", "squeeze", "use_poison"]}
   ],
   "runeOdds": {
     "gear": {"most": 18, "perTier": 8},
@@ -47,16 +47,6 @@
     {"id": "rune_coin", "name": "Coin", "skills": ["trade", "gamble", "gossip", "lie", "steal"]},
     {"id": "rune_ink", "name": "Ink", "skills": ["write", "rhyme", "recall", "decipher"]},
     {"id": "rune_yoke", "name": "Yoke", "skills": ["carry", "train", "repair", "endure"]}
-  ],
-  "lesserRunes": [
-    {"id": "rune_goat", "name": "Goat", "skills": ["climb_up", "climb_down", "balance"]},
-    {"id": "rune_ox", "name": "Ox", "skills": ["force", "carry"]},
-    {"id": "rune_hare", "name": "Hare", "skills": ["run", "jump", "dodge"]},
-    {"id": "rune_otter", "name": "Otter", "skills": ["swim", "steer"]},
-    {"id": "rune_bear", "name": "Bear", "skills": ["endure", "drink"]},
-    {"id": "rune_magpie", "name": "Magpie", "skills": ["steal", "unlock"]},
-    {"id": "rune_fox", "name": "Fox", "skills": ["sneak", "lie"]},
-    {"id": "rune_hound", "name": "Hound", "skills": ["search", "track"]}
   ],
   "scratchedRunes": [
     {"id": "rune_hiccup_stone", "name": "Hiccup Stone", "skills": ["drink"]},

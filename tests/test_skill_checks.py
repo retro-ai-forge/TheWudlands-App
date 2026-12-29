@@ -73,6 +73,21 @@ def test_each_great_rune_has_its_own_place_and_field():
     assert {skill for skill in helped if helped.count(skill) > 1} == {"channel"}
 
 
+def test_the_places_open_along_the_lines_of_the_soul_page():
+    names = {rune["place"]: rune["name"] for rune in CHECKS["runes"]}
+    links = {rune["name"]: {names[place] for place in rune["links"]} for rune in CHECKS["runes"]}
+    assert all(name in links[other] and other != name for name in links for other in links[name])  # both ways
+
+    def next_after(*opened):
+        return set().union(*(links[name] for name in opened)) - set(opened)
+
+    assert next_after("Mind") == {"Senses", "Voice", "Spirit"}
+    assert next_after("Mind", "Senses") == {"Voice", "Spirit"}
+    assert next_after("Mind", "Voice") == {"Force", "Senses", "Spirit"}
+    # Four places, 40 Soul, are enough for any rune's own place, and all ten can be reached.
+    assert next_after("Mind", "Voice", "Force") == set(links) - {"Mind", "Voice", "Force"}
+
+
 def test_every_skill_has_a_great_or_a_general_rune_and_an_attribute_check_none():
     great, general = CHECKS["runes"], CHECKS["generalRunes"]
     assert set(_skills(great + general)) == {
@@ -121,16 +136,15 @@ def test_item_and_rune_the_better_one_counts_and_the_other_adds_a_little():
     assert today == {"most": 25, "perTier": 8, "tierBelow": 0.6667, "softens": 0.75}
 
 
-def test_weaker_runes_help_with_a_few_of_the_same_skills():
-    strong, lesser, scratched = CHECKS["runes"] + CHECKS["generalRunes"], CHECKS["lesserRunes"], CHECKS["scratchedRunes"]
-    every = strong + lesser + scratched
+def test_scratched_runes_help_with_one_skill_of_the_stronger_ones():
+    strong, scratched = CHECKS["runes"] + CHECKS["generalRunes"], CHECKS["scratchedRunes"]
+    every = strong + scratched
     assert len({rune["id"] for rune in every}) == len(every)
     assert all(rune["id"] == "rune_" + rune["name"].lower().replace(" ", "_") for rune in every)
     assert all(len(rune["skills"]) == len(set(rune["skills"])) for rune in every)
-    # Weaker: always fewer skills than a great or a general rune, and no two alike.
-    assert all(2 <= len(rune["skills"]) <= 3 for rune in lesser) and all(len(rune["skills"]) == 1 for rune in scratched)
-    for runes in (lesser, scratched):
-        assert len(_skills(runes)) == len(set(_skills(runes))) and set(_skills(runes)) <= set(_skills(strong))
+    # For beginners: one skill each, no two alike, and a stronger rune has it too.
+    assert all(len(rune["skills"]) == 1 for rune in scratched) and not any("place" in rune for rune in scratched)
+    assert len(_skills(scratched)) == len(set(_skills(scratched))) and set(_skills(scratched)) <= set(_skills(strong))
 
 
 def test_no_kind_of_hero_is_left_out():
