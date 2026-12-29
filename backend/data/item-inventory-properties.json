@@ -3598,8 +3598,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3610,8 +3623,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3622,8 +3648,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3634,8 +3673,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3646,8 +3698,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3658,8 +3723,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3670,8 +3748,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3682,8 +3773,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3694,8 +3798,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3706,8 +3823,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3718,8 +3848,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3730,8 +3873,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3742,8 +3898,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3754,8 +3923,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3766,8 +3948,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3778,8 +3973,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3790,8 +3998,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3802,8 +4023,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3814,8 +4048,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3826,8 +4073,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3838,8 +4098,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3850,8 +4123,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3862,8 +4148,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3874,8 +4173,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3886,8 +4198,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3898,8 +4223,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   },
   {
@@ -3910,8 +4248,21 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
-    "equipSlots": [],
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Carried in a bag, a hand, the girdle or the side slot; its power comes from a place on the soul page.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
     "backpackable": true
   }
 ]

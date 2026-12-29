@@ -4,7 +4,7 @@ the same 27 that data/skill-checks.json lists (ARCHITECTURE.md "Runes")."""
 import json
 from datetime import datetime, timedelta, timezone
 
-from backend import craft_catalog, items_catalog, recycling
+from backend import craft_catalog, equipment, items_catalog, recycling
 from backend.character import Character
 from backend.crafting import _RECIPES_BY_FAMILY, finish_craft, start_craft
 from backend.db import get_database
@@ -25,8 +25,9 @@ def _tiers(family):
 def test_every_rune_of_the_skill_checks_is_an_item_and_no_other():
     runes = {family.family_id: family for family in items_catalog.ITEM_FAMILIES_BY_ID.values() if "rune" in family.kind}
     assert set(runes) == set(STRONG) | set(SCRATCHED)
-    for family in runes.values():  # a tiny stack: no condition to wear down, never worn on the body
-        assert not family.needs_item_definition and not family.equip_slots and family.backpackable
+    for family in runes.values():  # a tiny stack: no condition to wear down, carried as chalk is
+        assert not family.needs_item_definition and family.backpackable
+        assert family.equip_slots == (("Left Hand",), ("Right Hand",), ("Girdle",), ("Side",))
         assert (family.size_class, family.stack_size) == ("tiny", 10)
 
 
@@ -94,5 +95,34 @@ async def test_a_crafted_rune_is_a_stack_wherever_it_goes(mongodb_uri):
         assert (await db.player_vaults.find_one({"address": ADDRESS}))["itemBalances"][rune] == 1
         assert await check_out_item_balance(ADDRESS, cid, rune, 1) is not None
         assert (await db.character_homes.find_one(where))["itemBalances"][rune] == 1
+    finally:
+        await _purge(db)
+
+
+async def test_a_rune_goes_into_each_bag_and_onto_the_body(mongodb_uri):
+    db, rune = get_database(), "rune_mind_3"
+    await _purge(db)
+    try:
+        await get_player(ADDRESS)
+        cid = (await add_character(ADDRESS, Character(first_name="Rune", last_name="Bearer"))).characters[-1]["id"]
+        await db.character_homes.update_one({"address": ADDRESS, "characterId": cid},
+                                            {"$set": {"items": [], "itemBalances": {rune: 5}}}, upsert=True)
+        worn = [{**_new_instance(item, "body"), "slotRef": [slot]} for item, slot in (
+            ("steed_mount_1", "Mount"), ("backpack_1", "Back"), ("saddlepack_1", "Saddlepack"), ("cart_1", "Hitch"))]
+        await db.characters.update_one({"address": ADDRESS, "id": cid}, {"$set": {"gear.items": worn}})
+
+        async def gear():
+            return (await db.characters.find_one({"address": ADDRESS, "id": cid}))["gear"]
+
+        for bag in ("backpack", "saddlepack", "cart"):
+            assert await move_balance(ADDRESS, cid, rune, 1, "home", bag) is not None
+            assert (await gear())["itemBalances"][bag] == {rune: 1}
+        for slot in ("Left Hand", "Right Hand", "Girdle", "Side"):
+            assert await equipment.equip_item(ADDRESS, cid, rune, [slot], amount=1, from_location="home") is not None
+            held = next(i for i in (await gear())["items"] if i["itemId"] == rune)
+            assert held["slotRef"] == [slot] and held.get("quality") is None  # worn, still without a condition
+            assert await equipment.unequip_item(ADDRESS, cid, held["instanceId"], "home") is not None
+        home = await db.character_homes.find_one({"address": ADDRESS, "characterId": cid})
+        assert home["itemBalances"][rune] == 2 and not home.get("items")
     finally:
         await _purge(db)

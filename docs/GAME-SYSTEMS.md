@@ -102,8 +102,9 @@ The transfer rules (`players._TRANSFER_RULES`, checked by `_check_reach`):
 
 - **A stack, never an instance:** an id and a count in `itemBalances` (`rune_mind_3`: 2), each tier its own stack. No `quality`: a rune never wears out, breaks or loses a unit by use, and salvage takes nothing off for its condition.
 - **Tiny:** ten of one tier share one bag slot. Vault, home, camp, bags and trade treat it like any other stack.
-- **Not worn:** no `equipSlots`. Its place is the soul page (planned, `ARCHITECTURE.md` "Runes"): placing one will take a unit from the stack, taking it out put it back.
-- **Until the soul page holds them** a rune does nothing but lie in storage. `tests/test_rune_items.py` checks all of this, with a real craft.
+- **Carried** in the backpack, saddlepack or cart, or worn in either hand, on the girdle or at the side, as chalk or a candle is.
+- **Its power** comes from a place on the soul page (planned, `ARCHITECTURE.md` "Runes"): placing one will take a unit from the stack, taking it out put it back.
+- **Until the soul page holds them** a rune does nothing, wherever it is carried. `tests/test_rune_items.py` checks all of this, with a real craft.
 
 ### Salvage
 

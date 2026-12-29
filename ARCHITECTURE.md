@@ -185,7 +185,7 @@ Skill checks such as jumping or climbing are rolled by the control layer, not by
       | Yoke | herder, farmer | miner, mason, soldier |
 
       The seven professions that own no blueprint today each get one. A rune and its station are two blueprints, so one hero alone rarely makes a great rune: several heroes of one player do (each picks another blueprint, the vault hands the tools around), or the market. A free login has one hero and can't trade, so until adventures bring more it makes scratched runes: the young wizard's wooden stick, as the young knight has a real one.
-  - Still open: whether only a rune bound to the soul counts, not one in a bag (proposed); the pictures (15 runes in six tiers and 12 scratched ones are 102 items; until they have one, a rune shows 🔮).
+  - Still open: whether only a rune bound to the soul counts, not one in a bag or a hand (proposed); whether a companion's Rune slot on the body page ever takes one (left alone for now, 2026-12-29); the pictures (15 runes in six tiers and 12 scratched ones are 102 items; until they have one, a rune shows 🔮).
   - **The soul page's places carry the names of the great runes** (decided 2026-12-29), painted into `chakra-page-active.png` and written in `chakras.ts`. Until then nine of them were the Spheres of the game "Mage: The Ascension". The page opens with a click on the hero's portrait; its places can't hold anything yet.
 - **Four levels:** easy, fair, hard, insane. The story's tier comes from `$meta_adventureTier`; the writer never adds it to a check.
 - **The player sees the level** as a badge beside the button's text ("Climb the cliff · HARD"), never the skill's name or the scenes (this replaces "the player sees only the label" of 2026-11-21).
