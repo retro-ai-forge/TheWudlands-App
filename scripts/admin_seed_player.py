@@ -61,6 +61,7 @@ ITEM_FILES = [
     "base-items-essentials.json",
     "base-items-companion.json",
     "base-items-mount.json",
+    "base-items-rune.json",
 ]
 
 

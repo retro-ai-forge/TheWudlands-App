@@ -17,13 +17,14 @@ import adventuringGear from "@/backend/data/base-items-adventuring-gear.json";
 import essentials from "@/backend/data/base-items-essentials.json";
 import companions from "@/backend/data/base-items-companion.json";
 import mounts from "@/backend/data/base-items-mount.json";
+import runes from "@/backend/data/base-items-rune.json";
 
 type ItemRow = { familyId: string; tier: number; name: string };
 type FamilyRow = { familyId: string; kind?: string[] };
 
 const ITEM_FILES = [
   tools, resources, processed, armor, shields, weapons, food, potions,
-  adventuringGear, essentials, companions, mounts,
+  adventuringGear, essentials, companions, mounts, runes,
 ] as unknown as ItemRow[][];
 
 /** Headings in page order, by the family's first kind. */
@@ -37,6 +38,7 @@ const KIND_HEADINGS: [string, string][] = [
   ["companion", "Companions and charms"],
   ["food", "Food"],
   ["potion", "Potions"],
+  ["rune", "Runes"],
   ["tool", "Crafting stations"],
   ["raw_resource", "Raw materials"],
   ["processed", "Processed materials"],

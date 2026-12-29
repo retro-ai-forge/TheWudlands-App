@@ -259,7 +259,7 @@ export function VaultTab({
       {catalogsLoaded && (() => {
         const allVaultIds = Object.keys(playerItemsCombined).filter((id) => playerItemsCombined[id] > 0);
         // "tool", "raw_resource", "processed" have dedicated special-filter buttons — exclude from kind chips
-        const kindOrder = ["weapon", "armor", "shield", "food", "potion", "adventuring_gear", "essentials", "companion", "mount"];
+        const kindOrder = ["weapon", "armor", "shield", "food", "potion", "adventuring_gear", "essentials", "companion", "mount", "rune"];
         const _specialKinds = new Set(["tool", "raw_resource", "processed"]);
         const kindsInVault = new Set(
           allVaultIds

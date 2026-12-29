@@ -3589,5 +3589,329 @@
     "needsItemDefinition": false,
     "equipSlots": [],
     "backpackable": true
+  },
+  {
+    "familyId": "rune_mind",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_senses",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_spirit",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_voice",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_heart",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_life",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_force",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_motion",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_craft",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_shadow",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_road",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_hearth",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_coin",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_ink",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_yoke",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_grunt_stone",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_wobbly_pebble",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_tiptoe_stone",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_puffing_pebble",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_hiccup_stone",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_almost_lucky_pebble",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_blabber_stone",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_rude_rock",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_whatsit_stone",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_moon_spoon_stone",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_glitter_stone",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "rune_smudgy_pebble",
+    "kind": [
+      "rune"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "A rune: tiny, a stack (itemBalances), never wears out. Goes into a place on the soul page, not on the body.",
+    "equipSlots": [],
+    "backpackable": true
   }
 ]

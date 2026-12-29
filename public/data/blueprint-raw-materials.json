@@ -512,5 +512,100 @@
     "herbs",
     "pigment",
     "wood"
+  ],
+  "blueprint_rune_mind": [
+    "essence",
+    "skin",
+    "stone"
+  ],
+  "blueprint_rune_senses": [
+    "crystal",
+    "essence",
+    "fish",
+    "stone"
+  ],
+  "blueprint_rune_spirit": [
+    "bone",
+    "essence",
+    "monster_part",
+    "stone"
+  ],
+  "blueprint_rune_voice": [
+    "essence",
+    "reed",
+    "skin",
+    "stone"
+  ],
+  "blueprint_rune_heart": [
+    "clay",
+    "essence",
+    "meat",
+    "monster_part",
+    "pigment",
+    "sand"
+  ],
+  "blueprint_rune_life": [
+    "essence",
+    "harvest",
+    "herbs",
+    "monster_part",
+    "stone"
+  ],
+  "blueprint_rune_force": [
+    "bone",
+    "essence",
+    "monster_part",
+    "stone"
+  ],
+  "blueprint_rune_motion": [
+    "crystal",
+    "essence",
+    "feather",
+    "hide",
+    "stone"
+  ],
+  "blueprint_rune_craft": [
+    "clay",
+    "clockwork",
+    "essence",
+    "sand",
+    "stone"
+  ],
+  "blueprint_rune_shadow": [
+    "essence",
+    "herbs",
+    "monster_part",
+    "pigment",
+    "stone",
+    "venom"
+  ],
+  "blueprint_rune_road": [
+    "hide",
+    "reed",
+    "sand",
+    "stone"
+  ],
+  "blueprint_rune_hearth": [
+    "clay",
+    "harvest",
+    "meat",
+    "sand"
+  ],
+  "blueprint_rune_coin": [
+    "crystal",
+    "fish",
+    "sand",
+    "stone"
+  ],
+  "blueprint_rune_ink": [
+    "pigment",
+    "stone"
+  ],
+  "blueprint_rune_yoke": [
+    "bone",
+    "harvest",
+    "hide",
+    "skin",
+    "stone"
   ]
 }

@@ -48,6 +48,7 @@ function kindIcon(kind: string): string {
     case "potion":
     case "mount":
     case "adventuring_gear":
+    case "rune":
     case "item":
       return "📦";
     case "processed":

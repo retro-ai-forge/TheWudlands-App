@@ -8,9 +8,9 @@ readable as it grows and the live app actually reflects what's drawn.
 `crafting-image.jpg` beside it is made from `recipes.drawio.xml` (shown in
 `docs/PLAYERS.md`, on GitHub only): make it again after the diagram changes.
 
-`runes.drawio.xml` is a sheet of its own for the 27 planned runes
-(`ARCHITECTURE.md` "Runes"), diagram only until runes are built. It draws only
-the rune recipes; their parts are made as in `recipes.drawio.xml`.
+`runes.drawio.xml` is a sheet of its own for the 27 runes (`ARCHITECTURE.md`
+"Runes"), the same recipes as in `craft-recipes.json`. It draws only the rune
+recipes; their parts are made as in `recipes.drawio.xml`.
 
 This file intentionally holds only durable rules and reusable patterns,
 not a change log - the diagram, `backend/data/*.json`, and
@@ -262,7 +262,7 @@ already-deep chains into the tens of thousands while barely moving
 genuinely shallow recipes. The fix has to be per-item: deep chains that
 already clear the floor are left untouched; shallow recipes get their own
 top-level quantities bumped, or gain a genuine intermediate step, until
-they clear it independently. A handful of items are exempt by design (a
+they clear it independently. Runes are exempt: they never wear out. A handful of items are exempt by design (a
 deliberately cheap early throwaway tool-proxy, or a tool rather than a
 dismantle-able final item) - check with the user before assuming a specific
 family should or shouldn't be exempt. When a final/red item is itself

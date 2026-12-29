@@ -1,40 +1,40 @@
 {
   "_comment": "Starting blueprints per profession for Soul Creation: `own` are the blueprints of the profession's trade (it makes them), `offered` what it may also pick because it uses them. A new character picks one from the union of its professions' lists, at the tier of its profession count (resource-selection-rules.json blueprintPick). Family ids without the blueprint_ prefix. Every blueprint is owned by at least one profession.",
   "farmer": {
-    "own": ["smokehouse", "spinning_wheel", "oven", "sickle", "shovel"],
-    "offered": ["ladder", "roasted_nuts"]
+    "own": ["smokehouse", "spinning_wheel", "oven", "sickle", "shovel", "rune_yoke"],
+    "offered": ["ladder", "roasted_nuts", "rune_hearth"]
   },
   "herder": {
-    "own": ["spinning_wheel", "tanning_rack", "bridle", "saddle", "signal_whistle"],
-    "offered": ["cart", "fur_cloak", "leather_cloak", "leather_barding"]
+    "own": ["spinning_wheel", "tanning_rack", "bridle", "saddle", "signal_whistle", "rune_yoke"],
+    "offered": ["cart", "fur_cloak", "leather_cloak", "leather_barding", "rune_heart", "rune_road"]
   },
   "hunter": {
     "own": ["tanning_rack", "smokehouse", "bow", "quiver", "spear", "monster_trap", "hunters_charm"],
-    "offered": ["spyglass", "net", "whetstone", "fur_cloak", "leather_cloak", "leather_head_armor", "leather_chest_armor", "leather_leg_armor", "jerky"]
+    "offered": ["spyglass", "net", "whetstone", "fur_cloak", "leather_cloak", "leather_head_armor", "leather_chest_armor", "leather_leg_armor", "jerky", "rune_senses", "rune_motion", "rune_shadow"]
   },
   "fisher": {
     "own": ["smokehouse", "fishermans_ration", "fishing_pole", "net", "smoked_fish"],
-    "offered": ["spear", "pickled_fish"]
+    "offered": ["spear", "pickled_fish", "rune_senses", "rune_road"]
   },
   "miner": {
     "own": ["kiln", "furnace", "grinding_stone", "pickaxe"],
-    "offered": ["warhammer", "glass_lantern", "crowbar", "shovel"]
+    "offered": ["warhammer", "glass_lantern", "crowbar", "shovel", "rune_yoke"]
   },
   "blacksmith": {
     "own": ["anvil", "sword", "short_sword", "greatsword", "dagger", "axe", "battle_axe", "mace", "warhammer", "spear", "sickle", "whetstone"],
-    "offered": []
+    "offered": ["rune_force"]
   },
   "armorer": {
     "own": ["anvil", "metal_head_armor", "metal_chest_armor", "metal_leg_armor", "chainmail_head_armor", "chainmail_chest_armor", "chainmail_leg_armor", "darksteel_head_armor", "darksteel_chest_armor", "darksteel_leg_armor", "metal_shield", "darksteel_shield"],
     "offered": ["reinforced_wooden_shield"]
   },
   "tinsmith": {
-    "own": ["wrench", "merchants_scale", "crossbow", "metal_barding", "quiver", "lock_and_key", "manacles", "chain", "crowbar", "grappling_hook"],
+    "own": ["wrench", "merchants_scale", "crossbow", "metal_barding", "quiver", "lock_and_key", "manacles", "chain", "crowbar", "grappling_hook", "rune_craft"],
     "offered": ["darksteel_head_armor", "darksteel_chest_armor", "darksteel_leg_armor", "darksteel_shield"]
   },
   "mason": {
     "own": ["kiln", "furnace", "oven", "grinding_stone"],
-    "offered": ["pickaxe"]
+    "offered": ["pickaxe", "rune_yoke"]
   },
   "stonemason": {
     "own": ["grinding_stone", "lapidary_bench", "mortar_and_pestle", "furnace"],
@@ -54,7 +54,7 @@
   },
   "weaver": {
     "own": ["spinning_wheel", "loom", "cloth_head_armor", "cloth_chest_armor", "cloth_leg_armor", "bridle", "cloth_cloak", "quilted_cloak"],
-    "offered": []
+    "offered": ["rune_motion"]
   },
   "dyer": {
     "own": ["mortar_and_pestle", "lacquer"],
@@ -65,95 +65,95 @@
     "offered": []
   },
   "jeweler": {
-    "own": ["lapidary_bench", "grinding_stone", "mirror", "wand", "magic_staff"],
-    "offered": ["meteoric_head_armor", "meteoric_chest_armor", "meteoric_leg_armor", "meteoric_shield", "holy_symbol"]
+    "own": ["lapidary_bench", "grinding_stone", "mirror", "wand", "magic_staff", "rune_senses"],
+    "offered": ["meteoric_head_armor", "meteoric_chest_armor", "meteoric_leg_armor", "meteoric_shield", "holy_symbol", "rune_coin"]
   },
   "carpenter": {
     "own": ["workbench", "spinning_wheel", "loom", "tanning_rack", "oven", "scriptorium", "enchanters_table", "ladder"],
-    "offered": ["cart"]
+    "offered": ["cart", "rune_craft"]
   },
   "cooper": {
     "own": ["workbench", "wooden_shield", "reinforced_wooden_shield", "ebony_head_armor", "ebony_chest_armor", "ebony_leg_armor", "ebony_shield", "bow", "crossbow", "quiver", "bolt_girdle"],
-    "offered": []
+    "offered": ["rune_craft"]
   },
   "scribe": {
-    "own": ["scriptorium", "written_scroll"],
-    "offered": ["workbench", "wand"]
+    "own": ["scriptorium", "written_scroll", "rune_ink"],
+    "offered": ["workbench", "wand", "rune_mind"]
   },
   "clerk": {
-    "own": ["holy_symbol"],
-    "offered": ["merchants_scale", "scriptorium", "lock_and_key", "hourglass", "bridle"]
+    "own": ["holy_symbol", "rune_spirit"],
+    "offered": ["merchants_scale", "scriptorium", "lock_and_key", "hourglass", "bridle", "rune_coin", "rune_ink"]
   },
   "scholar": {
-    "own": ["spyglass"],
-    "offered": ["scriptorium", "enchanters_table", "wand", "magic_staff", "starlight_catcher", "holy_symbol", "written_scroll", "hourglass", "chalk"]
+    "own": ["spyglass", "rune_mind"],
+    "offered": ["scriptorium", "enchanters_table", "wand", "magic_staff", "starlight_catcher", "holy_symbol", "written_scroll", "hourglass", "chalk", "rune_spirit"]
   },
   "merchant": {
-    "own": ["cart"],
-    "offered": ["merchants_scale", "saddle", "saddlepack", "bridle", "leather_barding", "leather_cloak"]
+    "own": ["cart", "rune_coin"],
+    "offered": ["merchants_scale", "saddle", "saddlepack", "bridle", "leather_barding", "leather_cloak", "rune_road"]
   },
   "trader": {
-    "own": ["cart"],
-    "offered": ["merchants_scale", "saddlepack", "bridle", "smokehouse", "iron_ration", "leather_cloak", "jerky", "roasted_nuts", "fig_cake", "smoked_fish", "pickled_fish"]
+    "own": ["cart", "rune_road"],
+    "offered": ["merchants_scale", "saddlepack", "bridle", "smokehouse", "iron_ration", "leather_cloak", "jerky", "roasted_nuts", "fig_cake", "smoked_fish", "pickled_fish", "rune_coin"]
   },
   "baker": {
     "own": ["oven", "fig_cake", "iron_ration", "fishermans_ration"],
-    "offered": ["mortar_and_pestle"]
+    "offered": ["mortar_and_pestle", "rune_hearth"]
   },
   "butcher": {
     "own": ["smokehouse", "jerky"],
     "offered": ["whetstone"]
   },
   "brewmaster": {
-    "own": ["mortar_and_pestle", "oven", "pickled_fish"],
-    "offered": ["alchemy_stand"]
+    "own": ["mortar_and_pestle", "oven", "pickled_fish", "rune_hearth"],
+    "offered": ["alchemy_stand", "rune_life"]
   },
   "cook": {
-    "own": ["oven", "roasted_nuts"],
+    "own": ["oven", "roasted_nuts", "rune_hearth"],
     "offered": ["iron_ration", "fig_cake", "smoked_fish", "pickled_fish"]
   },
   "soldier": {
-    "own": [],
-    "offered": ["sword", "short_sword", "spear", "cloth_head_armor", "cloth_chest_armor", "cloth_leg_armor", "metal_head_armor", "metal_chest_armor", "metal_leg_armor", "metal_shield", "iron_ration", "metal_barding", "spyglass", "grappling_hook", "signal_whistle"]
+    "own": ["rune_force"],
+    "offered": ["sword", "short_sword", "spear", "cloth_head_armor", "cloth_chest_armor", "cloth_leg_armor", "metal_head_armor", "metal_chest_armor", "metal_leg_armor", "metal_shield", "iron_ration", "metal_barding", "spyglass", "grappling_hook", "signal_whistle", "rune_voice", "rune_yoke"]
   },
   "guard": {
-    "own": [],
-    "offered": ["spear", "mace", "crossbow", "chainmail_head_armor", "chainmail_chest_armor", "chainmail_leg_armor", "wooden_shield", "reinforced_wooden_shield", "lock_and_key", "manacles", "chain", "signal_whistle"]
+    "own": ["rune_senses"],
+    "offered": ["spear", "mace", "crossbow", "chainmail_head_armor", "chainmail_chest_armor", "chainmail_leg_armor", "wooden_shield", "reinforced_wooden_shield", "lock_and_key", "manacles", "chain", "signal_whistle", "rune_force"]
   },
   "painter": {
     "own": ["chalk"],
-    "offered": ["mortar_and_pestle", "lapidary_bench", "workbench"]
+    "offered": ["mortar_and_pestle", "lapidary_bench", "workbench", "rune_ink"]
   },
   "acrobat": {
-    "own": [],
+    "own": ["rune_motion"],
     "offered": ["cloth_head_armor", "cloth_chest_armor", "cloth_leg_armor", "cloth_cloak", "quilted_cloak", "bridle", "saddlepack"]
   },
   "clown": {
-    "own": [],
-    "offered": ["cloth_head_armor", "cloth_chest_armor", "cloth_leg_armor", "cloth_cloak", "quilted_cloak", "bolt_girdle", "saddlepack", "signal_whistle"]
+    "own": ["rune_motion"],
+    "offered": ["cloth_head_armor", "cloth_chest_armor", "cloth_leg_armor", "cloth_cloak", "quilted_cloak", "bolt_girdle", "saddlepack", "signal_whistle", "rune_voice"]
   },
   "firespitter": {
-    "own": [],
+    "own": ["rune_heart"],
     "offered": ["wand", "alchemy_stand", "cloth_head_armor", "cloth_chest_armor", "cloth_leg_armor", "cloth_cloak", "quilted_cloak"]
   },
   "storyteller": {
-    "own": [],
-    "offered": ["scriptorium", "wand", "bridle", "saddlepack", "written_scroll", "cloth_cloak", "quilted_cloak"]
+    "own": ["rune_voice"],
+    "offered": ["scriptorium", "wand", "bridle", "saddlepack", "written_scroll", "cloth_cloak", "quilted_cloak", "rune_ink"]
   },
   "actor": {
-    "own": [],
-    "offered": ["cloth_head_armor", "cloth_chest_armor", "cloth_leg_armor", "cloth_cloak", "quilted_cloak", "dagger", "saddlepack", "mirror"]
+    "own": ["rune_voice"],
+    "offered": ["cloth_head_armor", "cloth_chest_armor", "cloth_leg_armor", "cloth_cloak", "quilted_cloak", "dagger", "saddlepack", "mirror", "rune_heart", "rune_shadow"]
   },
   "alchemist": {
-    "own": ["alchemy_stand", "mortar_and_pestle", "healing_potion", "mana_potion", "antidote_potion", "meteoric_head_armor", "meteoric_chest_armor", "meteoric_leg_armor", "meteoric_shield"],
-    "offered": []
+    "own": ["alchemy_stand", "mortar_and_pestle", "healing_potion", "mana_potion", "antidote_potion", "meteoric_head_armor", "meteoric_chest_armor", "meteoric_leg_armor", "meteoric_shield", "rune_life"],
+    "offered": ["rune_spirit"]
   },
   "poisoner": {
-    "own": ["alchemy_stand", "mortar_and_pestle", "venom_vial", "antidote_potion"],
-    "offered": ["chitin_head_armor", "chitin_chest_armor", "chitin_leg_armor", "dagger"]
+    "own": ["alchemy_stand", "mortar_and_pestle", "venom_vial", "antidote_potion", "rune_shadow"],
+    "offered": ["chitin_head_armor", "chitin_chest_armor", "chitin_leg_armor", "dagger", "rune_life"]
   },
   "enchanter": {
-    "own": ["enchanters_table", "lapidary_bench", "wand", "magic_staff", "starlight_catcher"],
-    "offered": ["mana_potion", "holy_symbol", "meteoric_head_armor", "meteoric_chest_armor", "meteoric_leg_armor", "meteoric_shield"]
+    "own": ["enchanters_table", "lapidary_bench", "wand", "magic_staff", "starlight_catcher", "rune_spirit", "rune_heart", "rune_life", "rune_force", "rune_motion", "rune_craft", "rune_shadow"],
+    "offered": ["mana_potion", "holy_symbol", "meteoric_head_armor", "meteoric_chest_armor", "meteoric_leg_armor", "meteoric_shield", "rune_mind"]
   }
 }

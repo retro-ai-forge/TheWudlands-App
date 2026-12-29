@@ -32,6 +32,7 @@ CATALOG_FILES = {
     "essentials": "base-items-essentials.json",
     "companion": "base-items-companion.json",
     "mount": "base-items-mount.json",
+    "rune": "base-items-rune.json",
     "blueprint": "base-blueprint.json",
 }
 

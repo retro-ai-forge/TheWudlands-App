@@ -91,45 +91,45 @@ Every armor piece has its own blueprint: an iron helmet, breastplate and greaves
 <!-- BEGIN generated: professions -->
 | Category | Profession | Raw Materials | Own Blueprints | Also Offered |
 |---|---|---|---|---|
-| Alchemy | alchemist | herbs, essence, crystal | alchemy_stand, antidote_potion, healing_potion, mana_potion, meteoric_chest_armor, meteoric_head_armor, meteoric_leg_armor, meteoric_shield, mortar_and_pestle | - |
-| Alchemy | enchanter | essence, crystal, wood | enchanters_table, lapidary_bench, magic_staff, starlight_catcher, wand | holy_symbol, mana_potion, meteoric_chest_armor, meteoric_head_armor, meteoric_leg_armor, meteoric_shield |
-| Alchemy | poisoner | venom, herbs, monster_part | alchemy_stand, antidote_potion, mortar_and_pestle, venom_vial | chitin_chest_armor, chitin_head_armor, chitin_leg_armor, dagger |
-| Aristocratic | clerk | reed, skin, feather | holy_symbol | bridle, hourglass, lock_and_key, merchants_scale, scriptorium |
-| Aristocratic | scholar | crystal, reed, feather | spyglass | chalk, enchanters_table, holy_symbol, hourglass, magic_staff, scriptorium, starlight_catcher, wand, written_scroll |
-| Aristocratic | scribe | reed, skin, feather | scriptorium, written_scroll | wand, workbench |
-| Artists | acrobat | feather, fiber, bone | - | bridle, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, quilted_cloak, saddlepack |
-| Artists | actor | feather, fiber, bone | - | cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, dagger, mirror, quilted_cloak, saddlepack |
-| Artists | clown | feather, fiber, bone | - | bolt_girdle, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, quilted_cloak, saddlepack, signal_whistle |
-| Artists | firespitter | feather, fiber, bone | - | alchemy_stand, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, quilted_cloak, wand |
-| Artists | painter | pigment, stone, feather | chalk | lapidary_bench, mortar_and_pestle, workbench |
-| Artists | storyteller | feather, fiber, bone | - | bridle, cloth_cloak, quilted_cloak, saddlepack, scriptorium, wand, written_scroll |
+| Alchemy | alchemist | herbs, essence, crystal | alchemy_stand, antidote_potion, healing_potion, mana_potion, meteoric_chest_armor, meteoric_head_armor, meteoric_leg_armor, meteoric_shield, mortar_and_pestle, rune_life | rune_spirit |
+| Alchemy | enchanter | essence, crystal, wood | enchanters_table, lapidary_bench, magic_staff, rune_craft, rune_force, rune_heart, rune_life, rune_motion, rune_shadow, rune_spirit, starlight_catcher, wand | holy_symbol, mana_potion, meteoric_chest_armor, meteoric_head_armor, meteoric_leg_armor, meteoric_shield, rune_mind |
+| Alchemy | poisoner | venom, herbs, monster_part | alchemy_stand, antidote_potion, mortar_and_pestle, rune_shadow, venom_vial | chitin_chest_armor, chitin_head_armor, chitin_leg_armor, dagger, rune_life |
+| Aristocratic | clerk | reed, skin, feather | holy_symbol, rune_spirit | bridle, hourglass, lock_and_key, merchants_scale, rune_coin, rune_ink, scriptorium |
+| Aristocratic | scholar | crystal, reed, feather | rune_mind, spyglass | chalk, enchanters_table, holy_symbol, hourglass, magic_staff, rune_spirit, scriptorium, starlight_catcher, wand, written_scroll |
+| Aristocratic | scribe | reed, skin, feather | rune_ink, scriptorium, written_scroll | rune_mind, wand, workbench |
+| Artists | acrobat | feather, fiber, bone | rune_motion | bridle, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, quilted_cloak, saddlepack |
+| Artists | actor | feather, fiber, bone | rune_voice | cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, dagger, mirror, quilted_cloak, rune_heart, rune_shadow, saddlepack |
+| Artists | clown | feather, fiber, bone | rune_motion | bolt_girdle, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, quilted_cloak, rune_voice, saddlepack, signal_whistle |
+| Artists | firespitter | feather, fiber, bone | rune_heart | alchemy_stand, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, quilted_cloak, wand |
+| Artists | painter | pigment, stone, feather | chalk | lapidary_bench, mortar_and_pestle, rune_ink, workbench |
+| Artists | storyteller | feather, fiber, bone | rune_voice | bridle, cloth_cloak, quilted_cloak, rune_ink, saddlepack, scriptorium, wand, written_scroll |
 | CraftArmor | armorer | ore, wood, sand | anvil, chainmail_chest_armor, chainmail_head_armor, chainmail_leg_armor, darksteel_chest_armor, darksteel_head_armor, darksteel_leg_armor, darksteel_shield, metal_chest_armor, metal_head_armor, metal_leg_armor, metal_shield | reinforced_wooden_shield |
-| CraftFurniture | carpenter | wood, fiber, bone | enchanters_table, ladder, loom, oven, scriptorium, spinning_wheel, tanning_rack, workbench | cart |
+| CraftFurniture | carpenter | wood, fiber, bone | enchanters_table, ladder, loom, oven, scriptorium, spinning_wheel, tanning_rack, workbench | cart, rune_craft |
 | CraftGarment | dyer | pigment, herbs, fiber | lacquer, mortar_and_pestle | chitin_shield, cloth_cloak, ebony_chest_armor, ebony_head_armor, ebony_leg_armor, ebony_shield, quilted_cloak |
 | CraftGarment | leatherworker | hide, skin, bone | bolt_girdle, leather_chest_armor, leather_cloak, leather_head_armor, leather_leg_armor, saddle, saddlepack, workbench | - |
 | CraftGarment | tanner | hide, skin, monster_part | chitin_chest_armor, chitin_head_armor, chitin_leg_armor, chitin_shield, fur_cloak, leather_barding, tanning_rack | - |
-| CraftGarment | weaver | fiber, feather, reed | bridle, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, loom, quilted_cloak, spinning_wheel | - |
+| CraftGarment | weaver | fiber, feather, reed | bridle, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, loom, quilted_cloak, spinning_wheel | rune_motion |
 | CraftGlass | glassblower | sand, crystal, ore | alchemy_stand, furnace, glass_lantern, hourglass, kiln, lapidary_bench, mirror | - |
-| CraftGlass | jeweler | crystal, ore, sand | grinding_stone, lapidary_bench, magic_staff, mirror, wand | holy_symbol, meteoric_chest_armor, meteoric_head_armor, meteoric_leg_armor, meteoric_shield |
-| CraftStone | mason | stone, clay, sand | furnace, grinding_stone, kiln, oven | pickaxe |
+| CraftGlass | jeweler | crystal, ore, sand | grinding_stone, lapidary_bench, magic_staff, mirror, rune_senses, wand | holy_symbol, meteoric_chest_armor, meteoric_head_armor, meteoric_leg_armor, meteoric_shield, rune_coin |
+| CraftStone | mason | stone, clay, sand | furnace, grinding_stone, kiln, oven | pickaxe, rune_yoke |
 | CraftStone | potter | clay, sand, stone | alchemy_stand, kiln, mortar_and_pestle | shovel |
 | CraftStone | stonemason | stone, crystal, clay | furnace, grinding_stone, lapidary_bench, mortar_and_pestle | pickaxe |
-| CraftTool | tinsmith | ore, clockwork, wood | chain, crossbow, crowbar, grappling_hook, lock_and_key, manacles, merchants_scale, metal_barding, quiver, wrench | darksteel_chest_armor, darksteel_head_armor, darksteel_leg_armor, darksteel_shield |
-| CraftWeapon | blacksmith | ore, wood, sand | anvil, axe, battle_axe, dagger, greatsword, mace, short_sword, sickle, spear, sword, warhammer, whetstone | - |
-| CraftWood | cooper | wood, bone, pigment | bolt_girdle, bow, crossbow, ebony_chest_armor, ebony_head_armor, ebony_leg_armor, ebony_shield, quiver, reinforced_wooden_shield, wooden_shield, workbench | - |
-| Food | baker | harvest, herbs, wood | fig_cake, fishermans_ration, iron_ration, oven | mortar_and_pestle |
-| Food | brewmaster | harvest, herbs, fish | mortar_and_pestle, oven, pickled_fish | alchemy_stand |
+| CraftTool | tinsmith | ore, clockwork, wood | chain, crossbow, crowbar, grappling_hook, lock_and_key, manacles, merchants_scale, metal_barding, quiver, rune_craft, wrench | darksteel_chest_armor, darksteel_head_armor, darksteel_leg_armor, darksteel_shield |
+| CraftWeapon | blacksmith | ore, wood, sand | anvil, axe, battle_axe, dagger, greatsword, mace, short_sword, sickle, spear, sword, warhammer, whetstone | rune_force |
+| CraftWood | cooper | wood, bone, pigment | bolt_girdle, bow, crossbow, ebony_chest_armor, ebony_head_armor, ebony_leg_armor, ebony_shield, quiver, reinforced_wooden_shield, wooden_shield, workbench | rune_craft |
+| Food | baker | harvest, herbs, wood | fig_cake, fishermans_ration, iron_ration, oven | mortar_and_pestle, rune_hearth |
+| Food | brewmaster | harvest, herbs, fish | mortar_and_pestle, oven, pickled_fish, rune_hearth | alchemy_stand, rune_life |
 | Food | butcher | meat, bone, herbs | jerky, smokehouse | whetstone |
-| Food | cook | meat, fish, harvest | oven, roasted_nuts | fig_cake, iron_ration, pickled_fish, smoked_fish |
-| Military | guard | ore, hide, monster_part | - | chain, chainmail_chest_armor, chainmail_head_armor, chainmail_leg_armor, crossbow, lock_and_key, mace, manacles, reinforced_wooden_shield, signal_whistle, spear, wooden_shield |
-| Military | soldier | ore, fiber, monster_part | - | cloth_chest_armor, cloth_head_armor, cloth_leg_armor, grappling_hook, iron_ration, metal_barding, metal_chest_armor, metal_head_armor, metal_leg_armor, metal_shield, short_sword, signal_whistle, spear, spyglass, sword |
-| Rural | farmer | harvest, fiber, herbs | oven, shovel, sickle, smokehouse, spinning_wheel | ladder, roasted_nuts |
-| Rural | fisher | fish, reed, fiber | fishermans_ration, fishing_pole, net, smoked_fish, smokehouse | pickled_fish, spear |
-| Rural | herder | hide, meat, fiber | bridle, saddle, signal_whistle, spinning_wheel, tanning_rack | cart, fur_cloak, leather_barding, leather_cloak |
-| Rural | hunter | meat, hide, feather | bow, hunters_charm, monster_trap, quiver, smokehouse, spear, tanning_rack | fur_cloak, jerky, leather_chest_armor, leather_cloak, leather_head_armor, leather_leg_armor, net, spyglass, whetstone |
-| Rural | miner | ore, stone, crystal | furnace, grinding_stone, kiln, pickaxe | crowbar, glass_lantern, shovel, warhammer |
-| Trade | merchant | wood, harvest, monster_part | cart | bridle, leather_barding, leather_cloak, merchants_scale, saddle, saddlepack |
-| Trade | trader | harvest, stone, monster_part | cart | bridle, fig_cake, iron_ration, jerky, leather_cloak, merchants_scale, pickled_fish, roasted_nuts, saddlepack, smoked_fish, smokehouse |
+| Food | cook | meat, fish, harvest | oven, roasted_nuts, rune_hearth | fig_cake, iron_ration, pickled_fish, smoked_fish |
+| Military | guard | ore, hide, monster_part | rune_senses | chain, chainmail_chest_armor, chainmail_head_armor, chainmail_leg_armor, crossbow, lock_and_key, mace, manacles, reinforced_wooden_shield, rune_force, signal_whistle, spear, wooden_shield |
+| Military | soldier | ore, fiber, monster_part | rune_force | cloth_chest_armor, cloth_head_armor, cloth_leg_armor, grappling_hook, iron_ration, metal_barding, metal_chest_armor, metal_head_armor, metal_leg_armor, metal_shield, rune_voice, rune_yoke, short_sword, signal_whistle, spear, spyglass, sword |
+| Rural | farmer | harvest, fiber, herbs | oven, rune_yoke, shovel, sickle, smokehouse, spinning_wheel | ladder, roasted_nuts, rune_hearth |
+| Rural | fisher | fish, reed, fiber | fishermans_ration, fishing_pole, net, smoked_fish, smokehouse | pickled_fish, rune_road, rune_senses, spear |
+| Rural | herder | hide, meat, fiber | bridle, rune_yoke, saddle, signal_whistle, spinning_wheel, tanning_rack | cart, fur_cloak, leather_barding, leather_cloak, rune_heart, rune_road |
+| Rural | hunter | meat, hide, feather | bow, hunters_charm, monster_trap, quiver, smokehouse, spear, tanning_rack | fur_cloak, jerky, leather_chest_armor, leather_cloak, leather_head_armor, leather_leg_armor, net, rune_motion, rune_senses, rune_shadow, spyglass, whetstone |
+| Rural | miner | ore, stone, crystal | furnace, grinding_stone, kiln, pickaxe | crowbar, glass_lantern, rune_yoke, shovel, warhammer |
+| Trade | merchant | wood, harvest, monster_part | cart, rune_coin | bridle, leather_barding, leather_cloak, merchants_scale, rune_road, saddle, saddlepack |
+| Trade | trader | harvest, stone, monster_part | cart, rune_road | bridle, fig_cake, iron_ration, jerky, leather_cloak, merchants_scale, pickled_fish, roasted_nuts, rune_coin, saddlepack, smoked_fish, smokehouse |
 <!-- END generated: professions -->
 
 ## Crafting XP
@@ -194,15 +194,24 @@ Crafting pays out two kinds of XP, which can land on different professions from 
 | Leather Barding | Leather Barding | 58 | Hide x48, Monster Part x10 | 6 | 12 | 17 | 23 | 29 | 35 | 64 |
 | Lapidary Bench | Lapidary Bench | 54 | Clay x24, Stone x12, Ore x10, Sand x8 | 5 | 11 | 16 | 22 | 27 | 32 | 59 |
 | Grinding Stone | Grinding Stone | 51 | Clay x24, Stone x14, Sand x8, Ore x5 | 5 | 10 | 15 | 20 | 26 | 31 | 56 |
+| Heart Rune | Heart Rune | 48 | Clay x18, Pigment x8, Essence x6, Meat x6, Sand x6, Monster Part x4 | 5 | 10 | 14 | 19 | 24 | 29 | 53 |
 | Antidote Potion | Antidote Potion | 44 | Herbs x26, Sand x12, Venom x6 | 4 | 9 | 13 | 18 | 22 | 26 | 48 |
 | Saddlepack | Saddlepack | 44 | Hide x26, Fiber x18 | 4 | 9 | 13 | 18 | 22 | 26 | 48 |
+| Life Rune | Life Rune | 43 | Harvest x14, Essence x9, Herbs x8, Monster Part x6, Stone x6 | 4 | 9 | 13 | 17 | 22 | 26 | 47 |
+| Craft Rune | Craft Rune | 42 | Clay x12, Clockwork x10, Stone x10, Essence x6, Sand x4 | 4 | 8 | 13 | 17 | 21 | 25 | 46 |
 | Enchanters Table | Enchanters Table | 42 | Wood x30, Crystal x6, Bone x4, Herbs x1, Monster Part x1 | 4 | 8 | 13 | 17 | 21 | 25 | 46 |
+| Force Rune | Force Rune | 42 | Stone x18, Monster Part x10, Bone x8, Essence x6 | 4 | 8 | 13 | 17 | 21 | 25 | 46 |
 | Healing Potion | Healing Potion | 42 | Herbs x26, Sand x12, Harvest x4 | 4 | 8 | 13 | 17 | 21 | 25 | 46 |
 | Mana Potion | Mana Potion | 42 | Crystal x15, Sand x12, Essence x9, Monster Part x6 | 4 | 8 | 13 | 17 | 21 | 25 | 46 |
+| Motion Rune | Motion Rune | 42 | Feather x18, Hide x8, Crystal x6, Stone x6, Essence x4 | 4 | 8 | 13 | 17 | 21 | 25 | 46 |
+| Voice Rune | Voice Rune | 42 | Skin x14, Reed x12, Stone x10, Essence x6 | 4 | 8 | 13 | 17 | 21 | 25 | 46 |
+| Senses Rune | Senses Rune | 41 | Crystal x21, Stone x10, Fish x6, Essence x4 | 4 | 8 | 12 | 16 | 21 | 25 | 45 |
+| Shadow Rune | Shadow Rune | 40 | Herbs x8, Pigment x8, Stone x8, Essence x6, Venom x6, Monster Part x4 | 4 | 8 | 12 | 16 | 20 | 24 | 44 |
 | Scriptorium | Scriptorium | 39 | Wood x30, Fiber x5, Bone x4 | 4 | 8 | 12 | 16 | 20 | 23 | 43 |
 | Saddle | Saddle | 37 | Hide x32, Wood x3, Bone x2 | 4 | 7 | 11 | 15 | 18 | 22 | 41 |
 | Workbench | Workbench | 37 | Wood x30, Bone x4, Feather x1, Reed x1, Skin x1 | 4 | 7 | 11 | 15 | 18 | 22 | 41 |
 | Metal Barding | Metal Barding | 36 | Ore x20, Hide x12, Bone x2, Fish x2 | 4 | 7 | 11 | 14 | 18 | 22 | 40 |
+| Spirit Rune | Spirit Rune | 36 | Essence x12, Bone x10, Monster Part x8, Stone x6 | 4 | 7 | 11 | 14 | 18 | 22 | 40 |
 | Tanning Rack | Tanning Rack | 34 | Wood x24, Ore x10 | 3 | 7 | 10 | 14 | 17 | 20 | 37 |
 | Shovel | Shovel | 33 | Ore x25, Wood x8 | 3 | 7 | 10 | 13 | 16 | 20 | 36 |
 | Venom Vial | Venom Vial | 33 | Herbs x12, Sand x12, Venom x9 | 3 | 7 | 10 | 13 | 16 | 20 | 36 |
@@ -212,8 +221,12 @@ Crafting pays out two kinds of XP, which can land on different professions from 
 | Wooden Shield | Wooden Shield | 28 | Wood x16, Hide x12 | 3 | 6 | 8 | 11 | 14 | 17 | 31 |
 | Leather Cloak | Leather Cloak | 26 | Hide x18, Fiber x6, Bone x1, Fish x1 | 3 | 5 | 8 | 10 | 13 | 16 | 29 |
 | Cloth Cloak | Cloth Cloak | 25 | Fiber x25 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
+| Hearth Rune | Hearth Rune | 25 | Clay x12, Harvest x5, Meat x4, Sand x4 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
+| Road Rune | Road Rune | 25 | Reed x8, Hide x6, Stone x6, Sand x5 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
 | Spinning Wheel | Spinning Wheel | 25 | Wood x23, Bone x2 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
+| Yoke Rune | Yoke Rune | 25 | Bone x8, Hide x6, Stone x6, Harvest x5 | 2 | 5 | 8 | 10 | 12 | 15 | 27 |
 | Bolt Girdle | Bolt Girdle | 24 | Hide x12, Wood x12 | 2 | 5 | 7 | 10 | 12 | 14 | 26 |
+| Coin Rune | Coin Rune | 24 | Stone x8, Crystal x6, Sand x6, Fish x4 | 2 | 5 | 7 | 10 | 12 | 14 | 26 |
 | Fur Cloak | Fur Cloak | 24 | Hide x24 | 2 | 5 | 7 | 10 | 12 | 14 | 26 |
 | Quilted Cloak | Quilted Cloak | 24 | Feather x24 | 2 | 5 | 7 | 10 | 12 | 14 | 26 |
 | Bridle | Bridle | 22 | Fiber x12, Hide x8, Bone x1, Fish x1 | 2 | 4 | 7 | 9 | 11 | 13 | 24 |
@@ -232,7 +245,9 @@ Crafting pays out two kinds of XP, which can land on different professions from 
 | Grappling Hook | Grappling Hook | 15 | Ore x15 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Manacles | Manacles | 15 | Ore x15 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Roasted Nuts | Roasted Nuts | 15 | Harvest x10, Wood x5 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
+| Ink Rune | Ink Rune | 14 | Pigment x8, Stone x6 | 1 | 3 | 4 | 6 | 7 | 8 | 15 |
 | Net | Net | 14 | Fiber x12, Wood x2 | 1 | 3 | 4 | 6 | 7 | 8 | 15 |
+| Mind Rune | Mind Rune | 13 | Skin x6, Stone x4, Essence x3 | 1 | 3 | 4 | 5 | 6 | 8 | 14 |
 | Oven | Oven | 13 | Wood x8, Stone x5 | 1 | 3 | 4 | 5 | 6 | 8 | 14 |
 | Chalk | Chalk | 10 | Stone x6, Pigment x4 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
 | Crowbar | Crowbar | 10 | Ore x10 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
@@ -294,18 +309,30 @@ In both tables, raw materials are counted down the whole creation chain, and an 
 | Quilted Thread | 6 | Feather x6 |
 | Rope | 6 | Hide x6 |
 | Thread | 6 | Fiber x6 |
+| Almost Lucky Pebble | 5 | Stone x3, Bone x2 |
 | Arcane Dust | 5 | Crystal x3, Essence x2 |
 | Bedroll | 5 | Hide x3, Fiber x2 |
+| Blabber Stone | 5 | Stone x3, Feather x2 |
 | Carcass | 5 | Meat x3, Bone x2 |
 | Club | 5 | Wood x5 |
 | Cured Chitin | 5 | Monster Part x5 |
 | Distilled Essence | 5 | Essence x3, Monster Part x2 |
 | Dressed Meat | 5 | Meat x3, Bone x2 |
 | Firewood | 5 | Wood x5 |
+| Glitter Stone | 5 | Stone x3, Crystal x2 |
+| Grunt Stone | 5 | Stone x3, Monster Part x2 |
+| Hiccup Stone | 5 | Stone x3, Harvest x2 |
+| Moon Spoon Stone | 5 | Stone x3, Sand x2 |
+| Puffing Pebble | 5 | Stone x3, Reed x2 |
 | Refined Ore | 5 | Ore x5 |
 | Reinforced Frame | 5 | Wood x3, Bone x2 |
 | Roast Haunch | 5 | Meat x3, Bone x2 |
+| Rude Rock | 5 | Stone x3, Skin x2 |
+| Smudgy Pebble | 5 | Stone x3, Pigment x2 |
 | Sponge | 5 | Fiber x5 |
+| Tiptoe Stone | 5 | Stone x3, Hide x2 |
+| Whatsit Stone | 5 | Stone x3, Fish x2 |
+| Wobbly Pebble | 5 | Stone x3, Clay x2 |
 | Ground Pigment | 4 | Pigment x4 |
 | Parchment | 4 | Reed x4 |
 | Plank | 4 | Wood x4 |
@@ -424,9 +451,9 @@ Raw and processed crafting materials (ore, wood, meat, fiber, and so on) stack b
 |---|---:|
 | Raw material | 40 |
 | Processed material | 20 |
-| Stackable Tiny item (ammo, potions, food, and similar consumables) | 10 |
+| Stackable Tiny item (ammo, potions, food, runes and similar) | 10 |
 
-So 41 wood takes two slots, and 10 arrows one. Most gear — weapons, armor, tools — doesn't stack: each piece takes its own slots at its size class's weight.
+So 41 wood takes two slots, and 10 arrows one. Runes never wear out; each tier of a rune is a stack of its own. Most gear — weapons, armor, tools — doesn't stack: each piece takes its own slots at its size class's weight.
 
 ### Carry Weight
 

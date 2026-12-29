@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 
 from backend import craft_catalog  # noqa: E402
 from backend.crafting import _RECIPES_BY_FAMILY  # noqa: E402
+from backend.items_catalog import resolve_output_row  # noqa: E402
 from backend.professions_catalog import PROFESSION_CATEGORIES  # noqa: E402
 from backend.resources_catalog import PROFESSION_RAW_FAMILIES  # noqa: E402
 
@@ -38,6 +39,10 @@ DOC = ROOT / "docs" / "PLAYERS.md"
 def family_name(family_id: str) -> str:
     """A family as a plain name ("darksteel_head_armor" -> "Darksteel Head
     Armor") - not a tier's flavor name, since a row covers every tier."""
+    if family_id.startswith("rune_"):
+        # "Mind Rune", as its items are named; a scratched one ("Hiccup Stone") has one tier and its own name.
+        name = family_id.removeprefix("rune_").replace("_", " ").title()
+        return f"{name} Rune" if resolve_output_row(family_id, 2) else name
     return family_id.replace("_", " ").title().replace("'S ", "'s ")
 
 

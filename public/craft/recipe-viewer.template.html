@@ -836,6 +836,7 @@ function famLabel(famId, tier) {
   const f = families[famId];
   if (!f) return famId;
   const label = tier ? (tierName(famId, tier) || f.name) : f.name;
+  if (f.tiers.length === 1) return label; // one tier (a scratched rune): no tier word in front to strip
   const category = famCategory(famId);
   return getDisplayLabel(label, category);
 }
@@ -1338,7 +1339,7 @@ for (const famId of recipeFamIds) {
   const cat = famCategory(famId);
   (groups[cat] = groups[cat] || []).push(famId);
 }
-const catOrder = ["raw", "blueprint", "armor", "shield", "weapon", "food", "potion", "essentials", "companion", "mount", "adventuring_gear", "tool", "processed"];
+const catOrder = ["raw", "blueprint", "armor", "shield", "weapon", "food", "potion", "essentials", "companion", "mount", "adventuring_gear", "rune", "tool", "processed"];
 
 // True if `recipeId`'s recipe consumes/uses `famId` anywhere - as a plain
 // ingredient, as one option inside an ingredient's "alternatives" slot
@@ -1448,15 +1449,26 @@ function populateSelect(filterText, tier) {
   const prev = select.value;
   populateSelectBase(filterText, tier);
   const mode = listFilter();
-  if (mode === "all") return;
+  // A scratched rune exists only at tier 1: not listed at the others.
+  for (const opt of [...select.options]) {
+    if (!families[opt.value].tiers.some(t => t.tier === tier)) opt.remove();
+  }
+  if (mode === "all") {
+    dropEmptyGroups();
+    return;
+  }
   const bpSet = mode === "blueprints" ? blueprintFamilies(tier) : null;
   for (const opt of [...select.options]) {
     if (!passesListFilter(opt.value, tier, mode, bpSet)) opt.remove();
   }
+  dropEmptyGroups();
+  if ([...select.options].some(o => o.value === prev)) select.value = prev;
+}
+
+function dropEmptyGroups() {
   for (const og of [...select.querySelectorAll("optgroup")]) {
     if (!og.children.length) og.remove();
   }
-  if ([...select.options].some(o => o.value === prev)) select.value = prev;
 }
 
 function setTier(tier) {
@@ -1505,7 +1517,7 @@ function populateSelectBase(filterText, tier) {
       for (const famId of nameMatchesByCat[cat]) {
         const opt = document.createElement("option");
         opt.value = famId;
-        opt.textContent = getDisplayLabel(famLabel(famId, tier), cat);
+        opt.textContent = famLabel(famId, tier);
         og.appendChild(opt);
       }
       select.appendChild(og);
@@ -1539,8 +1551,7 @@ function populateSelectBase(filterText, tier) {
         for (const famId of usedIn[cat].sort((a, b) => a.localeCompare(b))) {
           const opt = document.createElement("option");
           opt.value = famId;
-          const label = famLabel(famId, tier);
-          opt.textContent = getDisplayLabel(label, cat);
+          opt.textContent = famLabel(famId, tier);
           og.appendChild(opt);
         }
         select.appendChild(og);
@@ -1595,8 +1606,7 @@ function populateSelectBase(filterText, tier) {
       for (const famId of ingredientMatches[cat].sort((a, b) => a.localeCompare(b))) {
         const opt = document.createElement("option");
         opt.value = famId;
-        const label = famLabel(famId, tier);
-        opt.textContent = getDisplayLabel(label, cat);
+        opt.textContent = famLabel(famId, tier);
         og.appendChild(opt);
       }
       select.appendChild(og);

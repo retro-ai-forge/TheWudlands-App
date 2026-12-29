@@ -89,6 +89,8 @@ export function getKindIcon(kind: string): string {
       return "🐾";
     case "mount":
       return "🐴";
+    case "rune":
+      return "🔮";
     default:
       return "";
   }

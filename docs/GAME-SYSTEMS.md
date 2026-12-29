@@ -49,7 +49,7 @@ The stats tab's tiles (`StatsTab.tsx`), counted on the hero's `stats` (`backend/
 
 Two kinds (`backend/items_catalog.py`, families in `data/item-inventory-properties.json`):
 
-- **Stacks**: an item id and a count (`itemBalances`), for everything without its own condition (raw materials, food, ammo, chalk).
+- **Stacks**: an item id and a count (`itemBalances`), for everything without its own condition (raw materials, food, ammo, chalk, runes).
 - **Instances**: one document each (`items`, with `instanceId`, `itemId`, `familyId`, `location`, `slotRef`, `quality`), for every family with `needsItemDefinition`: weapons, armour, tools, stations, bags, mounts, companions, the ladder.
 
 **Condition** (`backend/item_condition.py`, chances in `data/item-conditions.json`): an instance's `quality` is 4 new, 3 used, 2 damaged, 1 broken, the same for every tier; below 1 it is gone. Broken works like new: it is the warning. Wear is a chance to drop one level, not points: foraging rolls once per trip per piece when the trip found anything (weapon 10%, item or charm 5%; a bow only when its ammo ran short), crafting once per craft for a borrowed tool or station (2% per item crafted, at most 50%), a night out for the tent and bedroll in use (5%). Stacks have no condition but may lose a unit per use (gathering stacks and the tinderbox 2% per trip). New items start at 4; lost equipment found while foraging at 1. Mounts and companions show it as Health: Good, Tired, Exhausted, Dying. Salvage takes 0 / -10 / -25 / -50% by condition. On screen: a green, yellow or red corner on the tile, a broken item also glows red from its edges, and popups say "Condition: ...".
@@ -95,6 +95,15 @@ The transfer rules (`players._TRANSFER_RULES`, checked by `_check_reach`):
 - The slots must be exactly one of the family's slot groups (a dagger: one hand or the girdle; a greatsword: both hands). The slots of an animal's own gear (bridle, saddle, barding, saddlepack, hitch; charm, rune) need the mount or companion worn.
 - A family is worn once; a taken slot refuses. Units of a stack become one instance on the body (a stack with a quantity when the family stacks, up to its stack size) and go back to a stack when taken off.
 - **Unequip names its destination:** a bag (room permitting) or home or camp. A bag, mount or companion goes only home or to camp, with what it holds or carries.
+
+### Runes
+
+27 families of the kind `rune` (`data/base-items-rune.json`, the ids of `data/skill-checks.json`): ten great and five general ones in six tiers, twelve scratched ones at tier 1 only.
+
+- **A stack, never an instance:** an id and a count in `itemBalances` (`rune_mind_3`: 2), each tier its own stack. No `quality`: a rune never wears out, breaks or loses a unit by use, and salvage takes nothing off for its condition.
+- **Tiny:** ten of one tier share one bag slot. Vault, home, camp, bags and trade treat it like any other stack.
+- **Not worn:** no `equipSlots`. Its place is the soul page (planned, `ARCHITECTURE.md` "Runes"): placing one will take a unit from the stack, taking it out put it back.
+- **Until the soul page holds them** a rune does nothing but lie in storage. `tests/test_rune_items.py` checks all of this, with a real craft.
 
 ### Salvage
 

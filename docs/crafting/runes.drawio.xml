@@ -8,7 +8,7 @@
         <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=22;fontStyle=1;fontColor=#333333;" value="The runes: 10 great, 5 general, 12 scratched" vertex="1">
           <mxGeometry height="34" width="900" x="60" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="title-note" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=12;fontStyle=0;fontColor=#666666;" value="Planned, not in the game yet. T1 stands for every tier: great and general runes have six, scratched ones only the first. The other parts are made as in recipes.drawio.xml." vertex="1">
+        <mxCell id="title-note" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=12;fontStyle=0;fontColor=#666666;" value="Craftable; the soul page cannot hold them yet. T1 stands for every tier: great and general runes have six, scratched ones only the first. The other parts are made as in recipes.drawio.xml." vertex="1">
           <mxGeometry height="22" width="1100" x="60" y="96" as="geometry" />
         </mxCell>
         <mxCell id="legend-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Raw material" vertex="1">

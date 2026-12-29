@@ -3530,5 +3530,698 @@
     ],
     "tool": "anvil",
     "blueprintFamilyId": "blueprint_metal_barding"
+  },
+  {
+    "familyId": "rune_mind",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 4,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "written_scroll",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 3,
+        "consumed": true
+      }
+    ],
+    "tool": "scriptorium",
+    "blueprintFamilyId": "blueprint_rune_mind"
+  },
+  {
+    "familyId": "rune_senses",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 10,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "cut_crystal",
+        "qty": 5,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "fish",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "arcane_dust",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "lapidary_bench",
+    "blueprintFamilyId": "blueprint_rune_senses"
+  },
+  {
+    "familyId": "rune_spirit",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "bone_shard",
+        "qty": 5,
+        "consumed": true
+      },
+      {
+        "category": "final",
+        "familyId": "candle",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "distilled_essence",
+        "qty": 4,
+        "consumed": true
+      }
+    ],
+    "tool": "enchanters_table",
+    "blueprintFamilyId": "blueprint_rune_spirit"
+  },
+  {
+    "familyId": "rune_voice",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 10,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "skin",
+        "qty": 14,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "reed",
+        "qty": 12,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 6,
+        "consumed": true
+      }
+    ],
+    "tool": "tanning_rack",
+    "blueprintFamilyId": "blueprint_rune_voice"
+  },
+  {
+    "familyId": "rune_heart",
+    "ingredients": [
+      {
+        "category": "processed",
+        "familyId": "refined_clay",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "ground_pigment",
+        "qty": 2,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "meat",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "distilled_essence",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "enchanters_table",
+    "blueprintFamilyId": "blueprint_rune_heart"
+  },
+  {
+    "familyId": "rune_life",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "medicinal_paste",
+        "qty": 2,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "harvest",
+        "qty": 10,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "distilled_essence",
+        "qty": 3,
+        "consumed": true
+      }
+    ],
+    "tool": "enchanters_table",
+    "blueprintFamilyId": "blueprint_rune_life"
+  },
+  {
+    "familyId": "rune_force",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 18,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "cured_chitin",
+        "qty": 2,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 8,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 6,
+        "consumed": true
+      }
+    ],
+    "tool": "enchanters_table",
+    "blueprintFamilyId": "blueprint_rune_force"
+  },
+  {
+    "familyId": "rune_motion",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "quilted_thread",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "hide",
+        "qty": 8,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "arcane_dust",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "enchanters_table",
+    "blueprintFamilyId": "blueprint_rune_motion"
+  },
+  {
+    "familyId": "rune_craft",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 10,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "clockwork",
+        "qty": 10,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "refined_clay",
+        "qty": 2,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "essence",
+        "qty": 6,
+        "consumed": true
+      }
+    ],
+    "tool": "enchanters_table",
+    "blueprintFamilyId": "blueprint_rune_craft"
+  },
+  {
+    "familyId": "rune_shadow",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 8,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "ground_pigment",
+        "qty": 2,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "venomous_extract",
+        "qty": 2,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "distilled_essence",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "enchanters_table",
+    "blueprintFamilyId": "blueprint_rune_shadow"
+  },
+  {
+    "familyId": "rune_road",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "reed",
+        "qty": 8,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "hide",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 5,
+        "consumed": true
+      }
+    ],
+    "tool": "loom",
+    "blueprintFamilyId": "blueprint_rune_road"
+  },
+  {
+    "familyId": "rune_hearth",
+    "ingredients": [
+      {
+        "category": "processed",
+        "familyId": "fired_brick",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "meat",
+        "qty": 4,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "harvest",
+        "qty": 5,
+        "consumed": true
+      }
+    ],
+    "tool": "smokehouse",
+    "blueprintFamilyId": "blueprint_rune_hearth"
+  },
+  {
+    "familyId": "rune_coin",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 8,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "crystal",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "fish",
+        "qty": 4,
+        "consumed": true
+      }
+    ],
+    "tool": "grinding_stone",
+    "blueprintFamilyId": "blueprint_rune_coin"
+  },
+  {
+    "familyId": "rune_ink",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "ground_pigment",
+        "qty": 2,
+        "consumed": true
+      },
+      {
+        "category": "final",
+        "familyId": "quill",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "final",
+        "familyId": "parchment",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "scriptorium",
+    "blueprintFamilyId": "blueprint_rune_ink"
+  },
+  {
+    "familyId": "rune_yoke",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 6,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "leather",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 8,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "harvest",
+        "qty": 5,
+        "consumed": true
+      }
+    ],
+    "tool": "tanning_rack",
+    "blueprintFamilyId": "blueprint_rune_yoke"
+  },
+  {
+    "familyId": "rune_grunt_stone",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "monster_part",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": [
+      "stone_axe",
+      "dagger"
+    ],
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_wobbly_pebble",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": [
+      "stone_axe",
+      "dagger"
+    ],
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_tiptoe_stone",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "hide",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": [
+      "stone_axe",
+      "dagger"
+    ],
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_puffing_pebble",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "reed",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": [
+      "stone_axe",
+      "dagger"
+    ],
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_hiccup_stone",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "harvest",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "mortar_and_pestle",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_almost_lucky_pebble",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "bone",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "grinding_stone",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_blabber_stone",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "feather",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "spinning_wheel",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_rude_rock",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "skin",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "tanning_rack",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_whatsit_stone",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "fish",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "smokehouse",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_moon_spoon_stone",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "sand",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "kiln",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_glitter_stone",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "crystal",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "lapidary_bench",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "rune_smudgy_pebble",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "stone",
+        "qty": 3,
+        "consumed": true
+      },
+      {
+        "category": "raw",
+        "familyId": "pigment",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "scriptorium",
+    "blueprintFamilyId": null
   }
 ]

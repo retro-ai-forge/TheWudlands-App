@@ -1,0 +1,98 @@
+"""The runes as things: items (data/base-items-rune.json), recipes and blueprints,
+the same 27 that data/skill-checks.json lists (ARCHITECTURE.md "Runes")."""
+
+import json
+from datetime import datetime, timedelta, timezone
+
+from backend import craft_catalog, items_catalog, recycling
+from backend.character import Character
+from backend.crafting import _RECIPES_BY_FAMILY, finish_craft, start_craft
+from backend.db import get_database
+from backend.players import _new_instance, add_character, get_player
+from backend.storage import check_in_item_balance, check_out_item_balance, move_balance
+
+ADDRESS = "5TestRuneItems"
+
+CHECKS = json.loads((items_catalog._DATA_DIR / "skill-checks.json").read_text())
+STRONG = {rune["id"]: rune["name"] for rune in CHECKS["runes"] + CHECKS["generalRunes"]}
+SCRATCHED = {rune["id"]: rune["name"] for rune in CHECKS["scratchedRunes"]}
+
+
+def _tiers(family):
+    return [tier for tier in range(1, 7) if items_catalog.resolve_output_row(family, tier)]
+
+
+def test_every_rune_of_the_skill_checks_is_an_item_and_no_other():
+    runes = {family.family_id: family for family in items_catalog.ITEM_FAMILIES_BY_ID.values() if "rune" in family.kind}
+    assert set(runes) == set(STRONG) | set(SCRATCHED)
+    for family in runes.values():  # a tiny stack: no condition to wear down, never worn on the body
+        assert not family.needs_item_definition and not family.equip_slots and family.backpackable
+        assert (family.size_class, family.stack_size) == ("tiny", 10)
+
+
+def test_great_and_general_runes_have_six_tiers_and_a_blueprint_each():
+    for family, name in STRONG.items():
+        assert _tiers(family) == [1, 2, 3, 4, 5, 6]
+        assert _RECIPES_BY_FAMILY[family]["blueprintFamilyId"] == f"blueprint_{family}"
+        assert craft_catalog.blueprint_source(f"blueprint_{family}") == "item"
+        assert craft_catalog.family_display_name(f"blueprint_{family}") == f"{name} Rune"
+        for tier in range(1, 7):
+            item = items_catalog.resolve_output_row(family, tier)
+            blueprint = next(b for b in craft_catalog.BLUEPRINT_ITEMS if b.id == f"blueprint_{family}_{tier}")
+            assert item["name"].endswith(f" {name} Rune") and blueprint.name == f"Blueprint: {item['name']}"
+
+
+def test_scratched_runes_have_one_tier_and_need_a_tool_but_no_blueprint():
+    for family, name in SCRATCHED.items():
+        assert _tiers(family) == [1] and items_catalog.resolve_output_row(family, 1)["name"] == name
+        recipe = _RECIPES_BY_FAMILY[family]
+        assert recipe["blueprintFamilyId"] is None and recipe["tool"]
+        assert all(ingredient["category"] == "raw" for ingredient in recipe["ingredients"])
+    # The young wizard's wooden stick: some need no station, only what is made by hand.
+    assert sum("stone_axe" in _RECIPES_BY_FAMILY[family]["tool"] for family in SCRATCHED) == 4
+    assert _RECIPES_BY_FAMILY["stone_axe"]["tool"] is None and not _RECIPES_BY_FAMILY["stone_axe"]["blueprintFamilyId"]
+
+
+def test_runes_take_no_metal():
+    character = {"profession": {}, "gear": {"items": []}, "crafting": {}}
+    for family in STRONG | SCRATCHED:
+        raws = {m.raw_family_id for m in recycling.resolve_salvage_preview(family, 1, character, 1)}
+        assert raws and "ore" not in raws, family
+
+
+async def _purge(db):
+    for name in ("characters", "player_characters", "player_vaults", "character_homes", "character_camp",
+                 "character_blueprints", "active_players"):
+        await db[name].delete_many({"address": ADDRESS})
+    await db.player_skies.delete_one({"_id": ADDRESS})
+
+
+async def test_a_crafted_rune_is_a_stack_wherever_it_goes(mongodb_uri):
+    """The Tiptoe Stone a beginner scratches with a stone axe: three of them, home, bag and vault."""
+    db, rune = get_database(), "rune_tiptoe_stone_1"
+    await _purge(db)
+    try:
+        await get_player(ADDRESS)
+        cid = (await add_character(ADDRESS, Character(first_name="Young", last_name="Wizard"))).characters[-1]["id"]
+        where = {"address": ADDRESS, "characterId": cid}
+        await db.character_homes.update_one(where, {"$set": {
+            "items": [_new_instance("stone_axe_1", "home")], "itemBalances": {"stone_1": 9, "hide_1": 6}}}, upsert=True)
+        backpack = {**_new_instance("backpack_1", "body"), "slotRef": ["Back"]}
+        await db.characters.update_one({"address": ADDRESS, "id": cid}, {"$push": {"gear.items": backpack}})
+
+        assert await start_craft(ADDRESS, cid, "rune_tiptoe_stone", 1, count=3) is not None
+        past = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+        await db.characters.update_one({"address": ADDRESS, "id": cid}, {"$set": {"crafting.activeCraft.readyAt": past}})
+        assert await finish_craft(ADDRESS, cid) is not None
+        home = await db.character_homes.find_one(where)
+        assert home["itemBalances"].get(rune) == 3 and [i["itemId"] for i in home["items"]] == ["stone_axe_1"]
+
+        assert await move_balance(ADDRESS, cid, rune, 2, "home", "backpack") is not None
+        assert await check_in_item_balance(ADDRESS, cid, rune, 1) is not None  # the last one into the vault
+        gear = (await db.characters.find_one({"address": ADDRESS, "id": cid}))["gear"]
+        assert gear["itemBalances"]["backpack"] == {rune: 2}
+        assert (await db.player_vaults.find_one({"address": ADDRESS}))["itemBalances"][rune] == 1
+        assert await check_out_item_balance(ADDRESS, cid, rune, 1) is not None
+        assert (await db.character_homes.find_one(where))["itemBalances"][rune] == 1
+    finally:
+        await _purge(db)

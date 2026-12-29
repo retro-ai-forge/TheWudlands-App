@@ -37,10 +37,11 @@ _CATALOG_FILES = {
     "essentials": "base-items-essentials.json",
     "companion": "base-items-companion.json",
     "mount": "base-items-mount.json",
+    "rune": "base-items-rune.json",
     # Lacquer is the one processed material behind a blueprint (the dyer's).
     "processed": "base-processed.json",
 }
-_FINAL_CATALOG_TYPES = {"armor", "shield", "weapon", "food", "potion", "adventuring_gear", "essentials", "companion", "mount"}
+_FINAL_CATALOG_TYPES = {"armor", "shield", "weapon", "food", "potion", "adventuring_gear", "essentials", "companion", "mount", "rune"}
 
 
 @dataclass(frozen=True)
@@ -279,6 +280,8 @@ def family_display_name(blueprint_family_id: str) -> str:
     """A blueprint family as a plain name for the whole family, every tier
     ("blueprint_fishermans_ration" -> "Fisherman's Ration")."""
     words = blueprint_family_id.removeprefix("blueprint_").split("_")
+    if words[0] == "rune":  # rune_mind: "Mind Rune", as its items are named
+        words = [*words[1:], "rune"]
     return " ".join(_NAME_FIXES.get(w.title(), w.title()) for w in words)
 
 

@@ -3886,5 +3886,545 @@
     "name": "Blueprint: Chromatic Lacquer",
     "familyId": "blueprint_lacquer",
     "tier": 6
+  },
+  {
+    "id": "blueprint_rune_mind_1",
+    "name": "Blueprint: Faint Mind Rune",
+    "familyId": "blueprint_rune_mind",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_mind_2",
+    "name": "Blueprint: Glimmering Mind Rune",
+    "familyId": "blueprint_rune_mind",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_mind_3",
+    "name": "Blueprint: Glowing Mind Rune",
+    "familyId": "blueprint_rune_mind",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_mind_4",
+    "name": "Blueprint: Radiant Mind Rune",
+    "familyId": "blueprint_rune_mind",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_mind_5",
+    "name": "Blueprint: Blazing Mind Rune",
+    "familyId": "blueprint_rune_mind",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_mind_6",
+    "name": "Blueprint: Eternal Mind Rune",
+    "familyId": "blueprint_rune_mind",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_senses_1",
+    "name": "Blueprint: Faint Senses Rune",
+    "familyId": "blueprint_rune_senses",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_senses_2",
+    "name": "Blueprint: Glimmering Senses Rune",
+    "familyId": "blueprint_rune_senses",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_senses_3",
+    "name": "Blueprint: Glowing Senses Rune",
+    "familyId": "blueprint_rune_senses",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_senses_4",
+    "name": "Blueprint: Radiant Senses Rune",
+    "familyId": "blueprint_rune_senses",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_senses_5",
+    "name": "Blueprint: Blazing Senses Rune",
+    "familyId": "blueprint_rune_senses",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_senses_6",
+    "name": "Blueprint: Eternal Senses Rune",
+    "familyId": "blueprint_rune_senses",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_spirit_1",
+    "name": "Blueprint: Faint Spirit Rune",
+    "familyId": "blueprint_rune_spirit",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_spirit_2",
+    "name": "Blueprint: Glimmering Spirit Rune",
+    "familyId": "blueprint_rune_spirit",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_spirit_3",
+    "name": "Blueprint: Glowing Spirit Rune",
+    "familyId": "blueprint_rune_spirit",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_spirit_4",
+    "name": "Blueprint: Radiant Spirit Rune",
+    "familyId": "blueprint_rune_spirit",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_spirit_5",
+    "name": "Blueprint: Blazing Spirit Rune",
+    "familyId": "blueprint_rune_spirit",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_spirit_6",
+    "name": "Blueprint: Eternal Spirit Rune",
+    "familyId": "blueprint_rune_spirit",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_voice_1",
+    "name": "Blueprint: Faint Voice Rune",
+    "familyId": "blueprint_rune_voice",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_voice_2",
+    "name": "Blueprint: Glimmering Voice Rune",
+    "familyId": "blueprint_rune_voice",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_voice_3",
+    "name": "Blueprint: Glowing Voice Rune",
+    "familyId": "blueprint_rune_voice",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_voice_4",
+    "name": "Blueprint: Radiant Voice Rune",
+    "familyId": "blueprint_rune_voice",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_voice_5",
+    "name": "Blueprint: Blazing Voice Rune",
+    "familyId": "blueprint_rune_voice",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_voice_6",
+    "name": "Blueprint: Eternal Voice Rune",
+    "familyId": "blueprint_rune_voice",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_heart_1",
+    "name": "Blueprint: Faint Heart Rune",
+    "familyId": "blueprint_rune_heart",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_heart_2",
+    "name": "Blueprint: Glimmering Heart Rune",
+    "familyId": "blueprint_rune_heart",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_heart_3",
+    "name": "Blueprint: Glowing Heart Rune",
+    "familyId": "blueprint_rune_heart",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_heart_4",
+    "name": "Blueprint: Radiant Heart Rune",
+    "familyId": "blueprint_rune_heart",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_heart_5",
+    "name": "Blueprint: Blazing Heart Rune",
+    "familyId": "blueprint_rune_heart",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_heart_6",
+    "name": "Blueprint: Eternal Heart Rune",
+    "familyId": "blueprint_rune_heart",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_life_1",
+    "name": "Blueprint: Faint Life Rune",
+    "familyId": "blueprint_rune_life",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_life_2",
+    "name": "Blueprint: Glimmering Life Rune",
+    "familyId": "blueprint_rune_life",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_life_3",
+    "name": "Blueprint: Glowing Life Rune",
+    "familyId": "blueprint_rune_life",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_life_4",
+    "name": "Blueprint: Radiant Life Rune",
+    "familyId": "blueprint_rune_life",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_life_5",
+    "name": "Blueprint: Blazing Life Rune",
+    "familyId": "blueprint_rune_life",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_life_6",
+    "name": "Blueprint: Eternal Life Rune",
+    "familyId": "blueprint_rune_life",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_force_1",
+    "name": "Blueprint: Faint Force Rune",
+    "familyId": "blueprint_rune_force",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_force_2",
+    "name": "Blueprint: Glimmering Force Rune",
+    "familyId": "blueprint_rune_force",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_force_3",
+    "name": "Blueprint: Glowing Force Rune",
+    "familyId": "blueprint_rune_force",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_force_4",
+    "name": "Blueprint: Radiant Force Rune",
+    "familyId": "blueprint_rune_force",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_force_5",
+    "name": "Blueprint: Blazing Force Rune",
+    "familyId": "blueprint_rune_force",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_force_6",
+    "name": "Blueprint: Eternal Force Rune",
+    "familyId": "blueprint_rune_force",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_motion_1",
+    "name": "Blueprint: Faint Motion Rune",
+    "familyId": "blueprint_rune_motion",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_motion_2",
+    "name": "Blueprint: Glimmering Motion Rune",
+    "familyId": "blueprint_rune_motion",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_motion_3",
+    "name": "Blueprint: Glowing Motion Rune",
+    "familyId": "blueprint_rune_motion",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_motion_4",
+    "name": "Blueprint: Radiant Motion Rune",
+    "familyId": "blueprint_rune_motion",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_motion_5",
+    "name": "Blueprint: Blazing Motion Rune",
+    "familyId": "blueprint_rune_motion",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_motion_6",
+    "name": "Blueprint: Eternal Motion Rune",
+    "familyId": "blueprint_rune_motion",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_craft_1",
+    "name": "Blueprint: Faint Craft Rune",
+    "familyId": "blueprint_rune_craft",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_craft_2",
+    "name": "Blueprint: Glimmering Craft Rune",
+    "familyId": "blueprint_rune_craft",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_craft_3",
+    "name": "Blueprint: Glowing Craft Rune",
+    "familyId": "blueprint_rune_craft",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_craft_4",
+    "name": "Blueprint: Radiant Craft Rune",
+    "familyId": "blueprint_rune_craft",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_craft_5",
+    "name": "Blueprint: Blazing Craft Rune",
+    "familyId": "blueprint_rune_craft",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_craft_6",
+    "name": "Blueprint: Eternal Craft Rune",
+    "familyId": "blueprint_rune_craft",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_shadow_1",
+    "name": "Blueprint: Faint Shadow Rune",
+    "familyId": "blueprint_rune_shadow",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_shadow_2",
+    "name": "Blueprint: Glimmering Shadow Rune",
+    "familyId": "blueprint_rune_shadow",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_shadow_3",
+    "name": "Blueprint: Glowing Shadow Rune",
+    "familyId": "blueprint_rune_shadow",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_shadow_4",
+    "name": "Blueprint: Radiant Shadow Rune",
+    "familyId": "blueprint_rune_shadow",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_shadow_5",
+    "name": "Blueprint: Blazing Shadow Rune",
+    "familyId": "blueprint_rune_shadow",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_shadow_6",
+    "name": "Blueprint: Eternal Shadow Rune",
+    "familyId": "blueprint_rune_shadow",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_road_1",
+    "name": "Blueprint: Faint Road Rune",
+    "familyId": "blueprint_rune_road",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_road_2",
+    "name": "Blueprint: Glimmering Road Rune",
+    "familyId": "blueprint_rune_road",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_road_3",
+    "name": "Blueprint: Glowing Road Rune",
+    "familyId": "blueprint_rune_road",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_road_4",
+    "name": "Blueprint: Radiant Road Rune",
+    "familyId": "blueprint_rune_road",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_road_5",
+    "name": "Blueprint: Blazing Road Rune",
+    "familyId": "blueprint_rune_road",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_road_6",
+    "name": "Blueprint: Eternal Road Rune",
+    "familyId": "blueprint_rune_road",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_hearth_1",
+    "name": "Blueprint: Faint Hearth Rune",
+    "familyId": "blueprint_rune_hearth",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_hearth_2",
+    "name": "Blueprint: Glimmering Hearth Rune",
+    "familyId": "blueprint_rune_hearth",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_hearth_3",
+    "name": "Blueprint: Glowing Hearth Rune",
+    "familyId": "blueprint_rune_hearth",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_hearth_4",
+    "name": "Blueprint: Radiant Hearth Rune",
+    "familyId": "blueprint_rune_hearth",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_hearth_5",
+    "name": "Blueprint: Blazing Hearth Rune",
+    "familyId": "blueprint_rune_hearth",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_hearth_6",
+    "name": "Blueprint: Eternal Hearth Rune",
+    "familyId": "blueprint_rune_hearth",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_coin_1",
+    "name": "Blueprint: Faint Coin Rune",
+    "familyId": "blueprint_rune_coin",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_coin_2",
+    "name": "Blueprint: Glimmering Coin Rune",
+    "familyId": "blueprint_rune_coin",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_coin_3",
+    "name": "Blueprint: Glowing Coin Rune",
+    "familyId": "blueprint_rune_coin",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_coin_4",
+    "name": "Blueprint: Radiant Coin Rune",
+    "familyId": "blueprint_rune_coin",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_coin_5",
+    "name": "Blueprint: Blazing Coin Rune",
+    "familyId": "blueprint_rune_coin",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_coin_6",
+    "name": "Blueprint: Eternal Coin Rune",
+    "familyId": "blueprint_rune_coin",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_ink_1",
+    "name": "Blueprint: Faint Ink Rune",
+    "familyId": "blueprint_rune_ink",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_ink_2",
+    "name": "Blueprint: Glimmering Ink Rune",
+    "familyId": "blueprint_rune_ink",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_ink_3",
+    "name": "Blueprint: Glowing Ink Rune",
+    "familyId": "blueprint_rune_ink",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_ink_4",
+    "name": "Blueprint: Radiant Ink Rune",
+    "familyId": "blueprint_rune_ink",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_ink_5",
+    "name": "Blueprint: Blazing Ink Rune",
+    "familyId": "blueprint_rune_ink",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_ink_6",
+    "name": "Blueprint: Eternal Ink Rune",
+    "familyId": "blueprint_rune_ink",
+    "tier": 6
+  },
+  {
+    "id": "blueprint_rune_yoke_1",
+    "name": "Blueprint: Faint Yoke Rune",
+    "familyId": "blueprint_rune_yoke",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_rune_yoke_2",
+    "name": "Blueprint: Glimmering Yoke Rune",
+    "familyId": "blueprint_rune_yoke",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_rune_yoke_3",
+    "name": "Blueprint: Glowing Yoke Rune",
+    "familyId": "blueprint_rune_yoke",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_rune_yoke_4",
+    "name": "Blueprint: Radiant Yoke Rune",
+    "familyId": "blueprint_rune_yoke",
+    "tier": 4
+  },
+  {
+    "id": "blueprint_rune_yoke_5",
+    "name": "Blueprint: Blazing Yoke Rune",
+    "familyId": "blueprint_rune_yoke",
+    "tier": 5
+  },
+  {
+    "id": "blueprint_rune_yoke_6",
+    "name": "Blueprint: Eternal Yoke Rune",
+    "familyId": "blueprint_rune_yoke",
+    "tier": 6
   }
 ]

@@ -258,7 +258,7 @@ export function ItemGrid({
   const idsExcludingResources = resourceTierInfo ? ids.filter((id) => !resourceTierInfo[lookupIds?.[id] ?? id]) : ids;
   const kindSortOrder: Record<string, number> = {
     weapon: 0, armor: 1, shield: 2, tool: 3, food: 4,
-    potion: 5, adventuring_gear: 6, essentials: 7, companion: 8, mount: 9,
+    potion: 5, adventuring_gear: 6, essentials: 7, companion: 8, mount: 9, rune: 10,
   };
   const sortedIds = [...idsExcludingResources].sort((a, b) => {
     const infoA = tierInfo[lookupIds?.[a] ?? a];

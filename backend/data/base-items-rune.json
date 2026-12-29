@@ -1,0 +1,716 @@
+[
+  {
+    "id": "rune_mind_1",
+    "name": "Faint Mind Rune",
+    "familyId": "rune_mind",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a crown above a closed eye; a violet glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_mind_2",
+    "name": "Glimmering Mind Rune",
+    "familyId": "rune_mind",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a crown above a closed eye, glimmering violet when a hand comes near."
+  },
+  {
+    "id": "rune_mind_3",
+    "name": "Glowing Mind Rune",
+    "familyId": "rune_mind",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a crown above a closed eye, its grooves glowing a steady violet."
+  },
+  {
+    "id": "rune_mind_4",
+    "name": "Radiant Mind Rune",
+    "familyId": "rune_mind",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a crown above a closed eye, shedding violet light bright enough to read by."
+  },
+  {
+    "id": "rune_mind_5",
+    "name": "Blazing Mind Rune",
+    "familyId": "rune_mind",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a crown above a closed eye, violet fire running through every groove."
+  },
+  {
+    "id": "rune_mind_6",
+    "name": "Eternal Mind Rune",
+    "familyId": "rune_mind",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a crown above a closed eye in violet light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_senses_1",
+    "name": "Faint Senses Rune",
+    "familyId": "rune_senses",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with an open eye with three rays; a deep blue glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_senses_2",
+    "name": "Glimmering Senses Rune",
+    "familyId": "rune_senses",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with an open eye with three rays, glimmering deep blue when a hand comes near."
+  },
+  {
+    "id": "rune_senses_3",
+    "name": "Glowing Senses Rune",
+    "familyId": "rune_senses",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with an open eye with three rays, its grooves glowing a steady deep blue."
+  },
+  {
+    "id": "rune_senses_4",
+    "name": "Radiant Senses Rune",
+    "familyId": "rune_senses",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with an open eye with three rays, shedding deep blue light bright enough to read by."
+  },
+  {
+    "id": "rune_senses_5",
+    "name": "Blazing Senses Rune",
+    "familyId": "rune_senses",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with an open eye with three rays, deep blue fire running through every groove."
+  },
+  {
+    "id": "rune_senses_6",
+    "name": "Eternal Senses Rune",
+    "familyId": "rune_senses",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing an open eye with three rays in deep blue light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_spirit_1",
+    "name": "Faint Spirit Rune",
+    "familyId": "rune_spirit",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a flame inside a ring; a sea-green glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_spirit_2",
+    "name": "Glimmering Spirit Rune",
+    "familyId": "rune_spirit",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a flame inside a ring, glimmering sea-green when a hand comes near."
+  },
+  {
+    "id": "rune_spirit_3",
+    "name": "Glowing Spirit Rune",
+    "familyId": "rune_spirit",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a flame inside a ring, its grooves glowing a steady sea-green."
+  },
+  {
+    "id": "rune_spirit_4",
+    "name": "Radiant Spirit Rune",
+    "familyId": "rune_spirit",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a flame inside a ring, shedding sea-green light bright enough to read by."
+  },
+  {
+    "id": "rune_spirit_5",
+    "name": "Blazing Spirit Rune",
+    "familyId": "rune_spirit",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a flame inside a ring, sea-green fire running through every groove."
+  },
+  {
+    "id": "rune_spirit_6",
+    "name": "Eternal Spirit Rune",
+    "familyId": "rune_spirit",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a flame inside a ring in sea-green light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_voice_1",
+    "name": "Faint Voice Rune",
+    "familyId": "rune_voice",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with an open mouth breathing waves; a purple glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_voice_2",
+    "name": "Glimmering Voice Rune",
+    "familyId": "rune_voice",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with an open mouth breathing waves, glimmering purple when a hand comes near."
+  },
+  {
+    "id": "rune_voice_3",
+    "name": "Glowing Voice Rune",
+    "familyId": "rune_voice",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with an open mouth breathing waves, its grooves glowing a steady purple."
+  },
+  {
+    "id": "rune_voice_4",
+    "name": "Radiant Voice Rune",
+    "familyId": "rune_voice",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with an open mouth breathing waves, shedding purple light bright enough to read by."
+  },
+  {
+    "id": "rune_voice_5",
+    "name": "Blazing Voice Rune",
+    "familyId": "rune_voice",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with an open mouth breathing waves, purple fire running through every groove."
+  },
+  {
+    "id": "rune_voice_6",
+    "name": "Eternal Voice Rune",
+    "familyId": "rune_voice",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing an open mouth breathing waves in purple light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_heart_1",
+    "name": "Faint Heart Rune",
+    "familyId": "rune_heart",
+    "tier": 1,
+    "description": "A palm-sized disc of common clay, scored with a heart wound in thorns; a red glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_heart_2",
+    "name": "Glimmering Heart Rune",
+    "familyId": "rune_heart",
+    "tier": 2,
+    "description": "A smooth disc of red clay, cut with a heart wound in thorns, glimmering red when a hand comes near."
+  },
+  {
+    "id": "rune_heart_3",
+    "name": "Glowing Heart Rune",
+    "familyId": "rune_heart",
+    "tier": 3,
+    "description": "A hard disc of fire clay, carved with a heart wound in thorns, its grooves glowing a steady red."
+  },
+  {
+    "id": "rune_heart_4",
+    "name": "Radiant Heart Rune",
+    "familyId": "rune_heart",
+    "tier": 4,
+    "description": "A white disc of porcelain, graven with a heart wound in thorns, shedding red light bright enough to read by."
+  },
+  {
+    "id": "rune_heart_5",
+    "name": "Blazing Heart Rune",
+    "familyId": "rune_heart",
+    "tier": 5,
+    "description": "A pale disc of spirit clay, cut deep with a heart wound in thorns, red fire running through every groove."
+  },
+  {
+    "id": "rune_heart_6",
+    "name": "Eternal Heart Rune",
+    "familyId": "rune_heart",
+    "tier": 6,
+    "description": "A dark disc of worldclay, bearing a heart wound in thorns in red light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_life_1",
+    "name": "Faint Life Rune",
+    "familyId": "rune_life",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a seed split into root and leaf; a green glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_life_2",
+    "name": "Glimmering Life Rune",
+    "familyId": "rune_life",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a seed split into root and leaf, glimmering green when a hand comes near."
+  },
+  {
+    "id": "rune_life_3",
+    "name": "Glowing Life Rune",
+    "familyId": "rune_life",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a seed split into root and leaf, its grooves glowing a steady green."
+  },
+  {
+    "id": "rune_life_4",
+    "name": "Radiant Life Rune",
+    "familyId": "rune_life",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a seed split into root and leaf, shedding green light bright enough to read by."
+  },
+  {
+    "id": "rune_life_5",
+    "name": "Blazing Life Rune",
+    "familyId": "rune_life",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a seed split into root and leaf, green fire running through every groove."
+  },
+  {
+    "id": "rune_life_6",
+    "name": "Eternal Life Rune",
+    "familyId": "rune_life",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a seed split into root and leaf in green light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_force_1",
+    "name": "Faint Force Rune",
+    "familyId": "rune_force",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a clenched fist; an amber glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_force_2",
+    "name": "Glimmering Force Rune",
+    "familyId": "rune_force",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a clenched fist, glimmering amber when a hand comes near."
+  },
+  {
+    "id": "rune_force_3",
+    "name": "Glowing Force Rune",
+    "familyId": "rune_force",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a clenched fist, its grooves glowing a steady amber."
+  },
+  {
+    "id": "rune_force_4",
+    "name": "Radiant Force Rune",
+    "familyId": "rune_force",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a clenched fist, shedding amber light bright enough to read by."
+  },
+  {
+    "id": "rune_force_5",
+    "name": "Blazing Force Rune",
+    "familyId": "rune_force",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a clenched fist, amber fire running through every groove."
+  },
+  {
+    "id": "rune_force_6",
+    "name": "Eternal Force Rune",
+    "familyId": "rune_force",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a clenched fist in amber light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_motion_1",
+    "name": "Faint Motion Rune",
+    "familyId": "rune_motion",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a winged foot; a blue glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_motion_2",
+    "name": "Glimmering Motion Rune",
+    "familyId": "rune_motion",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a winged foot, glimmering blue when a hand comes near."
+  },
+  {
+    "id": "rune_motion_3",
+    "name": "Glowing Motion Rune",
+    "familyId": "rune_motion",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a winged foot, its grooves glowing a steady blue."
+  },
+  {
+    "id": "rune_motion_4",
+    "name": "Radiant Motion Rune",
+    "familyId": "rune_motion",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a winged foot, shedding blue light bright enough to read by."
+  },
+  {
+    "id": "rune_motion_5",
+    "name": "Blazing Motion Rune",
+    "familyId": "rune_motion",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a winged foot, blue fire running through every groove."
+  },
+  {
+    "id": "rune_motion_6",
+    "name": "Eternal Motion Rune",
+    "familyId": "rune_motion",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a winged foot in blue light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_craft_1",
+    "name": "Faint Craft Rune",
+    "familyId": "rune_craft",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a hammer crossed with a key; an orange glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_craft_2",
+    "name": "Glimmering Craft Rune",
+    "familyId": "rune_craft",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a hammer crossed with a key, glimmering orange when a hand comes near."
+  },
+  {
+    "id": "rune_craft_3",
+    "name": "Glowing Craft Rune",
+    "familyId": "rune_craft",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a hammer crossed with a key, its grooves glowing a steady orange."
+  },
+  {
+    "id": "rune_craft_4",
+    "name": "Radiant Craft Rune",
+    "familyId": "rune_craft",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a hammer crossed with a key, shedding orange light bright enough to read by."
+  },
+  {
+    "id": "rune_craft_5",
+    "name": "Blazing Craft Rune",
+    "familyId": "rune_craft",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a hammer crossed with a key, orange fire running through every groove."
+  },
+  {
+    "id": "rune_craft_6",
+    "name": "Eternal Craft Rune",
+    "familyId": "rune_craft",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a hammer crossed with a key in orange light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_shadow_1",
+    "name": "Faint Shadow Rune",
+    "familyId": "rune_shadow",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a hood without a face; a crimson glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_shadow_2",
+    "name": "Glimmering Shadow Rune",
+    "familyId": "rune_shadow",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a hood without a face, glimmering crimson when a hand comes near."
+  },
+  {
+    "id": "rune_shadow_3",
+    "name": "Glowing Shadow Rune",
+    "familyId": "rune_shadow",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a hood without a face, its grooves glowing a steady crimson."
+  },
+  {
+    "id": "rune_shadow_4",
+    "name": "Radiant Shadow Rune",
+    "familyId": "rune_shadow",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a hood without a face, shedding crimson light bright enough to read by."
+  },
+  {
+    "id": "rune_shadow_5",
+    "name": "Blazing Shadow Rune",
+    "familyId": "rune_shadow",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a hood without a face, crimson fire running through every groove."
+  },
+  {
+    "id": "rune_shadow_6",
+    "name": "Eternal Shadow Rune",
+    "familyId": "rune_shadow",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a hood without a face in crimson light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_road_1",
+    "name": "Faint Road Rune",
+    "familyId": "rune_road",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a path winding between two hills; a dusty white glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_road_2",
+    "name": "Glimmering Road Rune",
+    "familyId": "rune_road",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a path winding between two hills, glimmering dusty white when a hand comes near."
+  },
+  {
+    "id": "rune_road_3",
+    "name": "Glowing Road Rune",
+    "familyId": "rune_road",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a path winding between two hills, its grooves glowing a steady dusty white."
+  },
+  {
+    "id": "rune_road_4",
+    "name": "Radiant Road Rune",
+    "familyId": "rune_road",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a path winding between two hills, shedding dusty white light bright enough to read by."
+  },
+  {
+    "id": "rune_road_5",
+    "name": "Blazing Road Rune",
+    "familyId": "rune_road",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a path winding between two hills, dusty white fire running through every groove."
+  },
+  {
+    "id": "rune_road_6",
+    "name": "Eternal Road Rune",
+    "familyId": "rune_road",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a path winding between two hills in dusty white light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_hearth_1",
+    "name": "Faint Hearth Rune",
+    "familyId": "rune_hearth",
+    "tier": 1,
+    "description": "A palm-sized disc of common clay, scored with a roof above a small fire; a warm yellow glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_hearth_2",
+    "name": "Glimmering Hearth Rune",
+    "familyId": "rune_hearth",
+    "tier": 2,
+    "description": "A smooth disc of red clay, cut with a roof above a small fire, glimmering warm yellow when a hand comes near."
+  },
+  {
+    "id": "rune_hearth_3",
+    "name": "Glowing Hearth Rune",
+    "familyId": "rune_hearth",
+    "tier": 3,
+    "description": "A hard disc of fire clay, carved with a roof above a small fire, its grooves glowing a steady warm yellow."
+  },
+  {
+    "id": "rune_hearth_4",
+    "name": "Radiant Hearth Rune",
+    "familyId": "rune_hearth",
+    "tier": 4,
+    "description": "A white disc of porcelain, graven with a roof above a small fire, shedding warm yellow light bright enough to read by."
+  },
+  {
+    "id": "rune_hearth_5",
+    "name": "Blazing Hearth Rune",
+    "familyId": "rune_hearth",
+    "tier": 5,
+    "description": "A pale disc of spirit clay, cut deep with a roof above a small fire, warm yellow fire running through every groove."
+  },
+  {
+    "id": "rune_hearth_6",
+    "name": "Eternal Hearth Rune",
+    "familyId": "rune_hearth",
+    "tier": 6,
+    "description": "A dark disc of worldclay, bearing a roof above a small fire in warm yellow light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_coin_1",
+    "name": "Faint Coin Rune",
+    "familyId": "rune_coin",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a coin with two faces; a brassy glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_coin_2",
+    "name": "Glimmering Coin Rune",
+    "familyId": "rune_coin",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a coin with two faces, glimmering brassy when a hand comes near."
+  },
+  {
+    "id": "rune_coin_3",
+    "name": "Glowing Coin Rune",
+    "familyId": "rune_coin",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a coin with two faces, its grooves glowing a steady brassy."
+  },
+  {
+    "id": "rune_coin_4",
+    "name": "Radiant Coin Rune",
+    "familyId": "rune_coin",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a coin with two faces, shedding brassy light bright enough to read by."
+  },
+  {
+    "id": "rune_coin_5",
+    "name": "Blazing Coin Rune",
+    "familyId": "rune_coin",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a coin with two faces, brassy fire running through every groove."
+  },
+  {
+    "id": "rune_coin_6",
+    "name": "Eternal Coin Rune",
+    "familyId": "rune_coin",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a coin with two faces in brassy light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_ink_1",
+    "name": "Faint Ink Rune",
+    "familyId": "rune_ink",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a quill and its falling drop; a blue-black glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_ink_2",
+    "name": "Glimmering Ink Rune",
+    "familyId": "rune_ink",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a quill and its falling drop, glimmering blue-black when a hand comes near."
+  },
+  {
+    "id": "rune_ink_3",
+    "name": "Glowing Ink Rune",
+    "familyId": "rune_ink",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a quill and its falling drop, its grooves glowing a steady blue-black."
+  },
+  {
+    "id": "rune_ink_4",
+    "name": "Radiant Ink Rune",
+    "familyId": "rune_ink",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a quill and its falling drop, shedding blue-black light bright enough to read by."
+  },
+  {
+    "id": "rune_ink_5",
+    "name": "Blazing Ink Rune",
+    "familyId": "rune_ink",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a quill and its falling drop, blue-black fire running through every groove."
+  },
+  {
+    "id": "rune_ink_6",
+    "name": "Eternal Ink Rune",
+    "familyId": "rune_ink",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a quill and its falling drop in blue-black light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_yoke_1",
+    "name": "Faint Yoke Rune",
+    "familyId": "rune_yoke",
+    "tier": 1,
+    "description": "A palm-sized piece of rough stone, scored with a yoke across a bent back; an earth-brown glimmer comes and goes like breath."
+  },
+  {
+    "id": "rune_yoke_2",
+    "name": "Glimmering Yoke Rune",
+    "familyId": "rune_yoke",
+    "tier": 2,
+    "description": "A smooth piece of granite, cut with a yoke across a bent back, glimmering earth-brown when a hand comes near."
+  },
+  {
+    "id": "rune_yoke_3",
+    "name": "Glowing Yoke Rune",
+    "familyId": "rune_yoke",
+    "tier": 3,
+    "description": "A polished piece of white marble, carved with a yoke across a bent back, its grooves glowing a steady earth-brown."
+  },
+  {
+    "id": "rune_yoke_4",
+    "name": "Radiant Yoke Rune",
+    "familyId": "rune_yoke",
+    "tier": 4,
+    "description": "A dark piece of deepslate, graven with a yoke across a bent back, shedding earth-brown light bright enough to read by."
+  },
+  {
+    "id": "rune_yoke_5",
+    "name": "Blazing Yoke Rune",
+    "familyId": "rune_yoke",
+    "tier": 5,
+    "description": "A black piece of basalt, cut deep with a yoke across a bent back, earth-brown fire running through every groove."
+  },
+  {
+    "id": "rune_yoke_6",
+    "name": "Eternal Yoke Rune",
+    "familyId": "rune_yoke",
+    "tier": 6,
+    "description": "A pale shard of worldstone, bearing a yoke across a bent back in earth-brown light that burned before the first tale was told."
+  },
+  {
+    "id": "rune_grunt_stone_1",
+    "name": "Grunt Stone",
+    "familyId": "rune_grunt_stone",
+    "tier": 1,
+    "description": "A lump of stone with one crooked scratch. Hold it tight, grunt and push: every hero started somewhere."
+  },
+  {
+    "id": "rune_wobbly_pebble_1",
+    "name": "Wobbly Pebble",
+    "familyId": "rune_wobbly_pebble",
+    "tier": 1,
+    "description": "A pebble that never lies still. Whoever learns to stand on it can stand on anything."
+  },
+  {
+    "id": "rune_tiptoe_stone_1",
+    "name": "Tiptoe Stone",
+    "familyId": "rune_tiptoe_stone",
+    "tier": 1,
+    "description": "A flat stone bound in soft hide, scratched with two small feet. It makes no sound when dropped, almost."
+  },
+  {
+    "id": "rune_puffing_pebble_1",
+    "name": "Puffing Pebble",
+    "familyId": "rune_puffing_pebble",
+    "tier": 1,
+    "description": "A light pebble with a scratched curl of breath. Run first, puff later."
+  },
+  {
+    "id": "rune_hiccup_stone_1",
+    "name": "Hiccup Stone",
+    "familyId": "rune_hiccup_stone",
+    "tier": 1,
+    "description": "A stone that jumps a little in the hand. Said to help with the next round, never with the morning after."
+  },
+  {
+    "id": "rune_almost_lucky_pebble_1",
+    "name": "Almost Lucky Pebble",
+    "familyId": "rune_almost_lucky_pebble",
+    "tier": 1,
+    "description": "A pebble with a clover scratched into it, one leaf short."
+  },
+  {
+    "id": "rune_blabber_stone_1",
+    "name": "Blabber Stone",
+    "familyId": "rune_blabber_stone",
+    "tier": 1,
+    "description": "A stone with a scratched mouth on both sides. It has heard things, and so have you."
+  },
+  {
+    "id": "rune_rude_rock_1",
+    "name": "Rude Rock",
+    "familyId": "rune_rude_rock",
+    "tier": 1,
+    "description": "A rock scratched with a word its maker would not say aloud."
+  },
+  {
+    "id": "rune_whatsit_stone_1",
+    "name": "Whatsit Stone",
+    "familyId": "rune_whatsit_stone",
+    "tier": 1,
+    "description": "A stone scratched to remind you of something. It was important."
+  },
+  {
+    "id": "rune_moon_spoon_stone_1",
+    "name": "Moon Spoon Stone",
+    "familyId": "rune_moon_spoon_stone",
+    "tier": 1,
+    "description": "A round stone scratched with a moon and a spoon, since nothing else would rhyme."
+  },
+  {
+    "id": "rune_glitter_stone_1",
+    "name": "Glitter Stone",
+    "familyId": "rune_glitter_stone",
+    "tier": 1,
+    "description": "A stone rubbed with crystal dust. It does nothing but shine, and that is half of singing."
+  },
+  {
+    "id": "rune_smudgy_pebble_1",
+    "name": "Smudgy Pebble",
+    "familyId": "rune_smudgy_pebble",
+    "tier": 1,
+    "description": "A pebble blotted with pigment, its sign smudged by the thumb that drew it."
+  }
+]
