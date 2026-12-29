@@ -56,30 +56,54 @@ def test_every_attribute_has_a_check_of_its_own_that_no_item_helps():
         assert [skill_checks.STORY_NAMES[a] for a in check["attributes"]] == [check["id"]]
 
 
-def test_every_skill_belongs_to_a_great_rune_and_attribute_checks_to_none():
+def _skills(runes):
+    return [skill for rune in runes for skill in rune["skills"]]
+
+
+def test_each_great_rune_has_its_own_place_and_field():
     runes = CHECKS["runes"]
-    assert len(runes) == 10 == len({rune["id"] for rune in runes})  # one for each place on the soul page
-    assert all(rune["id"] == f"rune_{rune['name'].lower()}" for rune in runes)
-    helped = [skill for rune in runes for skill in rune["skills"]]
-    # Giving life or a soul back, and drinking it, is the work of Spirit and of Life.
-    assert {skill for skill in helped if helped.count(skill) > 1} == {"channel", "revive", "raise_dead", "drain"}
-    assert all(len(rune["skills"]) == len(set(rune["skills"])) for rune in runes)
-    assert set(helped) == {
+    assert [rune["place"] for rune in runes] == list(range(1, 11))  # the places on the soul page
+    page = (DATA.parents[1] / "app/main/welcome/character-preview/chakras.ts").read_text()
+    named = re.findall(r'number: (\d+), label: "([^"]+)"', page)
+    assert named == [(str(rune["place"]), rune["name"]) for rune in runes]
+    # Its own field: a few skills, and only calling a soul back belongs to two, Spirit and Life.
+    assert all(5 <= len(rune["skills"]) <= 7 for rune in runes)
+    helped = _skills(runes)
+    assert {skill for skill in helped if helped.count(skill) > 1} == {"channel"}
+
+
+def test_every_skill_has_a_great_or_a_general_rune_and_an_attribute_check_none():
+    great, general = CHECKS["runes"], CHECKS["generalRunes"]
+    assert set(_skills(great + general)) == {
         skill["id"] for group in CHECKS["groups"] if group["name"] != "Attributes" for skill in group["skills"]
     }
+    # At home nowhere, for the everyday skills: most of each rune's are in no great rune, the others may be.
+    assert len(general) == 5 and not any("place" in rune for rune in general)
+    for rune in general:
+        everyday = set(rune["skills"]) - set(_skills(great))
+        assert 4 <= len(rune["skills"]) <= 5 and len(everyday) * 2 >= len(rune["skills"]), rune["id"]
+    assert len(_skills(general)) == len(set(_skills(general)))
 
 
-def test_weaker_runes_help_with_a_few_skills_of_the_great_ones():
-    great, lesser, scratched = CHECKS["runes"], CHECKS["lesserRunes"], CHECKS["scratchedRunes"]
-    ids = [rune["id"] for rune in great + lesser + scratched]
-    assert len(ids) == len(set(ids)) and all(rune["id"] == "rune_" + rune["name"].lower().replace(" ", "_") for rune in lesser + scratched)
-    helped = [skill for rune in lesser for skill in rune["skills"]]
-    assert len(helped) == len(set(helped)) and set(helped) <= {skill for rune in great for skill in rune["skills"]}
-    single = [rune["skills"] for rune in scratched]
-    assert all(len(skills) == 1 for skills in single) and len({skills[0] for skills in single}) == len(single)
-    assert {skills[0] for skills in single} <= {skill for rune in great for skill in rune["skills"]}
-    # Weaker: always fewer skills than any great rune.
-    assert all(2 <= len(rune["skills"]) <= 3 for rune in lesser) and min(len(rune["skills"]) for rune in great) > 3
+def test_item_and_rune_will_share_what_the_item_gives_today():
+    today, planned = CHECKS["odds"]["gear"], CHECKS["runeOdds"]
+    for part in ("most", "perTier"):
+        assert planned["gear"][part] + planned["rune"][part] == today[part]
+        assert planned["gear"][part] > planned["rune"][part] > 0
+    # Planned only: until runes are in the game a roll counts the item in full.
+    assert today == {"most": 25, "perTier": 8, "softens": 0.75}
+
+
+def test_weaker_runes_help_with_a_few_of_the_same_skills():
+    strong, lesser, scratched = CHECKS["runes"] + CHECKS["generalRunes"], CHECKS["lesserRunes"], CHECKS["scratchedRunes"]
+    every = strong + lesser + scratched
+    assert len({rune["id"] for rune in every}) == len(every)
+    assert all(rune["id"] == "rune_" + rune["name"].lower().replace(" ", "_") for rune in every)
+    assert all(len(rune["skills"]) == len(set(rune["skills"])) for rune in every)
+    # Weaker: always fewer skills than a great or a general rune, and no two alike.
+    assert all(2 <= len(rune["skills"]) <= 3 for rune in lesser) and all(len(rune["skills"]) == 1 for rune in scratched)
+    for runes in (lesser, scratched):
+        assert len(_skills(runes)) == len(set(_skills(runes))) and set(_skills(runes)) <= set(_skills(strong))
 
 
 def test_no_kind_of_hero_is_left_out():

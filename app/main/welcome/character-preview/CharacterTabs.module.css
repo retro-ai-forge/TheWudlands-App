@@ -827,12 +827,20 @@
   flex-basis: 100%;
 }
 
+/* The soul side: as wide as fits with the whole slot picture in view
+   (866 / 1493 = 0.58). */
 .frameColumnFlipped {
-  width: min(400px, 92vw, calc((100dvh - 9rem) * 0.667));
+  width: min(400px, 92vw, calc((100dvh - 9rem) * 0.58));
 }
 
 .frameColumnFlipped .frameStage {
-  width: min(400px, 92vw, calc((100dvh - 9rem) * 0.667));
+  width: min(400px, 92vw, calc((100dvh - 9rem) * 0.58));
+}
+
+/* The slot picture is taller than the portrait's frame: keep its room, so
+   nothing below slides under it. */
+.frameColumnFlipped .flipInner {
+  aspect-ratio: 866 / 1493;
 }
 
 /* Wraps .frameBox and positions every equip slot relative to it - the box
@@ -891,7 +899,10 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  /* The slot picture's own shape (chakra-page-active.png), so picture, slots
+     and portrait share one top and one bottom. */
+  height: auto;
+  aspect-ratio: 866 / 1493;
   transform: rotateY(180deg);
   border: none;
   overflow: visible;
@@ -1641,11 +1652,22 @@
   z-index: 0;
 }
 
+/* The portrait's frame in its own shape, enlarged evenly to the slot picture's
+   height and centred: never stretched, a strip at each side falls outside. */
+.chakraPortraitCrop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  transform: translateX(-50%);
+  overflow: hidden;
+}
+
 .chakraContentWrap {
   position: absolute;
-  top: 50%;
+  top: 0;
   left: 0;
-  transform: translateY(-50%);
   width: 100%;
   z-index: 1;
 }

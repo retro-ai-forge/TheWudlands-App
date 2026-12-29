@@ -32,6 +32,7 @@ const GROUPS = checks.groups as { name: string; skills: Skill[] }[];
 const RUNES = checks.runes;
 const RUNE_LISTS = [
   { heading: "Great runes", runes: checks.runes },
+  { heading: "General runes", runes: checks.generalRunes },
   { heading: "Lesser runes", runes: checks.lesserRunes },
   { heading: "Scratched runes", runes: checks.scratchedRunes },
 ];
@@ -54,8 +55,12 @@ const APOSTROPHES: Record<string, string> = { hunters_charm: "hunter's charm", m
 const gearName = (family: string) => APOSTROPHES[family] ?? family.replace(/_/g, " ");
 
 // The odds and the harm as skill_checks.py works them out (`odds`, `gear_help`, `harm`).
-const fullGear = (tier: number) => ODDS.gear.most + ODDS.gear.perTier * (tier - 1);
+/** What the best item and the best rune give once runes are in the game (ARCHITECTURE.md "Runes"); until then
+ *  skill_checks.py rolls with the item alone, for as much as both together (`ODDS.gear`). */
+const RUNE_ODDS = checks.runeOdds;
+const fullHelp = (help: { most: number; perTier: number }, tier: number) => help.most + help.perTier * (tier - 1);
 const gearShare = (itemTier: number, tier: number) => (itemTier === 0 ? 0 : itemTier >= tier ? 1 : 0.5 ** (tier - itemTier));
+const shareText = (share: number) => (share === 1 ? "all" : share === 0.5 ? "half" : `1/${1 / share}`);
 const heroBonus = (attribute: number) =>
   Math.min(ODDS.attributes.most, Math.max(ODDS.attributes.least, ODDS.attributes.perPoint * (attribute - ODDS.attributes.average)));
 const clamp = (chance: number) => Math.min(ODDS.most, Math.max(ODDS.least, chance));
@@ -106,13 +111,16 @@ const Label = ({ full, short }: { full: string; short: string }) => (
   </>
 );
 
-/** Pick a tier, an item and a hero: every step of the sum for the four levels, and what a failure costs. */
+/** Pick a tier, an item, a rune and a hero: every step of the sum for the four levels, and what a failure costs. */
 function CheckCalculator() {
   const [tier, setTier] = useState(3);
   const [itemTier, setItemTier] = useState(0);
+  const [runeTier, setRuneTier] = useState(0);
   const [attribute, setAttribute] = useState(ODDS.attributes.average);
   const share = gearShare(itemTier, tier);
-  const item = round(fullGear(tier) * share);
+  const item = round(fullHelp(RUNE_ODDS.gear, tier) * share);
+  const runeShare = gearShare(runeTier, tier);
+  const rune = round(fullHelp(RUNE_ODDS.rune, tier) * runeShare);
   const hero = round(heroBonus(attribute));
   const heroCut = hero !== ODDS.attributes.perPoint * (attribute - ODDS.attributes.average);
   const body = Math.min(attribute * 4, creation.group.max); // a Body holds at most 100
@@ -121,6 +129,8 @@ function CheckCalculator() {
     <div className={styles.calc}>
       <Choices label="Story tier" options={TIERS} value={tier} onChange={setTier} name={(t) => `T${t}`} />
       <Choices label="Best item that helps" options={ITEM_TIERS} value={itemTier} onChange={setItemTier} firstColumn={1}
+        name={(t) => (t === 0 ? "none" : `T${t}`)} />
+      <Choices label="Best rune that helps" options={ITEM_TIERS} value={runeTier} onChange={setRuneTier} firstColumn={1}
         name={(t) => (t === 0 ? "none" : `T${t}`)} />
       <Choices label="The hero's attributes" options={HEROES.map((h) => h.attribute)} value={attribute}
         onChange={setAttribute} name={(a) => `${a}`}
@@ -131,7 +141,10 @@ function CheckCalculator() {
         points.{" "}
         {itemTier === 0
           ? "No item that helps."
-          : `The item gives ${share === 1 ? "all" : share === 0.5 ? "half" : `1/${1 / share}`} of its help and takes ${Math.round(100 * ODDS.gear.softens * share)}% of the harm off.`}
+          : `The item gives ${shareText(share)} of its help and takes ${Math.round(100 * ODDS.gear.softens * share)}% of the harm off.`}
+        {runeTier === 0
+          ? " No rune that helps."
+          : ` A great rune in its own place gives ${shareText(runeShare)} of its help, and takes nothing off the harm.`}
       </p>
       <div className={styles.tableScroll}>
         <table className={`${styles.table} ${styles.numTable}`}>
@@ -143,14 +156,15 @@ function CheckCalculator() {
             <tr><td><Label full={`Story tier ${tier}`} short={`Story T${tier}`} /></td>{LEVELS.map((level) => <td key={level}>{signed(-ODDS.tier * (tier - 1))}</td>)}</tr>
             <tr><td><Label full={`Hero's attribute average: ${attribute}`} short={`Attr: ${attribute}`} /></td>{LEVELS.map((level) => <td key={level}>{signed(hero)}{heroCut && <span className={styles.cutMark}> cut</span>}</td>)}</tr>
             <tr><td>{itemTier === 0 ? "No item" : <Label full={`Item tier ${itemTier}`} short={`Item T${itemTier}`} />}</td>{LEVELS.map((level) => <td key={level}>{signed(item)}</td>)}</tr>
+            <tr><td>{runeTier === 0 ? "No rune" : <Label full={`Rune tier ${runeTier}`} short={`Rune T${runeTier}`} />}</td>{LEVELS.map((level) => <td key={level}>{signed(rune)}</td>)}</tr>
             <tr className={styles.sumRow}>
               <td>Sum</td>
-              {LEVELS.map((level) => <td key={level}>{plain(LEVEL_ODDS[level] - ODDS.tier * (tier - 1) + hero + item)}</td>)}
+              {LEVELS.map((level) => <td key={level}>{plain(LEVEL_ODDS[level] - ODDS.tier * (tier - 1) + hero + item + rune)}</td>)}
             </tr>
             <tr className={styles.chanceRow}>
               <td>Chance</td>
               {LEVELS.map((level) => {
-                const raw = LEVEL_ODDS[level] - ODDS.tier * (tier - 1) + hero + item;
+                const raw = LEVEL_ODDS[level] - ODDS.tier * (tier - 1) + hero + item + rune;
                 return <td key={level}>{clamp(raw)}%{clamp(raw) !== raw && <span className={styles.cutMark}> cut</span>}</td>;
               })}
             </tr>
@@ -225,8 +239,8 @@ export default function SkillsAndGear() {
     <>
       <p className={styles.body}>
         A hook in steady hands makes a cliff fair; a curse finds the hero who left the charm at home. Every check weighs
-        the hero who takes it: two of their attributes, and the one best item they carry that helps. An attribute check
-        weighs one attribute alone, and nothing they carry helps. You choose the skill and how hard it is; the game
+        the hero who takes it: two of their attributes, the one best item they carry that helps, and the one best
+        rune bound to their soul. An attribute check weighs one attribute alone, and neither item nor rune helps. You choose the skill and how hard it is; the game
         rolls when the player clicks.
       </p>
 
@@ -246,10 +260,15 @@ export default function SkillsAndGear() {
           for every point below; never more than +{ODDS.attributes.most}, never less than {ODDS.attributes.least}.
         </li>
         <li>
-          <strong>The best item that helps:</strong> of the story&apos;s tier or better {ODDS.gear.most}, plus{" "}
-          {ODDS.gear.perTier} for every tier above 1, so the right gear makes up for the tier exactly. Each tier the item
-          is below the story halves it. Only one item counts, however many the hero carries. No item helps an
-          attribute check: there the hero stands with empty hands, in every tier.
+          <strong>The best item that helps:</strong> of the story&apos;s tier or better {RUNE_ODDS.gear.most}, plus{" "}
+          {RUNE_ODDS.gear.perTier} for every tier above 1. Each tier the item is below the story halves it. Only one item
+          counts, however many the hero carries.
+        </li>
+        <li>
+          <strong>The best rune that helps:</strong> a great rune in its own place, of the story&apos;s tier or
+          better, {RUNE_ODDS.rune.most}, plus {RUNE_ODDS.rune.perTier} for every tier above 1, halved for each tier below
+          like an item. Only one rune counts. The right item and the right rune together make up for the story&apos;s tier
+          exactly. Neither helps an attribute check: there the hero stands with empty hands, in every tier.
         </li>
         <li>
           <strong>Never below {ODDS.least}% and never above {ODDS.most}%:</strong> nothing is certain, nothing hopeless.
@@ -265,8 +284,8 @@ export default function SkillsAndGear() {
 
       <h5 className={`${h.sub} ${h.muted}`}>Work out a check</h5>
       <p className={styles.body}>
-        Pick your story&apos;s tier, the best item the hero carries for the skill, and how strong the hero is. Every item a
-        skill lists helps the same; only its tier counts. For an attribute check, pick none. Each tier above 1 makes a
+        Pick your story&apos;s tier, the best item and the best rune the hero has for the skill, and how strong the hero is.
+        Every item a skill lists helps the same; only its tier counts. For an attribute check, pick none of either. Each tier above 1 makes a
         failure hurt as much again.
       </p>
       <CheckCalculator />
@@ -338,12 +357,18 @@ export default function SkillsAndGear() {
 
       <h5 className={`${h.sub} ${h.muted}`}>The {RUNE_LISTS.reduce((n, list) => n + list.runes.length, 0)} runes that will help</h5>
       <p className={styles.body}>
-        One day a hero will carve power into the soul itself. Each of the {RUNES.length} great runes will wake a whole kin
-        of skills, but only in its own place on the soul. The {checks.lesserRunes.length} lesser runes, named after beasts,
-        will be weaker and help with two or three skills, and will fit any open place. Weakest of all are the{" "}
-        {checks.scratchedRunes.length} scratched runes, cut into a pebble by a shaky hand: each will help with a single skill,
-        and seldom one that saves a life. They will fit any open place too. None of them are in the game yet, and no check
-        counts them today. An attribute check will have no rune.
+        One day a hero will carve power into the soul itself. Each of the {RUNES.length} great runes will wake the skills
+        of one field, and burn brightest in its own place on the soul, from Mind at the crown to Shadow at the feet: any open
+        place will hold it, but only its own gives the further bonus. The {checks.generalRunes.length} general runes will help
+        with everyday skills and are at home nowhere, so every place serves them alike. Both will come in six tiers, and a
+        higher tier will help more in a higher story, as with items.
+      </p>
+      <p className={styles.body}>
+        The {checks.lesserRunes.length} lesser runes, named after beasts, will be weaker and help with two or three skills.
+        Weakest of all are the {checks.scratchedRunes.length} scratched runes, cut into a pebble by a shaky hand: each will
+        help with a single skill, and seldom one that saves a life. None of them are in the game yet: until they are, a
+        check counts the best item alone, for as much as item and rune will give together. An attribute check will have
+        no rune.
       </p>
       {RUNE_LISTS.map(({ heading, runes }) => (
         <details key={heading} className={`${fold.fold} ${fold.inner}`}>

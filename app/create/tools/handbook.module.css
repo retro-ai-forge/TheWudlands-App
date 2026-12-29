@@ -408,9 +408,11 @@
   font-weight: bold;
 }
 
+/* Fingers, not a mouse: taller, but less than the usual 44px. Four rows of them
+   filled a phone, and a label or a gap keeps the rows apart. */
 @media (pointer: coarse) {
   .choice {
-    min-height: 44px;
+    min-height: 32px;
   }
 }
 

@@ -355,14 +355,19 @@ export function BodyTab({
                 >
                   <div className={styles.chakraPortraitClip}>
                     {portraitUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={portraitUrl}
-                        alt=""
-                        className={`${styles.frameImage} ${styles.chakraPortraitBg}`}
-                        style={character.portraitFrameArea ? getPortraitCropImgStyle(character.portraitFrameArea) : undefined}
-                        onError={onPortraitError}
-                      />
+                      <div
+                        className={styles.chakraPortraitCrop}
+                        style={frameAspectRatio ? { aspectRatio: frameAspectRatio } : undefined}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={portraitUrl}
+                          alt=""
+                          className={`${styles.frameImage} ${styles.chakraPortraitBg}`}
+                          style={character.portraitFrameArea ? getPortraitCropImgStyle(character.portraitFrameArea) : undefined}
+                          onError={onPortraitError}
+                        />
+                      </div>
                     )}
                   </div>
                   <div className={styles.chakraContentWrap}>

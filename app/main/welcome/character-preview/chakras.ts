@@ -7,18 +7,20 @@ import type { SlotCharacterSummary } from "../types";
 // width too, scaling in lockstep with the image at any render size).
 // top/left are each square's measured center; numbered top to bottom per
 // row (row of 1 in the center counts as one number, a left/right pair
-// counts as two, in reading order).
+// counts as two, in reading order). Each is named after the great rune at home
+// there (`runes` in backend/data/skill-checks.json, compared by
+// tests/test_skill_checks.py); the picture has the names painted in.
 export const CHAKRA_SLOTS: { number: number; label: string; top: number; left: number }[] = [
   { number: 1, label: "Mind", top: 10.2, left: 49.7 },
-  { number: 2, label: "Prime", top: 22.4, left: 21.8 },
+  { number: 2, label: "Senses", top: 22.4, left: 21.8 },
   { number: 3, label: "Spirit", top: 22.4, left: 77.4 },
-  { number: 4, label: "Correspondence", top: 35.4, left: 49.6 },
-  { number: 5, label: "Entropy", top: 47.8, left: 16.8 },
+  { number: 4, label: "Voice", top: 35.4, left: 49.6 },
+  { number: 5, label: "Heart", top: 47.8, left: 16.8 },
   { number: 6, label: "Life", top: 47.8, left: 82.4 },
-  { number: 7, label: "Forces", top: 55.1, left: 49.6 },
-  { number: 8, label: "Time", top: 72.9, left: 25.9 },
-  { number: 9, label: "Matter", top: 72.9, left: 73.0 },
-  { number: 10, label: "10th Sphere", top: 88.6, left: 49.6 },
+  { number: 7, label: "Force", top: 55.1, left: 49.6 },
+  { number: 8, label: "Motion", top: 72.9, left: 25.9 },
+  { number: 9, label: "Craft", top: 72.9, left: 73.0 },
+  { number: 10, label: "Shadow", top: 88.6, left: 49.6 },
 ];
 
 // A slot is active once the character's total soul attributes (will +
