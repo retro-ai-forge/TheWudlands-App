@@ -59,12 +59,26 @@ const gearName = (family: string) => APOSTROPHES[family] ?? family.replace(/_/g,
  *  skill_checks.py rolls with the item alone, for as much as both together (`ODDS.gear`). */
 const RUNE_ODDS = checks.runeOdds;
 const fullHelp = (help: { most: number; perTier: number }, tier: number) => help.most + help.perTier * (tier - 1);
-const gearShare = (itemTier: number, tier: number) => (itemTier === 0 ? 0 : itemTier >= tier ? 1 : 0.5 ** (tier - itemTier));
-const shareText = (share: number) => (share === 1 ? "all" : share === 0.5 ? "half" : `1/${1 / share}`);
+const gearShare = (itemTier: number, tier: number) => (itemTier === 0 ? 0 : itemTier >= tier ? 1 : ODDS.gear.tierBelow ** (tier - itemTier));
+const tierText = (itemTier: number, tier: number) =>
+  itemTier >= tier ? "full strength" : `${Math.round(100 * gearShare(itemTier, tier))}% of its strength`;
 const heroBonus = (attribute: number) =>
   Math.min(ODDS.attributes.most, Math.max(ODDS.attributes.least, ODDS.attributes.perPoint * (attribute - ODDS.attributes.average)));
-const clamp = (chance: number) => Math.min(ODDS.most, Math.max(ODDS.least, chance));
 const round = (n: number) => Math.floor(n + 0.5);
+/** What item and rune add: the better one in full, the other a little; and the least chance, lifted by each.
+ *  However old, one that helps always adds at least 1. */
+function gearBonus(tier: number, itemShare: number, runeShare: number) {
+  const [item, rune] = [fullHelp(RUNE_ODDS.gear, tier) * itemShare, fullHelp(RUNE_ODDS.rune, tier) * runeShare];
+  const itemLeads = item >= rune;
+  const little = (most: number, share: number) => (share === 0 ? 0 : Math.max(RUNE_ODDS.always, most * share));
+  const better = Math.max(item, rune);
+  const other = round(better + little(RUNE_ODDS.other, itemLeads ? runeShare : itemShare)) - round(better);
+  return {
+    item: itemLeads ? round(better) : other,
+    rune: itemLeads ? other : round(better),
+    least: round(ODDS.least + little(RUNE_ODDS.least, itemShare) + little(RUNE_ODDS.least, runeShare)),
+  };
+}
 const harmPoints = (points: number, tier: number, share: number) =>
   Math.ceil(Number((points * (1 + checks.harmPerTier * (tier - 1)) * (1 - ODDS.gear.softens * share)).toFixed(6)));
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0");
@@ -118,9 +132,8 @@ function CheckCalculator() {
   const [runeTier, setRuneTier] = useState(0);
   const [attribute, setAttribute] = useState(ODDS.attributes.average);
   const share = gearShare(itemTier, tier);
-  const item = round(fullHelp(RUNE_ODDS.gear, tier) * share);
   const runeShare = gearShare(runeTier, tier);
-  const rune = round(fullHelp(RUNE_ODDS.rune, tier) * runeShare);
+  const { item, rune, least } = gearBonus(tier, share, runeShare);
   const hero = round(heroBonus(attribute));
   const heroCut = hero !== ODDS.attributes.perPoint * (attribute - ODDS.attributes.average);
   const body = Math.min(attribute * 4, creation.group.max); // a Body holds at most 100
@@ -141,10 +154,11 @@ function CheckCalculator() {
         points.{" "}
         {itemTier === 0
           ? "No item that helps."
-          : `The item gives ${shareText(share)} of its help and takes ${Math.round(100 * ODDS.gear.softens * share)}% of the harm off.`}
+          : `The item, at ${tierText(itemTier, tier)}, takes ${Math.round(100 * ODDS.gear.softens * share)}% of the harm off.`}
         {runeTier === 0
           ? " No rune that helps."
-          : ` A great rune in its own place gives ${shareText(runeShare)} of its help, and takes nothing off the harm.`}
+          : ` A great rune in its own place, at ${tierText(runeTier, tier)}, takes nothing off the harm.`}
+        {itemTier > 0 && runeTier > 0 && ` The ${item >= rune ? "item" : "rune"} is the better one and counts in full, the other adds a little.`}
       </p>
       <div className={styles.tableScroll}>
         <table className={`${styles.table} ${styles.numTable}`}>
@@ -165,7 +179,8 @@ function CheckCalculator() {
               <td>Chance</td>
               {LEVELS.map((level) => {
                 const raw = LEVEL_ODDS[level] - ODDS.tier * (tier - 1) + hero + item + rune;
-                return <td key={level}>{clamp(raw)}%{clamp(raw) !== raw && <span className={styles.cutMark}> cut</span>}</td>;
+                const chance = Math.min(ODDS.most, Math.max(least, raw));
+                return <td key={level}>{chance}%{chance !== raw && <span className={styles.cutMark}> cut</span>}</td>;
               })}
             </tr>
             <tr className={`${styles.groupRow} ${styles.failRow}`}><td colSpan={5}>A failure costs</td></tr>
@@ -187,7 +202,7 @@ function CheckCalculator() {
         </table>
       </div>
       <p className={styles.calcNote}>
-        The chance is the sum, but never below {ODDS.least}% or above {ODDS.most}% (&quot;cut&quot;). A failure costs: the points
+        The chance is the sum, but never above {ODDS.most}% and never below {least}% for this hero (&quot;cut&quot;). A failure costs: the points
         it takes, least to most, for a skill with light, medium or heavy harm; † can take all {body} Body points of
         this hero and kill them (or leave them soulless, for a skill that harms the Soul).
       </p>
@@ -261,17 +276,23 @@ export default function SkillsAndGear() {
         </li>
         <li>
           <strong>The best item that helps:</strong> of the story&apos;s tier or better {RUNE_ODDS.gear.most}, plus{" "}
-          {RUNE_ODDS.gear.perTier} for every tier above 1. Each tier the item is below the story halves it. Only one item
-          counts, however many the hero carries.
+          {RUNE_ODDS.gear.perTier} for every tier above 1. Each tier the item is below the story leaves two thirds of
+          that. Only one item counts, however many the hero carries.
         </li>
         <li>
           <strong>The best rune that helps:</strong> a great rune in its own place, of the story&apos;s tier or
-          better, {RUNE_ODDS.rune.most}, plus {RUNE_ODDS.rune.perTier} for every tier above 1, halved for each tier below
-          like an item. Only one rune counts. The right item and the right rune together make up for the story&apos;s tier
-          exactly. Neither helps an attribute check: there the hero stands with empty hands, in every tier.
+          better, {RUNE_ODDS.rune.most}, plus {RUNE_ODDS.rune.perTier} for every tier above 1, and two thirds for each
+          tier below, like an item. Only one rune counts. Neither item nor rune helps an attribute check: there the hero stands
+          with empty hands, in every tier.
+        </li>
+        <li>
+          <strong>Item and rune:</strong> the better of the two counts in full, the other adds up to {RUNE_ODDS.other}. So
+          either one of the story&apos;s tier makes up for that tier alone, and both together are best.
         </li>
         <li>
           <strong>Never below {ODDS.least}% and never above {ODDS.most}%:</strong> nothing is certain, nothing hopeless.
+          An item and a rune that help each lift the lowest chance by up to {RUNE_ODDS.least}. However old they are, each
+          always adds at least {RUNE_ODDS.always}%.
         </li>
         <li>
           <strong>The dead and the soulless:</strong> when a hero&apos;s whole Body or whole Soul is gone, only the

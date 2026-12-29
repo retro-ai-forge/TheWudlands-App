@@ -106,7 +106,7 @@ export default function SkillChecks() {
           <span className={styles.code}>might</span> or <span className={styles.code}>lore</span>, tests one attribute
           alone, and no item helps. The item counts twice: the check is easier,
           and a failure hurts less, only a quarter as much with the right gear. Gear of your story&apos;s tier or better helps in
-          full; each tier below halves it, so a tier 2 grappling hook in a tier 4 story gives a quarter.
+          full; each tier below leaves two thirds, so a tier 2 grappling hook in a tier 4 story gives less than half.
         </li>
         <li>
           Failing can hurt, each skill in its own way: a failed climb far more than a lost race. The level says how bad

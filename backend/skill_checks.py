@@ -64,14 +64,14 @@ class Outcome:
 
 def gear_help(skill_id: str, tier: int, equipment: Iterable[str]) -> float:
     """How much of its help the best fitting item gives, 0 to 1: all of it when
-    it is of the story's tier or better, half as much for each tier below."""
+    it is of the story's tier or better, two thirds for each tier below."""
     helpful = SKILLS[skill_id]["gear"]
     best = 0
     for item in equipment:
         family, _, item_tier = item.rpartition("_")
         if family in helpful and item_tier.isdigit():
             best = max(best, int(item_tier))
-    return 0.5 ** max(0, tier - best) if best else 0.0
+    return _GEAR["tierBelow"] ** max(0, tier - best) if best else 0.0
 
 
 def _attributes_that_count(skill_id: str, hero: dict) -> list:

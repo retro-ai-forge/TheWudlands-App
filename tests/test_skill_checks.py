@@ -7,6 +7,7 @@
 """
 
 import json
+import math
 import random
 import re
 from pathlib import Path
@@ -85,13 +86,39 @@ def test_every_skill_has_a_great_or_a_general_rune_and_an_attribute_check_none()
     assert len(_skills(general)) == len(set(_skills(general)))
 
 
-def test_item_and_rune_will_share_what_the_item_gives_today():
-    today, planned = CHECKS["odds"]["gear"], CHECKS["runeOdds"]
-    for part in ("most", "perTier"):
-        assert planned["gear"][part] + planned["rune"][part] == today[part]
-        assert planned["gear"][part] > planned["rune"][part] > 0
+def test_item_and_rune_the_better_one_counts_and_the_other_adds_a_little():
+    odds, planned = CHECKS["odds"], CHECKS["runeOdds"]
+    today = odds["gear"]
+    # Both together give what the item gives alone today, and either alone makes up for the story's tier.
+    assert planned["gear"]["most"] + planned["other"] == today["most"]
+    assert planned["gear"]["perTier"] == planned["rune"]["perTier"] == today["perTier"] == odds["tier"]
+    assert planned["gear"]["most"] > planned["rune"]["most"] > planned["other"]
+
+    def chances(item, rune, tier=6):  # as the calculator in Creator Tools (SkillsAndGear.tsx) for an average hero
+        shares = [today["tierBelow"] ** (tier - own) if own else 0 for own in (item, rune)]
+        full = [(planned[kind]["most"] + planned[kind]["perTier"] * (tier - 1)) * share for kind, share in zip(("gear", "rune"), shares)]
+        def little(most, share):
+            return max(planned["always"], most * share) if share else 0
+        bonus = max(full) + little(planned["other"], shares[1 if full[0] >= full[1] else 0])
+        least = math.floor(odds["least"] + sum(little(planned["least"], share) for share in shares) + 0.5)
+        sums = [math.floor(odds["level"][level] - odds["tier"] * (tier - 1) + bonus + 0.5) for level in LEVELS]
+        return [min(odds["most"], max(least, chance)) for chance in sums]
+
+    assert {(item, rune): chances(item, rune) for item in (0, 5, 6) for rune in (0, 5, 6)} == {
+        (0, 0): [40, 20, 5, 5], (0, 5): [75, 55, 25, 7], (5, 0): [79, 59, 29, 7], (5, 5): [83, 63, 33, 10],
+        (0, 6): [92, 72, 42, 17], (5, 6): [95, 77, 47, 22], (6, 0): [95, 78, 48, 23], (6, 5): [95, 83, 53, 28],
+        (6, 6): [95, 85, 55, 30],
+    }
+    # However old, one more that helps always adds at least 1.
+    for tier in range(1, 7):
+        for own in range(1, tier + 1):
+            for item, rune, without in [(own, 0, (0, 0)), (0, own, (0, 0))] + [
+                pair for other in range(1, tier + 1) for pair in ((other, own, (other, 0)), (own, other, (0, other)))
+            ]:
+                for more, less in zip(chances(item, rune, tier), chances(*without, tier)):
+                    assert more > less or more == odds["most"], (tier, item, rune)
     # Planned only: until runes are in the game a roll counts the item in full.
-    assert today == {"most": 25, "perTier": 8, "softens": 0.75}
+    assert today == {"most": 25, "perTier": 8, "tierBelow": 0.6667, "softens": 0.75}
 
 
 def test_weaker_runes_help_with_a_few_of_the_same_skills():
@@ -170,12 +197,20 @@ def test_the_odds_of_the_plan():
         assert _odds(_hero(17, f"ladder_{tier}"), tier) == [95, 95, 67, 42]
 
 
-def test_gear_counts_once_never_above_the_storys_tier_and_half_for_each_tier_below():
+def test_gear_one_tier_old_still_helps():
+    assert _odds(_hero(11, "ladder_5"), tier=6) == [83, 63, 33, 8]
+    assert _odds(_hero(11, "ladder_4"), tier=6) == [69, 49, 19, 5]
+    # And takes half of the harm off instead of three quarters: 36-126 points without gear.
+    falls = [sum(skill_checks.harm("climb_up", "insane", 6, _hero(100, "ladder_5"), random.Random(n)).values()) for n in range(300)]
+    assert 18 <= min(falls) and max(falls) <= 63 and max(falls) > 126 / 4
+
+
+def test_gear_counts_once_never_above_the_storys_tier_and_two_thirds_for_each_tier_below():
     def help_(tier, *equipment):
         return skill_checks.gear_help("climb_up", tier, equipment)
 
-    assert [help_(4, f"grappling_hook_{t}") for t in range(1, 7)] == [0.125, 0.25, 0.5, 1, 1, 1]
-    assert help_(4, "metal_spikes_2", "ladder_3", "grappling_hook_1") == 0.5  # the best one
+    assert [help_(4, f"grappling_hook_{t}") for t in range(1, 7)] == pytest.approx([8 / 27, 4 / 9, 2 / 3, 1, 1, 1], abs=1e-3)
+    assert help_(4, "metal_spikes_2", "ladder_3", "grappling_hook_1") == pytest.approx(2 / 3, abs=1e-3)  # the best one
     assert help_(4, "grappling_hook_4", "ladder_4", "metal_spikes_4") == 1  # not three times
     assert help_(4, "crowbar_6", "ladder", "rope_4") == 0  # nothing that helps on the way up
     assert skill_checks.gear_help("climb_down", 4, ["rope_4"]) == 1
@@ -267,7 +302,7 @@ def test_the_prepared_survive_one_fall_and_the_unprepared_often_do_not():
     assert [dead(tier, 45) for tier in range(1, 7)] == [0, 0, 44, 62, 81, 88]
     assert [dead(tier, 45, f"ladder_{tier}") for tier in range(1, 7)] == [0] * 6
     # Decided: a weak hero with tier 1 gear may well die in a tier 3 story.
-    assert dead(3, 25, "ladder_1") == 75
+    assert dead(3, 25, "ladder_1") == 56
 
 
 def test_harm_hits_the_skills_attributes_first_and_stops_at_an_empty_group():

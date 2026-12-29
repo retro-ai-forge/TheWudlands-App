@@ -133,21 +133,27 @@ Skill checks such as jumping or climbing are rolled by the control layer, not by
   - **Ten great runes** (`runes`), one for each place, each with the five to seven skills of its own field: 1 Mind (the crown), 2 Senses, 3 Spirit, 4 Voice (the throat), 5 Heart, 6 Life, 7 Force (the belly), 8 Motion, 9 Craft, 10 Shadow (the feet). Only `channel` belongs to two, Spirit and Life. The painted signs fit: the flame for Heart, the lotus for Life, the sun for Force, the crystals for Craft.
   - **The right place gives more:** a great rune works in any open place, and in its own place it adds a further bonus (this replaces "a great rune fits only its own place" of the same day).
   - **Five general runes** (`generalRunes`), at home nowhere, so without that further bonus: Road (`navigate`, `ride`, `steer`, `swim`), Hearth (`shelter`, `drink`, `sing`), Coin (`trade`, `gamble`, `gossip`), Ink (`write`, `rhyme`) and Yoke (`carry`, `train`). They hold the everyday skills no great rune has, each with one or two of the great runes' skills beside them; the overlap is wanted. Every skill has a great or a general rune, an attribute check none.
-  - **Six tiers** for the great and the general runes, the bonus rising with the tier as an item's does. A rune gives what the story's tier allows, never more, halved for each tier it is below it.
-  - **Item and rune share the bonus** the item gives alone today (decided 2026-12-29: the item 60%, the rune 40% in tier 1 and less after; `runeOdds` in `skill-checks.json`), so the hero with both passes as often as the one with the right item today, and "insane" keeps its meaning: 42 for a strong hero in every tier. Runes on top of today's item bonus would have made it up to 54.
+  - **Six tiers** for the great and the general runes, the bonus rising with the tier as an item's does. A rune gives what the story's tier allows, never more, and two thirds of that for each tier it is below it, like an item.
+  - **Item and rune: the better one counts in full, the other adds 7** (decided 2026-12-29, replacing a 60/40 split of the same day, where either one alone was worth little in a high tier; `runeOdds` in `skill-checks.json`). The item gives 18, a great rune in its own place 12, both plus 8 for each tier of the story above 1, which is what that tier takes away: either one alone is worth the same in every tier. Two thirds of everything for each tier below the story's, as for an item. Both together give what the right item gives alone today (25 to 65), so "insane" keeps its meaning. Runes count for less than items, since one rune helps five to seven skills, takes no room and needs Soul; a fighter without one stands 7 behind.
+  - **Each lifts the least chance** by up to 3.5 (decided 2026-12-29), so old gear beats empty hands even on an insane check: 5 with nothing, 12 at most with both. **However old, an item or a rune that helps always adds at least 1** (decided 2026-12-29), up to the 95.
 
-    | Tier of story, item and rune | 1 | 2 | 3 | 4 | 5 | 6 |
-    |---|---|---|---|---|---|---|
-    | The best item | 15 | 21 | 27 | 33 | 39 | 45 |
-    | A great rune in its own place | 10 | 12 | 14 | 16 | 18 | 20 |
-    | Together, as the item alone today | 25 | 33 | 41 | 49 | 57 | 65 |
-    | A great rune elsewhere, or a general one (two thirds, proposed) | 7 | 8 | 9 | 11 | 12 | 13 |
-    | Hard, average hero, only the item | 45 | 43 | 41 | 39 | 37 | 35 |
-    | Hard, average hero, only the rune in its own place | 40 | 34 | 28 | 22 | 16 | 10 |
+    An average hero in a tier 6 story, in percent:
 
-    Not half each: the places cost Soul, so an equal share would leave fighters and thieves behind (the item alone would fall to 23 in tier 6), and a rune helps five to seven skills and takes no room, so items, crafting and the market would count for less. **The item's bonus changes only on the day runes are in the game;** before, every check would just be harder. Creator Tools shows the shared numbers already, in its rules and its calculator (decided 2026-12-29, since runes will be built), so until then a test run passes more often than the calculator says for an item alone: 55% instead of 41% for a hard check in tier 3.
+    | Item | Rune | easy | fair | hard | insane |
+    |---|---|---|---|---|---|
+    | - | - | 40 | 20 | 5 | 5 |
+    | - | T5 | 75 | 55 | 25 | 7 |
+    | T5 | - | 79 | 59 | 29 | 7 |
+    | T5 | T5 | 83 | 63 | 33 | 10 |
+    | - | T6 | 92 | 72 | 42 | 17 |
+    | T5 | T6 | 95 | 77 | 47 | 22 |
+    | T6 | - | 95 | 78 | 48 | 23 |
+    | T6 | T5 | 95 | 83 | 53 | 28 |
+    | T6 | T6 | 95 | 85 | 55 | 30 |
+
+    Proposed: a great rune elsewhere, or a general one, gives 6 instead of 12 (plus the same 8 for each tier) and adds 5 beside a better item. **The rolls change only on the day runes are in the game;** before, every check would just be harder. Creator Tools shows these numbers already, in its rules and its calculator (since runes will be built), so until then a test run passes more often than the calculator says for an item alone: 55% instead of 48% for a hard check with the right item.
   - **Only the best bound rune counts** for a check, like the best item, so two runes with the same skill never add up. None softens the harm (proposed).
-  - **Eight lesser runes** named after beasts (`lesserRunes`, two or three skills) and **eight scratched runes** (`scratchedRunes`), beginners' finds: one skill each, one that seldom matters, and a joke for a name (Hiccup Stone for `drink`, Glitter Stone for `sing`). Both work in any open place. Proposed: tier 1 only, adding 3 and 2 (all of a tier 1 rune's help, halved like the others).
+  - **Eight lesser runes** named after beasts (`lesserRunes`, two or three skills) and **eight scratched runes** (`scratchedRunes`), beginners' finds: one skill each, one that seldom matters, and a joke for a name (Hiccup Stone for `drink`, Glitter Stone for `sing`). Both work in any open place. Proposed: tier 1 only, adding 3 and 2 (in a tier 1 story, less in higher ones like the others).
   - Still open: **which places open.** Today one per 10 Soul points in a fixed order, so the average hero (45 Soul) opens Mind, Senses, Spirit and Voice, Force needs 70 Soul, Motion 80, and Shadow 100, which leaves a hero 4 points of Body at most: fighters and thieves could never bind their own rune in its own place. Proposed: the count stays, one place per 10 Soul, and the player chooses which.
   - Still open: whether only a rune bound to the soul counts, not one in a bag (proposed); whether the lesser runes stay beside the general ones; the pictures (15 runes in six tiers are 90 items).
   - **The soul page's places carry the names of the great runes** (decided 2026-12-29), painted into `chakra-page-active.png` and written in `chakras.ts`. Until then nine of them were the Spheres of the game "Mage: The Ascension". The page opens with a click on the hero's portrait; its places can't hold anything yet.
@@ -164,13 +170,14 @@ Skill checks such as jumping or climbing are rolled by the control layer, not by
 - **The odds** (first numbers, to be tuned in test runs; always between 5% and 95%):
   - The level: easy 80, fair 60, hard 30, insane 5. Each tier of the story above 1 takes 8 away (4 until 2026-12-22).
   - The average of the skill's two attributes: 2 for each point above or below 11 (the average hero: 90 points in all, 45 Body and 45 Soul), from -10 to +30.
-  - The best helpful item the hero carries, only one: 25, plus 8 for each tier of the story above 1. Gear of the story's tier or better gives all of it, never more; each tier below halves it. So the right gear is worth the same in every tier, and old gear soon counts for nothing: in a tier 4 story a tier 4 grappling hook gives 49, a tier 2 one 12.
+  - The best helpful item the hero carries, only one: 25, plus 8 for each tier of the story above 1. Gear of the story's tier or better gives all of it, never more; each tier below leaves two thirds (decided 2026-12-29; half until then, which made gear one tier old almost worthless: a hard check fell from 55 to 23 in tier 6, now to 33). So the right gear is worth the same in every tier, and old gear fades: in a tier 4 story a tier 4 grappling hook gives 49, a tier 3 one 33, a tier 2 one 22.
   - Professions don't count at first.
 
   | Hero | easy | fair | hard | insane |
   |---|---|---|---|---|
   | Average, right gear or better | 95 | 85 | 55 | 30 |
   | Strong (17 in both), right gear or better | 95 | 95 | 67 | 42 |
+  | Average, gear one tier old, tier 6 | 83 | 63 | 33 | 8 |
   | Average, no gear, tier 1 | 80 | 60 | 30 | 5 |
   | Average, no gear, tier 6 | 40 | 20 | 5 | 5 |
 
@@ -190,7 +197,7 @@ Skill checks such as jumping or climbing are rolled by the control layer, not by
   | hard | 3-7 | 6-14 | 9-21 | 12-28 | 15-35 | 18-42 |
   | insane | 6-21 | 12-42 | 18-63 | 24-84 | 30-105 | 36-126 |
 
-- **Gear softens the failure too** (decided 2026-12-21): the same item that raises the odds lowers the harm. Gear of the story's tier or better takes three quarters off (half until 2026-12-22), each tier below halves that help: 38% less, then about 19%.
+- **Gear softens the failure too** (decided 2026-12-21): the same item that raises the odds lowers the harm. Gear of the story's tier or better takes three quarters off (half until 2026-12-22), each tier below leaves two thirds of that help: 50% less, then 33% (half until 2026-12-29).
 - **A failure can kill** (decided 2026-12-21: dead heroes, to be revived later, are part of the game): no roll of its own, the hero dies when Body reaches 0, as everywhere. The rule the numbers must keep: with the right gear an unhurt average hero survives any single fall, in every tier; the unprepared often don't. How many insane falls in 100 kill:
 
   | Tier | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -200,14 +207,15 @@ Skill checks such as jumping or climbing are rolled by the control layer, not by
   | Weak hero (25 Body), right gear | 0 | 0 | 0 | 0 | 12 | 31 |
   | Average hero, half hurt already, right gear | 0 | 0 | 0 | 0 | 31 | 44 |
 
-  A weak hero with tier 1 gear who tries an insane climb in a tier 3 story dies in three tries of four (about half before 2026-12-22), as it should be (decided 2026-12-21).
+  A weak hero with tier 1 gear who tries an insane climb in a tier 3 story dies in 56 tries of 100 (75 until 2026-12-29, when gear below the story's tier kept half of its help for each tier, not two thirds; about half before 2026-12-22), as it should be (decided 2026-12-21).
 
   **Higher tiers are for the prepared** (decided 2026-12-22, setting A): a beginner wandered through a tier 5 story with easy and fair checks, so the tier now takes 8 from the odds instead of 4, harm grows by as much again per tier instead of 0.6, and the right gear takes three quarters of it off instead of half. A hero with gear of the story's tier keeps the same odds in every tier and is safer than before. Simulated, 5 checks (climb up fair, jump easy, swim fair, dodge hard, poison fair), an average hero, how many in 100 die:
 
   | Tier | 1 | 2 | 3 | 4 | 5 | 6 |
   |---|---|---|---|---|---|---|
   | Before, tier 1 gear | 0 | 0 | 0 | 0 | 2 | 13 |
-  | Now, tier 1 gear | 0 | 0 | 0 | 6 | 47 | 71 |
+  | Until 2026-12-29 (half for each tier below), tier 1 gear | 0 | 0 | 0 | 6 | 47 | 71 |
+  | Now (two thirds), tier 1 gear | 0 | 0 | 0 | 1 | 26 | 68 |
   | Now, gear of the story's tier | 0 | 0 | 0 | 0 | 0 | 0 |
 
   The blow that takes the last Body point stops there and never spills into Soul (`place_point` would): the death is its price. Only the next blow, finding Body already at 0, goes on into Soul at half strength (see "The dead and the soulless use what is left"), and the other way round. The platform tells the death itself, on its screen after a failed check (next point), and then the failure scene plays for the others; the rest is "When characters die". **Not live before a way back exists** ("Dead is never the end" under "When characters die"): until then a dead hero is lost.
