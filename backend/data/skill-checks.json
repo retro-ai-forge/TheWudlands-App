@@ -26,10 +26,10 @@
     {"id": "rune_mind", "name": "Mind", "skills": ["decipher", "recall", "write", "navigate", "keep_mind", "dominate"]},
     {"id": "rune_senses", "name": "Senses", "skills": ["search", "watch", "track", "reveal", "sense"]},
     {"id": "rune_spirit", "name": "Spirit", "skills": ["arcana", "ward", "pray", "channel", "raise_dead", "drain", "curse", "keep_soul"]},
-    {"id": "rune_voice", "name": "Voice", "skills": ["convince", "trade", "lie", "threaten", "mock", "command", "gossip"]},
-    {"id": "rune_heart", "name": "Heart", "skills": ["charm", "tempt", "comfort", "resist", "sing", "rhyme", "tame"]},
+    {"id": "rune_voice", "name": "Voice", "skills": ["convince", "trade", "lie", "threaten", "mock", "lead_squad", "lead_army", "punish", "gossip"]},
+    {"id": "rune_heart", "name": "Heart", "skills": ["charm", "tempt", "comfort", "resist", "sing", "rhyme", "tame", "encourage"]},
     {"id": "rune_shadow", "name": "Shadow", "skills": ["sneak", "hide", "steal", "disguise", "gamble", "use_poison"]},
-    {"id": "rune_force", "name": "Force", "skills": ["force", "carry", "subdue", "escape", "swim", "torture"]},
+    {"id": "rune_force", "name": "Force", "skills": ["force", "carry", "subdue", "escape", "swim", "torture", "train", "inspire", "fanatic"]},
     {"id": "rune_motion", "name": "Motion", "skills": ["climb_up", "climb_down", "jump", "run", "balance", "tumble", "squeeze", "dodge", "ride"]},
     {"id": "rune_craft", "name": "Craft", "skills": ["repair", "unlock", "lock", "trap", "sabotage", "steer"]},
     {"id": "rune_life", "name": "Life", "skills": ["endure", "drink", "poison", "heal", "shelter", "channel", "raise_dead", "drain"]}
@@ -142,8 +142,19 @@
         {"id": "lie", "use": "Bluff, tell a false story", "attributes": ["pres", "will"], "gear": ["parchment", "fey_companion"], "legend": {"failure": {"shame": 1}}},
         {"id": "threaten", "use": "Scare someone into it", "attributes": ["migh", "pres"], "gear": ["battle_axe", "greatsword", "manacles", "beast_mount", "exotic_mount", "dark_companion"]},
         {"id": "mock", "use": "Taunt, humiliate, break someone's pride", "attributes": ["pres", "insi"], "gear": ["mirror", "fey_companion"], "harm": {"size": "light", "to": ["pres"]}},
-        {"id": "command", "use": "Lead, rally a crowd", "attributes": ["pres", "migh"], "gear": ["signal_whistle", "sword"]},
         {"id": "gossip", "use": "Rumours and tavern talk", "attributes": ["pres", "insi"], "gear": ["cloth_cloak", "critter_companion"]}
+      ]
+    },
+    {
+      "name": "Leading",
+      "skills": [
+        {"id": "train", "use": "Train others: drill recruits, teach a village to hold a spear", "attributes": ["migh", "prec"], "gear": ["sword", "bow", "wooden_shield"], "harm": {"size": "light", "to": ["endu"]}},
+        {"id": "lead_squad", "use": "A handful of fighters or a crowd: give orders, rally them, keep them together", "attributes": ["pres", "migh"], "gear": ["signal_whistle", "sword"]},
+        {"id": "encourage", "use": "Give a faltering group heart: one more step, one more stand", "attributes": ["pres", "endu"], "gear": ["hearty_stew", "waterskin", "signal_whistle"]},
+        {"id": "inspire", "use": "Lead by example: first through the breach, and the others follow", "attributes": ["migh", "agil"], "gear": ["sword", "metal_shield", "holy_symbol"], "harm": {"size": "medium", "to": ["migh", "endu"]}, "legend": {"success": {"courage": 1}}},
+        {"id": "lead_army", "use": "An army in the field: hold the line, turn the flank, call the retreat", "attributes": ["endu", "prec"], "gear": ["signal_whistle", "spyglass", "steed_mount"], "harm": {"size": "heavy", "to": ["migh", "endu"]}},
+        {"id": "punish", "use": "Carry out a sentence before the crowd: a traitor in the stocks, under the lash, under the brand", "attributes": ["migh", "pres"], "gear": ["manacles", "chain"], "harm": {"size": "light", "to": ["will"]}, "legend": {"success": {"cruelty": 1}, "failure": {"cruelty": 1}}, "genre": "gore"},
+        {"id": "fanatic", "use": "A battle frenzy past pain and doubt, that sweeps the others along", "attributes": ["migh", "endu"], "gear": ["battle_axe", "greatsword", "holy_symbol"], "harm": {"size": "heavy", "to": ["endu", "migh"]}}
       ]
     },
     {

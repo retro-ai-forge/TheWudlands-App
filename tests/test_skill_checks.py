@@ -116,7 +116,7 @@ def test_deeds_and_warnings_name_what_exists():
     # Trying it is the deed, whatever comes of it, and its readers are warned.
     dark = {skill["id"]: skill for skill in SKILLS if skill.get("genre")}
     assert {name: skill["genre"] for name, skill in dark.items()} == {
-        "torture": "gore", "use_poison": "evil", "tempt": "evil", "raise_dead": "evil",
+        "torture": "gore", "punish": "gore", "use_poison": "evil", "tempt": "evil", "raise_dead": "evil",
         "drain": "evil", "curse": "evil", "dominate": "evil",
     }
     assert all(skill["legend"]["success"] == skill["legend"]["failure"] for skill in dark.values())
