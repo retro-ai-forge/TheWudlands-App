@@ -12,6 +12,7 @@ import {
   frameHit,
   readPicks,
   setWaiting,
+  showCheckNames,
   showScene,
   showStylesheet,
   turnCycle,
@@ -30,6 +31,9 @@ export function SceneFrame({
   inputs,
   waiting,
   onChoice,
+  checkNames,
+  onCheck,
+  onCheckWho,
 }: {
   title: string;
   imageBase: string;
@@ -42,13 +46,19 @@ export function SceneFrame({
   /** A click is on its way: the choices are greyed out and take no clicks. */
   waiting: boolean;
   onChoice: (choice: TaleChoice, picks: string[]) => void;
+  /** Who tries each `pick` check, by its place: shown as text by its button. */
+  checkNames: Record<number, string>;
+  /** A skill check's button, by its place in the scene's checks. */
+  onCheck: (place: number) => void;
+  /** The name by a `pick` check: choose who tries. */
+  onCheckWho: (place: number) => void;
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [doc, setDoc] = useState<Document | null>(null);
   const srcDoc = useMemo(() => frameDocument(imageBase), [imageBase]);
   // The listeners stay on the frame's page; they read the scene as it is now.
-  const latest = useRef({ choices, inputs, waiting, onChoice });
-  latest.current = { choices, inputs, waiting, onChoice };
+  const latest = useRef({ choices, inputs, waiting, onChoice, onCheck, onCheckWho });
+  latest.current = { choices, inputs, waiting, onChoice, onCheck, onCheckWho };
   // Each page of the frame gets its listeners once: twice would send each click twice.
   const wired = useRef(new WeakSet<Document>());
 
@@ -63,7 +73,11 @@ export function SceneFrame({
       if (!hit) return false;
       const now = latest.current;
       if (now.waiting) return true;
-      if ("cycle" in hit) {
+      if ("check" in hit) {
+        now.onCheck(hit.check);
+      } else if ("checkWho" in hit) {
+        now.onCheckWho(hit.checkWho);
+      } else if ("cycle" in hit) {
         turnCycle(hit.cycle, now.inputs[hit.input]);
       } else if (now.choices[hit.choice]) {
         now.onChoice(now.choices[hit.choice], readPicks(page, now.inputs));
@@ -91,6 +105,11 @@ export function SceneFrame({
     if (doc) showScene(doc, html);
     // sceneVersion: the same HTML again is still a new scene (fresh inputs, at the top).
   }, [doc, html, sceneVersion]);
+
+  // After the scene: showScene put the names back as the engine drew them.
+  useEffect(() => {
+    if (doc) showCheckNames(doc, checkNames);
+  }, [doc, html, sceneVersion, checkNames]);
 
   useEffect(() => {
     if (doc) setWaiting(doc, waiting);

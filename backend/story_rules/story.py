@@ -113,16 +113,18 @@ def macro_exits(name: str, text: str) -> list:
 
 
 def scene_outline(name: str, text: str) -> tuple:
-    """(ways on, endings) of one scene as the check reads it: the scenes its
-    commands lead to (see macro_exits) and the $isEnding values it sets, in
-    order. One reading for the step graph (twine_graph.build_story_graph)."""
+    """(ways on, endings, checks) of one scene as the check reads it: the
+    scenes its commands lead to (see macro_exits), the $isEnding values it
+    sets, in order, and its skill checks (_Scene.checks, without their line).
+    One reading for the step graph (twine_graph.build_story_graph)."""
     scene = _Scene(name, text)
     scene.check()
     exits: list = []
     for destination, leads in scene.destinations:
         if leads and destination not in exits:
             exits.append(destination)
-    return exits, list(scene.endings)
+    checks = [{k: v for k, v in check.items() if k != "line"} for check in scene.checks]
+    return exits, list(scene.endings), checks
 
 
 def check_scene(name: str, text: str) -> list:
@@ -222,7 +224,7 @@ def check_story(passages: list, story_data: dict, sources: Optional[dict] = None
     names = {p.get("name", "") for p in passages}
     changes: list = []
     ways_on: dict = {}  # scene -> every scene it leads to, for the checks' way-back rule
-    checks: list = []  # (scene, button text, failure scene, line) of every <<check>>
+    checks: list = []  # (scene, the check as _Scene.checks has it) of every <<check>>
 
     def add(name: str, findings: list) -> None:
         place = f"Passage '{name}'"
@@ -274,7 +276,7 @@ def check_story(passages: list, story_data: dict, sources: Optional[dict] = None
         add(name, scene.findings())
         changes.extend(scene.legend)
         ways_on[name] = set(passage_links(text)) | {d for d, leads in scene.destinations if leads}
-        checks.extend((name, *check) for check in scene.checks)
+        checks.extend((name, check) for check in scene.checks)
         if scene.endings:
             result.endings[name] = list(scene.endings)
         if scene.ends:
@@ -303,7 +305,8 @@ def check_story(passages: list, story_data: dict, sources: Optional[dict] = None
 
     # A failed check is never tried again at once (ARCHITECTURE.md "Skill checks",
     # "Trying again"): no way on from its failure scene leads straight back to it.
-    for name, text, failure, line in checks:
+    for name, check in checks:
+        text, failure, line = check["label"], check["fail"], check["line"]
         if name in ways_on.get(failure, ()):
             result.errors.append(
                 f"Passage '{name}', line {line}: the check '{text}' fails into '{failure}', which leads straight "

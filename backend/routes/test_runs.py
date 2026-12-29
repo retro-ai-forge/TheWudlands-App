@@ -35,6 +35,17 @@ class StepRequest(BaseModel):
     picks: List[str] = Field(default_factory=list, max_length=50, description="The texts picked in the scene's inputs")
 
 
+class CheckRequest(BaseModel):
+    seq: int = Field(..., ge=0, description="The step counter the page last got")
+    label: str = Field(..., min_length=1, max_length=300, description="The check's text, as the scene shows it")
+    heroId: Optional[str] = Field(None, max_length=20, description="Who tries a pick check")
+
+
+class NewLeadRequest(BaseModel):
+    seq: int = Field(..., ge=0)
+    heroId: str = Field(..., max_length=20)
+
+
 class SeqRequest(BaseModel):
     seq: int = Field(..., ge=0)
 
@@ -112,6 +123,24 @@ async def step_test_run(
     """A click on one of the scene's choices, with what is picked in its inputs."""
     _story(owner, story_id)
     return await _do(test_runs.step(address, owner, story_id, payload.seq, payload.choice.model_dump(), payload.picks))
+
+
+@router.post("/me/test-runs/{owner}/{story_id}/check")
+async def check_test_run(
+    owner: str, story_id: str, payload: CheckRequest, address: str = Depends(get_current_address)
+):
+    """Take a skill check of the scene: the server rolls it with the test party."""
+    _story(owner, story_id)
+    return await _do(test_runs.check(address, owner, story_id, payload.seq, payload.label, payload.heroId))
+
+
+@router.post("/me/test-runs/{owner}/{story_id}/check/lead")
+async def check_lead_test_run(
+    owner: str, story_id: str, payload: NewLeadRequest, address: str = Depends(get_current_address)
+):
+    """The lead fell in a check: name the new lead, and the run goes on."""
+    _story(owner, story_id)
+    return await _do(test_runs.choose_lead(address, owner, story_id, payload.seq, payload.heroId))
 
 
 @router.post("/me/test-runs/{owner}/{story_id}/run-away")

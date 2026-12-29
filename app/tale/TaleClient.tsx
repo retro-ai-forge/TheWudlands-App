@@ -9,7 +9,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DUNGEON_FLAVOR_LINES } from "@/app/dungeonFlavorText";
 import { useHeaderVisibility } from "@/app/main/HeaderVisibilityProvider";
 import { useWallet } from "@/app/main/WalletProvider";
@@ -18,7 +18,20 @@ import { SceneFrame } from "./SceneFrame";
 import { TaleEnd } from "./TaleEnd";
 import { TaleMenu, type GearChange, type MenuFolds } from "./TaleMenu";
 import type { TaleChoice } from "./sceneFrame";
-import { LONG_WAIT, NO_ANSWER, STALE, detailOf, type TaleStory, type TestRunView } from "./testRun";
+import {
+  LONG_WAIT,
+  NO_ANSWER,
+  SHOW_ODDS_KEY,
+  STALE,
+  checkHasImpact,
+  detailOf,
+  heroImpact,
+  oddsLine,
+  type TaleCheckResult,
+  type TaleHero,
+  type TaleStory,
+  type TestRunView,
+} from "./testRun";
 import styles from "./tale.module.css";
 
 type Phase = "loading" | "run" | "login" | "error";
@@ -49,6 +62,13 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
   // The menu's fold-outs stay open or shut between openings of the menu.
   const [folds, setFolds] = useState<MenuFolds>({ story: false, jump: false, stats: false, party: false });
   const handleRef = useRef<HTMLButtonElement>(null);
+  // Skill checks: whom the player picked for each `pick` check of this scene
+  // (the lead at first, nothing kept), the open pick list, the result line.
+  const [picked, setPicked] = useState<Record<number, string>>({});
+  const [pickFor, setPickFor] = useState<number | null>(null);
+  const [lineOpen, setLineOpen] = useState(false);
+  const [lineClosedAt, setLineClosedAt] = useState<number | null>(null);
+  const [showOdds, setShowOdds] = useState(false);
   const { verified } = useWallet();
   const { setHidden } = useHeaderVisibility();
   const router = useRouter();
@@ -65,6 +85,30 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
       else root.dataset.view = before;
     };
   }, [setHidden]);
+
+  useEffect(() => {
+    try {
+      setShowOdds(window.localStorage.getItem(SHOW_ODDS_KEY) === "on");
+    } catch {
+      // Storage may be off: the odds stay hidden.
+    }
+  }, []);
+
+  const changeShowOdds = useCallback((on: boolean) => {
+    setShowOdds(on);
+    try {
+      window.localStorage.setItem(SHOW_ODDS_KEY, on ? "on" : "off");
+    } catch {
+      // Kept for this visit only.
+    }
+  }, []);
+
+  // A new scene: every pick check starts with the lead again.
+  useEffect(() => {
+    setPicked({});
+    setPickFor(null);
+    setLineOpen(false);
+  }, [sceneVersion]);
 
   const request = useCallback(
     async (path: string, method = "GET", body?: unknown): Promise<Answer> => {
@@ -214,6 +258,31 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
     void act("/step", { seq: view.seq, choice: named, picks }, { engine: true, scene: true });
   }
 
+  /** Who tries a pick check when the player picked nobody: the lead the scene
+   *  was shown with (its name stands by the button), unless fallen. */
+  function firstPick(run: TestRunView): TaleHero | undefined {
+    const lead = run.shownLeadId ?? run.leadId;
+    return run.party.find((hero) => hero.id === lead && !hero.fallen) ?? run.party.find((hero) => !hero.fallen);
+  }
+
+  function takeCheck(place: number) {
+    if (!view || view.status !== "active" || view.needLead) return;
+    const check = view.checks[place];
+    if (!check) return;
+    setPickFor(null);
+    const heroId = check.who === "pick" ? (picked[place] ?? firstPick(view)?.id) : undefined;
+    void act("/check", { seq: view.seq, label: check.label, heroId }, { engine: true, scene: true });
+  }
+
+  const checkNames = useMemo(() => {
+    const names: Record<number, string> = {};
+    for (const [place, heroId] of Object.entries(picked)) {
+      const hero = view?.party.find((h) => h.id === heroId);
+      if (hero) names[Number(place)] = hero.name;
+    }
+    return names;
+  }, [picked, view]);
+
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
     handleRef.current?.focus();
@@ -295,9 +364,75 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
           sceneVersion={sceneVersion}
           choices={view.status === "active" ? view.choices : []}
           inputs={view.inputs}
-          waiting={busy}
+          waiting={busy || view.needLead}
           onChoice={choose}
+          checkNames={checkNames}
+          onCheck={takeCheck}
+          onCheckWho={(place) => view.status === "active" && !view.needLead && setPickFor(place)}
         />
+      )}
+
+      {phase === "run" && view && pickFor !== null && view.checks[pickFor]?.who === "pick" && (
+        <div className={styles.picker} role="dialog" aria-labelledby="tale-pick-title">
+          <p id="tale-pick-title" className={styles.pickerTitle}>
+            Who tries? <span className={styles.pickerCheck}>{view.checks[pickFor].label}</span>
+          </p>
+          <div className={styles.pickerList}>
+            {view.party
+              .filter((hero) => !hero.fallen)
+              .map((hero) => (
+                <button
+                  key={hero.id}
+                  type="button"
+                  className={styles.pickerHero}
+                  aria-pressed={(picked[pickFor] ?? firstPick(view)?.id) === hero.id}
+                  onClick={() => {
+                    setPicked((was) => ({ ...was, [pickFor]: hero.id }));
+                    setPickFor(null);
+                  }}
+                >
+                  {hero.name}
+                </button>
+              ))}
+          </div>
+          <button type="button" className={styles.close} onClick={() => setPickFor(null)} aria-label="Close">
+            ✕
+          </button>
+        </div>
+      )}
+
+      {phase === "run" && view && view.status === "active" && view.needLead && (
+        <div className={styles.leadPanel} role="dialog" aria-modal="true" aria-labelledby="tale-new-lead">
+          <h2 id="tale-new-lead" className={styles.leadPanelTitle}>
+            The lead has fallen
+          </h2>
+          {view.checkResult && (
+            <ul className={styles.checkLines}>
+              {view.checkResult.heroes.map((hero) => {
+                const said = heroImpact(hero);
+                return said ? <li key={hero.id}>{said}</li> : null;
+              })}
+            </ul>
+          )}
+          <p>Who leads the others on? The next scene follows the new lead.</p>
+          <div className={styles.pickerList}>
+            {view.party
+              .filter((hero) => !hero.fallen)
+              .map((hero) => (
+                <button
+                  key={hero.id}
+                  type="button"
+                  className={styles.pickerHero}
+                  disabled={busy}
+                  onClick={() =>
+                    void act("/check/lead", { seq: view.seq, heroId: hero.id }, { engine: true, scene: true })
+                  }
+                >
+                  {hero.name}
+                </button>
+              ))}
+          </div>
+        </div>
       )}
 
       {phase === "loading" && (
@@ -350,6 +485,23 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
         </div>
       )}
 
+      {phase === "run" &&
+        view?.checkResult &&
+        !view.needLead &&
+        waitStage === 0 &&
+        !band &&
+        lineClosedAt !== view.seq &&
+        (showOdds || checkHasImpact(view.checkResult)) && (
+          <CheckLine
+            result={view.checkResult}
+            showOdds={showOdds}
+            open={lineOpen}
+            top={view.status === "ended"}
+            onToggle={() => setLineOpen((was) => !was)}
+            onClose={() => setLineClosedAt(view.seq)}
+          />
+        )}
+
       {phase === "run" && view?.status === "ended" && (
         <TaleEnd
           key={`${sceneVersion}`}
@@ -394,11 +546,59 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
           onVariable={(name, value) =>
             act("/variable", { name, value }, { engine: false, scene: false, inline: true })
           }
+          showOdds={showOdds}
+          onShowOdds={changeShowOdds}
           onRunAway={() => void runAway()}
           onBreak={() => void breakThread()}
           onStartAgain={() => void startAgain()}
         />
       )}
+    </div>
+  );
+}
+
+/** What the last skill check came to, beside the menu's triangle: who lost what,
+ *  who died, a deed's Legend, and with Show odds the roll against the chance.
+ *  One line; a tap shows all of it. It never blocks the scene. */
+function CheckLine({
+  result,
+  showOdds,
+  open,
+  top,
+  onToggle,
+  onClose,
+}: {
+  result: TaleCheckResult;
+  showOdds: boolean;
+  open: boolean;
+  top: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+}) {
+  const parts = result.heroes.map(heroImpact).filter((part): part is string => part !== null);
+  if (showOdds) parts.push(oddsLine(result));
+  const mark = result.passed ? "✓" : "✗";
+  return (
+    <div className={`${styles.band} ${styles.checkLine} ${top ? styles.top : ""}`} role="status" aria-live="polite">
+      <button type="button" className={styles.checkLineText} aria-expanded={open} onClick={onToggle}>
+        <span className={result.passed ? styles.checkPassed : styles.checkFailed} aria-hidden="true">
+          {mark}
+        </span>{" "}
+        <span className={h.visuallyHidden}>{result.passed ? "Passed: " : "Failed: "}</span>
+        <span className={styles.checkLabel}>{result.label}</span>
+        {open ? (
+          <ul className={styles.checkLines}>
+            {parts.map((part) => (
+              <li key={part}>{part}</li>
+            ))}
+          </ul>
+        ) : (
+          parts.length > 0 && <> · {parts.join(" · ")}</>
+        )}
+      </button>
+      <button type="button" className={styles.close} onClick={onClose} aria-label="Dismiss">
+        ✕
+      </button>
     </div>
   );
 }

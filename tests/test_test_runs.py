@@ -100,9 +100,9 @@ async def _purge(db):
     await db.roles.delete_many({"address": {"$in": [REVIEWER, STRANGER]}})
 
 
-async def _submit(db, story_id=STORY, party=True, passages=PASSAGES, scene=True, days_ago=1):
+async def _submit(db, story_id=STORY, party=True, passages=PASSAGES, scene=True, days_ago=1, party_json=_TEST_PARTY):
     stamp = _ago(days_ago)
-    checked, problems = test_characters.read_party(_TEST_PARTY, 1)
+    checked, problems = test_characters.read_party(party_json, 4)
     assert not problems
     await db.twine_review.insert_one({
         "address": AUTHOR, "storyId": story_id, "name": "Cave Tale", "status": "submitted",
@@ -113,7 +113,7 @@ async def _submit(db, story_id=STORY, party=True, passages=PASSAGES, scene=True,
         "testCharacters": checked if party else None,
         # The scene as written, beside the party: without it there is no test party.
         "testCharactersScene": (
-            {"text": _TEST_PARTY, "tags": [], "left": 25, "top": 475, "width": 100, "height": 200}
+            {"text": party_json, "tags": [], "left": 25, "top": 475, "width": 100, "height": 200}
             if party and scene else None
         ),
     })
@@ -144,7 +144,10 @@ async def test_the_author_plays_a_test_run_to_its_end(db):
     assert view["status"] == "active" and view["sceneName"] == "Start"
     assert "Welcome, Grimjaw Ironfoot." in view["html"]
     assert _labels(view) == ["Into the cave", "Touch the rune", "Turn back", "To the crossroads"]
-    assert view["party"] == [{"id": "test1", "name": "Grimjaw Ironfoot", "equipment": ["warhammer_1", "rope_1"]}]
+    assert view["party"] == [
+        {"id": "test1", "name": "Grimjaw Ironfoot", "equipment": ["warhammer_1", "rope_1"], "fallen": False}
+    ]
+    assert view["checks"] == [] and view["checkResult"] is None and view["needLead"] is False
     assert view["stylesheet"] == ".passage { color: #d8c8a0; }" and view["title"] == "Cave Tale"
     # The story's public details for the menu, as the Library shows them.
     assert view["story"] == {"metadata": {"meta_title": "Cave Tale"}, "tags": [], "sceneCount": None}
@@ -547,3 +550,189 @@ async def test_the_engines_inputs_and_hotspots_pass_the_second_cleaning_unchange
     assert [line for line in _logged(capsys) if line["event"] == "scene_cleaned_again"] == []
     view = await _click(AUTHOR, view, "Walk on", picks=["South", "Move carefully", "Bow"])
     assert view["status"] == "ended"
+
+
+# ── Skill checks (ARCHITECTURE.md "Skill checks", Play on server) ──────────
+
+CHECKS = "test-run-checks"
+_TWO = json.loads(_TEST_PARTY) + [{
+    "firstName": "Mira", "lastName": "Vale", "race": "human", "gender": "f",
+    "birthsign": "grit_stitch_brand",
+    "might": 10, "agility": 14, "endurance": 11, "precision": 13,
+    "will": 12, "insight": 12, "lore": 9, "presence": 11,
+    "class1": "none", "classLvl1": 0, "class2": "none", "classLvl2": 0,
+    "prof1": "miner", "profLvl1": 1, "prof2": "none", "profLvl2": 0, "prof3": "none", "profLvl3": 0,
+    "equipment": [],
+}]
+CHECK_PASSAGES = [
+    _p("0", "StoryInit", VALID_INIT),
+    _p("1", "Start", '<<check climb_up hard "Climb the cliff" [[Top]] [[Bottom]]>>\n'
+                     '<<check swim fair party "Swim across" [[Top]] [[Bottom]]>>\n'
+                     '<<check comfort easy pick "Comfort the child" [[Top]] [[Bottom]]>>\n'
+                     '<<if false>><<check jump easy "Jump the gap" [[Top]] [[Bottom]]>><</if>>\n[[Walk->End]]'),
+    _p("2", "Top", "You made it, $lead.name. [[On->End]]"),
+    _p("3", "Bottom", "You fell. $lead.name leads on. [[On->End]]"),
+    _p("4", "End", "The end. <<set $isEnding to 'success'>>"),
+    _p("5", "LastResort", "The tunnel collapses. <<set $isEnding to 'lastresort'>>"),
+]
+
+
+class _Roll(__import__("random").Random):
+    """Every check rolls `roll` (0 to 99); the harm's own rolls stay rolls."""
+
+    def __init__(self, roll):
+        super().__init__(7)
+        self.roll = roll
+
+    def randrange(self, *args):
+        return self.roll if args == (100,) else super().randrange(*args)
+
+
+@pytest.fixture
+def rolls(monkeypatch):
+    """rolls(n): the next checks roll n (0 to 99)."""
+    from backend import skill_checks
+    taken = skill_checks.take_together
+    setting = {"roll": 0}
+    monkeypatch.setattr(
+        test_runs.skill_checks, "take_together",
+        lambda skill, level, tier, heroes, rng=None: taken(skill, level, tier, heroes, _Roll(setting["roll"])),
+    )
+    return lambda roll: setting.update(roll=roll)
+
+
+async def _checks_story(db, party=_TWO):
+    await _submit(db, story_id=CHECKS, passages=CHECK_PASSAGES, party_json=json.dumps(party))
+
+
+async def _check(view, label, hero=None):
+    return await test_runs.check(AUTHOR, AUTHOR, CHECKS, view["seq"], label, hero)
+
+
+async def _hurt(db, hero_id, **values):
+    """Set a test hero's values in the run's party and in the scene as shown."""
+    run = await db.test_runs.find_one({"tester": AUTHOR, "storyId": CHECKS})
+    for field in ("party", "shown"):
+        for hero in run[field]:
+            if hero["id"] == hero_id:
+                hero.update(values)
+    await db.test_runs.update_one({"_id": run["_id"]}, {"$set": {"party": run["party"], "shown": run["shown"]}})
+
+
+async def test_a_check_is_shown_by_its_text_and_rolled_by_the_server(db, rolls):
+    await _checks_story(db)
+    view = await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    # Only the checks the scene shows, with who takes them; nothing behind them in the HTML.
+    assert view["checks"] == [
+        {"label": "Climb the cliff", "who": "lead"}, {"label": "Swim across", "who": "party"},
+        {"label": "Comfort the child", "who": "pick"},
+    ]
+    assert _labels(view) == ["Walk"]
+    assert 'data-check="0"' in view["html"] and "Top" not in view["html"] and "Bottom" not in view["html"]
+    rolls(0)
+    view = await _check(view, "Climb the cliff")
+    assert view["sceneName"] == "Top" and "You made it, Grimjaw Ironfoot." in view["html"]
+    result = view["checkResult"]
+    assert result["passed"] and result["roll"] == 1 and 5 <= result["odds"] <= 95
+    assert result["heroes"] == [{"id": "test1", "name": "Grimjaw Ironfoot", "lost": {}, "legend": {},
+                                 "died": False, "lostSoul": False}]
+    # The next move clears it.
+    view = await test_runs.step(AUTHOR, AUTHOR, CHECKS, view["seq"], {"label": "On"}, [])
+    assert view["checkResult"] is None and view["status"] == "ended"
+
+
+async def test_a_failure_hurts_the_test_heroes_for_the_rest_of_the_run(db, rolls):
+    await _checks_story(db)
+    view = await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    rolls(99)
+    view = await _check(view, "Swim across")
+    assert view["sceneName"] == "Bottom" and not view["checkResult"]["passed"]
+    assert view["checkResult"]["roll"] == 100
+    assert [hero["id"] for hero in view["checkResult"]["heroes"]] == ["test1", "test2"]
+    run = await db.test_runs.find_one({"tester": AUTHOR, "storyId": CHECKS})
+    lost = {hero["id"]: hero["lost"] for hero in view["checkResult"]["heroes"]}
+    for hero, written in zip(run["party"], _TWO):
+        for name, points in lost[hero["id"]].items():
+            assert hero[name] == written[name] - points
+    # The engine got the hurt heroes for the scene it entered.
+    assert run["shown"][0]["endurance"] == run["party"][0]["endurance"]
+    # Start again begins with the party as written.
+    view = await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    run = await db.test_runs.find_one({"tester": AUTHOR, "storyId": CHECKS})
+    assert run["party"][0]["endurance"] == _TWO[0]["endurance"]
+
+
+async def test_a_pick_check_needs_who_tries_and_a_deed_counts_once(db, rolls):
+    await _checks_story(db)
+    view = await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    rolls(0)
+    for hero in (None, "test9"):
+        with pytest.raises(test_runs.TestRunError) as refused:
+            await _check(view, "Comfort the child", hero)
+        assert refused.value.status_code == 422
+    view = await _check(view, "Comfort the child", "test2")
+    assert view["checkResult"]["heroes"][0]["id"] == "test2"
+    assert view["checkResult"]["heroes"][0]["legend"] == {"mercy": 1}
+    run = await db.test_runs.find_one({"tester": AUTHOR, "storyId": CHECKS})
+    assert run["legend"] == {"test2": {"mercy": 1}} and run["deeds"] == ["test2:comfort"]
+    # Once per hero and skill in a run: a jump back and the same deed again adds nothing.
+    view = await test_runs.jump(AUTHOR, AUTHOR, CHECKS, view["seq"], "Start")
+    view = await _check(view, "Comfort the child", "test2")
+    assert view["checkResult"]["heroes"][0]["legend"] == {}
+    run = await db.test_runs.find_one({"tester": AUTHOR, "storyId": CHECKS})
+    assert run["legend"] == {"test2": {"mercy": 1}}
+
+
+async def test_a_hidden_or_unknown_check_or_a_stale_click_changes_nothing(db, rolls):
+    await _checks_story(db)
+    view = await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    for label in ("Jump the gap", "Fly away"):
+        with pytest.raises(test_runs.TestRunConflict):
+            await _check(view, label)
+    with pytest.raises(test_runs.TestRunConflict):
+        await test_runs.check(AUTHOR, AUTHOR, CHECKS, view["seq"] + 1, "Climb the cliff", None)
+    assert (await test_runs.view(AUTHOR, AUTHOR, CHECKS))["seq"] == view["seq"]
+
+
+async def test_when_the_lead_falls_the_run_waits_for_a_new_lead(db, rolls):
+    await _checks_story(db)
+    view = await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    await _hurt(db, "test1", might=1, agility=0, endurance=0, precision=1)
+    rolls(99)
+    view = await _check(view, "Climb the cliff")
+    assert view["checkResult"]["heroes"][0]["died"] and view["needLead"]
+    # Still the scene of the check, with nothing to click but the new lead.
+    assert view["sceneName"] == "Start" and view["choices"] == [] and view["checks"] == []
+    assert [hero["fallen"] for hero in view["party"]] == [True, False]
+    with pytest.raises(test_runs.TestRunError):
+        await test_runs.set_lead(AUTHOR, AUTHOR, CHECKS, "test1")
+    with pytest.raises(test_runs.TestRunError) as refused:
+        await test_runs.choose_lead(AUTHOR, AUTHOR, CHECKS, view["seq"], "test1")
+    assert refused.value.status_code == 422
+    view = await test_runs.choose_lead(AUTHOR, AUTHOR, CHECKS, view["seq"], "test2")
+    # The failure scene's $lead is already the new lead; the result stays shown with it.
+    assert view["sceneName"] == "Bottom" and "Mira Vale leads on." in view["html"]
+    assert view["leadId"] == "test2" and not view["needLead"] and view["checkResult"]["heroes"][0]["died"]
+
+
+async def test_when_nobody_can_act_the_run_ends_as_fallen_before_the_failure_scene(db, rolls):
+    await _checks_story(db, party=json.loads(_TEST_PARTY))
+    view = await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    await _hurt(db, "test1", might=1, agility=0, endurance=0, precision=1)
+    rolls(99)
+    view = await _check(view, "Climb the cliff")
+    assert view["status"] == "ended" and view["summary"]["ending"] == {"kind": "fallen", "value": "fallen"}
+    assert view["sceneName"] == "Start" and view["checkResult"]["heroes"][0]["died"]
+
+
+async def test_a_run_pinned_before_checks_were_rolled_reads_its_checks_again(db, rolls):
+    await _checks_story(db)
+    view = await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    run = await db.test_runs.find_one({"tester": AUTHOR, "storyId": CHECKS})
+    snapshot = await db.story_snapshots.find_one({"_id": run["snapshotId"]})
+    old = json.loads(snapshot["graph"])
+    del old["checks"]
+    await db.story_snapshots.update_one({"_id": run["snapshotId"]}, {"$set": {"graph": json.dumps(old)}})
+    test_runs._GRAPHS.clear()
+    rolls(0)
+    assert (await _check(view, "Climb the cliff"))["sceneName"] == "Top"

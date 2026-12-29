@@ -105,7 +105,10 @@ class _Scene:
         self.destinations: list = []  # (scene, leads there)
         self.labels: dict = {}  # choice text -> the branches it was found in, see choice_label
         self.first_area: Optional[int] = None  # where the first <<area>> is, see cmd_area
-        self.checks: list = []  # (button text, failure scene, line) of each <<check>>, for check_story's way-back rule
+        # Each <<check>>: its button text (label), skill, level, who takes it (lead, pick,
+        # party), the scenes of success (pass) and failure (fail), and its line. For
+        # check_story's way-back rule and the step graph, which the server rolls by.
+        self.checks: list = []
         self._branching = 0  # numbers each <<if>> and <<switch>>, see branch_path
         self.open_label: Optional[dict] = None  # the <label> being read, see open_label_tag
         self.source = None  # story_paste.SourceMap when widgets or includes were pasted in
@@ -854,7 +857,8 @@ class _Scene:
         self.choice_label(pos, text)
         # Its two [[links]] are found like every other (twine_graph.passage_links), so the
         # editor draws both lines and the step graph knows both ways on.
-        self.checks.append((text, failure.target, self.line(pos)))
+        self.checks.append({"label": text, "skill": skill, "level": level, "who": who or "lead",
+                            "pass": success.target, "fail": failure.target, "line": self.line(pos)})
 
     def choice_variable(self, arg: tuple, example: str) -> None:
         kind, value = arg

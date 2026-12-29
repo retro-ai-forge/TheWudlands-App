@@ -24,9 +24,8 @@ export default function SkillChecks() {
   return (
     <>
       <p className={styles.soon}>
-        <span className={styles.soonLabel}>Coming soon:</span> the roll. The editor and the submit check accept{" "}
-        <span className={styles.code}>&lt;&lt;check&gt;&gt;</span>, but the game doesn&apos;t roll it yet: Play on server
-        shows the button without opening a scene, until the dice come.
+        <span className={styles.soonLabel}>Coming soon:</span> checks in real adventures. Play on server already rolls
+        them with your test characters, and their wounds stay with them for the rest of the test run.
       </p>
       <p className={styles.body}>
         A leap over the chasm, a lie to a king&apos;s face: some deeds can go wrong. Name the skill, how hard it is, what
@@ -34,7 +33,10 @@ export default function SkillChecks() {
         player clicks and opens one of them.
       </p>
       <pre className={styles.codeBlock}>{CHECK_EXAMPLE}</pre>
-      <p className={styles.body}>The player sees how hard it is, never the odds:</p>
+      <p className={styles.body}>
+        The player sees how hard it is. The odds stay hidden unless the player turns on Show odds in the menu, and even
+        then they only appear after the roll:
+      </p>
       <pre className={styles.codeBlock}>{CHECK_SEEN}</pre>
 
       <h5 className={`${h.sub} ${h.muted}`}>How hard</h5>
@@ -112,9 +114,9 @@ export default function SkillChecks() {
           insane fall bruises a hero in tier 1 and kills most of the unprepared in tier 6.
         </li>
         <li>
-          The game rolls the harm and shows its own page before your failure scene: who tried, what each one lost, who
-          died, and the new lead if the lead fell. If nobody is left standing, the tale ends there and your failure scene
-          never plays. Your failure scene speaks to those who go on. It can&apos;t know who tried, so don&apos;t name them,
+          The game rolls the harm and shows it in a line under your failure scene: who tried, what each one lost, who
+          died. If the lead fell, the player names a new lead before your failure scene opens. If nobody is left
+          standing, the tale ends there and your failure scene never plays. Your failure scene speaks to those who go on. It can&apos;t know who tried, so don&apos;t name them,
           and <span className={styles.code}>$lead</span> may already be someone new.
         </li>
         <li>

@@ -9,6 +9,39 @@ export interface TaleHero {
   name: string;
   /** Item ids with their tier, as the TestCharacters list has them (rope_2). */
   equipment: string[];
+  /** No Body left: can't lead or take checks (a failed check took it). */
+  fallen: boolean;
+}
+
+/** A skill check the scene shows (ARCHITECTURE.md "Skill checks"): its text, and
+ *  who takes it - the lead, one the player picks, or the whole party. */
+export interface TaleCheck {
+  label: string;
+  who: "lead" | "pick" | "party";
+}
+
+/** What came of the last skill check, for each hero who tried. */
+export interface TaleCheckHero {
+  id: string;
+  name: string;
+  /** Points lost, by attribute (might, agility...). */
+  lost: Record<string, number>;
+  /** The deed's own Legend (comfort: mercy 1), counted once per hero and skill. */
+  legend: Record<string, number>;
+  died: boolean;
+  lostSoul: boolean;
+}
+
+export interface TaleCheckResult {
+  label: string;
+  level: string;
+  who: TaleCheck["who"];
+  passed: boolean;
+  /** The chance in percent and the roll, 1 to 100 (at or under the chance passes):
+   *  shown only with Show odds on, and only after the check. */
+  odds: number;
+  roll: number;
+  heroes: TaleCheckHero[];
 }
 
 export interface TaleSummary {
@@ -60,7 +93,15 @@ export interface TestRunView {
   inputs: TaleInput[];
   allowRunAway: boolean;
   leadId: string;
+  /** The lead the scene was shown with (a new lead counts from the next scene). */
+  shownLeadId: string;
   party: TaleHero[];
+  /** The skill checks the scene shows, in the order of their data-check places. */
+  checks: TaleCheck[];
+  /** The last check's result, shown with the scene it led to. */
+  checkResult: TaleCheckResult | null;
+  /** The lead fell in a check: the run waits for a new lead. */
+  needLead: boolean;
   summary: TaleSummary | null;
   /** The story variables the tester set in this run, as written ($door, "open"). */
   variablesSet: { name: string; value: string }[];
@@ -109,6 +150,8 @@ export function endingHeadline(summary: TaleSummary): string {
       return "You broke the thread";
     case "abandoned":
       return "Left alone for 7 days: the run ended";
+    case "fallen":
+      return "The whole party has fallen: the thread is cut";
     default:
       return "The tale has ended";
   }
@@ -142,4 +185,40 @@ export function detailOf(data: unknown): string | null {
   if (typeof detail === "string") return detail;
   const message = (detail as { message?: unknown } | null)?.message;
   return typeof message === "string" ? message : null;
+}
+
+/** Show odds (2026-12-29): off unless the player turns it on; kept in this browser. */
+export const SHOW_ODDS_KEY = "wud-show-odds";
+
+const ATTRIBUTE_NAMES: Record<string, string> = {
+  might: "Might", agility: "Agility", endurance: "Endurance", precision: "Precision",
+  will: "Will", insight: "Insight", lore: "Lore", presence: "Presence",
+};
+
+function legendName(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** A check cost or gave something: the line under the scene shows it. */
+export function checkHasImpact(result: TaleCheckResult): boolean {
+  return result.heroes.some(
+    (hero) => hero.died || hero.lostSoul || Object.keys(hero.lost).length > 0 || Object.keys(hero.legend).length > 0
+  );
+}
+
+/** What one hero got from a check, in a few words: "Grimjaw Ironfoot: Agility -3,
+ *  Endurance -2, died". Null when nothing happened to them. */
+export function heroImpact(hero: TaleCheckHero): string | null {
+  const parts = [
+    ...Object.entries(hero.lost).map(([name, points]) => `${ATTRIBUTE_NAMES[name] ?? name} -${points}`),
+    ...Object.entries(hero.legend).map(([name, points]) => `${legendName(name)} ${points > 0 ? "+" : ""}${points}`),
+  ];
+  if (hero.died) parts.push("died");
+  if (hero.lostSoul) parts.push("lost the soul");
+  return parts.length ? `${hero.name}: ${parts.join(", ")}` : null;
+}
+
+/** "Passed: rolled 75 of 85% chance" (Show odds). */
+export function oddsLine(result: TaleCheckResult): string {
+  return `${result.passed ? "Passed" : "Failed"}: rolled ${result.roll} of ${result.odds}% chance`;
 }

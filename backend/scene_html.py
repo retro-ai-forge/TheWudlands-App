@@ -10,8 +10,9 @@ style beyond the hotspots' places.
   (links, buttons, labels, radio buttons, checkboxes, drop-downs). Scripts,
   styles, frames, forms, media and the like go with everything inside them;
   any other tag goes, its text stays.
-- Attributes: `class` (plain class names), `data-choice` and `data-input`
-  (the places in `choices` and `inputs`), an image's `src` and `alt`, an
+- Attributes: `class` (plain class names), `data-choice`, `data-input`,
+  `data-check` and `data-check-who` (the places in `choices`, `inputs` and
+  `checks`), an image's `src` and `alt`, an
   input's `type` (radio or checkbox; other inputs go) and `checked`, an
   option's `selected`, and on hotspots only the style the engine writes
   (their place on the picture, in percent).
@@ -75,7 +76,8 @@ _ATTRIBUTES = {
     "th": frozenset({"colspan", "rowspan"}),
 }
 _SPAN = re.compile(r"[1-9][0-9]?\Z")
-_EVERY_TAG = frozenset({"class", "data-choice", "data-input"})
+_PLACES = ("data-choice", "data-input", "data-check", "data-check-who")
+_EVERY_TAG = frozenset({"class", *_PLACES})
 _CLASS = re.compile(r"[A-Za-z0-9_-]+\Z")
 _PLACE = re.compile(r"\d{1,4}\Z")
 _IMAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\.(?:webp|png|jpg)\Z")
@@ -177,7 +179,7 @@ class _Cleaner(HTMLParser):
         kept = []
         if classes:
             kept.append(("class", " ".join(classes)))
-        for name in ("data-choice", "data-input"):
+        for name in _PLACES:
             if given.get(name) is None and name not in given:
                 continue
             if given.get(name) is not None and _PLACE.match(given[name]):

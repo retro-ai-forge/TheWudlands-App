@@ -33,8 +33,42 @@ export type TaleInput =
 const FRAME_CSS = `
 .wud-room { display: block !important; height: 76px !important; }
 html.wud-waiting [data-choice],
-html.wud-waiting [data-input] { opacity: 0.45 !important; pointer-events: none !important; }
+html.wud-waiting [data-input],
+html.wud-waiting [data-check],
+html.wud-waiting [data-check-who] { opacity: 0.45 !important; pointer-events: none !important; }
+[data-check-who] { cursor: pointer !important; }
 `;
+
+// A skill check's mark (wudlands-runtime.ts draws the same placeholders in the
+// editor): the engine's cleaning drops every <svg>, so the page draws it into
+// the empty span the check keeps. Made here, never taken from the scene.
+const SVG = "http://www.w3.org/2000/svg";
+const CHECK_MARKS: Record<string, [string, Record<string, string>][]> = {
+  lead: [["path", { d: "M6 3v18M6 4h11l-3 4 3 4H6", fill: "none", stroke: "currentColor", "stroke-width": "2" }]],
+  party: [
+    ["circle", { cx: "12", cy: "8", r: "3.2", fill: "currentColor" }],
+    ["circle", { cx: "5", cy: "11", r: "2.6", fill: "currentColor" }],
+    ["circle", { cx: "19", cy: "11", r: "2.6", fill: "currentColor" }],
+    ["path", { d: "M6 21c0-4 3-7 6-7s6 3 6 7M0 21c0-3 2-5 5-5M24 21c0-3-2-5-5-5", fill: "none", stroke: "currentColor", "stroke-width": "1.8" }],
+  ],
+};
+
+function drawCheckMarks(passages: Element): void {
+  const doc = passages.ownerDocument;
+  for (const [kind, shapes] of Object.entries(CHECK_MARKS)) {
+    passages.querySelectorAll(`.wud-check-mark-${kind}`).forEach((mark) => {
+      const svg = doc.createElementNS(SVG, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      for (const [tag, attributes] of shapes) {
+        const el = doc.createElementNS(SVG, tag);
+        for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, value);
+        svg.appendChild(el);
+      }
+      mark.replaceChildren(svg);
+      mark.setAttribute("aria-hidden", "true");
+    });
+  }
+}
 
 // A plain https folder address: nothing that could end the rule or the attribute.
 const IMAGE_BASE = /^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9._~%/-]*\/$/;
@@ -82,12 +116,13 @@ export function showScene(doc: Document, html: string): void {
   passages.querySelectorAll<HTMLInputElement>('input[type="radio"][data-input]').forEach((radio) => {
     radio.name = `wud-input-${radio.getAttribute("data-input")}`;
   });
-  passages.querySelectorAll<HTMLElement>("[data-choice], a.macro-cycle[data-input]").forEach((el) => {
+  passages.querySelectorAll<HTMLElement>("[data-choice], a.macro-cycle[data-input], [data-check-who]").forEach((el) => {
     if (el.tagName !== "BUTTON") {
       el.setAttribute("tabindex", "0");
       el.setAttribute("role", "button");
     }
   });
+  drawCheckMarks(passages);
   const passage = passages.querySelector<HTMLElement>(".passage-in");
   if (passage) {
     // Styles first, so taking the class away runs SugarCube's fade.
@@ -151,7 +186,23 @@ export function turnCycle(cycle: Element, input: TaleInput | undefined): void {
   cycle.textContent = input.options[(at + 1) % input.options.length];
 }
 
-export type FrameHit = { choice: number } | { cycle: Element; input: number };
+/** The name of who tries each `pick` check, as text (never from the scene's HTML):
+ *  the lead's at first, then whom the player picked. */
+export function showCheckNames(doc: Document, names: Record<number, string>): void {
+  for (const [place, name] of Object.entries(names)) {
+    const who = doc.querySelector(`[data-check-who="${place}"]`);
+    if (who) {
+      who.textContent = `${name} \u21c4`;
+      who.setAttribute("aria-label", `${name} tries: change who`);
+    }
+  }
+}
+
+export type FrameHit =
+  | { choice: number }
+  | { cycle: Element; input: number }
+  | { check: number }
+  | { checkWho: number };
 
 /** What a click in the frame landed on: a choice (its place in `choices`) or
  * a cycle (its place in `inputs`). The frame's nodes come from another window,
@@ -160,8 +211,12 @@ export function frameHit(target: EventTarget | null): FrameHit | null {
   let node = target as (Node & Partial<Element>) | null;
   if (node && node.nodeType === 3) node = node.parentElement as (Node & Partial<Element>) | null;
   if (!node || typeof node.closest !== "function") return null;
-  const el = node.closest("[data-choice], a.macro-cycle[data-input]");
+  const el = node.closest("[data-choice], a.macro-cycle[data-input], [data-check], [data-check-who]");
   if (!el) return null;
+  const check = el.getAttribute("data-check");
+  if (check !== null) return /^\d{1,4}$/.test(check) ? { check: Number(check) } : null;
+  const who = el.getAttribute("data-check-who");
+  if (who !== null) return /^\d{1,4}$/.test(who) ? { checkWho: Number(who) } : null;
   const choice = el.getAttribute("data-choice");
   if (choice !== null) return /^\d{1,4}$/.test(choice) ? { choice: Number(choice) } : null;
   const input = el.getAttribute("data-input") ?? "";

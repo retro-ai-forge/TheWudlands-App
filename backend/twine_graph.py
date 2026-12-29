@@ -174,6 +174,11 @@ def build_story_graph(passages: list, story_data: dict) -> dict:
                      may open Retreat
         noRetreat  - main-story scenes where it can't: those that set
                      $meta_allowRunAway to false themselves (an ambush)
+        checks     - {passage: [check]} for every scene with skill checks, as
+                     the story check read them: label (the button's text),
+                     skill, level, who (lead, pick, party), pass and fail
+                     (the two scenes). The server rolls by these, never by
+                     what the engine says (ARCHITECTURE.md "Skill checks")
 
     Only meaningful for a story that passed _check_twine_syntax (the submit
     validator), which guarantees unique names, a start passage, Retreat and
@@ -191,12 +196,15 @@ def build_story_graph(passages: list, story_data: dict) -> dict:
 
     links = {}
     values = {}
+    checks = {}
     for name, p in by_name.items():
         if name in _RESERVED_PASSAGES or name == TEST_CHARACTERS_PASSAGE:
             continue
         text = p.get("text", "")
         targets = passage_links(text)
-        exits, endings = scene_outline(name, text)
+        exits, endings, scene_checks = scene_outline(name, text)
+        if scene_checks:
+            checks[name] = scene_checks
         for target in exits:
             if target in by_name and target not in targets:
                 targets.append(target)
@@ -232,6 +240,7 @@ def build_story_graph(passages: list, story_data: dict) -> dict:
         "endingValues": ending_values,
         "mainScenes": sorted(main),
         "noRetreat": sorted(name for name in main if _locks_run_away(by_name[name].get("text", ""))),
+        "checks": checks,
     }
 
 

@@ -49,6 +49,8 @@ export function TaleMenu({
   onGear,
   onJump,
   onVariable,
+  showOdds,
+  onShowOdds,
   onRunAway,
   onBreak,
   onStartAgain,
@@ -70,6 +72,9 @@ export function TaleMenu({
   onJump: (scene: string) => Promise<string | null>;
   /** Sets a story variable; resolves with the server's reason when refused. */
   onVariable: (name: string, value: string) => Promise<string | null>;
+  /** Show odds: the chance and the roll in the line after a check. */
+  showOdds: boolean;
+  onShowOdds: (on: boolean) => void;
   onRunAway: () => void;
   onBreak: () => void;
   onStartAgain: () => void;
@@ -199,12 +204,13 @@ export function TaleMenu({
                           name="tale-lead"
                           className={styles.leadBox}
                           checked={hero.id === view.leadId}
-                          disabled={!active || busy}
+                          disabled={!active || busy || hero.fallen || view.needLead}
                           onChange={() => onLead(hero.id)}
                         />
                       </span>
                       <span className={styles.heroName}>
                         {hero.name}
+                        {hero.fallen && <span className={styles.fallen}> · fallen</span>}
                         <span className={h.visuallyHidden}> leads</span>
                       </span>
                     </label>
@@ -226,6 +232,16 @@ export function TaleMenu({
               <p className={styles.hint}>Tick who leads. A new lead and changed gear count from the next scene on.</p>
             )}
           </MenuFold>
+
+          {/* Show odds (2026-12-29): off at first; most players like a check
+              to stay a mystery, some want the numbers. Only after the roll. */}
+          <label className={styles.oddsSwitch}>
+            <input type="checkbox" checked={showOdds} onChange={(event) => onShowOdds(event.target.checked)} />
+            <span>
+              Show odds
+              <span className={styles.hint}> · after a check, the roll and the chance it had</span>
+            </span>
+          </label>
 
           {view.resubmitted && (
             <div className={styles.deeds}>

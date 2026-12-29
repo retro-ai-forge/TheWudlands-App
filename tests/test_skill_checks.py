@@ -305,3 +305,29 @@ def test_the_rolls_follow_the_odds():
     assert 0.57 < passed / 4000 < 0.63
     # Without a given one, the system's own randomness: two hundred rolls never agree.
     assert len({skill_checks.take("climb_up", "fair", 1, _hero()).passed for _ in range(200)}) == 2
+
+
+def test_the_party_together_helps_the_weak():
+    # Values of 17, 11 and 11 make 13 + 1 = 14: a hard tier 1 climb with the right
+    # gear passes 61 times in 100, the strongest alone 67, an average hero 55.
+    party = [_hero(17, "ladder_1"), _hero(11), _hero(11)]
+    assert skill_checks.party_odds("climb_up", "hard", 1, party) == 61
+    assert skill_checks.party_odds("climb_up", "hard", 1, party[:1]) == 67
+    assert skill_checks.party_odds("climb_up", "hard", 1, [_hero(11, "ladder_1")]) == 55
+    # One hero is a party of one.
+    assert skill_checks.party_odds("climb_up", "hard", 1, [_hero(13)]) == skill_checks.odds("climb_up", "hard", 1, _hero(13))
+    # A soulless member adds nothing to magic; alone they always fail it.
+    hollow = _hero(11, body=44) | {"will": 0, "insight": 0, "lore": 0, "presence": 0}
+    assert skill_checks.party_odds("arcana", "fair", 1, [_hero(11), hollow]) == skill_checks.odds("arcana", "fair", 1, _hero(11))
+    assert skill_checks.party_odds("arcana", "fair", 1, [hollow]) == 0
+
+
+def test_a_party_check_rolls_once_and_hurts_each_with_the_best_item_softening_all():
+    heroes = [{**_hero(11, "ladder_1"), "id": "a"}, {**_hero(11), "id": "b"}]
+    failed = skill_checks.take_together("climb_up", "insane", 1, heroes, _Roll(99))
+    assert not failed.passed and failed.roll == 99 and set(failed.heroes) == {"a", "b"}
+    # The ladder softens both: an insane tier 1 fall of 6-21 becomes 2-6 for each.
+    for result in failed.heroes.values():
+        assert not result.passed and 2 <= sum(result.harm.values()) <= 6
+    passed = skill_checks.take_together("comfort", "fair", 1, heroes, _Roll(0))
+    assert passed.passed and all(r.legend == {"mercy": 1} and not r.harm for r in passed.heroes.values())

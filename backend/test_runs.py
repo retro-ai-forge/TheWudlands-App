@@ -20,7 +20,12 @@ test_runs       One doc per tester and story (`_id` tester:owner:storyId), so
                 of the story's variables their order, the latest changed
                 first (`varOrder`), those the last move changed (`varChanged`)
                 and those the tester set that the story hasn't changed since
-                (`varMine`).
+                (`varMine`). Skill checks (ARCHITECTURE.md "Skill checks") are
+                rolled here with the run's test party: their harm stays on
+                that copy for the rest of the run, a deed's Legend joins the
+                run's Legend once per hero and skill (`deeds`), the last
+                result is shown with the next scene (`checkResult`), and when
+                the lead fell the run waits for a new lead (`pending`).
 test_break_log  One doc per Break the thread in a test run: the story, the
                 scene it happened in, the tester's answers once given, when.
                 Kept apart from the live stories' log.
@@ -47,10 +52,12 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
-from backend import cloud_log, engine_client, roles, scene_html, twine_images
+from backend import cloud_log, engine_client, roles, scene_html, skill_checks, twine_images
 from backend.db import get_database, transactional
 from backend.story_rules import EQUIPMENT_FIELD, ITEM_IDS, LEGEND_FIELDS, ending_kind
-from backend.submission import _played_story, _review_window_closed, _stored_test_party
+from backend.submission import (
+    _extract_storyinit_metadata, _played_story, _review_window_closed, _stored_test_party,
+)
 from backend.test_characters import EQUIPMENT_MAX, equipment_for_story
 from backend.twine_graph import (
     LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, connected_scenes, step_allowed,
@@ -174,10 +181,16 @@ def _keep_graph(snapshot_id: str, graph: dict) -> None:
 async def _graph(snapshot_id: str) -> dict:
     graph = _GRAPHS.get(snapshot_id)
     if graph is None:
-        snapshot = await get_database().story_snapshots.find_one({"_id": snapshot_id}, {"graph": 1})
+        snapshot = await get_database().story_snapshots.find_one(
+            {"_id": snapshot_id}, {"graph": 1, "passages": 1, "storyData": 1}
+        )
         if not snapshot:
             raise TestRunError("The story version of this test run is missing: start again", 410)
         graph = json.loads(snapshot["graph"])
+        if "checks" not in graph:
+            # Pinned before skill checks were rolled (2026-12-29): read again from
+            # the pinned story, in memory only, so its checks are known.
+            graph = build_story_graph(snapshot.get("passages") or [], snapshot.get("storyData") or {})
         _keep_graph(snapshot_id, graph)
     return graph
 
@@ -209,6 +222,12 @@ def _test_party(review: dict) -> List[dict]:
         {**hero, "id": f"test{number}", EQUIPMENT_FIELD: list(hero.get(EQUIPMENT_FIELD) or [])}
         for number, hero in enumerate(party, start=1)
     ]
+
+
+def _can_act(hero: dict) -> bool:
+    """A test hero can act while some Body is left: a body adventure (soul
+    adventures, where the dead walk too, aren't built)."""
+    return skill_checks.can_act(hero)
 
 
 def _engine_party(party: List[dict]) -> List[dict]:
@@ -287,6 +306,30 @@ def _legend(raw, party: List[dict]) -> dict:
     return out
 
 
+def _key(text: str) -> str:
+    """How check texts are compared: like the story check, case and spaces don't count."""
+    return " ".join(text.split()).lower()
+
+
+def _checks(raw, graph: dict, scene: Optional[str]) -> Optional[List[dict]]:
+    """The skill checks the engine says the scene shows, as the tale page gets
+    them: their text and who takes them, from the story check's reading (the
+    graph), never from the engine. None when one isn't in that scene."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or len(raw) > _CHOICES_MAX:
+        return None
+    known = {_key(check["label"]): check for check in (graph.get("checks") or {}).get(scene, [])}
+    out = []
+    for item in raw:
+        label = _text(item.get("label")) if isinstance(item, dict) else None
+        check = known.get(_key(label)) if label else None
+        if not check:
+            return None
+        out.append({"label": check["label"], "who": check["who"]})
+    return out
+
+
 def _where(run: dict, **more) -> dict:
     """What a log line says about a run: the engine, the story version, the scene."""
     return {"engine": engine_client.TEST, "snapshot": run["snapshotId"], "scene": run["scene"]["name"], **more}
@@ -303,11 +346,13 @@ def _read(answer: dict, graph: dict, run: dict) -> Optional[dict]:
     state = answer.get("state")
     choices = _choices(answer.get("choices"))
     inputs = _inputs(answer.get("inputs"))
+    checks = _checks(answer.get("checks"), graph, name)
     refused = (
         "a scene the story doesn't have" if name not in known
         else "no saved state, or one over 64 KB" if not isinstance(state, str) or len(state) > _STATE_MAX
         else "malformed choices" if choices is None
         else "malformed inputs" if inputs is None
+        else "a skill check the scene doesn't have" if checks is None
         else None
     )
     findings = scene_html.Findings()
@@ -337,6 +382,7 @@ def _read(answer: dict, graph: dict, run: dict) -> Optional[dict]:
             "html": html,
             "choices": choices,
             "inputs": inputs,
+            "checks": checks,
             "allowRunAway": answer.get("allowRunAway") is True,
         },
         "ending": answer.get("ending") if isinstance(answer.get("ending"), str) else None,
@@ -400,10 +446,20 @@ async def _view(run: dict, *, with_story: bool = False) -> dict:
         "allowRunAway": run["status"] == "active" and run["view"].get("allowRunAway", False)
         and graph is not None and step_allowed(graph, run["scene"]["name"], RETREAT_PASSAGE),
         "leadId": run["leadId"],
+        # The lead the scene was shown with: its lead's checks act with them, and a
+        # pick check starts with them.
+        "shownLeadId": run.get("shownLeadId") or run["leadId"],
         "party": [
-            {"id": hero["id"], "name": hero.get("name") or hero["id"], EQUIPMENT_FIELD: hero.get(EQUIPMENT_FIELD, [])}
+            {"id": hero["id"], "name": hero.get("name") or hero["id"], EQUIPMENT_FIELD: hero.get(EQUIPMENT_FIELD, []),
+             "fallen": not _can_act(hero)}
             for hero in run["party"]
         ],
+        "checks": run["view"].get("checks") or [],
+        # The last skill check's result, shown with the scene it led to (or
+        # with the scene it was taken in, while a new lead is needed or after
+        # the party fell); for testers with its odds and roll.
+        "checkResult": run.get("checkResult"),
+        "needLead": bool(run.get("pending")) and run["status"] == "active",
         "summary": _summary(run, graph) if run["status"] == "ended" else None,
         # What the tester set in this run, as written.
         "variablesSet": run.get("variablesSet") or [],
@@ -498,7 +554,7 @@ async def _last_resort(run: dict, graph: dict, problem: dict) -> dict:
         update.update(scene=read["scene"], state=read["state"], view=read["view"], shown=now_party,
                       **_variable_changes(run, read["state"]))
     else:
-        update["view"] = {"html": "", "choices": [], "inputs": [], "allowRunAway": False}
+        update["view"] = {"html": "", "choices": [], "inputs": [], "checks": [], "allowRunAway": False}
     return update
 
 
@@ -550,6 +606,11 @@ def _moved(run: dict, read: dict, graph: dict, now_party: List[dict], cookies: d
         "cookies": sorted(cookies.items()),
         "seen": _seen(run, name),
         "legend": _add_legend(run.get("legend"), read["legend"]),
+        # Who leads in the scene as shown: its lead's checks act with them, even
+        # when the menu has named another lead since (from the next scene on).
+        "shownLeadId": run["leadId"],
+        "checkResult": None,
+        "pending": None,
         **_variable_changes(run, read["state"]),
         **extra,
     }
@@ -560,6 +621,15 @@ def _moved(run: dict, read: dict, graph: dict, now_party: List[dict], cookies: d
 
 
 # ── Starting ───────────────────────────────────────────────────────────────
+
+def _tier(passages: list) -> int:
+    """The story's tier ($meta_adventureTier, 1 to 6 by the submit check)."""
+    value = _extract_storyinit_metadata(passages, ["meta_adventureTier"]).get("meta_adventureTier")
+    try:
+        return min(6, max(1, int(str(value).strip().strip('"'))))
+    except (TypeError, ValueError):
+        return 1
+
 
 async def _release_copy(snapshot_id: str, run_id: str) -> None:
     """This run no longer plays that copy of the story: it goes once no other
@@ -601,6 +671,7 @@ async def start(tester: str, owner: str, story_id: str) -> dict:
     await _may_start(tester, owner, review)
     party = _test_party(review)
     snapshot_id, snapshot, graph = _pin(owner, story_id, review)
+    tier = _tier(snapshot["passages"])
     if not graph["start"]:
         raise TestRunError("The story has no start scene", 422)
     _keep_graph(snapshot_id, graph)
@@ -629,10 +700,14 @@ async def start(tester: str, owner: str, story_id: str) -> dict:
         "seq": 0,
         "party": party,
         "leadId": party[0]["id"],
+        "tier": tier,
+        "deeds": [],
+        "checkResult": None,
+        "pending": None,
         "scene": {"name": graph["start"], "tags": []},
         "state": "",
         "engineVersion": "",
-        "view": {"html": "", "choices": [], "inputs": [], "allowRunAway": False},
+        "view": {"html": "", "choices": [], "inputs": [], "checks": [], "allowRunAway": False},
         "shown": now_party,
         "cookies": sorted(reply.cookies.items()),
         "seen": [],
@@ -761,6 +836,8 @@ async def jump(tester: str, owner: str, story_id: str, seq: int, scene: str) -> 
     scene ends the run there."""
     await _may_test(tester, owner)
     run = await _active(tester, owner, story_id, seq)
+    if run.get("pending"):
+        raise TestRunError("Pick the new lead first", 409)
     graph = await _graph(run["snapshotId"])
     if scene not in graph["links"]:
         raise TestRunError(f"There is no scene '{scene[:100]}' to jump to", 422)
@@ -781,6 +858,139 @@ async def jump(tester: str, owner: str, story_id: str, seq: int, scene: str) -> 
     return await _view(await _save_run(run, _moved(run, read, graph, now_party, reply.cookies, jumped=True)))
 
 
+# ── Skill checks ───────────────────────────────────────────────────────────
+
+def _check_result(check: dict, outcome, takers: List[dict], names: dict, deeds_counted: dict) -> dict:
+    """What the tale page shows of a check: who tried, what each lost and
+    gained, who fell; the odds and the roll (1 to 100: at or under the odds
+    passes) for the Show odds switch."""
+    heroes = []
+    for hero in takers:
+        result = outcome.heroes[hero["id"]]
+        heroes.append({
+            "id": hero["id"],
+            "name": names.get(hero["id"], hero["id"]),
+            "lost": {skill_checks.STORY_NAMES[a]: n for a, n in result.harm.items()},
+            "legend": deeds_counted.get(hero["id"], {}),
+            "died": result.died,
+            "lostSoul": result.lost_soul,
+        })
+    return {
+        "label": check["label"],
+        "level": check["level"],
+        "who": check["who"],
+        "passed": outcome.passed,
+        "odds": outcome.odds,
+        "roll": outcome.roll + 1,
+        "heroes": heroes,
+    }
+
+
+async def check(tester: str, owner: str, story_id: str, seq: int, label: str, hero_id: Optional[str]) -> dict:
+    """The tester took a skill check of the scene (`hero_id`: who tries a
+    `pick` check). Rolled here with the test heroes as the scene showed them;
+    the harm stays on the run's copy of the party, a deed's Legend counts once
+    per hero and skill. Then the engine enters the success or the failure
+    scene, as the story check read it - unless the lead fell (the run waits
+    for a new lead, `choose_lead`) or nobody who can act is left (the run ends
+    as fallen, and the failure scene never plays)."""
+    await _may_test(tester, owner)
+    run = await _active(tester, owner, story_id, seq)
+    if run.get("pending") or not any(_key(c["label"]) == _key(label) for c in run["view"].get("checks") or []):
+        raise TestRunConflict(await _view(run))
+    graph = await _graph(run["snapshotId"])
+    here = run["scene"]["name"]
+    found = next((c for c in (graph.get("checks") or {}).get(here, []) if _key(c["label"]) == _key(label)), None)
+    if not found:
+        raise TestRunConflict(await _view(run))
+
+    shown = {hero["id"]: hero for hero in run["shown"]}
+    able = [hero for hero in run["party"] if _can_act(hero) and hero["id"] in shown]
+    if found["who"] == "party":
+        takers = able
+    elif found["who"] == "pick":
+        takers = [hero for hero in able if hero["id"] == hero_id]
+        if not takers:
+            raise TestRunError("Pick a hero of the party who can act", 422)
+    else:
+        lead_id = run.get("shownLeadId") or run["leadId"]
+        takers = [hero for hero in able if hero["id"] == lead_id] or able[:1]
+    if not takers:
+        raise TestRunConflict(await _view(run))
+
+    outcome = skill_checks.take_together(
+        found["skill"], found["level"], run.get("tier") or 1, [shown[hero["id"]] for hero in takers]
+    )
+    party = [dict(hero) for hero in run["party"]]
+    by_id = {hero["id"]: hero for hero in party}
+    deeds = list(run.get("deeds") or [])
+    counted: dict = {}
+    for hero_id_, result in outcome.heroes.items():
+        hero = by_id[hero_id_]
+        for short, points in result.harm.items():
+            name = skill_checks.STORY_NAMES[short]
+            hero[name] = max(0, hero.get(name, 0) - points)
+        deed = f"{hero_id_}:{found['skill']}"
+        if result.legend and deed not in deeds:
+            deeds.append(deed)
+            counted[hero_id_] = dict(result.legend)
+    names = {hero["id"]: hero.get("name") or hero["id"] for hero in party}
+    result = _check_result(found, outcome, takers, names, counted)
+    legend = _add_legend(run.get("legend"), counted)
+    cloud_log.write("INFO", "test_run_check", "A test run took a skill check",
+                    **_where(run, skill=found["skill"], level=found["level"], who=found["who"],
+                             passed=outcome.passed, odds=outcome.odds))
+    to = found["pass"] if outcome.passed else found["fail"]
+    after = {"party": party, "deeds": deeds, "legend": legend, "checkResult": result}
+    still = [hero for hero in party if _can_act(hero)]
+    waiting = {**run["view"], "choices": [], "inputs": [], "checks": [], "allowRunAway": False}
+    if not still:
+        update = {**after, "status": "ended", "ending": {"kind": "fallen", "value": "fallen"}, "view": waiting,
+                  "pending": None}
+    elif not _can_act(by_id[run["leadId"]]):
+        update = {**after, "view": waiting, "pending": {"to": to}}
+    else:
+        update = await _enter(run, graph, to, party, run["leadId"], after)
+    return await _view(await _save_run(run, update))
+
+
+async def _enter(run: dict, graph: dict, to: str, party: List[dict], lead_id: str, after: dict) -> dict:
+    """The engine enters the scene a check decided, with the party as it is now."""
+    here = run["scene"]["name"]
+    moving = {**run, **after, "leadId": lead_id}
+    now_party = _engine_party(party)
+    body = {**_frame_body(moving, now_party), "move": {"to": to}}
+    reply = await engine_client.call(
+        engine_client.TEST, "move", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
+    )
+    if reply.status in ("busy", "no_answer"):
+        raise EngineBusy()
+    read = _read(reply.answer, graph, moving) if reply.status == "ok" else None
+    if read and read["scene"]["name"] == to and step_allowed(graph, here, to):
+        return _moved(moving, read, graph, now_party, reply.cookies,
+                      party=party, deeds=after["deeds"], leadId=lead_id, checkResult=after["checkResult"])
+    problem = _problem(reply) if reply.status != "ok" else {
+        "status": "step_refused", "message": f"the engine didn't move from {here} to {to}"}
+    return {**after, "leadId": lead_id, "pending": None, **await _last_resort(moving, graph, problem)}
+
+
+async def choose_lead(tester: str, owner: str, story_id: str, seq: int, hero_id: str) -> dict:
+    """The lead fell in a check: the tester names a new lead from those who can
+    act, and the engine enters the scene the check decided, with them as $lead."""
+    await _may_test(tester, owner)
+    run = await _active(tester, owner, story_id, seq)
+    if not run.get("pending"):
+        raise TestRunConflict(await _view(run))
+    hero = next((h for h in run["party"] if h["id"] == hero_id), None)
+    if hero is None or not _can_act(hero):
+        raise TestRunError("Pick a hero of the party who can act", 422)
+    graph = await _graph(run["snapshotId"])
+    after = {"party": run["party"], "deeds": run.get("deeds") or [], "legend": run.get("legend") or {},
+             "checkResult": run.get("checkResult")}
+    update = await _enter(run, graph, run["pending"]["to"], run["party"], hero_id, after)
+    return await _view(await _save_run(run, update))
+
+
 # ── The menu: the lead, the test heroes' items ─────────────────────────────
 
 async def set_lead(tester: str, owner: str, story_id: str, hero_id: str) -> dict:
@@ -789,8 +999,13 @@ async def set_lead(tester: str, owner: str, story_id: str, hero_id: str) -> dict
     run = await _load_run(tester, owner, story_id)
     if run["status"] != "active":
         raise TestRunConflict(await _view(run))
-    if hero_id not in {hero["id"] for hero in run["party"]}:
+    hero = next((h for h in run["party"] if h["id"] == hero_id), None)
+    if hero is None:
         raise TestRunError("No such hero in the test party", 404)
+    if not _can_act(hero):
+        raise TestRunError(f"{hero.get('name') or hero_id} has fallen and can't lead", 409)
+    if run.get("pending"):
+        raise TestRunConflict(await _view(run))
     return await _view(await _save_run(run, {"leadId": hero_id}, step=False))
 
 
