@@ -216,6 +216,10 @@ class CharacterResponse(BaseModel):
         description="Blueprint ids this character has learned, chosen on the Trappings step - soulbound, never moves",
     )
     gear: CharacterGearResponse = Field(default_factory=CharacterGearResponse)
+    runes: Dict[str, str] = Field(
+        default_factory=dict,
+        description="Runes bound to the soul page's places, {place number: item id}, e.g. {'1': 'rune_mind_3'} (backend.runes)",
+    )
     attrNow: Optional[CharacterAttributeResponse] = Field(
         None,
         description="Current attribute values: attr (the maximum) minus temporary losses (backend.condition)",

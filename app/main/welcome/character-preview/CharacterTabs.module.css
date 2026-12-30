@@ -838,6 +838,18 @@
   width: var(--soul-width);
 }
 
+/* On a phone it runs from edge to edge of the screen, past the padding of the
+   sheet around it, even if the foot of the page then needs a little scrolling. */
+@media (max-width: 440px) {
+  .frameColumnFlipped {
+    --soul-width: 100vw;
+  }
+
+  .frameColumnFlipped .frameStage {
+    margin-inline: calc(50% - 50vw);
+  }
+}
+
 /* The slot picture is taller than the portrait's frame: keep its room, so
    nothing below slides under it. */
 .frameColumnFlipped .flipInner {
@@ -900,7 +912,7 @@
   top: 0;
   left: 0;
   width: 100%;
-  /* The slot picture's own shape (soul-lines.svg), so picture, slots
+  /* The slot picture's own shape (SoulPage.tsx), so picture, slots
      and portrait share one top and one bottom. */
   height: auto;
   aspect-ratio: 866 / 1493;
@@ -1349,6 +1361,13 @@
     padding-top: 4rem;
   }
 
+  /* The soul page stands alone: no gaps for the two beside it, or it sits off
+     centre, and no room above for the portrait's slots. */
+  .bodyLayoutSoul {
+    column-gap: 0;
+    padding-top: 0;
+  }
+
   /* DOM order is already companion → frameColumn → mount, so no order overrides
      needed — grid places them left | center | right naturally. */
   .frameColumn {
@@ -1564,35 +1583,7 @@
   pointer-events: none;
 }
 
-/* ---- Soul tab ---- */
-
-/* An open place: exactly over its circle in soul-lines.svg (124 of 866 wide),
-   set by its centre from CHAKRA_SLOTS. */
-.soulChakraSlot {
-  composes: equipSlot;
-  position: absolute;
-  z-index: 1;
-  width: 14.3%;
-  aspect-ratio: 1 / 1;
-  transform: translate(-50%, -50%);
-  /* The ring and its dark ground are in the picture. */
-  border: none;
-  border-radius: 50%;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
-
-/* A tap lights a place up: only a test, until a rune can be placed there. */
-.soulChakraSlotLit {
-  background: rgba(230, 192, 132, 0.45);
-}
-
-/* Written inside the ring, so a rune's holder will cover it; grows with the page. */
-.soulPlaceName {
-  font-size: calc(var(--soul-width) * 0.032);
-  color: #cbbf9f;
-}
+/* ---- Soul page: the portrait behind it (the rest: soul/SoulPage.module.css) ---- */
 
 .chakraPortraitBg {
   position: absolute;
@@ -1627,29 +1618,6 @@
   left: 0;
   width: 100%;
   z-index: 1;
-}
-
-.chakraSlotAnchor {
-  position: relative;
-  width: 100%;
-}
-
-.chakraOverlayImg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Darkness over a place that isn't open yet: the picture's black middle just
-   covers the ring, the lines run into it. */
-.soulChakraInactiveImage {
-  position: absolute;
-  z-index: 2;
-  width: 27%;
-  height: auto;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  display: block;
 }
 
 /* ---- Vault / Home tab ---- */

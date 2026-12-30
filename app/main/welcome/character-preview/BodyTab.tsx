@@ -8,7 +8,7 @@ import { getTierIndicator } from "./inventory/labels";
 import { conditionColor, conditionOf } from "./inventory/condition";
 import type { BlueprintTierInfo, RawPlayerData, ResourceTierInfo } from "./inventory/types";
 import type { ItemInstance, SlotCharacterSummary } from "../types";
-import { CHAKRA_SLOTS, activeChakraCount } from "./chakras";
+import { SoulPage } from "./soul/SoulPage";
 import { getItemCatalog, getResourceCatalog } from "./catalogCache";
 import { RACE_GROUP_RIDER_WEIGHT } from "@/app/lib/characterOptions";
 
@@ -107,10 +107,15 @@ export function BodyTab({
   character,
   onPlayerDataUpdated,
   resting = false,
+  onSoulShown,
+  storageLoaded,
 }: {
   character: SlotCharacterSummary;
   onPlayerDataUpdated?: (data: RawPlayerData) => void;
   resting?: boolean;
+  /** Told when the portrait turns to the soul page and back: that page needs the home or camp loaded. */
+  onSoulShown: (shown: boolean) => void;
+  storageLoaded: boolean;
 }) {
   // The saved frame's own shape (portraitFrameArea.aspectRatio) takes over
   // .frameBox's CSS aspect-ratio (2/3), which only shapes the empty frame of a
@@ -140,17 +145,14 @@ export function BodyTab({
   const [carryPopup, setCarryPopup] = useState<"body" | "mount" | null>(null);
 
   const [showSoul, setShowSoul] = useState(false);
+  useEffect(() => {
+    onSoulShown(showSoul);
+    return () => onSoulShown(false);
+  }, [showSoul, onSoulShown]);
   // A portrait that doesn't load (not a picture, or gone) shows as none everywhere here.
   const [failedPortrait, setFailedPortrait] = useState<string | null>(null);
   const portraitUrl = character.portraitUrl !== failedPortrait ? character.portraitUrl : "";
   const onPortraitError = () => setFailedPortrait(portraitUrl);
-  const [litSlots, setLitSlots] = useState<Set<number>>(new Set());
-  const toggleLit = (n: number) => setLitSlots((prev) => {
-    const next = new Set(prev);
-    if (next.has(n)) next.delete(n); else next.add(n);
-    return next;
-  });
-  const activeCount = activeChakraCount(character.attr);
 
   // Worn bags only (a bag taken off empties into home or camp). Checked by
   // familyId, not by slot: quiver, bolt girdle and ladder can sit in "Side" too.
@@ -311,7 +313,7 @@ export function BodyTab({
 
   return (
     <div className={styles.panel}>
-      <div className={styles.bodyLayout}>
+      <div className={`${styles.bodyLayout} ${showSoul ? styles.bodyLayoutSoul : ""}`}>
         {!showSoul && renderLargeSlot("Companion")}
         <div className={`${styles.frameColumn} ${showSoul ? styles.frameColumnFlipped : ""}`}>
           <div className={styles.frameStage}>
@@ -371,40 +373,14 @@ export function BodyTab({
                     )}
                   </div>
                   <div className={styles.chakraContentWrap}>
-                    <div className={styles.chakraSlotAnchor}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/images/character/soul-lines.svg"
-                        alt="The ten places of the soul and the lines between them"
-                        className={styles.chakraOverlayImg}
-                      />
-                      {CHAKRA_SLOTS.map(({ number, label: slotLabel, top, left }) => {
-                        if (number > activeCount) return null;
-                        return (
-                          <button
-                            type="button"
-                            key={number}
-                            className={`${styles.soulChakraSlot} ${litSlots.has(number) ? styles.soulChakraSlotLit : ""}`}
-                            style={{ top: `${top}%`, left: `${left}%` }}
-                            title={`${number}. ${slotLabel}`}
-                            onClick={(e) => { e.stopPropagation(); toggleLit(number); }}
-                          >
-                            <span className={styles.soulPlaceName}>{slotLabel}</span>
-                          </button>
-                        );
-                      })}
-                      {CHAKRA_SLOTS.filter(({ number }) => number > activeCount).map(({ number, label: slotLabel, top, left }) => (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          key={number}
-                          src="/images/character/chakra-inactive.png"
-                          alt={`${slotLabel} (inactive)`}
-                          title={`${number}. ${slotLabel} (inactive)`}
-                          className={styles.soulChakraInactiveImage}
-                          style={{ top: `${top}%`, left: `${left}%` }}
-                        />
-                      ))}
-                    </div>
+                    <SoulPage
+                      character={character}
+                      catalog={catalog}
+                      resting={resting}
+                      shown={showSoul}
+                      storageLoaded={storageLoaded}
+                      onPlayerDataUpdated={onPlayerDataUpdated}
+                    />
                   </div>
                 </div>
               </div>

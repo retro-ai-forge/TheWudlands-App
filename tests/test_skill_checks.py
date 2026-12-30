@@ -6,6 +6,7 @@
   plan promises, for the average hero of 90 points and for weak and strong ones.
 """
 
+import ast
 import json
 import math
 import random
@@ -73,43 +74,57 @@ def test_each_great_rune_has_its_own_place_and_field():
     assert {skill for skill in helped if helped.count(skill) > 1} == {"channel"}
 
 
-def test_the_soul_page_puts_each_place_on_its_circle_in_the_picture():
+def _drawn():
+    """The numbers scripts/draw_soul_lines.py draws the soul page from (read, not run: it needs numpy)."""
+    source = (DATA.parents[1] / "scripts/draw_soul_lines.py").read_text()
+    return {node.targets[0].id: ast.literal_eval(node.value) for node in ast.parse(source).body
+            if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id in ("LINES", "WOUND", "PLACES", "CROSSROADS")}
+
+
+def test_the_soul_page_puts_each_place_on_its_ring_in_the_picture():
+    page = (DATA.parents[1] / "app/main/welcome/character-preview/chakras.ts").read_text()
+    drawn = _drawn()
+    places = [(float(left) * 8.66, float(top) * 14.93) for top, left in re.findall(r"top: ([\d.]+), left: ([\d.]+)", page)]
+    assert len(places) == len(drawn["PLACES"]) == 10
+    assert all(abs(a - b) < 1 for place, ring in zip(places, drawn["PLACES"]) for a, b in zip(place, ring))
+    crossroads = [(name, float(top) * 14.93) for name, top in re.findall(r'name: "(\w+)",\s+top: ([\d.]+)', page)]
+    assert [(name, round(top)) for name, top in crossroads] == [(name, y) for name, (_, y) in drawn["CROSSROADS"].items()]
+
+
+def test_the_lines_that_wake_are_the_lines_that_hold_a_rune():
     root = DATA.parents[1]
     page = (root / "app/main/welcome/character-preview/chakras.ts").read_text()
-    picture = (root / "public/images/character/soul-lines.svg").read_text()
-    assert 'viewBox="0 0 866 1493"' in picture  # .flipBack has the same shape
-    places = [(float(left) * 8.66, float(top) * 14.93) for top, left in re.findall(r"top: ([\d.]+), left: ([\d.]+)", page)]
-    circles = [(int(x), int(y)) for x, y in re.findall(r'<circle cx="(\d+)" cy="(\d+)" r="62"/>', picture)]
-    assert len(places) == len(circles) == 10
-    assert all(abs(a - b) < 1 for place, circle in zip(places, circles) for a, b in zip(place, circle))
+    straight = {name: (int(a), int(b)) for name, a, b in re.findall(r'name: "(\w+)", joins: \[(\d+), (\d+)\]', page)}
+    crossings = [re.findall(r'name: "(\w+)", place: (\d+)', part) for part in page.split("lines: [")[1:]]
+    assert sorted(map(list, CHECKS["runeLines"])) == sorted(
+        [list(ends) for ends in straight.values()] + [[int(place) for _, place in crossing] for crossing in crossings])
+    # Wound: one of the two lines of each two places that share two.
+    drawn, lines = _drawn(), CHECKS["runeLines"]
+    pairs = {(a, b) for a in range(1, 11) for b in range(a + 1, 11) if sum(a in ends and b in ends for ends in lines) == 2}
+    assert sorted(straight[name] for name in drawn["WOUND"]) == sorted(pairs)
+    # Each line is drawn, and has its picture.
+    assert set(drawn["LINES"]) == set(straight) | {name for crossing in crossings for name, _ in crossing}
+    for name in [*drawn["LINES"], *drawn["CROSSROADS"], "web"]:
+        assert (root / f"public/images/character/soul/{name}.webp").is_file(), name
 
 
-def test_the_lines_of_the_soul_page_join_the_places_as_painted():
+def test_each_line_at_a_ring_counts_one():
     names = {rune["place"]: rune["name"] for rune in CHECKS["runes"]}
-    links = {rune["name"]: {names[place] for place in rune["links"]} for rune in CHECKS["runes"]}
-    assert all(name in links[other] and other != name for name in links for other in links[name])  # both ways
+    lines = [{names[place] for place in ends} for ends in CHECKS["runeLines"]]
 
-    def next_after(*opened):
-        return set().union(*(links[name] for name in opened)) - set(opened)
+    def held(name, *others):  # as runeConnections in app/lib/runes.ts
+        return sum(name in ends and bool((ends - {name}) & set(others)) for ends in lines)
 
-    # As painted: the places on a crossing are all joined, below Mind (Mind, Senses, Spirit, Voice) and above
-    # Shadow (Force, Motion, Craft, Shadow); Heart and Life only to Force.
-    assert next_after("Mind") == {"Senses", "Voice", "Spirit"}
-    assert next_after("Senses") == {"Mind", "Voice", "Spirit"}
-    assert next_after("Mind", "Voice") == {"Force", "Senses", "Spirit"}
-    assert next_after("Heart") == next_after("Life") == {"Force"}
-    # Force is the crossroads between the two crossings (ARCHITECTURE.md "Runes").
-    # Two painted paths count two connections: Senses and Spirit with Voice, Heart and Life with Force.
-    two = {rune["name"]: {names[place] for place in rune.get("twoLines", [])} for rune in CHECKS["runes"]}
-    assert all(two[name] <= links[name] and all(name in two[other] for other in two[name]) for name in two)
-    assert {frozenset((name, other)) for name in two for other in two[name]} == {
-        frozenset(pair) for pair in (("Senses", "Voice"), ("Spirit", "Voice"), ("Heart", "Force"), ("Life", "Force"))
+    # The most a place can have (decided 2026-12-30): the lines that end at its ring, a wound pair is one line.
+    assert {name: held(name, *(set(names.values()) - {name})) for name in names.values()} == {
+        "Mind": 1, "Senses": 2, "Voice": 2, "Heart": 4, "Force": 2, "Spirit": 2, "Life": 6, "Motion": 1, "Craft": 1, "Shadow": 1,
     }
-    assert next_after("Shadow") == {"Force", "Motion", "Craft"}
-    assert next_after("Shadow", "Motion") == {"Force", "Craft"}
-    assert next_after("Shadow", "Force") == {"Voice", "Heart", "Life", "Motion", "Craft"}
-    # Three places joined by lines neighbour every other place, and all ten hang together.
-    assert next_after("Mind", "Voice", "Force") == set(links) - {"Mind", "Voice", "Force"}
+    # A crossroads holds with one line, however many meet there; the wound line beside it is the second.
+    assert held("Shadow", "Motion") == held("Shadow", "Motion", "Craft", "Life") == 1
+    assert held("Voice", "Mind") == held("Voice", "Senses") == 1 and held("Voice", "Heart") == held("Heart", "Voice") == 2
+    assert held("Force", "Life") == held("Life", "Spirit") == 2 and held("Life", "Heart") == 1
+    assert held("Force", "Spirit", "Shadow", "Heart") == 0  # nothing but Life reaches it
 
 
 def test_every_skill_has_a_great_or_a_general_rune_and_an_attribute_check_none():

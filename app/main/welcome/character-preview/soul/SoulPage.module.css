@@ -1,0 +1,333 @@
+/* The soul page (SoulPage.tsx): the web of rusted vines, the runes in their
+   holders, and the sheet that tells about a place. Sizes are in percent of the
+   page or grow with --soul-width (.frameColumnFlipped in
+   CharacterTabs.module.css), so it looks the same on every screen. */
+
+.page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 866 / 1493;
+  overflow: hidden;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.web {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A line with its rust awake, exactly over the dark one in .web. */
+.line {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.line.awake {
+  opacity: 1;
+}
+
+/* The embers at a crossroads two runes connect through. */
+.glow {
+  position: absolute;
+  left: 49.77%;
+  width: 19%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(var(--c-ember-core-rgb), 0.6),
+    rgba(var(--c-ember-rgb), 0.5) 24%,
+    rgba(var(--c-ember-rgb), 0.16) 46%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.glow.awake {
+  opacity: 0.75;
+}
+
+.alive .glow.awake {
+  animation: pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+/* ---- Runes ---- */
+
+.holder {
+  position: absolute;
+  pointer-events: none;
+}
+
+.holder img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.holder .stone {
+  inset: auto;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 3px #000);
+}
+
+.faint {
+  opacity: 0.6;
+}
+
+/* ---- Places ---- */
+
+.hold {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Grows over the button for as long as it must be held (--hold-ms). */
+.holdFill {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: rgba(var(--c-ember-rgb), 0.45);
+}
+
+.holding .holdFill {
+  opacity: 1;
+  transform: none;
+  transition: transform var(--hold-ms) linear;
+}
+
+.holdText {
+  position: relative;
+}
+
+/* Over its ring in the picture (124 of 866 wide), set by its centre. */
+.hold.place {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 14.3%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: calc(var(--soul-width, 400px) * 0.032);
+  color: #cbbf9f;
+}
+
+.place .holdFill {
+  border-radius: 50%;
+  transform: scale(0);
+  transform-origin: center;
+}
+
+.place.holding .holdFill {
+  transform: none;
+}
+
+/* As large as the stone. */
+.hold.place.filled {
+  width: 20%;
+}
+
+/* Free, but the hero can hold no more. */
+.hold.place.dim {
+  color: #7d7561;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.chosen:not(.filled) {
+  background: rgba(var(--c-ember-rgb), 0.22);
+}
+
+.place:focus-visible,
+.action:focus-visible,
+.close:focus-visible,
+.runes button:focus-visible {
+  outline: 2px solid #e6b85c;
+  outline-offset: 2px;
+}
+
+.count {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.8rem;
+  color: #cbbf9f;
+  background: linear-gradient(rgba(0, 0, 0, 0.8), transparent);
+  pointer-events: none;
+}
+
+/* ---- The sheet, away from the place it tells about ---- */
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  max-height: 60%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem;
+  background: rgba(20, 16, 10, 0.95);
+  border: 1px solid #6f532f;
+  color: #d4c9a8;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: default;
+  outline: none;
+}
+
+.low {
+  bottom: 0;
+}
+
+.high {
+  top: 0;
+}
+
+.sheet h3 {
+  margin: 0 2.2rem 0.4rem 0;
+  font-size: 1rem;
+  color: #e6b85c;
+}
+
+.sheet p {
+  margin: 0 0 0.5rem;
+}
+
+.sheet .lore {
+  font-style: italic;
+  color: #a89968;
+}
+
+.sheet .hint {
+  margin-bottom: 0;
+  color: #a89968;
+}
+
+.sheet .error {
+  margin: 0.6rem 0 0;
+  color: #e07a5f;
+}
+
+.runes {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.runes button {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  background: #0d0a06;
+  border: 1px solid #3a3020;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.runes button > img {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+.runes small {
+  display: block;
+  font-size: 0.75rem;
+  color: #a89968;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.action {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  background: #1d160c;
+  border: 1px solid #6f532f;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.hold.action {
+  padding: 0 0.9rem;
+}
+
+.breaking .holdFill {
+  background: rgba(var(--c-blood-rgb), 0.7);
+}
+
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: 0;
+  font-size: 1.2rem;
+  color: #a89968;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    transition: none;
+  }
+
+  .alive .glow.awake {
+    animation: none;
+  }
+}

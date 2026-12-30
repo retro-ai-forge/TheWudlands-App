@@ -48,10 +48,11 @@ function kindIcon(kind: string): string {
     case "potion":
     case "mount":
     case "adventuring_gear":
-    case "rune":
     case "loot":
     case "item":
       return "📦";
+    case "rune":
+      return "🔮";
     case "processed":
       return "🧪";
     default:
@@ -201,6 +202,10 @@ export default function HeroFolds() {
                 <tr>
                   <td>📦</td>
                   <td>Item (weapon, armor, shield, food, potion, gear)</td>
+                </tr>
+                <tr>
+                  <td>🔮</td>
+                  <td>Rune (carved stone, to be bound to a hero&apos;s soul)</td>
                 </tr>
                 <tr>
                   <td>🧪</td>

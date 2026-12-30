@@ -191,6 +191,8 @@ export interface SlotCharacterSummary {
     mountCarryWeightCapacity: number;
     mountGearWeight: number;
   };
+  /** Runes bound to the soul page's places: {place number: item id}, e.g. {"1": "rune_mind_3"} (backend/runes.py). */
+  runes: Record<string, string>;
   /** Current attribute values: attr (the maximum) minus temporary losses. */
   attrNow?: CharacterAttributes;
   /** Temporary points lost per attribute, e.g. { endu: 2 } - one heals per 20h free. */

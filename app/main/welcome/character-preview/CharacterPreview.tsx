@@ -132,10 +132,12 @@ export function CharacterPreview({
   // relevant view is opened (null until then), and reloaded in place after
   // every change (storageVersion) - see useStorageData.
   const [storageVersion, setStorageVersion] = useState(0);
-  // The home view, and the crafting page when not on an adventure.
-  const needsHome = showHome || (activeTab === "home" && !resting) || (showCrafting && !inAdventure) || showMarket;
-  // The camp while resting on an adventure (home tab or crafting page).
-  const needsCamp = (activeTab === "home" && resting) || (showCrafting && inAdventure && resting);
+  // The soul page (the back of the Body tab's portrait) takes runes from home, or from the camp while resting.
+  const [soulShown, setSoulShown] = useState(false);
+  // The home view, and the crafting and soul pages when not on an adventure.
+  const needsHome = showHome || (activeTab === "home" && !resting) || ((showCrafting || soulShown) && !inAdventure) || showMarket;
+  // The camp while resting on an adventure (home tab, crafting or soul page).
+  const needsCamp = (activeTab === "home" && resting) || ((showCrafting || soulShown) && inAdventure && resting);
   const [homeData] = useStorageData(`/api/auth/me/characters/${character.id}/home`, needsHome, storageVersion);
   const [campData, dropCampData] = useStorageData(`/api/auth/me/characters/${character.id}/camp`, needsCamp, storageVersion);
   const [vaultData] = useStorageData("/api/auth/me/vault", activeTab === "vault", storageVersion);
@@ -478,7 +480,13 @@ export function CharacterPreview({
             />
           )}
           {activeTab === "body" && (
-            <BodyTab character={augmentedCharacter} onPlayerDataUpdated={handlePlayerDataUpdated} resting={resting} />
+            <BodyTab
+              character={augmentedCharacter}
+              onPlayerDataUpdated={handlePlayerDataUpdated}
+              resting={resting}
+              onSoulShown={setSoulShown}
+              storageLoaded={(inAdventure ? campData : homeData) !== null}
+            />
           )}
           {activeTab === "vault" && (
             <TabErrorBoundary>
@@ -607,8 +615,8 @@ export function CharacterPreview({
             <p>
               A new character in this soul slot won&apos;t receive a starter resource kit (this slot
               already claimed one). Clicking Eradicate will first move this character&apos;s resources
-              and tools to your shared vault, then delete the character. Only a grey star
-              with the name stays in your sky.
+              and tools to your shared vault, then delete the character. Runes bound to the soul are lost
+              with it. Only a grey star with the name stays in your sky.
             </p>
             {deleteError && <p className={styles.submitError}>{deleteError}</p>}
             <div className={tabStyles.deleteWarningActions}>

@@ -56,7 +56,7 @@ The database is **Google Firestore with MongoDB compatibility**, used through Mo
 
 | Collection | Holds |
 |---|---|
-| `characters` | one document per character (`address`, `id`): attributes, profession, gear on the body and in the bags, Legend, timers |
+| `characters` | one document per character (`address`, `id`): attributes, profession, gear on the body and in the bags, runes bound to the soul, Legend, timers |
 | `player_characters` | per player, a light summary of every character (status, tags, timers, slot, portrait, adventure) for the soul slots screen, written alongside the character; no profession levels (read them from the character) |
 | `player_vaults` | per player, the vault all their heroes share |
 | `character_homes`, `character_camp` | per character, home storage (used while free) and camp storage (used while resting on an adventure) |

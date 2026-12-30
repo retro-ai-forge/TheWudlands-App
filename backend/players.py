@@ -62,9 +62,10 @@ _GEAR_SUMS = (
 
 def _derive(character: dict) -> None:
     """What the client reads beside the stored character: the Legend faded to now, the
-    attributes healed to now (condition.annotate), the gear sums, and a running foraging
+    attributes healed to now (condition.annotate), the bound runes, the gear sums, and a running foraging
     trip without its secret outcome or a lost character's real return (backend.foraging)."""
     character["legend"] = legend.decayed(character.get("legend"), character.get("legendUpdatedAt"))
+    character.setdefault("runes", {})  # stored from the first rune bound (backend.runes)
     condition.annotate(character)
     for key, measure in _GEAR_SUMS:
         character["gear"][key] = measure(character)
@@ -617,7 +618,7 @@ async def delete_character(address: str, character_id: str) -> Optional[Player]:
     """
     Delete a character. Dumps all gear and home items into the shared vault
     first, then deletes blueprints, home doc, camp doc (discarded without
-    salvage), and the character doc. Its name stays in the player's sky
+    salvage), and the character doc with the runes bound to its soul. Its name stays in the player's sky
     (backend/sky.py).
     """
     db = get_database()

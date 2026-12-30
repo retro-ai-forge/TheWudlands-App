@@ -59,7 +59,7 @@ Two kinds (`backend/items_catalog.py`, families in `data/item-inventory-properti
 | Place | Stored in | Holds |
 |---|---|---|
 | Vault | `player_vaults`, one per player | stacks and instances shared by all heroes; lazy-loaded (`GET /me/vault`) |
-| Home | `character_homes`, one per hero | used while the hero is free |
+| Home | `character_homes`, one per hero | used while the hero is free; like the camp not in `GET /me/characters/{id}`, so a page that shows it asks for it (`needsHome` in `CharacterPreview.tsx`) |
 | Camp | `character_camp`, one per hero | used while the hero rests on an adventure; lost when the adventure ends |
 | Body, backpack, saddlepack, cart | the `characters` doc (`gear.items`, `gear.itemBalances.<bag>`) | what the hero wears and carries |
 
@@ -103,8 +103,8 @@ The transfer rules (`players._TRANSFER_RULES`, checked by `_check_reach`):
 - **A stack, never an instance:** an id and a count in `itemBalances` (`rune_mind_3`: 2), each tier its own stack. No `quality`: a rune never wears out, breaks or loses a unit by use, and salvage takes nothing off for its condition.
 - **Tiny:** ten of one tier share one bag slot. Vault, home, camp, bags and trade treat it like any other stack.
 - **Carried** in the backpack, saddlepack or cart, or worn in either hand, on the girdle or at the side, as chalk or a candle is.
-- **Its power** comes from a place on the soul page (planned, `ARCHITECTURE.md` "Runes"): placing one will take a unit from the stack, and taking it out destroys it (decided 2026-12-29).
-- **Only a rune in a soul place counts** (decided 2026-12-29): carried, in a bag, a hand, on the girdle or at the side, it helps no check. A soulless hero's runes fall silent until the soul comes back. So until the soul page holds them a rune does nothing. `tests/test_rune_items.py` checks all of this, with a real craft.
+- **Its power** comes from a place on the soul page (`backend/runes.py`, `ARCHITECTURE.md` "Runes"). Binding one takes a unit from home (the camp while resting) or a bag, never from the vault: `POST /me/characters/{id}/runes/{place}/bind`. Breaking it out (`.../break`) frees the place and destroys the rune. One rune for every 10 Soul, wounds not counted, and only one of each type, whatever the tier; a great rune only in its own place. The hero keeps them as `runes` (`{"1": "rune_mind_3"}`), stored from the first one bound. `tests/test_runes.py`.
+- **Only a rune in a soul place counts** (decided 2026-12-29): carried, in a bag, a hand, on the girdle or at the side, it helps no check. A soulless hero's runes fall silent until the soul comes back. Until the rolls read them (next), a bound rune does nothing yet. `tests/test_rune_items.py` checks all of this, with a real craft.
 
 ### Loot items
 

@@ -1,12 +1,12 @@
-"""What a character does: eating, crafting, equipping.
+"""What a character does: eating, crafting, equipping, binding runes.
 """
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import BaseModel, Field
 
-from backend import food
+from backend import food, runes
 from backend.crafting import CraftRefused, finish_craft, start_craft
 from backend.equipment import equip_item, equip_item_from_pool, unequip_item
 from backend.players import get_player
@@ -143,4 +143,44 @@ async def unequip_item_route(
         raise HTTPException(status_code=400, detail=str(exc))
     if player is None:
         raise HTTPException(status_code=404, detail="No such worn item on that character")
+    return player.to_dict()
+
+
+class RuneRequest(BaseModel):
+    """The rune to bind, or the one the player saw in the place they break it out of."""
+
+    itemId: str = Field(..., description="Concrete rune id, e.g. rune_mind_3")
+
+
+@router.post("/me/characters/{character_id}/runes/{place}/bind", response_model=PlayerDataResponse)
+async def bind_rune_route(
+    character_id: str,
+    payload: RuneRequest,
+    place: int = Path(..., ge=1, le=10, description="The place's number on the soul page"),
+    address: str = Depends(get_current_address),
+):
+    """Bind a rune from home, the camp or a bag to a free place of the soul (backend.runes.bind_rune)."""
+    try:
+        player = await runes.bind_rune(address, character_id, place, payload.itemId)
+    except runes.RuneRefused as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    if player is None:
+        raise HTTPException(status_code=404, detail="Character not found")
+    return player.to_dict()
+
+
+@router.post("/me/characters/{character_id}/runes/{place}/break", response_model=PlayerDataResponse)
+async def break_rune_route(
+    character_id: str,
+    payload: RuneRequest,
+    place: int = Path(..., ge=1, le=10, description="The place's number on the soul page"),
+    address: str = Depends(get_current_address),
+):
+    """Break a bound rune out of its place, which destroys it (backend.runes.break_rune)."""
+    try:
+        player = await runes.break_rune(address, character_id, place, payload.itemId)
+    except runes.RuneRefused as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    if player is None:
+        raise HTTPException(status_code=404, detail="Character not found")
     return player.to_dict()
