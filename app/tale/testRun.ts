@@ -9,6 +9,8 @@ export interface TaleHero {
   name: string;
   /** Item ids with their tier, as the TestCharacters list has them (rope_2). */
   equipment: string[];
+  /** The runes bound to the hero's soul, item ids with their tier (rune_mind_3): only checks read them. */
+  runes: string[];
   /** No Body left: can't lead or take checks (a failed check took it). */
   fallen: boolean;
 }

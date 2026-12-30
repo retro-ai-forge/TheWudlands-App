@@ -104,7 +104,7 @@ The transfer rules (`players._TRANSFER_RULES`, checked by `_check_reach`):
 - **Tiny:** ten of one tier share one bag slot. Vault, home, camp, bags and trade treat it like any other stack.
 - **Carried** in the backpack, saddlepack or cart, or worn in either hand, on the girdle or at the side, as chalk or a candle is.
 - **Its power** comes from a place on the soul page (`backend/runes.py`, `ARCHITECTURE.md` "Runes"). Binding one takes a unit from home (the camp while resting) or a bag, never from the vault: `POST /me/characters/{id}/runes/{place}/bind`. Breaking it out (`.../break`) frees the place and destroys the rune. One rune for every 10 Soul, wounds not counted, and only one of each type, whatever the tier; a great rune only in its own place. The hero keeps them as `runes` (`{"1": "rune_mind_3"}`), stored from the first one bound. `tests/test_runes.py`.
-- **Only a rune in a soul place counts** (decided 2026-12-29): carried, in a bag, a hand, on the girdle or at the side, it helps no check. A soulless hero's runes fall silent until the soul comes back. Until the rolls read them (next), a bound rune does nothing yet. `tests/test_rune_items.py` checks all of this, with a real craft.
+- **Only a rune in a soul place counts** (decided 2026-12-29): carried, in a bag, a hand, on the girdle or at the side, it helps no check. A soulless hero's runes fall silent until the soul comes back. What each gives a check: `odds.runes` in `skill-checks.json`, `_help` in `backend/skill_checks.py` (the best in full, further ones up to 3; `ARCHITECTURE.md` "Runes"). Checks are rolled only in test runs so far, with the test party. `tests/test_rune_items.py` checks the items, with a real craft, `tests/test_skill_checks.py` the numbers.
 
 ### Loot items
 

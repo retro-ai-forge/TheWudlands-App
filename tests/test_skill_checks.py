@@ -140,41 +140,6 @@ def test_every_skill_has_a_great_or_a_general_rune_and_an_attribute_check_none()
     assert len(_skills(general)) == len(set(_skills(general)))
 
 
-def test_item_and_rune_the_better_one_counts_and_the_other_adds_a_little():
-    odds, planned = CHECKS["odds"], CHECKS["runeOdds"]
-    today = odds["gear"]
-    # Both together give what the item gives alone today, and either alone makes up for the story's tier.
-    assert planned["gear"]["most"] + planned["other"] == today["most"]
-    assert planned["gear"]["perTier"] == planned["rune"]["perTier"] == today["perTier"] == odds["tier"]
-    assert planned["gear"]["most"] > planned["rune"]["most"] > planned["other"]
-
-    def chances(item, rune, tier=6):  # as the calculator in Creator Tools (SkillsAndGear.tsx) for an average hero
-        shares = [today["tierBelow"] ** (tier - own) if own else 0 for own in (item, rune)]
-        full = [(planned[kind]["most"] + planned[kind]["perTier"] * (tier - 1)) * share for kind, share in zip(("gear", "rune"), shares)]
-        def little(most, share):
-            return max(planned["always"], most * share) if share else 0
-        bonus = max(full) + little(planned["other"], shares[1 if full[0] >= full[1] else 0])
-        least = math.floor(odds["least"] + sum(little(planned["least"], share) for share in shares) + 0.5)
-        sums = [math.floor(odds["level"][level] - odds["tier"] * (tier - 1) + bonus + 0.5) for level in LEVELS]
-        return [min(odds["most"], max(least, chance)) for chance in sums]
-
-    assert {(item, rune): chances(item, rune) for item in (0, 5, 6) for rune in (0, 5, 6)} == {
-        (0, 0): [40, 20, 5, 5], (0, 5): [75, 55, 25, 7], (5, 0): [79, 59, 29, 7], (5, 5): [83, 63, 33, 10],
-        (0, 6): [92, 72, 42, 17], (5, 6): [95, 77, 47, 22], (6, 0): [95, 78, 48, 23], (6, 5): [95, 83, 53, 28],
-        (6, 6): [95, 85, 55, 30],
-    }
-    # However old, one more that helps always adds at least 1.
-    for tier in range(1, 7):
-        for own in range(1, tier + 1):
-            for item, rune, without in [(own, 0, (0, 0)), (0, own, (0, 0))] + [
-                pair for other in range(1, tier + 1) for pair in ((other, own, (other, 0)), (own, other, (0, other)))
-            ]:
-                for more, less in zip(chances(item, rune, tier), chances(*without, tier)):
-                    assert more > less or more == odds["most"], (tier, item, rune)
-    # Planned only: until runes are in the game a roll counts the item in full.
-    assert today == {"most": 25, "perTier": 8, "tierBelow": 0.6667, "softens": 0.75}
-
-
 def test_scratched_runes_help_with_one_skill_of_the_stronger_ones():
     strong, scratched = CHECKS["runes"] + CHECKS["generalRunes"], CHECKS["scratchedRunes"]
     every = strong + scratched
@@ -246,16 +211,97 @@ def test_the_odds_of_the_plan():
     assert _odds(_hero()) == [80, 60, 30, 5]
     assert _odds(_hero(), tier=6) == [40, 20, 5, 5]
     for tier in range(1, 7):  # the right gear is worth the same in every tier
-        assert _odds(_hero(11, f"ladder_{tier}"), tier) == [95, 85, 55, 30]
-        assert _odds(_hero(17, f"ladder_{tier}"), tier) == [95, 95, 67, 42]
+        assert _odds(_hero(11, f"ladder_{tier}"), tier) == [95, 78, 48, 23]
+        assert _odds(_hero(17, f"ladder_{tier}"), tier) == [95, 90, 60, 35]
+        # With the great rune beside it, as much as an item alone gave before there were runes.
+        assert _odds(_hero(11, f"ladder_{tier}", runes=[f"rune_motion_{tier}"]), tier) == [95, 85, 55, 30]
 
 
 def test_gear_one_tier_old_still_helps():
-    assert _odds(_hero(11, "ladder_5"), tier=6) == [83, 63, 33, 8]
-    assert _odds(_hero(11, "ladder_4"), tier=6) == [69, 49, 19, 5]
+    assert _odds(_hero(11, "ladder_5"), tier=6) == [79, 59, 29, 7]
+    assert _odds(_hero(11, "ladder_4"), tier=6) == [66, 46, 16, 7]
     # And takes half of the harm off instead of three quarters: 36-126 points without gear.
     falls = [sum(skill_checks.harm("climb_up", "insane", 6, _hero(100, "ladder_5"), random.Random(n)).values()) for n in range(300)]
     assert 18 <= min(falls) and max(falls) <= 63 and max(falls) > 126 / 4
+
+
+def _run(tier, item=0, *runes):
+    """An average hero's chances to `run` (Motion, Road and Puffing Pebble help) with an item and runes."""
+    return _odds(_hero(11, *([f"waterskin_{item}"] if item else []), runes=runes), tier, "run")
+
+
+def test_what_each_rune_gives():
+    # Fair at the rune's own tier; every tier of the story takes 8 (ARCHITECTURE.md "Runes").
+    def adds(rune, tiers):
+        return [_run(tier, 0, f"{rune}_{tier}")[1] - (60 - 8 * (tier - 1)) for tier in tiers]
+
+    assert adds("rune_motion", range(1, 7)) == [12, 20, 28, 36, 44, 52]
+    assert adds("rune_road", range(1, 7)) == [6, 14, 22, 30, 38, 46]
+    assert adds("rune_puffing_pebble", range(1, 4)) == [3, 5, 7]
+    # Two thirds for each tier below the story's, never more for one above it.
+    assert [_run(6, 0, f"rune_motion_{own}")[0] - 40 for own in range(1, 7)] == [7, 10, 15, 23, 35, 52]
+    assert _run(2, 0, "rune_motion_6") == _run(2, 0, "rune_motion_2")
+    # Only the skills of its own list, and never an attribute check.
+    assert _odds(_hero(runes=["rune_motion_6", "rune_road_6"]), 6, "decipher") == _odds(_hero(), 6, "decipher")
+    assert _odds(_hero(runes=["rune_motion_6", "rune_force_6"]), 6, "might") == _odds(_hero(), 6, "might")
+
+
+def test_item_and_rune_the_better_one_counts_and_the_other_adds_a_little():
+    assert {(item, rune): _run(6, item, *([f"rune_motion_{rune}"] if rune else [])) for item in (0, 5, 6) for rune in (0, 5, 6)} == {
+        (0, 0): [40, 20, 5, 5], (0, 5): [75, 55, 25, 7], (5, 0): [79, 59, 29, 7], (5, 5): [83, 63, 33, 10],
+        (0, 6): [92, 72, 42, 17], (5, 6): [95, 77, 47, 22], (6, 0): [95, 78, 48, 23], (6, 5): [95, 83, 53, 28],
+        (6, 6): [95, 85, 55, 30],
+    }
+    fair = _run(1, 1)[1]
+    assert [_run(1, 1, rune)[1] - fair for rune in ("rune_motion_1", "rune_road_1", "rune_puffing_pebble_1")] == [7, 5, 2]
+
+
+def test_every_further_rune_adds_a_little():
+    motion, road, pebble = "rune_motion_6", "rune_road_6", "rune_puffing_pebble_3"
+    assert [_run(6, 0, *runes) for runes in ((motion,), (motion, road), (road, motion, pebble))] == [
+        [92, 72, 42, 17], [95, 75, 45, 20], [95, 76, 46, 21]]
+    assert _run(6, 6, motion, road) == [95, 88, 58, 33]
+    # The extra 3 fades with the rune's age, and a scratched one never adds more than its 2.
+    assert [_run(6, 0, motion, f"rune_road_{own}")[1] - 72 for own in range(1, 7)] == [1, 1, 1, 1, 2, 3]
+    assert _run(1, 0, "rune_motion_1", "rune_puffing_pebble_1")[1] == 60 + 12 + 2
+
+
+def test_one_more_that_helps_always_adds_at_least_one():
+    runes = [None, *(f"rune_motion_{t}" for t in range(1, 7)), *(f"rune_road_{t}" for t in range(1, 7)),
+             *(f"rune_puffing_pebble_{t}" for t in range(1, 4))]
+    for tier in range(1, 7):
+        for item in range(7):
+            for i, one in enumerate(runes):
+                for two in runes[i + 1:]:
+                    if one and one[:-1] == two[:-1]:
+                        continue
+                    before, after = _run(tier, item, *filter(None, [one])), _run(tier, item, *filter(None, [one, two]))
+                    assert all(b > a or b == 95 for a, b in zip(before, after)), (tier, item, one, two)
+        # A better one is never worse.
+        for family, most in (("rune_motion", 6), ("rune_road", 6), ("rune_puffing_pebble", 3)):
+            for item in range(7):
+                chances = [_run(tier, item, f"{family}_{own}") for own in range(1, most + 1)]
+                assert all(a <= b for old, new in zip(chances, chances[1:]) for a, b in zip(old, new)), (tier, family, item)
+
+
+def test_a_soulless_heros_runes_are_silent_and_a_party_uses_those_of_one_hero():
+    soulless = dict(will=0, insight=0, lore=0, presence=0)
+    assert _odds(_hero(**soulless, runes=["rune_motion_1"])) == _odds(_hero(**soulless))
+    # The dead keep their soul, and its runes.
+    assert _odds(_hero(body=0, runes=["rune_shadow_1"]), skill="sneak") == [92, 72, 42, 17]
+
+    def party(*runes):
+        return skill_checks.party_odds("run", "fair", 6, [_hero(runes=list(of)) for of in runes])
+
+    alone = party(["rune_motion_6", "rune_road_6"], [], [])
+    assert alone == 75
+    assert party(["rune_motion_6", "rune_road_6"], ["rune_motion_6"], ["rune_road_6", "rune_puffing_pebble_3"]) == alone
+    # One hero's item and another's runes help together.
+    assert skill_checks.party_odds("run", "fair", 6, [_hero(11, "waterskin_6", runes=[]), _hero(runes=["rune_motion_6"])]) == 85
+    # Runes soften no harm.
+    falls = [sum(skill_checks.harm("climb_up", "insane", 6, _hero(100, runes=runes), random.Random(3)).values())
+             for runes in ([], ["rune_motion_6"])]
+    assert falls[0] == falls[1]
 
 
 def test_gear_counts_once_never_above_the_storys_tier_and_two_thirds_for_each_tier_below():
@@ -453,11 +499,11 @@ def test_the_rolls_follow_the_odds():
 
 def test_the_party_together_helps_the_weak():
     # Values of 17, 11 and 11 make 13 + 1 = 14: a hard tier 1 climb with the right
-    # gear passes 61 times in 100, the strongest alone 67, an average hero 55.
+    # gear passes 54 times in 100, the strongest alone 60, an average hero 48.
     party = [_hero(17, "ladder_1"), _hero(11), _hero(11)]
-    assert skill_checks.party_odds("climb_up", "hard", 1, party) == 61
-    assert skill_checks.party_odds("climb_up", "hard", 1, party[:1]) == 67
-    assert skill_checks.party_odds("climb_up", "hard", 1, [_hero(11, "ladder_1")]) == 55
+    assert skill_checks.party_odds("climb_up", "hard", 1, party) == 54
+    assert skill_checks.party_odds("climb_up", "hard", 1, party[:1]) == 60
+    assert skill_checks.party_odds("climb_up", "hard", 1, [_hero(11, "ladder_1")]) == 48
     # One hero is a party of one.
     assert skill_checks.party_odds("climb_up", "hard", 1, [_hero(13)]) == skill_checks.odds("climb_up", "hard", 1, _hero(13))
     # A soulless member adds nothing to magic; alone they always fail it.

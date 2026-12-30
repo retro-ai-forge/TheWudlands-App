@@ -68,6 +68,7 @@ class EquipmentRequest(BaseModel):
     heroId: str = Field(..., max_length=20)
     add: Optional[str] = Field(None, max_length=80, description="An item id with its tier, like rope_2")
     remove: Optional[str] = Field(None, max_length=80)
+    rune: bool = Field(False, description="A rune bound to the soul (rune_mind_3), not an item carried")
 
 
 class BreakAnswersRequest(BaseModel):
@@ -184,10 +185,10 @@ async def lead_test_run(
 async def equipment_test_run(
     owner: str, story_id: str, payload: EquipmentRequest, address: str = Depends(get_current_address)
 ):
-    """Add an item to a test hero or take one away, from the next scene on."""
+    """Add an item or a bound rune to a test hero or take one away, from the next scene on."""
     _story(owner, story_id)
     return await _do(test_runs.change_equipment(
-        address, owner, story_id, payload.heroId, add=payload.add, remove=payload.remove
+        address, owner, story_id, payload.heroId, add=payload.add, remove=payload.remove, rune=payload.rune
     ))
 
 

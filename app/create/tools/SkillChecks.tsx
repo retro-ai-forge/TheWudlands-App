@@ -77,7 +77,7 @@ export default function SkillChecks() {
             <td className={styles.highlight}>party</td>
             <td>
               All together, in one roll. The stronger help the weak, so the party does a little better than its average,
-              and the best item any of them carries counts. A failure hurts every one of them.
+              and the best item any of them carries counts, with the runes of the one hero whose runes help most. A failure hurts every one of them.
             </td>
             <td>Everyone has to do it: swim the river, climb out of the pit.</td>
           </tr>
@@ -102,9 +102,9 @@ export default function SkillChecks() {
           You never roll and never write the tier: the game takes it from <span className={styles.code}>$meta_adventureTier</span>.
         </li>
         <li>
-          Two attributes count, and the one best item the hero carries that helps. An attribute check, such as{" "}
+          Two attributes count, the one best item the hero carries that helps, and the runes bound to the hero&apos;s soul. An attribute check, such as{" "}
           <span className={styles.code}>might</span> or <span className={styles.code}>lore</span>, tests one attribute
-          alone, and no item helps. The item counts twice: the check is easier,
+          alone, and neither item nor rune helps. The item counts twice: the check is easier,
           and a failure hurts less, only a quarter as much with the right gear. Gear of your story&apos;s tier or better helps in
           full; each tier below leaves two thirds, so a tier 2 grappling hook in a tier 4 story gives less than half.
         </li>

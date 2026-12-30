@@ -145,7 +145,7 @@ async def test_the_author_plays_a_test_run_to_its_end(db):
     assert "Welcome, Grimjaw Ironfoot." in view["html"]
     assert _labels(view) == ["Into the cave", "Touch the rune", "Turn back", "To the crossroads"]
     assert view["party"] == [
-        {"id": "test1", "name": "Grimjaw Ironfoot", "equipment": ["warhammer_1", "rope_1"], "fallen": False}
+        {"id": "test1", "name": "Grimjaw Ironfoot", "equipment": ["warhammer_1", "rope_1"], "runes": [], "fallen": False}
     ]
     assert view["checks"] == [] and view["checkResult"] is None and view["needLead"] is False
     assert view["stylesheet"] == ".passage { color: #d8c8a0; }" and view["title"] == "Cave Tale"
@@ -238,6 +238,44 @@ async def test_items_and_the_lead_change_from_the_next_scene(db):
     with pytest.raises(test_runs.TestRunError):
         await test_runs.set_lead(AUTHOR, AUTHOR, STORY, "test9")
     assert (await test_runs.set_lead(AUTHOR, AUTHOR, STORY, "test1"))["leadId"] == "test1"
+
+
+async def test_a_rune_is_bound_for_the_checks_and_no_story_sees_it(db, rolls, monkeypatch):
+    sent = []
+    call = test_runs.engine_client.call
+
+    async def listen(engine, path, body, **more):
+        sent.append(body["party"])
+        return await call(engine, path, body, **more)
+
+    monkeypatch.setattr(test_runs.engine_client, "call", listen)
+    await _checks_story(db)
+    rolls(0)
+
+    async def climbs(rune=None):
+        view = await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+        if rune:
+            view = await test_runs.change_equipment(AUTHOR, AUTHOR, CHECKS, "test1", add=rune, rune=True)
+            assert view["party"][0]["runes"] == [rune] and view["party"][1]["runes"] == []
+            # Like gear it counts from the next scene on.
+            view = await test_runs.jump(AUTHOR, AUTHOR, CHECKS, view["seq"], "Start")
+        return (await _check(view, "Climb the cliff"))["checkResult"]["odds"]
+
+    assert await climbs("rune_motion_1") == await climbs() + 12
+    assert not any("runes" in hero for party in sent for heroes in (party["now"], party.get("shown") or []) for hero in heroes)
+
+    async def change(**what):
+        return await test_runs.change_equipment(AUTHOR, AUTHOR, CHECKS, "test1", rune=True, **what)
+
+    await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    await change(add="rune_motion_1")
+    for bad, code in ((dict(add="rune_motion_4"), 422), (dict(add="rope_1"), 422), (dict(add="rune_motion"), 422),
+                      (dict(add="rune_puffing_pebble_4"), 422), (dict(remove="rune_road_1"), 404)):
+        with pytest.raises(test_runs.TestRunError) as refused:
+            await change(**bad)
+        assert refused.value.status_code == code, bad
+    view = await change(remove="rune_motion_1")
+    assert view["party"][0]["runes"] == [] and view["party"][0]["equipment"]
 
 
 async def test_break_the_thread_ends_the_run_and_its_answers_go_to_the_test_log(db):

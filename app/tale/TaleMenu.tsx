@@ -23,12 +23,14 @@ import { MenuDial, type DialItem } from "./MenuDial";
 import { RESUBMITTED, type TaleHero, type TaleStory, type TaleVariable, type TestRunView } from "./testRun";
 import styles from "./tale.module.css";
 
-export type GearChange = { add: string } | { remove: string };
+/** `rune`: one bound to the soul, not an item carried. */
+export type GearChange = ({ add: string } | { remove: string }) & { rune?: true };
 
 /** Which of the menu's fold-outs are open: they stay so between its openings. */
 export type MenuFolds = { story: boolean; jump: boolean; stats: boolean; party: boolean };
 
 const EQUIPMENT_MAX = 64;
+const RUNES_MAX = 10; // one for each place of the soul
 const PLAQUE = styles.plaque;
 const SMALL_PLAQUE = `${styles.plaque} ${styles.plaqueSmall}`;
 // Remove and Add in a hero's gear: only their silver edge, no inner line or
@@ -218,7 +220,7 @@ export function TaleMenu({
                       type="button"
                       className={`${SMALL_PLAQUE} ${styles.gearCol}`}
                       aria-expanded={sheet === hero.id}
-                      aria-label={`${hero.name}'s gear, ${hero.equipment.length} items`}
+                      aria-label={`${hero.name}'s gear, ${hero.equipment.length} items and ${hero.runes.length} runes`}
                       onClick={() => setSheet(sheet === hero.id ? null : hero.id)}
                     >
                       Gear
@@ -584,46 +586,92 @@ function BackpackIcon() {
   );
 }
 
-/** A test hero's sheet: a plain list of what they carry, Remove beside each
- * item and Add below (an item id with its tier, checked by the server). */
-function HeroSheet({
-  hero,
-  active,
-  busy,
-  onGear,
-}: {
+/** A test hero's sheet: plain lists of the items they carry and the runes bound
+ * to their soul, Remove beside each and Add below (an id with its tier, checked
+ * by the server). */
+function HeroSheet({ hero, active, busy, onGear }: {
   hero: TaleHero;
   active: boolean;
   busy: boolean;
   onGear: (heroId: string, change: GearChange) => Promise<string | null>;
 }) {
-  const [item, setItem] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
-  const field = `tale-add-${hero.id}`;
 
   async function change(what: GearChange) {
     setProblem(null);
     const refused = await onGear(hero.id, what);
     if (refused) setProblem(refused);
-    else if ("add" in what) setItem("");
+    return !refused;
   }
 
   return (
     <div className={styles.sheet}>
-      {hero.equipment.length === 0 ? (
-        <p className={styles.hint}>Carries nothing.</p>
+      <GearList
+        id={`tale-add-${hero.id}`}
+        label="Item to add, with its tier"
+        example="rope_2"
+        none="Carries nothing."
+        items={hero.equipment}
+        most={EQUIPMENT_MAX}
+        active={active}
+        busy={busy}
+        onChange={change}
+      />
+      <GearList
+        id={`tale-rune-${hero.id}`}
+        label="Rune to bind, with its tier"
+        example="rune_mind_3"
+        none="No rune is bound to the soul."
+        items={hero.runes}
+        most={RUNES_MAX}
+        active={active}
+        busy={busy}
+        onChange={(what) => change({ ...what, rune: true })}
+      />
+      {problem && <p className={styles.problem}>{problem}</p>}
+      <p className={styles.hint}>
+        An item id with its tier, like rope_2, from{" "}
+        <a href="/create/tools#items" target="_blank" rel="noopener noreferrer" className={styles.inlineLink}>
+          Items the Characters Carry ↗
+        </a>
+        , at most {EQUIPMENT_MAX}. In the second list the runes bound to the soul, like rune_mind_3, one of each type: only
+        there a rune helps a check, whatever Soul the hero has. Only this run changes, never the submitted story.
+      </p>
+    </div>
+  );
+}
+
+/** One list of a hero's sheet, with its field to add to it. */
+function GearList({ id, label, example, none, items, most, active, busy, onChange }: {
+  id: string;
+  label: string;
+  example: string;
+  none: string;
+  items: string[];
+  most: number;
+  active: boolean;
+  busy: boolean;
+  /** Resolves to whether the server took it. */
+  onChange: (change: GearChange) => Promise<boolean>;
+}) {
+  const [item, setItem] = useState("");
+
+  return (
+    <>
+      {items.length === 0 ? (
+        <p className={styles.hint}>{none}</p>
       ) : (
         <ul className={styles.items}>
-          {hero.equipment.map((id, i) => (
-            <li key={`${id}-${i}`} className={styles.item}>
-              <span className={styles.itemName}>{id}</span>
+          {items.map((name, i) => (
+            <li key={`${name}-${i}`} className={styles.item}>
+              <span className={styles.itemName}>{name}</span>
               {active && (
                 <button
                   type="button"
                   className={`${LOW_PLAQUE} ${styles.gearCol}`}
                   disabled={busy}
-                  aria-label={`Remove ${id}`}
-                  onClick={() => change({ remove: id })}
+                  aria-label={`Remove ${name}`}
+                  onClick={() => void onChange({ remove: name })}
                 >
                   Remove
                 </button>
@@ -632,23 +680,23 @@ function HeroSheet({
           ))}
         </ul>
       )}
-      {active && hero.equipment.length < EQUIPMENT_MAX && (
+      {active && items.length < most && (
         <form
           className={styles.addRow}
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
-            if (item.trim()) void change({ add: item.trim() });
+            if (item.trim() && (await onChange({ add: item.trim() }))) setItem("");
           }}
         >
-          <label htmlFor={field} className={h.visuallyHidden}>
-            Item to add, with its tier
+          <label htmlFor={id} className={h.visuallyHidden}>
+            {label}
           </label>
           <input
-            id={field}
+            id={id}
             className={`${styles.field} ${styles.fieldLow}`}
             value={item}
             onChange={(event) => setItem(event.target.value)}
-            placeholder="rope_2"
+            placeholder={example}
             maxLength={80}
             autoCapitalize="none"
             autoCorrect="off"
@@ -659,14 +707,6 @@ function HeroSheet({
           </button>
         </form>
       )}
-      {problem && <p className={styles.problem}>{problem}</p>}
-      <p className={styles.hint}>
-        An item id with its tier, like rope_2, from{" "}
-        <a href="/create/tools#items" target="_blank" rel="noopener noreferrer" className={styles.inlineLink}>
-          Items the Characters Carry ↗
-        </a>
-        . At most {EQUIPMENT_MAX}; only this run changes, never the submitted story.
-      </p>
-    </div>
+    </>
   );
 }

@@ -11,7 +11,7 @@ Collections
 test_runs       One doc per tester and story (`_id` tester:owner:storyId), so
                 there is one test run per tester and story: Start again
                 replaces it, End deletes it once it has ended. Holds the pinned story version, the run's own
-                copy of the test party (equipment can change during the run),
+                copy of the test party (equipment and bound runes can change during the run),
                 the engine's frame (its saved state, the run's token and Cloud
                 Run's affinity cookie), the scene as the tester last got it, a
                 step counter `seq`, and what the run would have done (Legend
@@ -58,6 +58,7 @@ from backend.story_rules import EQUIPMENT_FIELD, ITEM_IDS, LEGEND_FIELDS, ending
 from backend.submission import (
     _extract_storyinit_metadata, _played_story, _review_window_closed, _stored_test_party,
 )
+from backend.runes import FITS as RUNE_FAMILIES, PLACES as RUNE_PLACES
 from backend.test_characters import EQUIPMENT_MAX, equipment_for_story
 from backend.twine_graph import (
     LAST_RESORT_PASSAGE, RETREAT_PASSAGE, build_story_graph, connected_scenes, step_allowed,
@@ -230,9 +231,14 @@ def _can_act(hero: dict) -> bool:
     return skill_checks.can_act(hero)
 
 
-def _engine_party(party: List[dict]) -> List[dict]:
-    """$char as the engine gets it: items with their lower tiers and families."""
+def _shown_party(party: List[dict]) -> List[dict]:
+    """The party as a scene is shown with it: items with their lower tiers and families."""
     return [{**hero, EQUIPMENT_FIELD: equipment_for_story(hero.get(EQUIPMENT_FIELD) or [])} for hero in party]
+
+
+def _engine_party(shown: List[dict]) -> List[dict]:
+    """$char as the engine gets it: without the bound runes, which only checks read."""
+    return [{name: value for name, value in hero.items() if name != "runes"} for hero in shown]
 
 
 # ── Reading the engine's answer ────────────────────────────────────────────
@@ -451,7 +457,7 @@ async def _view(run: dict, *, with_story: bool = False) -> dict:
         "shownLeadId": run.get("shownLeadId") or run["leadId"],
         "party": [
             {"id": hero["id"], "name": hero.get("name") or hero["id"], EQUIPMENT_FIELD: hero.get(EQUIPMENT_FIELD, []),
-             "fallen": not _can_act(hero)}
+             "runes": hero.get("runes", []), "fallen": not _can_act(hero)}
             for hero in run["party"]
         ],
         "checks": run["view"].get("checks") or [],
@@ -527,7 +533,8 @@ def _frame_body(run: dict, now_party: List[dict]) -> dict:
     return {
         "snapshot": {"id": run["snapshotId"]},
         "frame": {"state": run["state"], "engineVersion": run["engineVersion"]},
-        "party": {"shown": run["shown"], "now": now_party, "leadId": run["leadId"], "pickedId": run["leadId"]},
+        "party": {"shown": _engine_party(run["shown"]), "now": _engine_party(now_party),
+                  "leadId": run["leadId"], "pickedId": run["leadId"]},
         "run": run["token"],
     }
 
@@ -538,7 +545,7 @@ async def _last_resort(run: dict, graph: dict, problem: dict) -> dict:
     the summary."""
     cloud_log.write("INFO", "test_run_last_resort", f"A test run went to LastResort: {problem['status']}",
                     **_where(run, status=problem["status"]))
-    now_party = _engine_party(run["party"])
+    now_party = _shown_party(run["party"])
     body = {**_frame_body(run, now_party), "move": {"to": LAST_RESORT_PASSAGE}}
     reply = await engine_client.call(
         engine_client.TEST, "move", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
@@ -677,10 +684,10 @@ async def start(tester: str, owner: str, story_id: str) -> dict:
     _keep_graph(snapshot_id, graph)
 
     token = secrets.token_urlsafe(16)
-    now_party = _engine_party(party)
+    now_party = _shown_party(party)
     body = {
         "snapshot": {"id": snapshot_id},
-        "party": {"now": now_party, "leadId": party[0]["id"], "pickedId": party[0]["id"]},
+        "party": {"now": _engine_party(now_party), "leadId": party[0]["id"], "pickedId": party[0]["id"]},
         "run": token,
     }
     reply = await engine_client.call(
@@ -771,7 +778,7 @@ async def step(tester: str, owner: str, story_id: str, seq: int, choice: dict, p
     if not _offered(run, choice, picks):
         raise TestRunConflict(await _view(run))
     graph = await _graph(run["snapshotId"])
-    now_party = _engine_party(run["party"])
+    now_party = _shown_party(run["party"])
     body = {**_frame_body(run, now_party), "choice": choice, "picks": picks}
     reply = await engine_client.call(
         engine_client.TEST, "step", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
@@ -809,7 +816,7 @@ async def run_away(tester: str, owner: str, story_id: str, seq: int) -> dict:
     graph = await _graph(run["snapshotId"])
     if not run["view"].get("allowRunAway") or not step_allowed(graph, run["scene"]["name"], RETREAT_PASSAGE):
         raise TestRunError("There is no running away from this scene", 409)
-    now_party = _engine_party(run["party"])
+    now_party = _shown_party(run["party"])
     body = {**_frame_body(run, now_party), "move": {"to": RETREAT_PASSAGE}}
     reply = await engine_client.call(
         engine_client.TEST, "move", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
@@ -841,7 +848,7 @@ async def jump(tester: str, owner: str, story_id: str, seq: int, scene: str) -> 
     graph = await _graph(run["snapshotId"])
     if scene not in graph["links"]:
         raise TestRunError(f"There is no scene '{scene[:100]}' to jump to", 422)
-    now_party = _engine_party(run["party"])
+    now_party = _shown_party(run["party"])
     body = {**_frame_body(run, now_party), "move": {"to": scene}}
     reply = await engine_client.call(
         engine_client.TEST, "move", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
@@ -958,7 +965,7 @@ async def _enter(run: dict, graph: dict, to: str, party: List[dict], lead_id: st
     """The engine enters the scene a check decided, with the party as it is now."""
     here = run["scene"]["name"]
     moving = {**run, **after, "leadId": lead_id}
-    now_party = _engine_party(party)
+    now_party = _shown_party(party)
     body = {**_frame_body(moving, now_party), "move": {"to": to}}
     reply = await engine_client.call(
         engine_client.TEST, "move", body, cookies=_cookies(run), story=_story_loader(run["snapshotId"])
@@ -1009,12 +1016,20 @@ async def set_lead(tester: str, owner: str, story_id: str, hero_id: str) -> dict
     return await _view(await _save_run(run, {"leadId": hero_id}, step=False))
 
 
+def _rune_family(rune: str) -> str:
+    return rune.rpartition("_")[0]
+
+
 async def change_equipment(
-    tester: str, owner: str, story_id: str, hero_id: str, add: Optional[str] = None, remove: Optional[str] = None
+    tester: str, owner: str, story_id: str, hero_id: str, add: Optional[str] = None, remove: Optional[str] = None,
+    rune: bool = False,
 ) -> dict:
     """Add an item to a test hero or take one away, from the next scene on:
     an item id with its tier, as the TestCharacters list takes them (rope_2).
-    Only the run's own copy of the party changes, never the submitted story."""
+    `rune`: a rune bound to the soul, not an item carried (rune_mind_3) - one of
+    each type as for a real hero, but the Soul needed for it isn't counted: it
+    is there to be tried. Only the run's own copy of the party changes, never
+    the submitted story."""
     await _may_test(tester, owner)
     if (add is None) == (remove is None):
         raise TestRunError("Add one item or remove one", 422)
@@ -1025,8 +1040,17 @@ async def change_equipment(
     hero = next((h for h in party if h["id"] == hero_id), None)
     if hero is None:
         raise TestRunError("No such hero in the test party", 404)
-    items = list(hero.get(EQUIPMENT_FIELD) or [])
-    if add is not None:
+    field = "runes" if rune else EQUIPMENT_FIELD
+    items = list(hero.get(field) or [])
+    if add is not None and rune:
+        if add not in ITEM_IDS or _rune_family(add) not in RUNE_FAMILIES:
+            raise TestRunError(f"Not a rune in the game: {add} (a rune's id with its tier, like rune_mind_3)", 422)
+        if _rune_family(add) in {_rune_family(item) for item in items}:
+            raise TestRunError("A soul holds only one rune of each type, whatever the tier", 422)
+        if len(items) >= len(RUNE_PLACES):
+            raise TestRunError(f"A soul holds at most {len(RUNE_PLACES)} runes", 422)
+        items.append(add)
+    elif add is not None:
         if add not in ITEM_IDS:
             raise TestRunError(f"Not an item in the game: {add} (an item id with its tier, like rope_1)", 422)
         if len(items) >= EQUIPMENT_MAX:
@@ -1034,9 +1058,9 @@ async def change_equipment(
         items.append(add)
     else:
         if remove not in items:
-            raise TestRunError(f"{hero.get('name') or hero_id} doesn't carry {remove}", 404)
+            raise TestRunError(f"{hero.get('name') or hero_id} doesn't {'hold' if rune else 'carry'} {remove}", 404)
         items.remove(remove)
-    hero[EQUIPMENT_FIELD] = items
+    hero[field] = items
     return await _view(await _save_run(run, {"party": party}, step=False))
 
 

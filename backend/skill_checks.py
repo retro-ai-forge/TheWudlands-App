@@ -10,7 +10,10 @@ the heroes (`harm` through condition.apply_loss, `legend` through
 legend.change_legend).
 
 A hero is what a story reads as $char: `might` ... `presence` as they are now,
-`equipment` the ids of the items carried (rope_1), and the Legend names.
+`equipment` the ids of the items carried (rope_1), and the Legend names; and
+beside it `runes`, the ids of the runes bound to the soul (rune_mind_3), which
+no story reads. All of it is in memory, so a check loads nothing, and nothing
+is worked out ahead (ARCHITECTURE.md "What a check reads").
 """
 
 import json
@@ -25,6 +28,7 @@ from backend.condition import ATTR_GROUPS, group_of
 _DATA = json.loads((Path(__file__).parent / "data" / "skill-checks.json").read_text())
 _ODDS = _DATA["odds"]
 _GEAR = _ODDS["gear"]
+_RUNES = _ODDS["runes"]
 _ATTRIBUTES = _ODDS["attributes"]
 _HARM = _DATA["harm"]
 _HARM_PER_TIER = _DATA["harmPerTier"]
@@ -33,6 +37,13 @@ _PARTY = _DATA["party"]
 
 LEVELS = tuple(level["id"] for level in _DATA["levels"])
 SKILLS = {skill["id"]: skill for group in _DATA["groups"] for skill in group["skills"]}
+
+# Rune family -> its numbers (great, general or scratched) and the skills it helps.
+_RUNE_FAMILIES = {
+    rune["id"]: (_RUNES[kind], frozenset(rune["skills"]))
+    for kind, runes in (("great", "runes"), ("general", "generalRunes"), ("scratched", "scratchedRunes"))
+    for rune in _DATA[runes]
+}
 
 # The character docs' short names -> the names stories read.
 STORY_NAMES = {
@@ -62,16 +73,52 @@ class Outcome:
     heroes: dict  # hero id -> Result
 
 
+def _strength(tier: int, own: int) -> float:
+    """How much of its help an item or a rune of tier `own` gives, 0 to 1: all of
+    it when it is of the story's tier or better, two thirds for each tier below."""
+    return _ODDS["tierBelow"] ** max(0, tier - own)
+
+
 def gear_help(skill_id: str, tier: int, equipment: Iterable[str]) -> float:
-    """How much of its help the best fitting item gives, 0 to 1: all of it when
-    it is of the story's tier or better, two thirds for each tier below."""
+    """How much of its help the best fitting item gives, 0 to 1."""
     helpful = SKILLS[skill_id]["gear"]
     best = 0
     for item in equipment:
         family, _, item_tier = item.rpartition("_")
         if family in helpful and item_tier.isdigit():
             best = max(best, int(item_tier))
-    return _GEAR["tierBelow"] ** max(0, tier - best) if best else 0.0
+    return _strength(tier, best) if best else 0.0
+
+
+def _little(most: float, strength: float) -> float:
+    """What something adds beside a better one: however old, never under 1."""
+    return max(_ODDS["always"], most * strength)
+
+
+def _help(skill_id: str, tier: int, gear: float, runes: Iterable[str]) -> tuple:
+    """What the best item (`gear`: its strength) and one hero's bound runes add to
+    the chance, and how far they lift the least chance. The better of the item
+    and the best rune counts in full, the other adds a little, and so does every
+    further rune that helps."""
+    def in_full(numbers: dict, strength: float) -> tuple:
+        return (numbers["most"] + numbers["perTier"] * (tier - 1)) * strength, numbers["beside"], strength
+
+    helping = []
+    for rune in runes:
+        family, _, own = rune.rpartition("_")
+        numbers, skills = _RUNE_FAMILIES.get(family, (None, ()))
+        if skill_id in skills:
+            helping.append(in_full(numbers, _strength(tier, int(own))))
+    helping.sort(reverse=True)
+    first = sorted(([in_full(_GEAR, gear)] if gear else []) + helping[:1], reverse=True)
+    if not first:
+        return 0, 0
+    beside = [(most, strength) for _, most, strength in first]
+    further = [(min(most, _ODDS["moreRunes"]), strength) for _, most, strength in helping[1:]]
+    return (
+        first[0][0] + sum(_little(most, strength) for most, strength in beside[1:] + further),
+        sum(_little(most * _ODDS["lifts"], strength) for most, strength in beside + further),
+    )
 
 
 def _attributes_that_count(skill_id: str, hero: dict) -> list:
@@ -103,16 +150,17 @@ def _together(values: list) -> float:
     return average + _PARTY * (max(values) - average)
 
 
-def _chance(skill_id: str, level: str, tier: int, value: float, gear: float, reputation: dict) -> int:
-    """The chance in percent from a value, the gear's help (0 to 1) and the Legend that counts."""
+def _chance(skill_id: str, level: str, tier: int, value: float, added: float, lifted: float, reputation: dict) -> int:
+    """The chance in percent from a value, what item and runes add to it and to the
+    least chance (`_help`), and the Legend that counts."""
     chance = (
         _ODDS["level"][level] - _ODDS["tier"] * (tier - 1)
         + min(_ATTRIBUTES["most"], max(_ATTRIBUTES["least"],
                                        _ATTRIBUTES["perPoint"] * (value - _ATTRIBUTES["average"])))
-        + gear * (_GEAR["most"] + _GEAR["perTier"] * (tier - 1))
+        + added
         + sum(percent * reputation.get(name, 0) for name, percent in SKILLS[skill_id].get("reputation", {}).items())
     )
-    return min(_ODDS["most"], max(_ODDS["least"], math.floor(chance + 0.5)))
+    return min(_ODDS["most"], max(math.floor(_ODDS["least"] + lifted + 0.5), math.floor(chance + 0.5)))
 
 
 def _can_try(skill_id: str, hero: dict) -> bool:
@@ -137,18 +185,26 @@ def _best_gear(skill_id: str, tier: int, heroes: list) -> float:
     return max(gear_help(skill_id, tier, hero.get("equipment") or ()) for hero in heroes)
 
 
+def _best_help(skill_id: str, tier: int, heroes: list) -> tuple:
+    """Their best item with the runes of the one hero whose runes help most: a
+    party doesn't pile up its runes. A soulless hero's runes are silent."""
+    gear = _best_gear(skill_id, tier, heroes)
+    return max(_help(skill_id, tier, gear, () if _empty(hero, "soul") else hero.get("runes") or ()) for hero in heroes)
+
+
 def party_odds(skill_id: str, level: str, tier: int, heroes: list) -> int:
     """The chance of the heroes trying together (ARCHITECTURE.md "Who takes
     the check", `party`): their value together, the best item any of them
-    carries, their Legend together for the skills that read it. A soulless
-    member adds nothing to magic; with nobody else it fails (0)."""
+    carries, the runes of one of them, their Legend together for the skills
+    that read it. A soulless member adds nothing to magic; with nobody else it
+    fails (0)."""
     able = [hero for hero in heroes if _can_try(skill_id, hero)]
     if not able:
         return 0
     names = SKILLS[skill_id].get("reputation", {})
     reputation = {name: _together([hero.get(name, 0) for hero in able]) for name in names}
     return _chance(skill_id, level, tier, _together([_value(skill_id, hero) for hero in able]),
-                   _best_gear(skill_id, tier, heroes), reputation)
+                   *_best_help(skill_id, tier, heroes), reputation)
 
 
 def harm(skill_id: str, level: str, tier: int, hero: dict, rng: random.Random, gear: Optional[float] = None) -> dict:
