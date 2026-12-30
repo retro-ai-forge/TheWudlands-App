@@ -4,9 +4,11 @@ recipe holds more than that condition's minRawUnits raw units gives back at
 least `units` of its most common raw material, even when the condition
 penalty leaves nothing."""
 
+from pathlib import Path
+
 import pytest
 
-from backend import item_condition, recycling
+from backend import item_condition, items_catalog, recycling
 
 CHARACTER = {"profession": {}, "gear": {"items": []}, "crafting": {}}
 MINIMUM = item_condition.SALVAGE_MINIMUM
@@ -88,3 +90,36 @@ def test_every_fixed_yield_is_for_a_family_without_a_recipe():
     for family, raws in recycling.SALVAGE_YIELDS.items():
         assert not recycling.has_recipe(family), family
         assert all(isinstance(units, int) and units > 0 for units in raws.values())
+
+
+# --- which station raises which raw's share (data/salvage-yields.json "stations") ---
+
+
+def test_every_raw_has_its_stations_and_every_station_a_raw():
+    raws = {e.family_id for e in items_catalog.ITEM_CATALOG_ENTRIES if "raw_resource" in e.kind}
+    stations = {e.family_id for e in items_catalog.ITEM_CATALOG_ENTRIES if "tool" in e.kind}
+    assert set(recycling.SALVAGE_STATIONS) == raws and len(raws) == 21
+    assert {s for names in recycling.SALVAGE_STATIONS.values() for s in names} == stations and len(stations) == 15
+
+
+def test_the_players_guide_lists_the_same_stations():
+    guide = (Path(__file__).parent.parent / "docs" / "PLAYERS.md").read_text()
+    table = guide.split("| Material | Stations that help |\n|---|---|\n")[1].split("\n\n")[0]
+    listed = {}
+    for line in table.splitlines():
+        materials, stations = (cell.strip().lower() for cell in line.strip("|").split("|"))
+        for material in materials.split(", "):
+            listed[material.replace("monster parts", "monster_part")] = [
+                s.replace("'", "").replace(" ", "_") for s in stations.split(", ")]
+    assert listed == recycling.SALVAGE_STATIONS
+
+
+def test_each_raw_takes_its_own_best_station():
+    def share(raw, *stations):
+        items = [{"itemId": f"{f}_{t}", "familyId": f, "location": where} for f, t, where in stations]
+        return recycling.resolve_yield({"profession": {}, "gear": {"items": items}}, raw).tool
+
+    here = [("anvil", 2, "home"), ("furnace", 4, "home"), ("workbench", 6, "home")]
+    assert (share("ore", *here), share("clockwork", *here), share("wood", *here), share("herbs", *here)) == (20, 10, 30, 0)
+    assert share("ore", ("anvil", 3, "camp")) == 15
+    assert not any(share("ore", ("anvil", 6, where)) for where in ("backpack", "saddlepack", "cart", "body", "crafting"))

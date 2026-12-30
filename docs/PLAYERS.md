@@ -446,7 +446,30 @@ Gear goes onto the body from a bag, home, camp or (off an adventure) the vault. 
 
 Weapons, armor, tools, stations, bags, tents and creatures wear: **new → used → damaged → broken**, and below broken they are gone. Broken still works like new - it is the warning. Wear is a small chance to drop one step each time: a borrowed crafting tool or station 2% per item crafted, a foraging weapon 10% and a foraging tool 5% per trip, the tent and bedroll 5% per night out. Stacked items don't wear but may lose a unit. Mounts and companions show it as health: Good, Tired, Exhausted, Dying. A green, yellow or red corner on an item's tile shows it, and a broken item glows red.
 
-**Salvage.** The chopping block at home or camp breaks gear and materials back into raw materials: more with a profession that works them and a better station, less for worn items (0 / -10 / -25 / -50% from new to broken). A damaged or broken item with a big recipe still gives back at least one of its most common raw material.
+**Salvage.** The chopping block at home or camp breaks gear and materials back into raw materials: more with a profession that works them and the right station standing there, less for worn items (0 / -10 / -25 / -50% from new to broken). A damaged or broken item with a big recipe still gives back at least one of its most common raw material.
+
+A station adds 5% for each of its tiers to the materials it works. The best one counts, and it has to stand at home or at the camp where you salvage: one in your bags doesn't help.
+
+| Material | Stations that help |
+|---|---|
+| Ore | furnace, anvil |
+| Clockwork | anvil |
+| Wood, bone | workbench |
+| Stone | grinding stone |
+| Sand | kiln, grinding stone |
+| Clay | kiln |
+| Crystal | lapidary bench |
+| Fiber | spinning wheel, loom |
+| Feather | spinning wheel, scriptorium |
+| Hide, skin | tanning rack |
+| Reed | loom, scriptorium |
+| Pigment | mortar and pestle, scriptorium |
+| Herbs | mortar and pestle, alchemy stand |
+| Venom | alchemy stand |
+| Monster parts | alchemy stand, enchanter's table |
+| Essence | enchanter's table |
+| Harvest | oven, mortar and pestle |
+| Meat, fish | oven, smokehouse |
 
 ## Companions & Mounts
 

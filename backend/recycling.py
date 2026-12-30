@@ -8,13 +8,13 @@ bonus can push past that): 25% base + the character's profession level
 (1-30) in whichever profession works that raw family (see
 resources_catalog.PROFESSION_RAW_FAMILIES) as a flat percent, 0 with no matching
 profession + a station-tool bonus (0/5/10/15/20/25/30% for
-none/T1/.../T6) from the single BEST-tier crafting-station tool the
-character has access to - every station works for every raw material
-alike, only its tier matters. Stations are condition-tracked items
-(needsItemDefinition), and only the ones the character has with them or
-at its home or camp count, never the shared vault - see
-_best_owned_station_tool_tier. Plus a worn hunters_charm's tier as a flat
-1-6% (0 unworn). 25 + 30 + 30 + 6 = 91, matching the design note this
+none/T1/.../T6) from the BEST-tier crafting station that works that raw
+family (data/salvage-yields.json "stations") and stands where the salvage
+happens, at home or at camp: a sword gets its ore's share from the anvil,
+its wood's from the workbench. Stations are condition-tracked items
+(needsItemDefinition); one carried in a bag or worn doesn't count, nor one
+in the shared vault - see _best_station_tool_tier. Plus a worn
+hunters_charm's tier as a flat 1-6% (0 unworn). 25 + 30 + 30 + 6 = 91, matching the design note this
 module implements.
 
 The recovered amount is never handed back as raw units alone: it's
@@ -50,8 +50,11 @@ def has_recipe(family_id: str) -> bool:
     return family_id in _RECIPES_BY_FAMILY
 
 
+_SALVAGE_DATA: dict = json.loads((_DATA_DIR / "salvage-yields.json").read_text())
+
+
 def _load_salvage_yields() -> dict[str, dict[str, int]]:
-    data = json.loads((_DATA_DIR / "salvage-yields.json").read_text())
+    data = _SALVAGE_DATA
     chips = [family_id for family_id in items_catalog.ITEM_FAMILIES_BY_ID if family_id.startswith("chip_")]
     return {**data["yields"], **{family_id: data["blueprintChip"] for family_id in chips}}
 
@@ -103,34 +106,28 @@ CHARM_FAMILY_ID = "hunters_charm"
 MAX_YIELD_PERCENT = 91
 
 
-# Every base-tools.json family (anvil, workbench, loom, furnace, kiln...) is
-# a crafting station (item kind "tool"), needsItemDefinition:true in item-
-# inventory-properties.json: a condition-tracked item instance (Character.
-# gear.items / home / camp / the vault's items), carried in both hands or
-# hauled on a mount.
-_STATION_TOOL_FAMILY_IDS: frozenset[str] = frozenset(
-    entry.family_id for entry in items_catalog.ITEM_CATALOG_ENTRIES if "tool" in entry.kind
-)
+# raw family -> the crafting stations that raise its share (data/salvage-yields.json
+# "stations"). A station is a base-tools.json family, a condition-tracked item instance.
+SALVAGE_STATIONS: dict[str, list[str]] = _SALVAGE_DATA["stations"]
+# One in a bag, on the cart or in the hands doesn't count.
+_STATION_LOCATIONS = ("home", "camp")
 
 
-def _best_owned_station_tool_tier(character: dict) -> int:
+def _best_station_tool_tier(character: dict, raw_family_id: str) -> int:
     """
-    Highest tier among the crafting stations the character has with them
-    (body, backpack, saddlepack, cart) or at its home or camp storage
-    (merged into gear.items when read) - every station counts toward
-    recycling equally, whatever raw material is salvaged; only its tier
-    matters. 0 if none.
+    Highest tier among the crafting stations that work `raw_family_id`
+    (SALVAGE_STATIONS) and stand in the home or camp storage the salvage
+    happens in (merged into gear.items when read). One carried or worn has to
+    be set down there first (decided 2026-12-30). 0 if none.
     """
+    stations = SALVAGE_STATIONS[raw_family_id]
     best = 0
     for instance in (character.get("gear", {}).get("items", []) or []):
-        if instance.get("familyId") in _STATION_TOOL_FAMILY_IDS and instance.get("location") in _STATION_LOCATIONS:
+        if instance.get("familyId") in stations and instance.get("location") in _STATION_LOCATIONS:
             entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(instance.get("itemId"))
             if entry:
                 best = max(best, entry.tier)
     return best
-
-
-_STATION_LOCATIONS = ("backpack", "body", "home", "camp", "saddlepack", "cart")
 
 
 def _equipped_charm_tier(character: dict) -> int:
@@ -183,7 +180,7 @@ def resolve_yield(character: dict, raw_family_id: str) -> YieldBreakdown:
     return YieldBreakdown(
         base=SALVAGE_BASE_PERCENT,
         skill=_profession_skill_percent(character, raw_family_id),
-        tool=_best_owned_station_tool_tier(character) * STATION_TOOL_PERCENT_PER_TIER,
+        tool=_best_station_tool_tier(character, raw_family_id) * STATION_TOOL_PERCENT_PER_TIER,
         charm=_equipped_charm_tier(character) * CHARM_PERCENT_PER_TIER,
     )
 
