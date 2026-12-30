@@ -874,7 +874,7 @@
     "name": "Rat Ear Hunter's Charm",
     "familyId": "hunters_charm",
     "tier": 1,
-    "description": "A dried rat ear strung on a leather cord with copper wire, carried for luck.",
+    "description": "A dried rat ear strung on a leather cord with copper wire. It brings luck only when worn openly at the neck: +1% to every skill check and to salvage.",
     "icon": "/images/items/hunters_charm_t1.png"
   },
   {
@@ -882,7 +882,7 @@
     "name": "Troll Fat Hunter's Charm",
     "familyId": "hunters_charm",
     "tier": 2,
-    "description": "A bronze locket holding a dollop of pale troll fat, its chain marked with crude sigils.",
+    "description": "A bronze locket holding a dollop of pale troll fat, its chain marked with crude sigils. It brings luck only when worn openly at the neck: +2% to every skill check and to salvage.",
     "icon": "/images/items/hunters_charm_t2.png"
   },
   {
@@ -890,7 +890,7 @@
     "name": "Basilisk Eye Hunter's Charm",
     "familyId": "hunters_charm",
     "tier": 3,
-    "description": "A steel vial holding a preserved basilisk eye, guarded by sharp iron thorns.",
+    "description": "A steel vial holding a preserved basilisk eye, guarded by sharp iron thorns. It brings luck only when worn openly at the neck: +3% to every skill check and to salvage.",
     "icon": "/images/items/hunters_charm_t3.png"
   },
   {
@@ -898,7 +898,7 @@
     "name": "Wyvern Tail Hunter's Charm",
     "familyId": "hunters_charm",
     "tier": 4,
-    "description": "A shimmering wyvern tail scale on a woven silver chain.",
+    "description": "A shimmering wyvern tail scale on a woven silver chain. It brings luck only when worn openly at the neck: +4% to every skill check and to salvage.",
     "icon": "/images/items/hunters_charm_t4.png"
   },
   {
@@ -906,7 +906,7 @@
     "name": "Gorgon Scale Hunter's Charm",
     "familyId": "hunters_charm",
     "tier": 5,
-    "description": "A golden amulet set with a burnished gorgon scale that radiates protection.",
+    "description": "A golden amulet set with a burnished gorgon scale that radiates protection. It brings luck only when worn openly at the neck: +5% to every skill check and to salvage.",
     "icon": "/images/items/hunters_charm_t5.png"
   },
   {
@@ -914,7 +914,7 @@
     "name": "Umbral Heart Hunter's Charm",
     "familyId": "hunters_charm",
     "tier": 6,
-    "description": "A star metal pendant cradling a pulsing, shadowy core of dark cosmic energy.",
+    "description": "A star metal pendant cradling a pulsing, shadowy core of dark cosmic energy. It brings luck only when worn openly at the neck: +6% to every skill check and to salvage.",
     "icon": "/images/items/hunters_charm_t6.png"
   },
   {

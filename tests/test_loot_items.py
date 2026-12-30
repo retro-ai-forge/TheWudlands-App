@@ -79,7 +79,7 @@ def test_every_loot_picture_exists():
 
 
 def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
-    # Everything that is neither a chip nor a container is only broken up (decided 2026-12-29).
+    # Everything that is neither a chip nor a container is broken up (decided 2026-12-29).
     containers = set(RULES["containers"])
     raws = {row["familyId"] for row in json.loads((DATA / "base-resources.json").read_text())}
     to_salvage = {
@@ -97,6 +97,15 @@ def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
         assert [items_catalog.resolve_output_row(family, t)["id"] for t in range(1, 7)] == [f"{family}_{t}" for t in range(1, 7)]
     # Chips and containers are put together or opened, not broken up (yet).
     assert not any(recycling.is_salvageable(f) for f in set(_loot_families()) - to_salvage)
+
+
+def test_dice_are_the_one_loot_that_helps_with_a_check():
+    # In the bag they help to gamble (decided 2026-12-30), and their descriptions say so.
+    groups = json.loads((DATA / "skill-checks.json").read_text())["groups"]
+    helps = {(family, skill["id"]) for group in groups for skill in group["skills"] for family in skill["gear"]}
+    assert {(family, skill) for family, skill in helps if family in _loot_families()} == {("dice", "gamble")}
+    texts = [row["description"] for row in LOOT if row["familyId"] == "dice"]
+    assert len(texts) == 6 and all("help with Gamble checks" in text for text in texts)
 
 
 def test_a_hundred_coins_smelt_into_an_ingot_of_their_tier():

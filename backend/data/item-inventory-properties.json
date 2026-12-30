@@ -4397,7 +4397,7 @@
     "sizeClass": "tiny",
     "stackSize": 10,
     "needsItemDefinition": false,
-    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json).",
+    "note": "Loot to salvage: a stack (itemBalances), only dropped in stories, broken up for the raws of its fixed yield (salvage-yields.json). The one loot that helps with a skill check: gamble.",
     "equipSlots": [],
     "backpackable": true
   },

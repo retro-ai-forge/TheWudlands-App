@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from backend import skill_checks
+from backend import recycling, skill_checks
 from backend.condition import group_of
 from backend.items_catalog import _FINAL_CATALOG_FILES
 from backend.legend import LEGEND_KEYS
@@ -237,7 +237,12 @@ def test_what_each_rune_gives():
 
     assert adds("rune_motion", range(1, 7)) == [12, 20, 28, 36, 44, 52]
     assert adds("rune_road", range(1, 7)) == [6, 14, 22, 30, 38, 46]
-    assert adds("rune_puffing_pebble", range(1, 4)) == [3, 5, 7]
+    assert adds("rune_puffing_pebble", range(1, 4)) == [3, 11, 19]
+    # So a rune of the story's tier is worth the same in every tier, a scratched one too as far as it goes.
+    for rune, most, chances in (("rune_motion", 6, [92, 72, 42, 17]), ("rune_road", 6, [86, 66, 36, 11]),
+                                ("rune_puffing_pebble", 3, [83, 63, 33, 8])):
+        assert all(_run(tier, 0, f"{rune}_{tier}") == chances for tier in range(1, most + 1)), rune
+    assert [_run(3, 0, f"rune_puffing_pebble_{own}") for own in (1, 2)] == [[72, 52, 22, 6], [77, 57, 27, 6]]
     # Two thirds for each tier below the story's, never more for one above it.
     assert [_run(6, 0, f"rune_motion_{own}")[0] - 40 for own in range(1, 7)] == [7, 10, 15, 23, 35, 52]
     assert _run(2, 0, "rune_motion_6") == _run(2, 0, "rune_motion_2")
@@ -264,6 +269,9 @@ def test_every_further_rune_adds_a_little():
     # The extra 3 fades with the rune's age, and a scratched one never adds more than its 2.
     assert [_run(6, 0, motion, f"rune_road_{own}")[1] - 72 for own in range(1, 7)] == [1, 1, 1, 1, 2, 3]
     assert _run(1, 0, "rune_motion_1", "rune_puffing_pebble_1")[1] == 60 + 12 + 2
+    # Beside a better item the old general rune (5 * 2/3) goes before the new scratched one (2), stronger alone.
+    assert _run(2, 0, "rune_puffing_pebble_2")[1] > _run(2, 0, "rune_road_1")[1]
+    assert [_run(2, 1, *runes)[1] for runes in ((), ("rune_road_1",), ("rune_road_1", "rune_puffing_pebble_2"))] == [69, 73, 75]
 
 
 def test_one_more_that_helps_always_adds_at_least_one():
@@ -302,6 +310,48 @@ def test_a_soulless_heros_runes_are_silent_and_a_party_uses_those_of_one_hero():
     falls = [sum(skill_checks.harm("climb_up", "insane", 6, _hero(100, runes=runes), random.Random(3)).values())
              for runes in ([], ["rune_motion_6"])]
     assert falls[0] == falls[1]
+
+
+def test_a_charm_at_the_neck_adds_its_own_tier_to_every_check():
+    def charmed(tier, **more):
+        return _hero(charm=f"hunters_charm_{tier}", **more)
+
+    # Plainly 1 to 6, whatever the story's tier and the skill, an attribute check too.
+    for own in range(1, 7):
+        for story in (1, 2):
+            assert _odds(charmed(own), story)[:3] == [chance + own for chance in _odds(_hero(), story)[:3]]
+        assert _odds(charmed(own), 1, "might")[0] == 80 + own
+    # The least chance rises by half of it, at least 1; the most stays.
+    assert [_odds(charmed(own), 6)[3] for own in range(1, 7)] == [6, 6, 7, 7, 8, 8]
+    assert _odds(charmed(6), 6) == [46, 26, 8, 8]
+    assert _run(6, 6, "rune_motion_6") == [95, 85, 55, 30]
+    best = _hero(11, "waterskin_6", runes=["rune_motion_6"], charm="hunters_charm_6")
+    assert _odds(best, 6, "run") == [95, 91, 61, 36]
+    # Only worn, only the hunter's charm; the whistle and the symbol hang there too.
+    assert _odds(_hero(11, "hunters_charm_6")) == _odds(_hero(charm=None)) == _odds(_hero())
+    # In a bag it does nothing: it is no item for any skill.
+    assert not any("hunters_charm" in skill["gear"] for skill in skill_checks.SKILLS.values())
+    assert _odds(_hero(charm="holy_symbol_6")) == _odds(_hero(charm="signal_whistle_6")) == _odds(_hero())
+    # A party has the best one, once; magic without a soul fails all the same; no harm is softened.
+    assert skill_checks.party_odds("climb_up", "fair", 1, [charmed(2), charmed(5), _hero()]) == 65
+    soulless = dict(will=0, insight=0, lore=0, presence=0)
+    assert _odds(charmed(6, **soulless), skill="pray") == [0, 0, 0, 0]
+    falls = [sum(skill_checks.harm("climb_up", "insane", 6, {**_hero(100), "charm": charm}, random.Random(3)).values())
+             for charm in (None, "hunters_charm_6")]
+    assert falls[0] == falls[1]
+
+
+def test_the_charm_is_the_one_salvage_counts():
+    charm = CHECKS["odds"]["charm"]
+    assert (charm["family"], charm["perTier"]) == (recycling.CHARM_FAMILY_ID, recycling.CHARM_PERCENT_PER_TIER)
+    items = json.loads((DATA / "item-inventory-properties.json").read_text())
+    assert next(item for item in items if item["familyId"] == charm["family"])["equipSlots"] == [["Neck"]]
+    # Its descriptions say what it adds, and that it must be worn.
+    rows = json.loads((DATA / "base-items-adventuring-gear.json").read_text())
+    texts = {row["tier"]: row["description"] for row in rows if row["familyId"] == charm["family"]}
+    assert sorted(texts) == [1, 2, 3, 4, 5, 6]
+    for tier, text in texts.items():
+        assert f"only when worn openly at the neck: +{charm['perTier'] * tier}% to every skill check" in text
 
 
 def test_gear_counts_once_never_above_the_storys_tier_and_two_thirds_for_each_tier_below():

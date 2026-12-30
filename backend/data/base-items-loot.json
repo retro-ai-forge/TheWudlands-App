@@ -1732,7 +1732,7 @@
     "name": "Bone Dice",
     "familyId": "dice",
     "tier": 1,
-    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "description": "Dice and tokens from a game someone lost for good. In your bag they help with Gamble checks; broken up, they give bone and crystal.",
     "icon": "/images/loot/dice_t1.png"
   },
   {
@@ -1740,7 +1740,7 @@
     "name": "Wooden Dice",
     "familyId": "dice",
     "tier": 2,
-    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "description": "Dice and tokens from a game someone lost for good. In your bag they help with Gamble checks; broken up, they give bone and crystal.",
     "icon": "/images/loot/dice_t2.png"
   },
   {
@@ -1748,7 +1748,7 @@
     "name": "Ivory Dice",
     "familyId": "dice",
     "tier": 3,
-    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "description": "Dice and tokens from a game someone lost for good. In your bag they help with Gamble checks; broken up, they give bone and crystal.",
     "icon": "/images/loot/dice_t3.png"
   },
   {
@@ -1756,7 +1756,7 @@
     "name": "Silver Dice",
     "familyId": "dice",
     "tier": 4,
-    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "description": "Dice and tokens from a game someone lost for good. In your bag they help with Gamble checks; broken up, they give bone and crystal.",
     "icon": "/images/loot/dice_t4.png"
   },
   {
@@ -1764,7 +1764,7 @@
     "name": "Gold Dice",
     "familyId": "dice",
     "tier": 5,
-    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "description": "Dice and tokens from a game someone lost for good. In your bag they help with Gamble checks; broken up, they give bone and crystal.",
     "icon": "/images/loot/dice_t5.png"
   },
   {
@@ -1772,7 +1772,7 @@
     "name": "Star Glass Dice",
     "familyId": "dice",
     "tier": 6,
-    "description": "Dice and tokens from a game someone lost for good. Worth only what it breaks into: bone and crystal.",
+    "description": "Dice and tokens from a game someone lost for good. In your bag they help with Gamble checks; broken up, they give bone and crystal.",
     "icon": "/images/loot/dice_t6.png"
   },
   {

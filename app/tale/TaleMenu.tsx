@@ -634,7 +634,7 @@ function HeroSheet({ hero, active, busy, onGear }: {
         <a href="/create/tools#items" target="_blank" rel="noopener noreferrer" className={styles.inlineLink}>
           Items the Characters Carry ↗
         </a>
-        , at most {EQUIPMENT_MAX}. In the second list the runes bound to the soul, like rune_mind_3, one of each type: only
+        , at most {EQUIPMENT_MAX}; a hunter&apos;s charm among them hangs at the neck. In the second list the runes bound to the soul, like rune_mind_3, one of each type: only
         there a rune helps a check, whatever Soul the hero has. Only this run changes, never the submitted story.
       </p>
     </div>

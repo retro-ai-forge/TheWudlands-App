@@ -867,6 +867,13 @@ async def jump(tester: str, owner: str, story_id: str, seq: int, scene: str) -> 
 
 # ── Skill checks ───────────────────────────────────────────────────────────
 
+def _with_charm(hero: dict) -> dict:
+    """The hero as a check reads them: a test hero has a list of items and no
+    places on the body, so the best hunter's charm in it is the one at the neck."""
+    charms = [item for item in hero.get(EQUIPMENT_FIELD) or [] if item.rpartition("_")[0] == skill_checks.CHARM_FAMILY]
+    return {**hero, "charm": max(charms, default=None)}
+
+
 def _check_result(check: dict, outcome, takers: List[dict], names: dict, deeds_counted: dict) -> dict:
     """What the tale page shows of a check: who tried, what each lost and
     gained, who fell; the odds and the roll (1 to 100: at or under the odds
@@ -926,7 +933,7 @@ async def check(tester: str, owner: str, story_id: str, seq: int, label: str, he
         raise TestRunConflict(await _view(run))
 
     outcome = skill_checks.take_together(
-        found["skill"], found["level"], run.get("tier") or 1, [shown[hero["id"]] for hero in takers]
+        found["skill"], found["level"], run.get("tier") or 1, [_with_charm(shown[hero["id"]]) for hero in takers]
     )
     party = [dict(hero) for hero in run["party"]]
     by_id = {hero["id"]: hero for hero in party}

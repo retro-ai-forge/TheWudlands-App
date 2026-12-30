@@ -11,9 +11,11 @@ legend.change_legend).
 
 A hero is what a story reads as $char: `might` ... `presence` as they are now,
 `equipment` the ids of the items carried (rope_1), and the Legend names; and
-beside it `runes`, the ids of the runes bound to the soul (rune_mind_3), which
-no story reads. All of it is in memory, so a check loads nothing, and nothing
-is worked out ahead (ARCHITECTURE.md "What a check reads").
+beside it `runes`, the ids of the runes bound to the soul (rune_mind_3), and
+`charm`, the id of what they wear at the neck (hunters_charm_3), which no story
+reads: a hunter's charm in `equipment` alone lies in a bag and does nothing.
+All of it is in memory, so a check loads nothing, and nothing is worked out
+ahead (ARCHITECTURE.md "What a check reads").
 """
 
 import json
@@ -29,6 +31,7 @@ _DATA = json.loads((Path(__file__).parent / "data" / "skill-checks.json").read_t
 _ODDS = _DATA["odds"]
 _GEAR = _ODDS["gear"]
 _RUNES = _ODDS["runes"]
+_CHARM = _ODDS["charm"]
 _ATTRIBUTES = _ODDS["attributes"]
 _HARM = _DATA["harm"]
 _HARM_PER_TIER = _DATA["harmPerTier"]
@@ -37,6 +40,7 @@ _PARTY = _DATA["party"]
 
 LEVELS = tuple(level["id"] for level in _DATA["levels"])
 SKILLS = {skill["id"]: skill for group in _DATA["groups"] for skill in group["skills"]}
+CHARM_FAMILY = _CHARM["family"]  # helps with every check, worn at the neck
 
 # Rune family -> its numbers (great, general or scratched) and the skills it helps.
 _RUNE_FAMILIES = {
@@ -97,28 +101,44 @@ def _little(most: float, strength: float) -> float:
 
 def _help(skill_id: str, tier: int, gear: float, runes: Iterable[str]) -> tuple:
     """What the best item (`gear`: its strength) and one hero's bound runes add to
-    the chance, and how far they lift the least chance. The better of the item
-    and the best rune counts in full, the other adds a little, and so does every
-    further rune that helps."""
-    def in_full(numbers: dict, strength: float) -> tuple:
-        return (numbers["most"] + numbers["perTier"] * (tier - 1)) * strength, numbers["beside"], strength
+    the chance, and how far they lift the least chance. One of them, the best item
+    or the best rune, counts in full, whichever way gives more; the other adds a
+    little, and so does every further rune that helps. So one more that helps never
+    takes anything away, whatever the numbers in skill-checks.json."""
+    def in_full(numbers: dict, strength: float) -> float:
+        return (numbers["most"] + numbers["perTier"] * (tier - 1)) * strength
 
-    helping = []
+    helping = []  # (in full, beside a better one, strength)
     for rune in runes:
         family, _, own = rune.rpartition("_")
         numbers, skills = _RUNE_FAMILIES.get(family, (None, ()))
         if skill_id in skills:
-            helping.append(in_full(numbers, _strength(tier, int(own))))
-    helping.sort(reverse=True)
-    first = sorted(([in_full(_GEAR, gear)] if gear else []) + helping[:1], reverse=True)
-    if not first:
-        return 0, 0
-    beside = [(most, strength) for _, most, strength in first]
-    further = [(min(most, _ODDS["moreRunes"]), strength) for _, most, strength in helping[1:]]
-    return (
-        first[0][0] + sum(_little(most, strength) for most, strength in beside[1:] + further),
-        sum(_little(most * _ODDS["lifts"], strength) for most, strength in beside + further),
-    )
+            strength = _strength(tier, int(own))
+            helping.append((in_full(numbers, strength), numbers["beside"], strength))
+
+    def beside(share: float = 1) -> float:
+        """The runes beside an item: the one that adds most there up to its own, each further one up to `moreRunes`."""
+        ordered = sorted(helping, key=lambda rune: _little(rune[1] * share, rune[2]), reverse=True)
+        return sum(_little((min(most, _ODDS["moreRunes"]) if i else most) * share, strength)
+                   for i, (_, most, strength) in enumerate(ordered))
+
+    ways = [0]
+    if gear:
+        ways.append(in_full(_GEAR, gear) + beside())
+    if helping:
+        *others, best = sorted(helping)
+        ways.append(best[0] + (_little(_GEAR["beside"], gear) if gear else 0)
+                    + sum(_little(min(most, _ODDS["moreRunes"]), strength) for _, most, strength in others))
+    return max(ways), (_little(_GEAR["beside"] * _ODDS["lifts"], gear) if gear else 0) + beside(_ODDS["lifts"])
+
+
+def _charm_help(heroes: list) -> tuple:
+    """What the best charm any of them wears adds to the chance, plainly by its
+    own tier, whatever the skill and the story's tier, and how far it lifts the
+    least chance. One charm counts, as one item does."""
+    worn = [(hero.get("charm") or "").rpartition("_") for hero in heroes]
+    adds = _CHARM["perTier"] * max((int(tier) for family, _, tier in worn if family == CHARM_FAMILY), default=0)
+    return adds, _little(adds * _ODDS["lifts"], 1) if adds else 0
 
 
 def _attributes_that_count(skill_id: str, hero: dict) -> list:
@@ -151,8 +171,8 @@ def _together(values: list) -> float:
 
 
 def _chance(skill_id: str, level: str, tier: int, value: float, added: float, lifted: float, reputation: dict) -> int:
-    """The chance in percent from a value, what item and runes add to it and to the
-    least chance (`_help`), and the Legend that counts."""
+    """The chance in percent from a value, what item, runes and charm add to it and
+    to the least chance (`_help`, `_charm_help`), and the Legend that counts."""
     chance = (
         _ODDS["level"][level] - _ODDS["tier"] * (tier - 1)
         + min(_ATTRIBUTES["most"], max(_ATTRIBUTES["least"],
@@ -195,16 +215,17 @@ def _best_help(skill_id: str, tier: int, heroes: list) -> tuple:
 def party_odds(skill_id: str, level: str, tier: int, heroes: list) -> int:
     """The chance of the heroes trying together (ARCHITECTURE.md "Who takes
     the check", `party`): their value together, the best item any of them
-    carries, the runes of one of them, their Legend together for the skills
-    that read it. A soulless member adds nothing to magic; with nobody else it
+    carries, the runes of one of them, the best charm any of them wears, their
+    Legend together for the skills that read it. A soulless member adds nothing to magic; with nobody else it
     fails (0)."""
     able = [hero for hero in heroes if _can_try(skill_id, hero)]
     if not able:
         return 0
     names = SKILLS[skill_id].get("reputation", {})
     reputation = {name: _together([hero.get(name, 0) for hero in able]) for name in names}
+    (added, lifted), (luck, luck_lifts) = _best_help(skill_id, tier, heroes), _charm_help(heroes)
     return _chance(skill_id, level, tier, _together([_value(skill_id, hero) for hero in able]),
-                   *_best_help(skill_id, tier, heroes), reputation)
+                   added + luck, lifted + luck_lifts, reputation)
 
 
 def harm(skill_id: str, level: str, tier: int, hero: dict, rng: random.Random, gear: Optional[float] = None) -> dict:

@@ -262,6 +262,13 @@ async def test_a_rune_is_bound_for_the_checks_and_no_story_sees_it(db, rolls, mo
         return (await _check(view, "Climb the cliff"))["checkResult"]["odds"]
 
     assert await climbs("rune_motion_1") == await climbs() + 12
+
+    # The best hunter's charm among a test hero's items is the one at the neck.
+    await test_runs.start(AUTHOR, AUTHOR, CHECKS)
+    for charm in ("hunters_charm_2", "hunters_charm_4"):
+        view = await test_runs.change_equipment(AUTHOR, AUTHOR, CHECKS, "test1", add=charm)
+    view = await test_runs.jump(AUTHOR, AUTHOR, CHECKS, view["seq"], "Start")
+    assert (await _check(view, "Climb the cliff"))["checkResult"]["odds"] == await climbs() + 4
     assert not any("runes" in hero for party in sent for heroes in (party["now"], party.get("shown") or []) for hero in heroes)
 
     async def change(**what):
