@@ -217,7 +217,6 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
   pointer-events: none;
 }
 
@@ -300,7 +299,6 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
 }
 
 .starterKitPopupName {

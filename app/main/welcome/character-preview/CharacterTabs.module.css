@@ -1142,7 +1142,6 @@
   height: 120px;
   max-width: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
 }
 
 .carryPopupImgLarge {
@@ -1150,7 +1149,6 @@
   height: 180px;
   max-width: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
 }
 
 .carryPopupTierBadge {
@@ -1519,7 +1517,6 @@
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
 }
 
 /* Broken equipped instances (condition level 1, mirroring ItemGrid's own
@@ -2416,7 +2413,6 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -2735,7 +2731,6 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -2889,7 +2884,6 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -3136,7 +3130,6 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -3293,7 +3286,6 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -3377,7 +3369,6 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
   pointer-events: none;
   filter: brightness(1.4);
 }
