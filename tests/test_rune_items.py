@@ -57,6 +57,14 @@ def test_scratched_runes_have_three_tiers_and_need_a_tool_but_no_blueprint():
     assert _RECIPES_BY_FAMILY["stone_axe"]["tool"] is None and not _RECIPES_BY_FAMILY["stone_axe"]["blueprintFamilyId"]
 
 
+def test_every_rune_has_its_own_picture():
+    public = items_catalog._DATA_DIR.parents[1] / "public"
+    for family in STRONG | SCRATCHED:
+        for tier in _tiers(family):
+            icon = items_catalog.resolve_output_row(family, tier)["icon"]
+            assert icon == f"/images/rune/{family}_t{tier}.png" and (public / icon.lstrip("/")).is_file(), icon
+
+
 def test_runes_take_no_metal():
     character = {"profession": {}, "gear": {"items": []}, "crafting": {}}
     for family in STRONG | SCRATCHED:

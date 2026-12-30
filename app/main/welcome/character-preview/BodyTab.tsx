@@ -374,8 +374,8 @@ export function BodyTab({
                     <div className={styles.chakraSlotAnchor}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src="/images/character/chakra-page-active.png"
-                        alt="Soul chakra"
+                        src="/images/character/soul-lines.svg"
+                        alt="The ten places of the soul and the lines between them"
                         className={styles.chakraOverlayImg}
                       />
                       {CHAKRA_SLOTS.map(({ number, label: slotLabel, top, left }) => {
@@ -389,7 +389,7 @@ export function BodyTab({
                             title={`${number}. ${slotLabel}`}
                             onClick={(e) => { e.stopPropagation(); toggleLit(number); }}
                           >
-                            <span className={styles.equipSlotEmpty}>Empty</span>
+                            <span className={styles.soulPlaceName}>{slotLabel}</span>
                           </button>
                         );
                       })}

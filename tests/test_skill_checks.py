@@ -73,6 +73,17 @@ def test_each_great_rune_has_its_own_place_and_field():
     assert {skill for skill in helped if helped.count(skill) > 1} == {"channel"}
 
 
+def test_the_soul_page_puts_each_place_on_its_circle_in_the_picture():
+    root = DATA.parents[1]
+    page = (root / "app/main/welcome/character-preview/chakras.ts").read_text()
+    picture = (root / "public/images/character/soul-lines.svg").read_text()
+    assert 'viewBox="0 0 866 1493"' in picture  # .flipBack has the same shape
+    places = [(float(left) * 8.66, float(top) * 14.93) for top, left in re.findall(r"top: ([\d.]+), left: ([\d.]+)", page)]
+    circles = [(int(x), int(y)) for x, y in re.findall(r'<circle cx="(\d+)" cy="(\d+)" r="62"/>', picture)]
+    assert len(places) == len(circles) == 10
+    assert all(abs(a - b) < 1 for place, circle in zip(places, circles) for a, b in zip(place, circle))
+
+
 def test_the_lines_of_the_soul_page_join_the_places_as_painted():
     names = {rune["place"]: rune["name"] for rune in CHECKS["runes"]}
     links = {rune["name"]: {names[place] for place in rune["links"]} for rune in CHECKS["runes"]}
