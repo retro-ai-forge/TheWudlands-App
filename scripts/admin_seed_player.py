@@ -6,6 +6,8 @@ Configuration flags (edit the block below):
   DROP_MATERIALS   True  → grant raw materials (RAW_MATERIAL_QTY each) to player_vaults.itemBalances
   DROP_ITEMS       True  → grant instance items + balance items (armor/weapons/food/potions/gear)
   DROP_TOOLS       True  → grant flat crafting tools (anvil, furnace, …) to player_vaults.itemBalances
+  DROP_RUNES       True  → grant a full stack of every rune (great, general, scratched) to player_vaults.itemBalances
+  DROP_LOOT        True  → grant a full stack of every loot item (chips, containers, trinkets, coins, …) to player_vaults.itemBalances
   TIER_MIN / TIER_MAX    → tier range to drop (loops from min to max inclusive)
 
 Usage:
@@ -41,6 +43,8 @@ DROP_BLUEPRINTS = True
 DROP_MATERIALS  = True    # raw materials → player_vaults.itemBalances
 DROP_ITEMS      = True   # instance items + player_vaults.itemBalances (armor, weapons, food, potions, …)
 DROP_TOOLS      = True   # flat crafting tools (anvil, furnace, workbench, …) → player_vaults.itemBalances
+DROP_RUNES      = True   # a full stack of every rune → player_vaults.itemBalances (scratched ones stop at tier 3)
+DROP_LOOT       = True   # a full stack of every loot item → player_vaults.itemBalances
 
 TIER_MIN        = 1      # lowest tier to drop (1–6)
 TIER_MAX        = 6      # highest tier to drop (1–6)
@@ -61,7 +65,6 @@ ITEM_FILES = [
     "base-items-essentials.json",
     "base-items-companion.json",
     "base-items-mount.json",
-    "base-items-rune.json",
 ]
 
 
@@ -124,9 +127,16 @@ def load_items(tier: int) -> tuple[list[dict], dict[str, int], dict[str, int]]:
     return instances, crafting_tools, item_balances
 
 
+def load_stacks(fname: str, tier: int) -> dict[str, int]:
+    """A full stack of everything of the tier in a file of plain stacks (runes, loot): {id: stackSize}."""
+    props = json.loads((DATA / "item-inventory-properties.json").read_text())
+    stack_sizes = {row["familyId"]: row["stackSize"] for row in props}
+    return {it["id"]: stack_sizes[it["familyId"]] for it in json.loads((DATA / fname).read_text()) if it["tier"] == tier}
+
+
 async def main() -> None:
     tiers = resolve_tiers()
-    print(f"Settings: DROP_BLUEPRINTS={DROP_BLUEPRINTS}  DROP_MATERIALS={DROP_MATERIALS}  DROP_ITEMS={DROP_ITEMS}  DROP_TOOLS={DROP_TOOLS}  tiers={TIER_MIN}–{TIER_MAX}\n")
+    print(f"Settings: DROP_BLUEPRINTS={DROP_BLUEPRINTS}  DROP_MATERIALS={DROP_MATERIALS}  DROP_ITEMS={DROP_ITEMS}  DROP_TOOLS={DROP_TOOLS}  DROP_RUNES={DROP_RUNES}  DROP_LOOT={DROP_LOOT}  tiers={TIER_MIN}–{TIER_MAX}\n")
 
     db = get_database()
 
@@ -210,6 +220,22 @@ async def main() -> None:
                 print("  (none found)")
         else:
             print("[tools] skipped")
+
+        for label, wanted, fname in (
+            ("runes", DROP_RUNES, "base-items-rune.json"),
+            ("loot", DROP_LOOT, "base-items-loot.json"),
+        ):
+            if not wanted:
+                print(f"[{label}] skipped")
+                continue
+            stacks = load_stacks(fname, tier)
+            print(f"[{label}] Granting a full stack of {len(stacks)} tier-{tier} {label} to vault.itemBalances...")
+            result = await db.player_vaults.update_one(
+                {"address": PLAYER_ADDRESS},
+                {"$inc": {f"itemBalances.{iid}": qty for iid, qty in stacks.items()}},
+                upsert=True,
+            )
+            print(f"  matched={result.matched_count} modified={result.modified_count}")
 
         print()
 
