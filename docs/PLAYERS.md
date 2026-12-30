@@ -88,6 +88,8 @@ Every profession also has its own blueprints - the things its trade makes ("Own"
 
 Every armor piece has its own blueprint: an iron helmet, breastplate and greaves are three blueprints, learned and picked separately.
 
+The blueprints of the 15 crafting stations can also be pieced together from **blueprint chips**, torn scraps of a plan found in stories or traded on the market. **Five chips of the same station and tier** become its blueprint: open the chip at home or at camp and hold the button. The chips are used up, and the blueprint is bound to that character's soul for good.
+
 <!-- BEGIN generated: professions -->
 | Category | Profession | Raw Materials | Own Blueprints | Also Offered |
 |---|---|---|---|---|
@@ -499,7 +501,7 @@ No trade covers everything it needs. Foraging finds plenty of some raw materials
 - An offer stays open for 7 days. If nobody accepts it, your goods come back home. You can cancel an open offer at any time.
 - You can have up to 10 offers at a time, open or closed: a sold, cancelled or expired offer keeps its place until you delete it.
 - Posting and accepting offers needs a wallet login; a free login can look but not trade.
-- You can't accept your own offers. Blueprints can't be traded.
+- You can't accept your own offers. Blueprints can't be traded, but their chips can.
 
 ## Tales Fade
 

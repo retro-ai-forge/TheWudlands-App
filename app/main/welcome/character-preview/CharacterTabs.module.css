@@ -2768,6 +2768,33 @@
   color: #8fae7a;
 }
 
+/* A blueprint chip's popup: how many of the five are at hand, and the button
+   to hold that puts them together (ChipAction). */
+.chipAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #8fae7a;
+}
+
+/* Over HoldButton's own look, whichever stylesheet comes first. */
+button.chipHold {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  background: #1a1a1a;
+  border: 1px solid rgba(168, 153, 104, 0.4);
+  border-radius: var(--r-pill);
+  color: #d4a060;
+}
+
+button.chipHold:disabled {
+  color: #4a4432;
+  cursor: default;
+}
+
 .itemPopupMeta {
   display: flex;
   flex-wrap: wrap;

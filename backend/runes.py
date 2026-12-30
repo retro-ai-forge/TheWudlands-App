@@ -24,16 +24,9 @@ from typing import Optional
 from backend import condition, items_catalog
 from backend.character import has_soul
 from backend.condition import ATTR_GROUPS
-from backend.crafting import CRAFT_CARRIED_BUCKETS, _craft_storage_type, _split_craft_take
+from backend.crafting import _craft_storage_type, _take_stack
 from backend.db import get_database
-from backend.players import (
-    BUILD_PLAYER,
-    Player,
-    _in_transaction,
-    _inc_storage_balances,
-    _storage_coll,
-    _storage_filter,
-)
+from backend.players import BUILD_PLAYER, Player, _in_transaction
 
 _LISTS = json.loads((Path(__file__).resolve().parent / "data" / "skill-checks.json").read_text())
 
@@ -99,19 +92,13 @@ async def bind_rune(address: str, character_id: str, place: int, item_id: str) -
     if len(runes) >= limit(character):
         raise RuneRefused(f"This soul holds {limit(character)} runes and no more. It takes {SOUL_PER_RUNE} Soul for each.")
 
-    carried = {bag: dict(character["gear"]["itemBalances"].get(bag) or {}) for bag in CRAFT_CARRIED_BUCKETS}
-    stored = await _storage_coll(db, storage).find_one(_storage_filter(address, character_id)) or {}
-    take = _split_craft_take({item_id: 1}, stored.get("itemBalances", {}), carried)
-    if take is None:
+    from_bags = await _take_stack(db, address, character, storage, item_id, 1)
+    if from_bags is None:
         raise RuneRefused(f"There is no {entry.name} at {storage} or in the bags")
-    from_storage, from_bags = take
-    update: dict = {"$set": {"runes": {**runes, str(place): item_id}}}
-    for bag in from_bags:
-        left = carried[bag][item_id] - 1
-        path = f"gear.itemBalances.{bag}.{item_id}"
-        update.update({"$inc": {path: -1}} if left else {"$unset": {path: ""}})
-    await db.characters.update_one({"address": address, "id": character_id}, update)
-    await _inc_storage_balances(db, storage, address, character_id, {i: -n for i, n in from_storage.items()})
+    await db.characters.update_one(
+        {"address": address, "id": character_id},
+        {"$set": {"runes": {**runes, str(place): item_id}}, **from_bags},
+    )
     return BUILD_PLAYER
 
 

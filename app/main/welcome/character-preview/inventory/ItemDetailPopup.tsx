@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "../CharacterTabs.module.css";
 import type { BlueprintTierInfo, ResourceTierInfo, RawPlayerData } from "./types";
 import { formatResourceLabel, stripBlueprintPrefix, getTierIndicator, sortResourceIds, burnLine, formatSlotLabel, healedText } from "./labels";
@@ -10,6 +10,7 @@ import { ResourcePopup } from "./ResourcePopup";
 import { RAW_RESOURCE_AMOUNTS, TransferButtons } from "./TransferButtons";
 import { type PostJsonResult, postJson, ITEM_POPUP_FLASH_MS, transferFailureMessage } from "./moves";
 import { ItemInfoBody } from "./ItemInfoCard";
+import { CHIPS_PER_BLUEPRINT, ChipAction, OpenHeroContext } from "./ChipAction";
 
 /** Single-row, horizontally-scrolling strip of tiles - what a worn
  * backpack's own popup shows packed inside it (see ItemDetailPopup's
@@ -848,10 +849,17 @@ export function ItemDetailPopup({
     finish(await postJson(`/api/auth/me/characters/${characterId}/items/${moveId}/equip-from-pool`, { slots, ...(amount != null ? { amount } : {}) }));
   };
 
+  // Blueprint chips (loot): five of a kind put together, at home, at camp or from a bag.
+  const isChip = !!info?.familyId?.startsWith("chip_");
+  const openHero = useContext(OpenHeroContext);
+  const [joined, setJoined] = useState(false);
+  // The finger may still be down when the chips are joined: the click it ends in closes nothing.
+  const pressed = useRef(true);
+
   const handleClick = (e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation();
     const target = e.target as HTMLElement;
-    if (target.closest("button")) return;
+    if (target.closest("button") || !pressed.current) return;
     onClose();
   };
   // A worn bag's popup shows what it holds (PackedItemsRow, a double-row
@@ -868,6 +876,22 @@ export function ItemDetailPopup({
   const containerTitle = name;
 
   const [confirmMove, setConfirmMove] = useState<{ label: string; action: () => void } | null>(null);
+
+  if (joined) {
+    return (
+      <div className={styles.itemPopupOverlay} onClick={handleClick} onPointerDown={() => { pressed.current = true; }}>
+        <div className={styles.itemPopupCard} role="status">
+          {!!info?.tier && <span className={styles.itemPopupTierBadge}>{getTierIndicator(info.tier)}</span>}
+          <ItemIcon icon={info?.icon} alt="" className={styles.itemPopupImg} />
+          <h3 className={styles.itemPopupName}>Blueprint: {name.replace(/ Chip$/, "")}</h3>
+          <p className={styles.itemPopupDescription}>
+            {CHIPS_PER_BLUEPRINT} pieces, one plan: bound to {openHero?.character.firstName ?? "this hero"}&apos;s soul and
+            ready to craft from. The chips are used up.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -972,6 +996,19 @@ export function ItemDetailPopup({
                 </button>
               </div>
             )}
+            {isChip && movable && (source === "character" ? (
+              <ChipAction
+                itemId={moveId}
+                onPending={setPending}
+                onPlayerDataUpdated={onPlayerDataUpdated}
+                onJoined={() => {
+                  pressed.current = false;
+                  setJoined(true);
+                }}
+              />
+            ) : (
+              <p className={styles.itemPopupGathering}>Put together at home or at camp.</p>
+            ))}
             {movable && source === "vault" && duplicateContainer && (
               <p className={styles.itemPopupAwayNotice}>Already equipped</p>
             )}

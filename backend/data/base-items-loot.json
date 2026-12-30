@@ -4,7 +4,7 @@
     "name": "Hollow Anvil Chip",
     "familyId": "chip_anvil",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Hollow Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Hollow Anvil. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_anvil_t1.png"
   },
   {
@@ -12,7 +12,7 @@
     "name": "Bronze Anvil Chip",
     "familyId": "chip_anvil",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Bronze Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Bronze Anvil. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_anvil_t2.png"
   },
   {
@@ -20,7 +20,7 @@
     "name": "Iron Anvil Chip",
     "familyId": "chip_anvil",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Iron Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Iron Anvil. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_anvil_t3.png"
   },
   {
@@ -28,7 +28,7 @@
     "name": "Silver Anvil Chip",
     "familyId": "chip_anvil",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Silver Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Silver Anvil. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_anvil_t4.png"
   },
   {
@@ -36,7 +36,7 @@
     "name": "Gold Anvil Chip",
     "familyId": "chip_anvil",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Gold Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Gold Anvil. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_anvil_t5.png"
   },
   {
@@ -44,7 +44,7 @@
     "name": "Star Metal Anvil Chip",
     "familyId": "chip_anvil",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Star Metal Anvil. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Star Metal Anvil. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_anvil_t6.png"
   },
   {
@@ -52,7 +52,7 @@
     "name": "Uneven Stone Furnace Chip",
     "familyId": "chip_furnace",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Uneven Stone Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Uneven Stone Furnace. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_furnace_t1.png"
   },
   {
@@ -60,7 +60,7 @@
     "name": "Granite Furnace Chip",
     "familyId": "chip_furnace",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Granite Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Granite Furnace. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_furnace_t2.png"
   },
   {
@@ -68,7 +68,7 @@
     "name": "Marble Furnace Chip",
     "familyId": "chip_furnace",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Marble Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Marble Furnace. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_furnace_t3.png"
   },
   {
@@ -76,7 +76,7 @@
     "name": "Deepslate Furnace Chip",
     "familyId": "chip_furnace",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Deepslate Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Deepslate Furnace. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_furnace_t4.png"
   },
   {
@@ -84,7 +84,7 @@
     "name": "Basalt Furnace Chip",
     "familyId": "chip_furnace",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Basalt Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Basalt Furnace. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_furnace_t5.png"
   },
   {
@@ -92,7 +92,7 @@
     "name": "Worldstone Furnace Chip",
     "familyId": "chip_furnace",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldstone Furnace. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldstone Furnace. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_furnace_t6.png"
   },
   {
@@ -100,7 +100,7 @@
     "name": "Crude Workbench Chip",
     "familyId": "chip_workbench",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Crude Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Crude Workbench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_workbench_t1.png"
   },
   {
@@ -108,7 +108,7 @@
     "name": "Oak Workbench Chip",
     "familyId": "chip_workbench",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Workbench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_workbench_t2.png"
   },
   {
@@ -116,7 +116,7 @@
     "name": "Ash Workbench Chip",
     "familyId": "chip_workbench",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Workbench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_workbench_t3.png"
   },
   {
@@ -124,7 +124,7 @@
     "name": "Cedar Workbench Chip",
     "familyId": "chip_workbench",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Workbench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_workbench_t4.png"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Ebony Workbench Chip",
     "familyId": "chip_workbench",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Workbench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_workbench_t5.png"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Worldroot Workbench Chip",
     "familyId": "chip_workbench",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Workbench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Workbench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_workbench_t6.png"
   },
   {
@@ -148,7 +148,7 @@
     "name": "Primitive Clay Kiln Chip",
     "familyId": "chip_kiln",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Primitive Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Primitive Clay Kiln. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_kiln_t1.png"
   },
   {
@@ -156,7 +156,7 @@
     "name": "Red Clay Kiln Chip",
     "familyId": "chip_kiln",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Red Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Red Clay Kiln. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_kiln_t2.png"
   },
   {
@@ -164,7 +164,7 @@
     "name": "Fire Clay Kiln Chip",
     "familyId": "chip_kiln",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Fire Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Fire Clay Kiln. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_kiln_t3.png"
   },
   {
@@ -172,7 +172,7 @@
     "name": "Porcelain Clay Kiln Chip",
     "familyId": "chip_kiln",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Porcelain Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Porcelain Clay Kiln. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_kiln_t4.png"
   },
   {
@@ -180,7 +180,7 @@
     "name": "Spirit Clay Kiln Chip",
     "familyId": "chip_kiln",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Spirit Clay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Spirit Clay Kiln. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_kiln_t5.png"
   },
   {
@@ -188,7 +188,7 @@
     "name": "Worldclay Kiln Chip",
     "familyId": "chip_kiln",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldclay Kiln. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldclay Kiln. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_kiln_t6.png"
   },
   {
@@ -196,7 +196,7 @@
     "name": "Primitive Tanning Rack Chip",
     "familyId": "chip_tanning_rack",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Primitive Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Primitive Tanning Rack. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_tanning_rack_t1.png"
   },
   {
@@ -204,7 +204,7 @@
     "name": "Oak Tanning Rack Chip",
     "familyId": "chip_tanning_rack",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Tanning Rack. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_tanning_rack_t2.png"
   },
   {
@@ -212,7 +212,7 @@
     "name": "Ash Tanning Rack Chip",
     "familyId": "chip_tanning_rack",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Tanning Rack. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_tanning_rack_t3.png"
   },
   {
@@ -220,7 +220,7 @@
     "name": "Cedar Tanning Rack Chip",
     "familyId": "chip_tanning_rack",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Tanning Rack. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_tanning_rack_t4.png"
   },
   {
@@ -228,7 +228,7 @@
     "name": "Ebony Tanning Rack Chip",
     "familyId": "chip_tanning_rack",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Tanning Rack. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_tanning_rack_t5.png"
   },
   {
@@ -236,7 +236,7 @@
     "name": "Worldroot Tanning Rack Chip",
     "familyId": "chip_tanning_rack",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Tanning Rack. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Tanning Rack. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_tanning_rack_t6.png"
   },
   {
@@ -244,7 +244,7 @@
     "name": "Beginner's Loom Chip",
     "familyId": "chip_loom",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Beginner's Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Beginner's Loom. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_loom_t1.png"
   },
   {
@@ -252,7 +252,7 @@
     "name": "Oak Loom Chip",
     "familyId": "chip_loom",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Loom. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_loom_t2.png"
   },
   {
@@ -260,7 +260,7 @@
     "name": "Ash Loom Chip",
     "familyId": "chip_loom",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Loom. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_loom_t3.png"
   },
   {
@@ -268,7 +268,7 @@
     "name": "Cedar Loom Chip",
     "familyId": "chip_loom",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Loom. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_loom_t4.png"
   },
   {
@@ -276,7 +276,7 @@
     "name": "Ebony Loom Chip",
     "familyId": "chip_loom",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Loom. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_loom_t5.png"
   },
   {
@@ -284,7 +284,7 @@
     "name": "Worldroot Loom Chip",
     "familyId": "chip_loom",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Loom. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Loom. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_loom_t6.png"
   },
   {
@@ -292,7 +292,7 @@
     "name": "Loose Spinning Wheel Chip",
     "familyId": "chip_spinning_wheel",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Loose Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Loose Spinning Wheel. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_spinning_wheel_t1.png"
   },
   {
@@ -300,7 +300,7 @@
     "name": "Oak Spinning Wheel Chip",
     "familyId": "chip_spinning_wheel",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Oak Spinning Wheel. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_spinning_wheel_t2.png"
   },
   {
@@ -308,7 +308,7 @@
     "name": "Ash Spinning Wheel Chip",
     "familyId": "chip_spinning_wheel",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Ash Spinning Wheel. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_spinning_wheel_t3.png"
   },
   {
@@ -316,7 +316,7 @@
     "name": "Cedar Spinning Wheel Chip",
     "familyId": "chip_spinning_wheel",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Cedar Spinning Wheel. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_spinning_wheel_t4.png"
   },
   {
@@ -324,7 +324,7 @@
     "name": "Ebony Spinning Wheel Chip",
     "familyId": "chip_spinning_wheel",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ebony Spinning Wheel. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_spinning_wheel_t5.png"
   },
   {
@@ -332,7 +332,7 @@
     "name": "Worldroot Spinning Wheel Chip",
     "familyId": "chip_spinning_wheel",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Spinning Wheel. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldroot Spinning Wheel. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_spinning_wheel_t6.png"
   },
   {
@@ -340,7 +340,7 @@
     "name": "Cracked Oven Chip",
     "familyId": "chip_oven",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Cracked Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Cracked Oven. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_oven_t1.png"
   },
   {
@@ -348,7 +348,7 @@
     "name": "Cook's Oven Chip",
     "familyId": "chip_oven",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Cook's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Cook's Oven. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_oven_t2.png"
   },
   {
@@ -356,7 +356,7 @@
     "name": "Chef's Oven Chip",
     "familyId": "chip_oven",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Chef's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Chef's Oven. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_oven_t3.png"
   },
   {
@@ -364,7 +364,7 @@
     "name": "Master Chef's Oven Chip",
     "familyId": "chip_oven",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Master Chef's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Master Chef's Oven. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_oven_t4.png"
   },
   {
@@ -372,7 +372,7 @@
     "name": "Royal Chef's Oven Chip",
     "familyId": "chip_oven",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Royal Chef's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Royal Chef's Oven. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_oven_t5.png"
   },
   {
@@ -380,7 +380,7 @@
     "name": "Feastmaster's Oven Chip",
     "familyId": "chip_oven",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Feastmaster's Oven. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Feastmaster's Oven. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_oven_t6.png"
   },
   {
@@ -388,7 +388,7 @@
     "name": "Ramshackle Smokehouse Chip",
     "familyId": "chip_smokehouse",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Ramshackle Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Ramshackle Smokehouse. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_smokehouse_t1.png"
   },
   {
@@ -396,7 +396,7 @@
     "name": "Trapper's Smokehouse Chip",
     "familyId": "chip_smokehouse",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Trapper's Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Trapper's Smokehouse. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_smokehouse_t2.png"
   },
   {
@@ -404,7 +404,7 @@
     "name": "Homestead Smokehouse Chip",
     "familyId": "chip_smokehouse",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Homestead Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Homestead Smokehouse. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_smokehouse_t3.png"
   },
   {
@@ -412,7 +412,7 @@
     "name": "Warden's Smokehouse Chip",
     "familyId": "chip_smokehouse",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Warden's Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Warden's Smokehouse. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_smokehouse_t4.png"
   },
   {
@@ -420,7 +420,7 @@
     "name": "Huntmaster's Smokehouse Chip",
     "familyId": "chip_smokehouse",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Huntmaster's Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Huntmaster's Smokehouse. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_smokehouse_t5.png"
   },
   {
@@ -428,7 +428,7 @@
     "name": "Legendary Smokehouse Chip",
     "familyId": "chip_smokehouse",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Legendary Smokehouse. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Legendary Smokehouse. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_smokehouse_t6.png"
   },
   {
@@ -436,7 +436,7 @@
     "name": "Curved Grinding Stone Chip",
     "familyId": "chip_grinding_stone",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Curved Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Curved Grinding Stone. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_grinding_stone_t1.png"
   },
   {
@@ -444,7 +444,7 @@
     "name": "Granite Grinding Stone Chip",
     "familyId": "chip_grinding_stone",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Granite Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Granite Grinding Stone. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_grinding_stone_t2.png"
   },
   {
@@ -452,7 +452,7 @@
     "name": "Marble Grinding Stone Chip",
     "familyId": "chip_grinding_stone",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Marble Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Marble Grinding Stone. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_grinding_stone_t3.png"
   },
   {
@@ -460,7 +460,7 @@
     "name": "Deepslate Grinding Stone Chip",
     "familyId": "chip_grinding_stone",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Deepslate Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Deepslate Grinding Stone. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_grinding_stone_t4.png"
   },
   {
@@ -468,7 +468,7 @@
     "name": "Basalt Grinding Stone Chip",
     "familyId": "chip_grinding_stone",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Basalt Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Basalt Grinding Stone. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_grinding_stone_t5.png"
   },
   {
@@ -476,7 +476,7 @@
     "name": "Worldstone Grinding Stone Chip",
     "familyId": "chip_grinding_stone",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldstone Grinding Stone. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldstone Grinding Stone. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_grinding_stone_t6.png"
   },
   {
@@ -484,7 +484,7 @@
     "name": "Apprentice's Stone Mortar & Pestle Chip",
     "familyId": "chip_mortar_and_pestle",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Apprentice's Stone Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Apprentice's Stone Mortar & Pestle. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_mortar_and_pestle_t1.png"
   },
   {
@@ -492,7 +492,7 @@
     "name": "Granite Mortar & Pestle Chip",
     "familyId": "chip_mortar_and_pestle",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Granite Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Granite Mortar & Pestle. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_mortar_and_pestle_t2.png"
   },
   {
@@ -500,7 +500,7 @@
     "name": "Marble Mortar & Pestle Chip",
     "familyId": "chip_mortar_and_pestle",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Marble Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Marble Mortar & Pestle. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_mortar_and_pestle_t3.png"
   },
   {
@@ -508,7 +508,7 @@
     "name": "Deepslate Mortar & Pestle Chip",
     "familyId": "chip_mortar_and_pestle",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Deepslate Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Deepslate Mortar & Pestle. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_mortar_and_pestle_t4.png"
   },
   {
@@ -516,7 +516,7 @@
     "name": "Basalt Mortar & Pestle Chip",
     "familyId": "chip_mortar_and_pestle",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Basalt Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Basalt Mortar & Pestle. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_mortar_and_pestle_t5.png"
   },
   {
@@ -524,7 +524,7 @@
     "name": "Worldstone Mortar & Pestle Chip",
     "familyId": "chip_mortar_and_pestle",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldstone Mortar & Pestle. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Worldstone Mortar & Pestle. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_mortar_and_pestle_t6.png"
   },
   {
@@ -532,7 +532,7 @@
     "name": "Beginner's Alchemy Stand Chip",
     "familyId": "chip_alchemy_stand",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Beginner's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Beginner's Alchemy Stand. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_alchemy_stand_t1.png"
   },
   {
@@ -540,7 +540,7 @@
     "name": "Journeyman's Alchemy Stand Chip",
     "familyId": "chip_alchemy_stand",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Journeyman's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Journeyman's Alchemy Stand. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_alchemy_stand_t2.png"
   },
   {
@@ -548,7 +548,7 @@
     "name": "Transmuter's Alchemy Stand Chip",
     "familyId": "chip_alchemy_stand",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Transmuter's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Transmuter's Alchemy Stand. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_alchemy_stand_t3.png"
   },
   {
@@ -556,7 +556,7 @@
     "name": "Philosopher's Alchemy Stand Chip",
     "familyId": "chip_alchemy_stand",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Philosopher's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Philosopher's Alchemy Stand. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_alchemy_stand_t4.png"
   },
   {
@@ -564,7 +564,7 @@
     "name": "Arcanist's Alchemy Stand Chip",
     "familyId": "chip_alchemy_stand",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Arcanist's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Arcanist's Alchemy Stand. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_alchemy_stand_t5.png"
   },
   {
@@ -572,7 +572,7 @@
     "name": "Grandmaster's Alchemy Stand Chip",
     "familyId": "chip_alchemy_stand",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Grandmaster's Alchemy Stand. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Grandmaster's Alchemy Stand. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_alchemy_stand_t6.png"
   },
   {
@@ -580,7 +580,7 @@
     "name": "Crude Lapidary Bench Chip",
     "familyId": "chip_lapidary_bench",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Crude Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Crude Lapidary Bench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_lapidary_bench_t1.png"
   },
   {
@@ -588,7 +588,7 @@
     "name": "Amethyst Lapidary Bench Chip",
     "familyId": "chip_lapidary_bench",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Amethyst Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Amethyst Lapidary Bench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_lapidary_bench_t2.png"
   },
   {
@@ -596,7 +596,7 @@
     "name": "Sapphire Lapidary Bench Chip",
     "familyId": "chip_lapidary_bench",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Sapphire Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Sapphire Lapidary Bench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_lapidary_bench_t3.png"
   },
   {
@@ -604,7 +604,7 @@
     "name": "Ruby Lapidary Bench Chip",
     "familyId": "chip_lapidary_bench",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ruby Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ruby Lapidary Bench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_lapidary_bench_t4.png"
   },
   {
@@ -612,7 +612,7 @@
     "name": "Mana Lapidary Bench Chip",
     "familyId": "chip_lapidary_bench",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Mana Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Mana Lapidary Bench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_lapidary_bench_t5.png"
   },
   {
@@ -620,7 +620,7 @@
     "name": "Astral Lapidary Bench Chip",
     "familyId": "chip_lapidary_bench",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Astral Lapidary Bench. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Astral Lapidary Bench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_lapidary_bench_t6.png"
   },
   {
@@ -628,7 +628,7 @@
     "name": "Apprentice's Enchanter's Table Chip",
     "familyId": "chip_enchanters_table",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Apprentice's Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Apprentice's Enchanter's Table. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_enchanters_table_t1.png"
   },
   {
@@ -636,7 +636,7 @@
     "name": "Amethyst Enchanter's Table Chip",
     "familyId": "chip_enchanters_table",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Amethyst Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Amethyst Enchanter's Table. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_enchanters_table_t2.png"
   },
   {
@@ -644,7 +644,7 @@
     "name": "Sapphire Enchanter's Table Chip",
     "familyId": "chip_enchanters_table",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Sapphire Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Sapphire Enchanter's Table. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_enchanters_table_t3.png"
   },
   {
@@ -652,7 +652,7 @@
     "name": "Ruby Enchanter's Table Chip",
     "familyId": "chip_enchanters_table",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ruby Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Ruby Enchanter's Table. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_enchanters_table_t4.png"
   },
   {
@@ -660,7 +660,7 @@
     "name": "Mana Enchanter's Table Chip",
     "familyId": "chip_enchanters_table",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Mana Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Mana Enchanter's Table. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_enchanters_table_t5.png"
   },
   {
@@ -668,7 +668,7 @@
     "name": "Astral Enchanter's Table Chip",
     "familyId": "chip_enchanters_table",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Astral Enchanter's Table. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Astral Enchanter's Table. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_enchanters_table_t6.png"
   },
   {
@@ -676,7 +676,7 @@
     "name": "Uneven Scriptorium Chip",
     "familyId": "chip_scriptorium",
     "tier": 1,
-    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Uneven Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Uneven Scriptorium. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_scriptorium_t1.png"
   },
   {
@@ -684,7 +684,7 @@
     "name": "Journal Scriptorium Chip",
     "familyId": "chip_scriptorium",
     "tier": 2,
-    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Journal Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Journal Scriptorium. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_scriptorium_t2.png"
   },
   {
@@ -692,7 +692,7 @@
     "name": "Treatise Scriptorium Chip",
     "familyId": "chip_scriptorium",
     "tier": 3,
-    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Treatise Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Treatise Scriptorium. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_scriptorium_t3.png"
   },
   {
@@ -700,7 +700,7 @@
     "name": "Chronicle Scriptorium Chip",
     "familyId": "chip_scriptorium",
     "tier": 4,
-    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Chronicle Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Chronicle Scriptorium. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_scriptorium_t4.png"
   },
   {
@@ -708,7 +708,7 @@
     "name": "Grimoire Scriptorium Chip",
     "familyId": "chip_scriptorium",
     "tier": 5,
-    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Grimoire Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Grimoire Scriptorium. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_scriptorium_t5.png"
   },
   {
@@ -716,7 +716,7 @@
     "name": "Codex Scriptorium Chip",
     "familyId": "chip_scriptorium",
     "tier": 6,
-    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Codex Scriptorium. A full set of these chips fits together into its blueprint; alone it is only worth salvaging.",
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Codex Scriptorium. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
     "icon": "/images/loot/chip_scriptorium_t6.png"
   },
   {
@@ -2452,7 +2452,7 @@
     "name": "Copper Coin",
     "familyId": "coin",
     "tier": 1,
-    "description": "A crude copper coin, worn green at the rim, a grinning face in a cap stamped on it. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "description": "A crude copper coin, worn green at the rim, a grinning face in a cap stamped on it. In the old days, when the world was in order, it bought a loaf of bread. Now only its metal counts: a hundred melt down into a copper ingot.",
     "icon": "/images/loot/coin_t1.png"
   },
   {
@@ -2460,7 +2460,7 @@
     "name": "Bronze Coin",
     "familyId": "coin",
     "tier": 2,
-    "description": "A bronze coin with a beaded rim and the same grinning face in a cap. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "description": "A bronze coin with a beaded rim and the same grinning face in a cap. In the old days, when the world was in order, it paid for a bed by the inn's fire. Now only its metal counts: a hundred melt down into a bronze ingot.",
     "icon": "/images/loot/coin_t2.png"
   },
   {
@@ -2468,7 +2468,7 @@
     "name": "Iron Coin",
     "familyId": "coin",
     "tier": 3,
-    "description": "A dark iron coin with a square hole, rust in the stamp. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "description": "A dark iron coin with a square hole, rust in the stamp. In the old days, when the world was in order, soldiers drew their pay in these. Now only its metal counts: a hundred melt down into an iron ingot.",
     "icon": "/images/loot/coin_t3.png"
   },
   {
@@ -2476,7 +2476,7 @@
     "name": "Silver Coin",
     "familyId": "coin",
     "tier": 4,
-    "description": "A bright silver coin with a ridged edge, the face crisp and sharp. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "description": "A bright silver coin with a ridged edge, the face crisp and sharp. In the old days, when the world was in order, every market traded in silver. Now only its metal counts: a hundred melt down into a silver ingot.",
     "icon": "/images/loot/coin_t4.png"
   },
   {
@@ -2484,7 +2484,7 @@
     "name": "Gold Coin",
     "familyId": "coin",
     "tier": 5,
-    "description": "A heavy gold coin ringed with small runes, warm in the hand. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "description": "A heavy gold coin ringed with small runes, warm in the hand. In the old days, when the world was in order, a handful bought a whole caravan. Now only its metal counts: a hundred melt down into a gold ingot.",
     "icon": "/images/loot/coin_t5.png"
   },
   {
@@ -2492,7 +2492,7 @@
     "name": "Star Metal Coin",
     "familyId": "coin",
     "tier": 6,
-    "description": "A pale star metal coin full of tiny glints, cold and faintly shimmering. Worth nothing as it is: a hundred melt down into an ingot of its metal.",
+    "description": "A pale star metal coin full of tiny glints, cold and faintly shimmering. In the old days, when the world was in order, kings settled their debts with it. Now only its metal counts: a hundred melt down into a star metal ingot.",
     "icon": "/images/loot/coin_t6.png"
   }
 ]

@@ -13,6 +13,7 @@ import { StoriesTab } from "./StoriesTab";
 import { VaultTab } from "./VaultTab";
 import type { ItemInstance } from "../types";
 import type { RawPlayerData } from "./inventory/types";
+import { type OpenHero, OpenHeroContext } from "./inventory/ChipAction";
 import { HomeView } from "./HomeView";
 import { CraftingView, useCraftAutoFinish } from "./CraftingView";
 import { MarketView, type MarketSelection } from "./MarketView";
@@ -134,10 +135,13 @@ export function CharacterPreview({
   const [storageVersion, setStorageVersion] = useState(0);
   // The soul page (the back of the Body tab's portrait) takes runes from home, or from the camp while resting.
   const [soulShown, setSoulShown] = useState(false);
-  // The home view, and the crafting and soul pages when not on an adventure.
-  const needsHome = showHome || (activeTab === "home" && !resting) || ((showCrafting || soulShown) && !inAdventure) || showMarket;
-  // The camp while resting on an adventure (home tab, crafting or soul page).
-  const needsCamp = (activeTab === "home" && resting) || ((showCrafting || soulShown) && inAdventure && resting);
+  // A blueprint chip's popup, from a bag too, counts the chips there as well (ChipAction).
+  const [storageAsked, setStorageAsked] = useState(false);
+  const besideStorage = showCrafting || soulShown || storageAsked;
+  // The home view, and the crafting and soul pages and a chip's popup when not on an adventure.
+  const needsHome = showHome || (activeTab === "home" && !resting) || (besideStorage && !inAdventure) || showMarket;
+  // The camp while resting on an adventure (home tab, crafting or soul page, a chip's popup).
+  const needsCamp = (activeTab === "home" && resting) || (besideStorage && inAdventure && resting);
   const [homeData] = useStorageData(`/api/auth/me/characters/${character.id}/home`, needsHome, storageVersion);
   const [campData, dropCampData] = useStorageData(`/api/auth/me/characters/${character.id}/camp`, needsCamp, storageVersion);
   const [vaultData] = useStorageData("/api/auth/me/vault", activeTab === "vault", storageVersion);
@@ -193,6 +197,13 @@ export function CharacterPreview({
         camp: campData?.itemBalances ?? character.gear.itemBalances?.camp ?? EMPTY_HOME_BALANCES,
       },
     },
+  };
+  const storageLoaded = (inAdventure ? campData : homeData) !== null;
+  const openHero: OpenHero = {
+    character: augmentedCharacter,
+    storage: !inAdventure ? "home" : resting ? "camp" : null,
+    storageLoaded,
+    needStorage: setStorageAsked,
   };
   // A finished craft is collected as soon as its timer runs out, on any
   // page of this view (the crafting page shows what came out).
@@ -440,6 +451,7 @@ export function CharacterPreview({
         )}
 
         {/* The market page runs nearly edge to edge - its boxes carry their own padding. */}
+        <OpenHeroContext.Provider value={openHero}>
         <div className={fillsViewport || showMarket ? tabStyles.mainColumn : `${tabStyles.mainColumn} ${tabStyles.mainColumnPadded}`}>
           {showCrafting ? (
             <CraftingView
@@ -485,7 +497,7 @@ export function CharacterPreview({
               onPlayerDataUpdated={handlePlayerDataUpdated}
               resting={resting}
               onSoulShown={setSoulShown}
-              storageLoaded={(inAdventure ? campData : homeData) !== null}
+              storageLoaded={storageLoaded}
             />
           )}
           {activeTab === "vault" && (
@@ -526,6 +538,7 @@ export function CharacterPreview({
             </>
           )}
         </div>
+        </OpenHeroContext.Provider>
       </div>
 
       {!showHome && !showCrafting && activeTab === "stats" && isScrolledToEnd && (

@@ -1,4 +1,4 @@
-"""What a character does: eating, crafting, equipping, binding runes.
+"""What a character does: eating, crafting, equipping, binding runes, putting blueprint chips together.
 """
 
 from typing import List, Optional
@@ -6,7 +6,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import BaseModel, Field
 
-from backend import food, runes
+from backend import chips, food, runes
 from backend.crafting import CraftRefused, finish_craft, start_craft
 from backend.equipment import equip_item, equip_item_from_pool, unequip_item
 from backend.players import get_player
@@ -180,6 +180,24 @@ async def break_rune_route(
     try:
         player = await runes.break_rune(address, character_id, place, payload.itemId)
     except runes.RuneRefused as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    if player is None:
+        raise HTTPException(status_code=404, detail="Character not found")
+    return player.to_dict()
+
+
+class ChipsRequest(BaseModel):
+    """The chips to put together: one station and tier."""
+
+    itemId: str = Field(..., description="Concrete chip id, e.g. chip_anvil_3")
+
+
+@router.post("/me/characters/{character_id}/blueprints/join-chips", response_model=PlayerDataResponse)
+async def join_chips_route(character_id: str, payload: ChipsRequest, address: str = Depends(get_current_address)):
+    """Put a set of blueprint chips together: they are used up and the hero knows the blueprint (backend.chips.join_chips)."""
+    try:
+        player = await chips.join_chips(address, character_id, payload.itemId)
+    except chips.ChipsRefused as exc:
         raise HTTPException(status_code=409, detail=str(exc))
     if player is None:
         raise HTTPException(status_code=404, detail="Character not found")
