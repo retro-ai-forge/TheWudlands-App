@@ -114,6 +114,7 @@ A decision goes into the doc of its area, dated when it settles an open question
 Never edit these by hand; rerun their script:
 
 - The crafting tables in `docs/PLAYERS.md`: `python scripts/generate_crafting_tables.py` (`--check` fails when they are out of date).
+- The readable loot tables (`docs/balance/loot-tables.md`): `python scripts/generate_loot_tables.py` after editing `backend/data/loot-tables.json` (`--check` fails when they are out of date).
 - The recipe viewer: `python3 public/craft/build-recipe-viewer.py` after editing `public/craft/recipe-viewer.template.html`.
 - The crafting diagrams (`docs/crafting/recipes.drawio.xml`, `runes.drawio.xml`): `python scripts/generate_crafting_diagram.py` (`--check` fails when they are out of date).
 - The soul page's lines (`public/images/character/soul/`, `lineBoxes.generated.ts`): `python scripts/draw_soul_lines.py` (needs numpy, scipy and Pillow, which `requirements.txt` leaves out).
