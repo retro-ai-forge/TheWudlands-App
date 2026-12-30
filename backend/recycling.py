@@ -52,11 +52,13 @@ def has_recipe(family_id: str) -> bool:
 
 def _load_salvage_yields() -> dict[str, dict[str, int]]:
     data = json.loads((_DATA_DIR / "salvage-yields.json").read_text())
-    return data["yields"]
+    chips = [family_id for family_id in items_catalog.ITEM_FAMILIES_BY_ID if family_id.startswith("chip_")]
+    return {**data["yields"], **{family_id: data["blueprintChip"] for family_id in chips}}
 
 
 # Fixed yields for families without a recipe (data/salvage-yields.json): raw family ->
 # units per unit salvaged, of the salvaged thing's own tier (raw clockwork into ore).
+# Blueprint chips share one yield, whatever their station.
 SALVAGE_YIELDS: dict[str, dict[str, int]] = _load_salvage_yields()
 
 

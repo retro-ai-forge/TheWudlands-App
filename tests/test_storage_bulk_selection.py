@@ -247,3 +247,36 @@ async def test_raw_clockwork_at_home_salvages_into_ore(mongodb_uri):
         assert home["itemBalances"]["ore_2"] == 4 + 3  # 10 units at the base 25%, rounded up
     finally:
         await _purge_player(db)
+
+
+def _station(tier: int, where: str) -> dict:
+    return {"instanceId": f"anvil{tier}", "itemId": f"anvil_{tier}", "familyId": "anvil", "location": where, "slotRef": [], "quality": 4}
+
+
+@pytest.mark.asyncio
+async def test_a_station_at_camp_counts_for_salvage_at_camp(mongodb_uri):
+    """The best station where the salvage happens (or on the hero) raises the share: 5% a tier
+    at camp as at home. The one left at home doesn't reach the camp, and the other way round."""
+    db = get_database()
+    try:
+        character = await _character_with_home(db, {"chip_oven_3": 10}, [_station(6, "home")])
+        camp = {"address": TEST_ADDRESS, "characterId": character.id}
+        await db.character_camp.update_one(camp, {"$set": {"itemBalances": {"chip_oven_3": 10}, "items": []}}, upsert=True)
+
+        async def shares(storage):
+            (row,) = await preview_home_salvage(TEST_ADDRESS, character.id, ["chip_oven_3"], storage)
+            return {(m.yield_breakdown.tool, m.yield_breakdown.total) for m in row["recoveries"]}
+
+        assert await shares("home") == {(30, 55)}
+        assert await shares("camp") == {(0, 25)}
+        await db.character_camp.update_one(camp, {"$set": {"items": [_station(3, "camp")]}})
+        assert await shares("camp") == {(15, 40)}
+        assert await shares("home") == {(30, 55)}
+
+        # And it is paid out: 20 reed, 10 skin and 10 herbs at 40%, the station stays.
+        assert await salvage_home(TEST_ADDRESS, character.id, ["chip_oven_3"], "camp") is not None
+        left = await db.character_camp.find_one(camp)
+        assert {k: n for k, n in left["itemBalances"].items() if n} == {"reed_3": 8, "skin_3": 4, "herbs_3": 4}
+        assert [i["itemId"] for i in left["items"]] == ["anvil_3"]
+    finally:
+        await _purge_player(db)

@@ -95,8 +95,20 @@ def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
         size = items_catalog.ITEM_FAMILIES_BY_ID[family].size_class
         assert sum(yields.values()) in {"tiny": (3, 4), "light": (12,), "medium": (25,)}[size], family
         assert [items_catalog.resolve_output_row(family, t)["id"] for t in range(1, 7)] == [f"{family}_{t}" for t in range(1, 7)]
-    # Chips and containers are put together or opened, not broken up (yet).
-    assert not any(recycling.is_salvageable(f) for f in set(_loot_families()) - to_salvage)
+    # Containers are opened, not broken up; coins are smelted.
+    chips = {f for f in _loot_families() if f.startswith("chip_")}
+    assert not any(recycling.is_salvageable(f) for f in set(_loot_families()) - to_salvage - chips)
+
+
+def test_a_blueprint_chip_breaks_into_reed_skin_and_herbs():
+    # What parchment, leather and ink are made of (decided 2026-12-30), the same for every station.
+    chips = [f for f in _loot_families() if f.startswith("chip_")]
+    assert len(chips) == 15
+    assert all(recycling.SALVAGE_YIELDS[f] == {"reed": 2, "skin": 1, "herbs": 1} for f in chips)
+    nobody = {"profession": {}, "gear": {"items": []}}
+    back = lambda count: recycling.flatten_recovery(recycling.resolve_salvage_preview("chip_loom", 3, nobody, count))
+    assert back(1) == {"reed_3": 1}   # a single chip is worth something, even at the base share of 25%
+    assert back(4) == {"reed_3": 2, "skin_3": 1, "herbs_3": 1}
 
 
 def test_dice_are_the_one_loot_that_helps_with_a_check():

@@ -88,7 +88,7 @@ Every profession also has its own blueprints - the things its trade makes ("Own"
 
 Every armor piece has its own blueprint: an iron helmet, breastplate and greaves are three blueprints, learned and picked separately.
 
-The blueprints of the 15 crafting stations can also be pieced together from **blueprint chips**, torn scraps of a plan found in stories or traded on the market. **Five chips of the same station and tier** become its blueprint: open the chip at home or at camp and hold the button. The chips are used up, and the blueprint is bound to that character's soul for good.
+The blueprints of the 15 crafting stations can also be pieced together from **blueprint chips**, torn scraps of a plan found in stories or traded on the market. **Five chips of the same station and tier** become its blueprint: open the chip at home or at camp and hold the button. The chips are used up, and the blueprint is bound to that character's soul for good. Chips left over can be salvaged for some reed, skin and herbs of their tier.
 
 <!-- BEGIN generated: professions -->
 | Category | Profession | Raw Materials | Own Blueprints | Also Offered |
