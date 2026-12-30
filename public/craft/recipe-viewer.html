@@ -2149,7 +2149,10 @@ function render(famId, tier) {
   const rawTotals = {};
   const finalTotals = {};
   const toolSet = new Set();
-  computeTotals(famId, 1, rootCategory, rawTotals, finalTotals, toolSet, tier);
+  // A raw material made by a recipe (sand ground from stone) is totalled from its
+  // recipe at the root; below the root a raw ingredient stays raw (2026-12-30).
+  const totalsCategory = rootCategory === "raw" && recipes[famId] ? "processed" : rootCategory;
+  computeTotals(famId, 1, totalsCategory, rawTotals, finalTotals, toolSet, tier);
 
   const { materials, hasProcessed } = computeDirectMaterials(famId, tier);
   document.getElementById("materialsPanel").style.display = hasProcessed ? "" : "none";
