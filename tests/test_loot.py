@@ -24,6 +24,8 @@ def _worth(thing):
     family, condition = thing["family"], thing.get("condition")
     if family == loot.COIN:
         return thing["amount"] * tables.COIN_WORTH
+    if family == loot.BITS:
+        return thing["amount"] * tables.BITS_WORTH
     kind = re.sub(r"_(easy|fair|hard|insane)$", "", family)
     if kind in loot.GOODS["containers"]["families"]:
         return tables.unit_worth("containers", kind)
@@ -45,7 +47,7 @@ def test_every_place_and_level_gives_real_things_of_about_the_story_tier():
         for level in loot.LEVELS:
             for _ in range(20):
                 things = loot.find(place, level, 4, UNTOUCHED, rng)
-                assert 1 <= len(things) <= 2 and sum(t["family"] == loot.COIN for t in things) <= 1
+                assert 1 <= len(things) <= 2 and sum(t["family"] in (loot.COIN, loot.BITS) for t in things) <= 1
                 for thing in things:
                     entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID[thing["id"]]
                     assert (entry.family_id, entry.tier) == (thing["family"], thing["tier"]) and thing["amount"] >= 1
@@ -104,6 +106,21 @@ def test_an_epic_never_gives_a_broken_thing_and_small_finds_nothing_better_than_
     assert found["epic"]["damaged"] > 4 * (found["epic"]["used"] + found["epic"]["new"])
     assert found["epic"]["used"] > found["epic"]["new"]
     assert found["high"]["broken"] > 3 * (found["high"]["used"] + found["high"]["damaged"]) and "new" not in found["high"]
+
+
+def test_clockwork_bits_lie_beside_a_find_only_where_the_place_has_them():
+    # Decided 2026-12-31: they share the one roll with the coins.
+    with_bits = {name for name, place in loot.PLACES.items() if place.get("bits")}
+    assert with_bits == {"smithy", "workshop", "battlefield", "watchtower", "thieves_den", "clockwork_vault"}
+    assert all(place["coins"] + place.get("bits", 0) <= 100 for place in loot.PLACES.values())
+    for place in loot.PLACES:
+        families = Counter(t["family"] for t in _things(place, "medium", 3, UNTOUCHED, 400, seed=3))
+        if place in with_bits:
+            share = families[loot.BITS] / 400 * 100
+            assert abs(share - loot.PLACES[place]["bits"]) < 8, place
+            assert all(t["amount"] >= 2 for t in _things(place, "medium", 3, UNTOUCHED, 50) if t["family"] == loot.BITS)
+        else:
+            assert not families[loot.BITS], place
 
 
 def test_leftovers_are_a_few_coins():

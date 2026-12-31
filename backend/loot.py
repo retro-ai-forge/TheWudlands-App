@@ -38,6 +38,7 @@ POINTS_PER_RUN: int = TABLES["pointsPerRun"]
 LEFTOVERS_PER_RUN: int = TABLES["leftover"]["perRun"]
 EPIC = "epic"
 COIN = "coin"
+BITS: str = TABLES["bits"]["family"]
 TOP_TIER = 6
 
 
@@ -103,8 +104,8 @@ def _grade(chances: dict, step: dict, sure: bool, rng: random.Random) -> str:
 
 def find(place_id: str, level_id: str, story_tier: int, step: dict, rng: Optional[random.Random] = None) -> List[dict]:
     """What lies in this place at this level, on this step of the ladder: the
-    things, then the old coins beside them ([] when nothing is left). Drawn
-    fresh from the system's randomness (`rng`: the tests)."""
+    things, then the old coins or clockwork bits beside them ([] when nothing
+    is left). Drawn fresh from the system's randomness (`rng`: the tests)."""
     rng = rng or random.SystemRandom()
     place, level = PLACES[place_id], LEVELS[level_id]
     if rng.random() * 100 < level["rare"] * step["treasure"] / 100:
@@ -114,12 +115,22 @@ def find(place_id: str, level_id: str, story_tier: int, step: dict, rng: Optiona
         grades = [_grade(chances, step, sure and i == 0, rng) for i, chances in enumerate(level["gives"])]
     things = [_one_of(place, grade, _tier(story_tier, step, rng), step, rng, level["wear"])
               for grade in grades if rng.randrange(100) >= step["nothing"]]
-    if rng.randrange(100) < place["coins"]:
-        least, most = TABLES["coins"]["perPoint"]
-        coins = sum(_amount(least, most, step["amount"], rng) for _ in range(level["points"]))
+    beside = _beside(place, rng)
+    if beside:
+        least, most = TABLES["coins" if beside == COIN else "bits"]["perPoint"]
+        amount = sum(_amount(least, most, step["amount"], rng) for _ in range(level["points"]))
         # Of the find's tier; alone, of a tier of their own.
-        things.append(_thing(COIN, things[0]["tier"] if things else _tier(story_tier, step, rng), coins))
+        things.append(_thing(beside, things[0]["tier"] if things else _tier(story_tier, step, rng), amount))
     return things
+
+
+def _beside(place: dict, rng: random.Random) -> Optional[str]:
+    """What lies beside the find, by one roll: old coins, clockwork bits (only
+    where the place has a `bits` chance) or nothing."""
+    roll = rng.randrange(100)
+    if roll < place["coins"]:
+        return COIN
+    return BITS if roll < place["coins"] + place.get("bits", 0) else None
 
 
 def leftover(story_tier: int, step: dict, rng: Optional[random.Random] = None) -> List[dict]:

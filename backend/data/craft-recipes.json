@@ -2583,6 +2583,19 @@
     "blueprintFamilyId": null
   },
   {
+    "familyId": "clockwork",
+    "ingredients": [
+      {
+        "category": "final",
+        "familyId": "clockwork_bits",
+        "qty": 10,
+        "consumed": true
+      }
+    ],
+    "tool": "wrench",
+    "blueprintFamilyId": null
+  },
+  {
     "familyId": "parchment",
     "ingredients": [
       {

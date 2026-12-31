@@ -37,6 +37,8 @@ CONDITION_WORTH = {name: SALVAGE_SHARE * share / 100 for name, share in item_con
 CHIP_WORTH = 60
 # 100 coins melt into the ingot that takes 25 ore.
 COIN_WORTH = 0.25
+# Ten clockwork bits make one clockwork, which salvages into one ore.
+BITS_WORTH = 0.1
 # Containers stay shut now and then, and opening them can hurt.
 OPENED_SHARE = 0.75
 
@@ -96,13 +98,14 @@ def container_worth(kind: str) -> float:
     return things * (coins + sum(p * grade_worth(box["kinds"][kind], g) for g, p in box["grades"].items()) / 100)
 
 
-def coins_found(place: dict, level_id: str, step: dict) -> float:
-    per_point = sum(TABLES["coins"]["perPoint"]) / 2 * step["amount"] / 100
-    return place["coins"] / 100 * TABLES["levels"][level_id]["points"] * max(1, per_point)
+def beside_found(place: dict, level_id: str, step: dict, what: str = "coins") -> float:
+    """How many old coins (or clockwork bits, `what`) lie beside a find, on average."""
+    per_point = sum(TABLES[what]["perPoint"]) / 2 * step["amount"] / 100
+    return place.get(what, 0) / 100 * TABLES["levels"][level_id]["points"] * max(1, per_point)
 
 
 def find_worth(place: dict, level_id: str, step: dict | None = None) -> float:
-    """A whole find of this level, coins included, on a step of the ladder."""
+    """A whole find of this level, coins and clockwork bits included, on a step of the ladder."""
     step = step or TABLES["steps"][0]
     total = 0.0
     for i, grades in enumerate(TABLES["levels"][level_id]["gives"]):
@@ -114,7 +117,8 @@ def find_worth(place: dict, level_id: str, step: dict | None = None) -> float:
         total += sum(p / 100 * grade_worth(place, g, step["amount"] / 100, level_id) for g, p in chances.items() if p)
     rare = TABLES["levels"][level_id]["rare"] / 100 * step["treasure"] / 100
     total += rare * (grade_worth(place, "rare", step["amount"] / 100, level_id) - total)
-    return total * (1 - step["nothing"] / 100) + coins_found(place, level_id, step) * COIN_WORTH
+    return (total * (1 - step["nothing"] / 100) + beside_found(place, level_id, step) * COIN_WORTH
+            + beside_found(place, level_id, step, "bits") * BITS_WORTH)
 
 
 def average(values) -> float:
@@ -136,6 +140,11 @@ def _cell(place: dict, grade: str) -> str:
         names = f" ({_names(goods_id, place['only'][goods_id])})" if goods_id in place["only"] else ""
         parts.append(f"{goods['name']}{names} {round(100 * weight / total)}%")
     return "; ".join(parts)
+
+
+def _beside(place: dict) -> str:
+    """The chances of old coins and clockwork bits beside a find."""
+    return f"coins {place['coins']}%" + (f", bits {place['bits']}%" if place.get("bits") else "")
 
 
 def render() -> str:
@@ -171,14 +180,17 @@ def render() -> str:
         per_point = average(worths[lv] / levels[lv]["points"] for lv in ("low", "medium", "high"))
         tiers = " / ".join(f"{p}%" for p in step["tiers"])
         lines.append(f"| {span} | {step['name']} | {tiers} | " + " | ".join(f"{w:.0f}" for w in worths.values()) + f" | {per_point * TABLES['pointsPerRun']:.0f} |")
+    bits = TABLES["bits"]["perPoint"]
     lines += ["", "Epic has a count of its own: the first epic of a story is untouched, the second picked over, and so on. "
-              "A find is of the story's tier or one beside it, never further off; the worth counts raws of any tier the same.", ""]
+              "A find is of the story's tier or one beside it, never further off; the worth counts raws of any tier the same.", "",
+              "**Beside the find**, by one roll: old coins, or in a few places clockwork bits instead "
+              f"({bits[0]}-{bits[1]} for each loot point; ten make one clockwork at the wrench), or nothing.", ""]
     for group in TABLES["groups"]:
-        lines += [f"## {group['name']}", "", "| Name in the story | Common | Fine | Treasure | Rare find | Coins | Worth low / medium / high / epic |", "|---|---|---|---|---|---|---|"]
+        lines += [f"## {group['name']}", "", "| Name in the story | Common | Fine | Treasure | Rare find | Beside | Worth low / medium / high / epic |", "|---|---|---|---|---|---|---|"]
         for place_id, place in places.items():
             if place["group"] == group["id"]:
                 worth = " / ".join(f"{find_worth(place, lv):.0f}" for lv in levels)
-                lines.append(f"| `{place_id}` | {_cell(place, 'common')} | {_cell(place, 'fine')} | {_cell(place, 'treasure')} | {_cell(place, 'rare')} | {place['coins']}% | {worth} |")
+                lines.append(f"| `{place_id}` | {_cell(place, 'common')} | {_cell(place, 'fine')} | {_cell(place, 'treasure')} | {_cell(place, 'rare')} | {_beside(place)} | {worth} |")
         lines.append("")
     lines += ["## Foes", "", "Kinds of enemies, not single ones: the story calls its enemy what it likes, and the kind says what it carries. "
               "Weapons, armour, clothes and potions come from beaten enemies; a place holds one only as its rare find. "

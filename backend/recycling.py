@@ -59,15 +59,18 @@ def _load_salvage_yields() -> dict[str, dict[str, int]]:
     return {**data["yields"], **{family_id: data["blueprintChip"] for family_id in chips}}
 
 
-# Fixed yields for families without a recipe (data/salvage-yields.json): raw family ->
-# units per unit salvaged, of the salvaged thing's own tier (raw clockwork into ore).
+# Fixed yields (data/salvage-yields.json): raw family -> units per unit salvaged, of the
+# salvaged thing's own tier (raw clockwork into ore). For families without a recipe, and
+# for a raw made by one that is broken up all the same (clockwork, made of clockwork
+# bits): the fixed yield wins over the recipe.
 # Blueprint chips share one yield, whatever their station.
 SALVAGE_YIELDS: dict[str, dict[str, int]] = _load_salvage_yields()
 
 
 def is_salvageable(family_id: str) -> bool:
     """Has a fixed yield of its own, or a recipe to walk back - but never a raw
-    material made by a recipe (sand ground from stone): it would only turn back."""
+    material made by a recipe (sand ground from stone) without a fixed yield: it
+    would only turn back."""
     if family_id in SALVAGE_YIELDS:
         return True
     family = items_catalog.ITEM_FAMILIES_BY_ID.get(family_id)
@@ -353,13 +356,15 @@ def resolve_salvage_preview(
         raise ValueError(f"Unknown recipe family: {family_id}")
     share = CONDITION_SHARE[condition]
 
-    if family_id in _RECIPES_BY_FAMILY:
-        buckets = _accumulate_recovery(family_id, "processed", count)
-    else:  # a fixed yield: handed back as raw units of the same tier
+    if family_id in SALVAGE_YIELDS:  # a fixed yield: handed back as raw units of the same tier
+        # It wins over a recipe: raw clockwork, made of clockwork bits, breaks
+        # into ore, never back into the bits.
         buckets = {
             raw: _RecoveryBucket(units * count, {raw: RecoveryDenomination(raw, "raw", 1)})
             for raw, units in SALVAGE_YIELDS[family_id].items()
         }
+    else:
+        buckets = _accumulate_recovery(family_id, "processed", count)
 
     # The most common raw material (the first one on a tie) always gives
     # something back.

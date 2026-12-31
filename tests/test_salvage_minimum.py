@@ -71,8 +71,9 @@ def test_the_browser_shows_the_same_shares():
 
 
 def test_raw_clockwork_salvages_into_ore_of_its_tier():
-    # A fixed yield (data/salvage-yields.json, decided 2026-12-29): no recipe needed.
-    assert recycling.is_salvageable("clockwork") and not recycling.has_recipe("clockwork")
+    # A fixed yield (data/salvage-yields.json, decided 2026-12-29). Ten clockwork bits
+    # make one (2026-12-31), but the fixed yield wins: never back into the bits.
+    assert recycling.is_salvageable("clockwork") and recycling.has_recipe("clockwork")
     assert not recycling.is_salvageable("ore")  # other raws stay raws
     (ore,) = _preview("clockwork", "new", count=10)
     assert ore.raw_family_id == "ore" and ore.total_units == 10
@@ -81,9 +82,10 @@ def test_raw_clockwork_salvages_into_ore_of_its_tier():
     assert recycling.flatten_recovery([ore]) == {f"ore_{TIER}": ore.recovered_units}
 
 
-def test_every_fixed_yield_is_for_a_family_without_a_recipe():
+def test_every_fixed_yield_is_for_a_family_without_a_recipe_or_a_raw():
     for family, raws in recycling.SALVAGE_YIELDS.items():
-        assert not recycling.has_recipe(family), family
+        raw = "raw_resource" in items_catalog.ITEM_FAMILIES_BY_ID[family].kind
+        assert not recycling.has_recipe(family) or raw, family
         assert all(isinstance(units, int) and units > 0 for units in raws.values())
 
 

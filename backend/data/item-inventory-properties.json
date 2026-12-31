@@ -4138,6 +4138,18 @@
     "backpackable": true
   },
   {
+    "familyId": "chip_wrench",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a blueprint chip, a tiny stack (itemBalances). A full set of one station and tier makes that station's blueprint; otherwise only salvaged.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
     "familyId": "strongbox_easy",
     "kind": [
       "loot"
@@ -4655,6 +4667,18 @@
     "stackSize": 100,
     "needsItemDefinition": false,
     "note": "Loot: coins, a stack of up to 100 per slot (itemBalances). No currency: a hundred of one tier are smelted into an ingot of that tier at the furnace (craft-recipes.json metal_ingot).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "clockwork_bits",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 100,
+    "needsItemDefinition": false,
+    "note": "Loot: clockwork bits, a stack of up to 100 per slot (itemBalances), dropped beside a find instead of coins in a few places (loot-tables.json `bits`). Ten of one tier make one clockwork of that tier at the wrench (craft-recipes.json clockwork).",
     "equipSlots": [],
     "backpackable": true
   }

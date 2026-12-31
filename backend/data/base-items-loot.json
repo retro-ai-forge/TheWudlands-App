@@ -720,6 +720,54 @@
     "icon": "/images/loot/chip_scriptorium_t6.png"
   },
   {
+    "id": "chip_wrench_1",
+    "name": "Uneven Wrench Chip",
+    "familyId": "chip_wrench",
+    "tier": 1,
+    "description": "A torn scrap of coarse rag paper, burnt, wet or caked with earth, still showing a piece of the plan for the Uneven Wrench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_wrench_t1.png"
+  },
+  {
+    "id": "chip_wrench_2",
+    "name": "Bronze Wrench Chip",
+    "familyId": "chip_wrench",
+    "tier": 2,
+    "description": "A ripped piece of old blue parchment, burnt, wet or caked with earth, still showing a piece of the plan for the Bronze Wrench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_wrench_t2.png"
+  },
+  {
+    "id": "chip_wrench_3",
+    "name": "Iron Wrench Chip",
+    "familyId": "chip_wrench",
+    "tier": 3,
+    "description": "A torn corner of a blueprint sheet, burnt, wet or caked with earth, still showing a piece of the plan for the Iron Wrench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_wrench_t3.png"
+  },
+  {
+    "id": "chip_wrench_4",
+    "name": "Silver Wrench Chip",
+    "familyId": "chip_wrench",
+    "tier": 4,
+    "description": "A ripped page lined in silver ink, burnt, wet or caked with earth, still showing a piece of the plan for the Silver Wrench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_wrench_t4.png"
+  },
+  {
+    "id": "chip_wrench_5",
+    "name": "Gold Wrench Chip",
+    "familyId": "chip_wrench",
+    "tier": 5,
+    "description": "A torn page lined in gold ink, burnt, wet or caked with earth, still showing a piece of the plan for the Gold Wrench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_wrench_t5.png"
+  },
+  {
+    "id": "chip_wrench_6",
+    "name": "Star Metal Wrench Chip",
+    "familyId": "chip_wrench",
+    "tier": 6,
+    "description": "A torn leaf of starlit vellum, burnt, wet or caked with earth, still showing a piece of the plan for the Star Metal Wrench. Five of these chips fit together into its blueprint; alone it is only worth salvaging.",
+    "icon": "/images/loot/chip_wrench_t6.png"
+  },
+  {
     "id": "strongbox_easy_1",
     "name": "Battered Strongbox (Easy)",
     "familyId": "strongbox_easy",
@@ -2494,5 +2542,53 @@
     "tier": 6,
     "description": "A pale star metal coin full of tiny glints, cold and faintly shimmering. In the old days, when the world was in order, kings settled their debts with it. Now only its metal counts: a hundred melt down into a star metal ingot.",
     "icon": "/images/loot/coin_t6.png"
+  },
+  {
+    "id": "clockwork_bits_1",
+    "name": "Rusty Clockwork Bits",
+    "familyId": "clockwork_bits",
+    "tier": 1,
+    "description": "A rusty cog, a bent spring and a screw, shaken out of a machine nobody will ever mend. Ten of them fit back together, with a wrench, into one Rusty Gearwork.",
+    "icon": "/images/loot/clockwork_bits_t1.png"
+  },
+  {
+    "id": "clockwork_bits_2",
+    "name": "Bronze Clockwork Bits",
+    "familyId": "clockwork_bits",
+    "tier": 2,
+    "description": "Bronze cogs and little springs, still bright where old fingers wore them. Ten of them fit back together, with a wrench, into one Bronze Clockwork.",
+    "icon": "/images/loot/clockwork_bits_t2.png"
+  },
+  {
+    "id": "clockwork_bits_3",
+    "name": "Precision Clockwork Bits",
+    "familyId": "clockwork_bits",
+    "tier": 3,
+    "description": "Fine steel cogs and pins, cut so true they still turn at a touch. Ten of them fit back together, with a wrench, into one Precision Gearwork.",
+    "icon": "/images/loot/clockwork_bits_t3.png"
+  },
+  {
+    "id": "clockwork_bits_4",
+    "name": "Runic Clockwork Bits",
+    "familyId": "clockwork_bits",
+    "tier": 4,
+    "description": "Cogs etched with tiny runes that flicker when they turn. Ten of them fit back together, with a wrench, into one Runic Clockwork.",
+    "icon": "/images/loot/clockwork_bits_t4.png"
+  },
+  {
+    "id": "clockwork_bits_5",
+    "name": "Arcane Clockwork Bits",
+    "familyId": "clockwork_bits",
+    "tier": 5,
+    "description": "Cogs that glow a soft blue, as if something in them still wants to move. Ten of them fit back together, with a wrench, into one Arcane Clockwork.",
+    "icon": "/images/loot/clockwork_bits_t5.png"
+  },
+  {
+    "id": "clockwork_bits_6",
+    "name": "Worldforge Clockwork Bits",
+    "familyId": "clockwork_bits",
+    "tier": 6,
+    "description": "Rune-lit brass of the worldforge, warm in the hand, each tooth older than the kingdoms. Ten of them fit back together, with a wrench, into one Worldforge Mechanism.",
+    "icon": "/images/loot/clockwork_bits_t6.png"
   }
 ]

@@ -68,7 +68,7 @@ async def _stock(hero):
 
 def test_every_chip_is_a_piece_of_a_blueprint_a_recipe_asks_for():
     pieces = [row for row in LOOT if row["familyId"].startswith("chip_")]
-    assert len(pieces) == 90
+    assert len(pieces) == 96  # 15 stations and the wrench (2026-12-31), 6 tiers each
     for row in pieces:
         family = chips.blueprint_family(row["id"])
         assert (family, row["tier"]) in _BLUEPRINT_ID_BY_FAMILY_TIER, row["id"]

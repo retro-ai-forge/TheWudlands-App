@@ -330,6 +330,7 @@ In both tables, raw materials are counted down the whole creation chain, and an 
 | Oil | 2 | Bone x1, Fish x1 |
 | Sling Stone | 2 | Stone x2 |
 | Torch | 2 | Bone x1, Reed x1 |
+| Clockwork | 0 | Clockwork Bits x10 (found) |
 <!-- END generated: no-blueprint-xp -->
 
 ### Light Sources

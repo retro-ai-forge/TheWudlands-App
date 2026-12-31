@@ -131,7 +131,7 @@ def test_broken_weapons_and_armour_lie_where_scrap_lies():
 
 def test_all_loot_raws_and_chips_can_be_found_somewhere():
     loot = {f.family_id for f in items_catalog.ITEM_FAMILIES_BY_ID.values() if "loot" in f.kind}
-    found = set().union(*(_dropped(g) for g in GOODS if g != "containers")) | {"coin"}
+    found = set().union(*(_dropped(g) for g in GOODS if g != "containers")) | {"coin", T["bits"]["family"]}
     found |= {f"{kind}_{lock}" for kind in _dropped("containers") for lock in T["containers"]["locks"]}
     assert loot - found == set()
     raws = {f.family_id for f in items_catalog.ITEM_FAMILIES_BY_ID.values() if "raw_resource" in f.kind}

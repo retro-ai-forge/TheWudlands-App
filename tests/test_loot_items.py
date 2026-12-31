@@ -26,10 +26,12 @@ def _loot_families():
 
 def test_every_crafting_station_has_a_chip_in_each_of_its_tiers():
     # One chip per station and tier (decided 2026-12-29): a set is gathered by drops and trade.
+    # The wrench too (2026-12-31), the one tool that works as a station with nothing in its
+    # place: the stone axe, which needs no blueprint, does the work of the axe and the dagger.
     assert len(STATIONS) == 15
     chips = {f for f in _loot_families() if f.startswith("chip_")}
-    assert chips == {f"chip_{station}" for station in STATIONS}
-    for station in STATIONS:
+    assert chips == {f"chip_{station}" for station in STATIONS | {"wrench"}}
+    for station in STATIONS | {"wrench"}:
         for tier in range(1, 7):
             chip = items_catalog.resolve_output_row(f"chip_{station}", tier)
             tool = items_catalog.resolve_output_row(station, tier)
@@ -63,7 +65,8 @@ def test_loot_is_never_crafted_and_carried_as_stacks():
         assert not family.needs_item_definition and family.backpackable and not family.equip_slots
         if family_id.startswith("chip_"):
             assert (family.size_class, family.stack_size) == ("tiny", 20)
-    assert len({row["name"] for row in LOOT}) == len(LOOT) == 90 + 4 * 6 * 4 + 6 + 19 * 6 + 6
+    # Chips (15 stations and the wrench), containers, the coin pouch, loot to salvage, coins, clockwork bits.
+    assert len({row["name"] for row in LOOT}) == len(LOOT) == 16 * 6 + 4 * 6 * 4 + 6 + 19 * 6 + 6 + 6
     assert all(row["description"] for row in LOOT)
 
 
@@ -84,7 +87,7 @@ def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
     raws = {row["familyId"] for row in json.loads((DATA / "base-resources.json").read_text())}
     to_salvage = {
         f for f in _loot_families()
-        if not f.startswith("chip_") and f != "coin" and not any(f == c or f.startswith(f"{c}_") for c in containers)
+        if not f.startswith("chip_") and f not in ("coin", "clockwork_bits") and not any(f == c or f.startswith(f"{c}_") for c in containers)
     }
     assert len(to_salvage) == 19
     for family in to_salvage:
@@ -95,7 +98,7 @@ def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
         size = items_catalog.ITEM_FAMILIES_BY_ID[family].size_class
         assert sum(yields.values()) in {"tiny": (3, 4), "light": (12,), "medium": (25,)}[size], family
         assert [items_catalog.resolve_output_row(family, t)["id"] for t in range(1, 7)] == [f"{family}_{t}" for t in range(1, 7)]
-    # Containers are opened, not broken up; coins are smelted.
+    # Containers are opened, not broken up; coins are smelted, clockwork bits fitted together.
     chips = {f for f in _loot_families() if f.startswith("chip_")}
     assert not any(recycling.is_salvageable(f) for f in set(_loot_families()) - to_salvage - chips)
 
@@ -103,7 +106,7 @@ def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
 def test_a_blueprint_chip_breaks_into_reed_skin_and_herbs():
     # What parchment, leather and ink are made of (decided 2026-12-30), the same for every station.
     chips = [f for f in _loot_families() if f.startswith("chip_")]
-    assert len(chips) == 15
+    assert len(chips) == 16
     assert all(recycling.SALVAGE_YIELDS[f] == {"reed": 2, "skin": 1, "herbs": 1} for f in chips)
     nobody = {"profession": {}, "gear": {"items": []}}
     back = lambda count: recycling.flatten_recovery(recycling.resolve_salvage_preview("chip_loom", 3, nobody, count))
@@ -132,6 +135,19 @@ def test_a_hundred_coins_smelt_into_an_ingot_of_their_tier():
     # Ore comes first, so salvage still walks an ingot back to its ore.
     options = crafting_recipe("metal_ingot")["ingredients"][0]["alternatives"]
     assert [o["familyId"] for o in options] == ["ore", "coin"]
+
+
+def test_ten_clockwork_bits_make_one_clockwork_at_the_wrench():
+    # Decided 2026-12-31: dropped beside a find instead of coins in a few places.
+    from tests.test_craft_tiers import recipe_takes
+    assert [items_catalog.resolve_output_row("clockwork_bits", t)["id"] for t in range(1, 7)] == [
+        f"clockwork_bits_{t}" for t in range(1, 7)]
+    assert not recycling.is_salvageable("clockwork_bits")
+    recipe = crafting_recipe("clockwork")
+    assert (recipe["tool"], recipe["blueprintFamilyId"]) == ("wrench", None)  # anyone with a wrench
+    assert recipe_takes("clockwork", {"clockwork_bits_4": 10}, tier=4) == {"clockwork_bits_4": 10}
+    assert recipe_takes("clockwork", {"clockwork_bits_3": 10}, tier=4) is None   # never a lower tier
+    assert recipe_takes("clockwork", {"clockwork_bits_4": 9}, tier=4) is None
 
 
 def crafting_recipe(family):

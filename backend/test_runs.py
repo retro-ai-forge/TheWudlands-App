@@ -707,11 +707,11 @@ def _search(run: dict, scene: str, loots: List[dict], ending: Optional[dict]) ->
 
 def _carried(party: List[dict], lead_id: str, things: List[dict]) -> List[dict]:
     """The party with what was found among the lead's items (the first hero who
-    can act, when the lead can't), as far as a test hero can carry it: no raws
-    and coins, which no story asks for, and nothing broken."""
+    can act, when the lead can't), as far as a test hero can carry it: no raws,
+    coins and clockwork bits, which no story asks for, and nothing broken."""
     useful = [
         thing["id"] for thing in things
-        if thing.get("condition") != "broken" and thing["family"] != loot.COIN
+        if thing.get("condition") != "broken" and thing["family"] not in (loot.COIN, loot.BITS)
         and "raw_resource" not in items_catalog.ITEM_FAMILIES_BY_ID[thing["family"]].kind
     ]
     able = [hero["id"] for hero in party if _can_act(hero)]

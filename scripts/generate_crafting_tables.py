@@ -121,17 +121,23 @@ def blueprint_xp_table() -> str:
     return "\n".join(lines)
 
 
+def _found_text(recipe: dict) -> str:
+    """A recipe of things only found, never made (clockwork bits): no raw, no XP."""
+    found = [f"{family_name(i['familyId'])} x{i['qty']} (found)" for i in recipe["ingredients"] if i.get("familyId")]
+    return ", ".join(found) or "-"
+
+
 def no_blueprint_xp_table() -> str:
     rows = []
     for family_id, recipe in _RECIPES_BY_FAMILY.items():
         if recipe.get("blueprintFamilyId"):
             continue
         totals = raw_chain(family_id)
-        rows.append((sum(totals.values()), family_name(family_id), totals))
+        rows.append((sum(totals.values()), family_name(family_id), totals, recipe))
     rows.sort(key=lambda r: (-r[0], r[1]))
     lines = ["| Item | Raw XP | Raw Materials |", "|---|---:|---|"]
-    for raw, name, totals in rows:
-        lines.append(f"| {name} | {raw} | {materials_text(totals) or '-'} |")
+    for raw, name, totals, recipe in rows:
+        lines.append(f"| {name} | {raw} | {materials_text(totals) or _found_text(recipe)} |")
     return "\n".join(lines)
 
 
