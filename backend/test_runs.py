@@ -26,6 +26,11 @@ test_runs       One doc per tester and story (`_id` tester:owner:storyId), so
                 run's Legend once per hero and skill (`deeds`), the last
                 result is shown with the next scene (`checkResult`), and when
                 the lead fell the run waits for a new lead (`pending`).
+                Loot (ARCHITECTURE.md "Loot") is rolled here too, as for a
+                player's first run of the story: `looted` holds what was
+                searched already (once per run), `lootPoints` and `epics` what
+                the run used up, `found` what the scene shown now gave and
+                `finds` everything so far. Nothing of it reaches a real hero.
 test_break_log  One doc per Break the thread in a test run: the story, the
                 scene it happened in, the tester's answers once given, when.
                 Kept apart from the live stories' log.
@@ -52,7 +57,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
-from backend import cloud_log, engine_client, roles, scene_html, skill_checks, twine_images
+from backend import cloud_log, engine_client, items_catalog, loot, roles, scene_html, skill_checks, twine_images
 from backend.db import get_database, transactional
 from backend.story_rules import EQUIPMENT_FIELD, ITEM_IDS, LEGEND_FIELDS, ending_kind
 from backend.submission import (
@@ -188,9 +193,9 @@ async def _graph(snapshot_id: str) -> dict:
         if not snapshot:
             raise TestRunError("The story version of this test run is missing: start again", 410)
         graph = json.loads(snapshot["graph"])
-        if "checks" not in graph:
-            # Pinned before skill checks were rolled (2026-12-29): read again from
-            # the pinned story, in memory only, so its checks are known.
+        if "checks" not in graph or "loots" not in graph:
+            # Pinned before skill checks (2026-12-29) or loot (2026-12-31) were
+            # rolled: read again from the pinned story, in memory only.
             graph = build_story_graph(snapshot.get("passages") or [], snapshot.get("storyData") or {})
         _keep_graph(snapshot_id, graph)
     return graph
@@ -336,6 +341,23 @@ def _checks(raw, graph: dict, scene: Optional[str]) -> Optional[List[dict]]:
     return out
 
 
+def _loots(raw, graph: dict, scene: Optional[str]) -> Optional[List[dict]]:
+    """The loot the engine says the scene shows, each place and level once. None
+    when one isn't in that scene by the story check's reading (the graph)."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or len(raw) > _CHOICES_MAX:
+        return None
+    known = (graph.get("loots") or {}).get(scene, [])
+    out: List[dict] = []
+    for item in raw:
+        if item not in known:
+            return None
+        if item not in out:
+            out.append(item)
+    return out
+
+
 def _where(run: dict, **more) -> dict:
     """What a log line says about a run: the engine, the story version, the scene."""
     return {"engine": engine_client.TEST, "snapshot": run["snapshotId"], "scene": run["scene"]["name"], **more}
@@ -353,12 +375,14 @@ def _read(answer: dict, graph: dict, run: dict) -> Optional[dict]:
     choices = _choices(answer.get("choices"))
     inputs = _inputs(answer.get("inputs"))
     checks = _checks(answer.get("checks"), graph, name)
+    loots = _loots(answer.get("loots"), graph, name)
     refused = (
         "a scene the story doesn't have" if name not in known
         else "no saved state, or one over 64 KB" if not isinstance(state, str) or len(state) > _STATE_MAX
         else "malformed choices" if choices is None
         else "malformed inputs" if inputs is None
         else "a skill check the scene doesn't have" if checks is None
+        else "loot the scene doesn't have" if loots is None
         else None
     )
     findings = scene_html.Findings()
@@ -393,6 +417,7 @@ def _read(answer: dict, graph: dict, run: dict) -> Optional[dict]:
         },
         "ending": answer.get("ending") if isinstance(answer.get("ending"), str) else None,
         "legend": _legend(answer.get("legend"), run["party"]),
+        "loots": loots,
     }
 
 
@@ -428,6 +453,9 @@ def _summary(run: dict, graph: Optional[dict]) -> dict:
         "problem": run.get("problem"),
         "jumped": run.get("jumped", False),
         "variablesSet": len(run.get("variablesSet") or []),
+        # Everything found, the same things together.
+        "loot": _shown_things(_together(run.get("finds") or [])),
+        "lootPoints": _loot_points(run),
     }
 
 
@@ -466,6 +494,10 @@ async def _view(run: dict, *, with_story: bool = False) -> dict:
         # the party fell); for testers with its odds and roll.
         "checkResult": run.get("checkResult"),
         "needLead": bool(run.get("pending")) and run["status"] == "active",
+        # What the scene shown now gave the first time the run got here, one entry
+        # for each <<loot>>; for testers with its place, level and the points left.
+        "found": [{**find, "things": _shown_things(find["things"])} for find in run.get("found") or []],
+        "lootPoints": _loot_points(run),
         "summary": _summary(run, graph) if run["status"] == "ended" else None,
         # What the tester set in this run, as written.
         "variablesSet": run.get("variablesSet") or [],
@@ -556,6 +588,7 @@ async def _last_resort(run: dict, graph: dict, problem: dict) -> dict:
         "ending": {"kind": "lastresort", "value": "lastresort"},
         "problem": problem,
         "cookies": sorted(reply.cookies.items()),
+        "found": [],
     }
     if read and read["scene"]["name"] == LAST_RESORT_PASSAGE:
         update.update(scene=read["scene"], state=read["state"], view=read["view"], shown=now_party,
@@ -624,7 +657,93 @@ def _moved(run: dict, read: dict, graph: dict, now_party: List[dict], cookies: d
     ending = _ending(graph, name, read["ending"])
     if ending:
         update.update(status="ended", ending=ending)
+    update.update(_search(run, name, read["loots"], ending))
     return update
+
+
+# ── Loot ───────────────────────────────────────────────────────────────────
+
+def _search(run: dict, scene: str, loots: List[dict], ending: Optional[dict]) -> dict:
+    """The scene's loot (ARCHITECTURE.md "Loot"), rolled the first time the run
+    gets to it: each place and level of a scene gives once per run. A find
+    drops in full while any of the run's loot points are left, later ones are
+    empty; epic only in a success ending, once per run, on top of the points.
+    The steps are those of a player's first run of the story. What a hero can
+    use goes to the lead's items and counts from the next scene on."""
+    looted = list(run.get("looted") or [])
+    points, epics = run.get("lootPoints") or 0, run.get("epics") or 0
+    found: List[dict] = []
+    for item in [] if ending and ending["kind"] == "lastresort" else loots:
+        key = f"{scene}:{item['place']}:{item['level']}"
+        epic = item["level"] == loot.EPIC
+        if key in looted or (epic and (epics or not ending or ending["kind"] != "success")):
+            continue
+        looted.append(key)
+        spent = not epic and points >= loot.POINTS_PER_RUN
+        things = [] if spent else loot.find(item["place"], item["level"], run.get("tier") or 1,
+                                            loot.epic_step(epics) if epic else loot.step_at(points))
+        if epic:
+            epics += 1
+        elif not spent:
+            points += loot.LEVELS[item["level"]]["points"]
+        found.append({**item, "things": things, "spent": spent})
+    if not found:
+        return {"found": []}
+    cloud_log.write("INFO", "test_run_loot", "A test run found loot", **_where(
+        run, to=scene, loot=[f"{find['place']} {find['level']}" for find in found], lootPoints=points))
+    things = [thing for find in found for thing in find["things"]]
+    return {
+        "found": found, "looted": looted, "lootPoints": points, "epics": epics,
+        "finds": _together((run.get("finds") or []) + things),
+        "party": _carried(run["party"], run["leadId"], things),
+    }
+
+
+def _carried(party: List[dict], lead_id: str, things: List[dict]) -> List[dict]:
+    """The party with what was found among the lead's items (the first hero who
+    can act, when the lead can't), as far as a test hero can carry it: no raws
+    and coins, which no story asks for, and nothing broken."""
+    useful = [
+        thing["id"] for thing in things
+        if thing.get("condition") != "broken" and thing["family"] != loot.COIN
+        and "raw_resource" not in items_catalog.ITEM_FAMILIES_BY_ID[thing["family"]].kind
+    ]
+    able = [hero["id"] for hero in party if _can_act(hero)]
+    if not useful or not able:
+        return party
+    carrier = lead_id if lead_id in able else able[0]
+    out = []
+    for hero in party:
+        if hero["id"] == carrier:
+            items = list(hero.get(EQUIPMENT_FIELD) or [])
+            items += [item for item in dict.fromkeys(useful) if item not in items]
+            hero = {**hero, EQUIPMENT_FIELD: items[:EQUIPMENT_MAX]}
+        out.append(hero)
+    return out
+
+
+def _together(things: List[dict]) -> List[dict]:
+    """The same things (id and condition) as one, in the order they were found."""
+    out: dict = {}
+    for thing in things:
+        key = (thing["id"], thing.get("condition"))
+        out[key] = {**thing, "amount": thing["amount"] + out.get(key, {"amount": 0})["amount"]}
+    return list(out.values())
+
+
+def _shown_things(things: List[dict]) -> List[dict]:
+    """Things as the tale page shows them, with their name and picture."""
+    out = []
+    for thing in things:
+        entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(thing["id"])
+        if entry:
+            out.append({"id": thing["id"], "name": entry.name, "icon": entry.icon, "tier": thing["tier"],
+                        "amount": thing["amount"], "condition": thing.get("condition")})
+    return out
+
+
+def _loot_points(run: dict) -> dict:
+    return {"used": min(run.get("lootPoints") or 0, loot.POINTS_PER_RUN), "of": loot.POINTS_PER_RUN}
 
 
 # ── Starting ───────────────────────────────────────────────────────────────
@@ -709,6 +828,11 @@ async def start(tester: str, owner: str, story_id: str) -> dict:
         "leadId": party[0]["id"],
         "tier": tier,
         "deeds": [],
+        "looted": [],
+        "lootPoints": 0,
+        "epics": 0,
+        "found": [],
+        "finds": [],
         "checkResult": None,
         "pending": None,
         "scene": {"name": graph["start"], "tags": []},
@@ -955,7 +1079,7 @@ async def check(tester: str, owner: str, story_id: str, seq: int, label: str, he
                     **_where(run, skill=found["skill"], level=found["level"], who=found["who"],
                              passed=outcome.passed, odds=outcome.odds))
     to = found["pass"] if outcome.passed else found["fail"]
-    after = {"party": party, "deeds": deeds, "legend": legend, "checkResult": result}
+    after = {"party": party, "deeds": deeds, "legend": legend, "checkResult": result, "found": []}
     still = [hero for hero in party if _can_act(hero)]
     waiting = {**run["view"], "choices": [], "inputs": [], "checks": [], "allowRunAway": False}
     if not still:

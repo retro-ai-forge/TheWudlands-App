@@ -781,3 +781,107 @@ async def test_a_run_pinned_before_checks_were_rolled_reads_its_checks_again(db,
     test_runs._GRAPHS.clear()
     rolls(0)
     assert (await _check(view, "Climb the cliff"))["sceneName"] == "Top"
+
+
+# ── Loot (ARCHITECTURE.md "Loot", Play on server) ──────────────────────────
+
+LOOT = "test-run-loot"
+LOOT_PASSAGES = [
+    _p("0", "StoryInit", VALID_INIT),
+    _p("1", "Start", "The way splits.\n[[Search the coffin->Coffin]]\n[[To the hall->Hall]]\n[[Walk on->Start two]]"),
+    _p("2", "Coffin", "Something glints.\n<<loot army_camp high>>\n<<if false>><<loot crypt low>><</if>>[[Back->Start]]"),
+    _p("3", "Hall", "<<loot crypt high>><<loot graveyard medium>><<loot tavern low>>Dust and bones. [[Back->Start]]"),
+    _p("4", "Start two", "A gate. [[Win->Won]] [[Lose->Lost]]"),
+    _p("5", "Won", "<<if true>><<set $isEnding to 'success'>><<else>><<set $isEnding to 'failure'>><</if>>"
+                   "The chest is yours. <<loot ruined_temple epic>><<loot crypt low>>"),
+    _p("6", "Lost", "<<if false>><<set $isEnding to 'success'>><<else>><<set $isEnding to 'failure'>><</if>>"
+                    "You flee. <<loot ruined_temple epic>>"),
+    _p("7", "LastResort", "The tunnel collapses. <<set $isEnding to 'lastresort'>>"),
+]
+
+
+@pytest.fixture
+def finds(monkeypatch):
+    """Every find is the same three things; `asked` says what was rolled."""
+    asked = []
+
+    def find(place, level, tier, step, rng=None):
+        asked.append((place, level, tier, step["name"]))
+        return [{"id": "rope_1", "family": "rope", "tier": 1, "amount": 1, "condition": "used"},
+                {"id": "short_sword_1", "family": "short_sword", "tier": 1, "amount": 1, "condition": "broken"},
+                {"id": "coin_1", "family": "coin", "tier": 1, "amount": 6}]
+
+    monkeypatch.setattr(test_runs.loot, "find", find)
+    return asked
+
+
+async def _loot_click(view, label):
+    return await test_runs.step(AUTHOR, AUTHOR, LOOT, view["seq"], {"label": label}, [])
+
+
+async def test_loot_is_rolled_by_the_server_once_per_run(db, finds):
+    await _submit(db, story_id=LOOT, passages=LOOT_PASSAGES)
+    view = await test_runs.start(AUTHOR, AUTHOR, LOOT)
+    assert view["found"] == [] and view["lootPoints"] == {"used": 0, "of": 8}
+    view = await _loot_click(view, "Search the coffin")
+    # Only the loot the player reached, and nothing of the command in the scene.
+    assert finds == [("army_camp", "high", 1, "untouched")]
+    assert "loot" not in view["html"] and "army" not in view["html"]
+    [found] = view["found"]
+    assert (found["place"], found["level"], found["spent"]) == ("army_camp", "high", False)
+    assert [(t["id"], t["amount"], t["condition"]) for t in found["things"]] == [
+        ("rope_1", 1, "used"), ("short_sword_1", 1, "broken"), ("coin_1", 6, None)]
+    assert all(t["name"] and t["icon"].startswith("/images/") for t in found["things"])
+    assert view["lootPoints"] == {"used": 3, "of": 8}
+    # The lead carries what still helps, from the next scene on; coins and wrecks aren't gear.
+    assert view["party"][0]["equipment"] == ["warhammer_1", "rope_1"]  # had a rope already
+    # A reload shows it again; the scene a second time gives nothing.
+    assert (await test_runs.view(AUTHOR, AUTHOR, LOOT))["found"] == view["found"]
+    view = await _loot_click(await _loot_click(view, "Back"), "Search the coffin")
+    assert view["found"] == [] and view["lootPoints"]["used"] == 3 and len(finds) == 1
+    # Start again begins untouched.
+    view = await test_runs.start(AUTHOR, AUTHOR, LOOT)
+    assert view["lootPoints"]["used"] == 0 and (await _loot_click(view, "Search the coffin"))["found"]
+
+
+async def test_the_runs_points_run_out_and_epic_comes_on_top_of_a_success(db, finds):
+    await _submit(db, story_id=LOOT, passages=LOOT_PASSAGES)
+    view = await test_runs.start(AUTHOR, AUTHOR, LOOT)
+    view = await _loot_click(await _loot_click(view, "Search the coffin"), "Back")
+    view = await _loot_click(view, "To the hall")
+    # 3 points, then 3, 2 and 1 here: the last finds nothing, the 8 are used up.
+    assert [f["spent"] for f in view["found"]] == [False, False, True] and view["found"][2]["things"] == []
+    assert view["lootPoints"] == {"used": 8, "of": 8}
+    view = await _loot_click(await _loot_click(view, "Back"), "Walk on")
+    view = await _loot_click(view, "Win")
+    assert view["status"] == "ended" and view["summary"]["ending"]["kind"] == "success"
+    assert [(f["level"], f["spent"]) for f in view["found"]] == [("epic", False), ("low", True)]
+    assert finds[-1] == ("ruined_temple", "epic", 1, "untouched")
+    # Everything found, the same things together.
+    assert [(t["id"], t["amount"]) for t in view["summary"]["loot"]] == [("rope_1", 4), ("short_sword_1", 4), ("coin_1", 24)]
+
+
+async def test_no_epic_in_a_failure(db, finds):
+    await _submit(db, story_id=LOOT, passages=LOOT_PASSAGES)
+    view = await test_runs.start(AUTHOR, AUTHOR, LOOT)
+    view = await _loot_click(await _loot_click(view, "Walk on"), "Lose")
+    assert view["status"] == "ended" and view["found"] == [] and finds == [] and view["summary"]["loot"] == []
+
+
+async def test_a_find_goes_to_a_hero_who_can_use_it():
+    party = [{"id": "test1", "endurance": 0, "might": 0, "agility": 0, "precision": 0, "equipment": []},
+             {"id": "test2", "endurance": 5, "might": 5, "agility": 5, "precision": 5, "equipment": ["rope_1"]}]
+    things = [{"id": "rope_1", "family": "rope"}, {"id": "torch_2", "family": "torch"}, {"id": "ore_2", "family": "ore"},
+              {"id": "coin_2", "family": "coin"}, {"id": "axe_2", "family": "axe", "condition": "broken"}]
+    now = test_runs._carried(party, "test1", things)  # the lead has fallen: the next hero takes it
+    assert [hero["equipment"] for hero in now] == [[], ["rope_1", "torch_2"]]
+    assert party[1]["equipment"] == ["rope_1"]
+
+
+def test_loot_the_scene_does_not_have_is_no_answer():
+    graph = {"loots": {"Coffin": [{"place": "crypt", "level": "low"}]}}
+    known = {"place": "crypt", "level": "low"}
+    assert test_runs._loots(None, graph, "Coffin") == [] and test_runs._loots([known, known], graph, "Coffin") == [known]
+    for raw in ([{"place": "crypt", "level": "epic"}], [{**known, "tier": 6}], ["crypt"], "crypt"):
+        assert test_runs._loots(raw, graph, "Coffin") is None
+    assert test_runs._loots([known], graph, "Hall") is None

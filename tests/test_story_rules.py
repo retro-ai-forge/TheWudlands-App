@@ -927,3 +927,25 @@ def test_other_skills_need_no_genre():
     assert _genre_errors('["adventure"]', "climb_up", "hide", "mock", "channel", "revive", "exorcise", "might") == []
     # Without a list of genres the submit names that alone (submission.py).
     assert _genre_errors(None, "torture") == []
+
+
+def test_loot_is_read_for_the_step_graph_once_per_place_and_level():
+    text = "<<if $key>><<loot crypt low>><<else>><<loot crypt low>><</if>><<loot tavern medium>>"
+    assert check_scene("Scene", text) == []
+    assert story_rules.scene_outline("Scene", text)[3] == [
+        {"place": "crypt", "level": "low"}, {"place": "tavern", "level": "medium"}]
+
+
+def test_epic_loot_only_in_a_scene_that_can_end_in_a_success():
+    won = '<<if $gold gte 10>><<set $isEnding to "success:rich">><<else>><<set $isEnding to "failure:poor">><</if>>'
+    assert check_scene("Scene", won + "<<loot crypt epic>>") == []
+    # Refused outright, not only held back for the review.
+    story = _passages(("Scene", "<<loot crypt epic>>[[Scene two]]", []), ("Scene two", "On.", []))
+    assert any("reward of a success" in error for error in check_story(story, _FORMAT).errors)
+    assert check_scene("Scene", '<<set $isEnding to "failure">><<loot crypt epic>>')
+    assert check_scene("Scene", '<<set $isEnding to "failure">><<loot crypt high>>') == []
+
+
+def test_no_loot_in_last_resort_or_storyinit():
+    assert "gives the play back" in check_scene("LastResort", "The end. <<loot crypt low>>")[0]
+    assert check_scene("StoryInit", "<<loot crypt low>>")

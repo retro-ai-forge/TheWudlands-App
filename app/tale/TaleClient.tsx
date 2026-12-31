@@ -16,6 +16,7 @@ import { useWallet } from "@/app/main/WalletProvider";
 import h from "@/app/styles/headings.module.css";
 import { SceneFrame } from "./SceneFrame";
 import { TaleEnd } from "./TaleEnd";
+import { LootFound } from "./TaleLoot";
 import { TaleMenu, type GearChange, type MenuFolds } from "./TaleMenu";
 import type { TaleChoice } from "./sceneFrame";
 import {
@@ -68,6 +69,7 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
   const [pickFor, setPickFor] = useState<number | null>(null);
   const [lineOpen, setLineOpen] = useState(false);
   const [lineClosedAt, setLineClosedAt] = useState<number | null>(null);
+  const [lootClosedAt, setLootClosedAt] = useState<number | null>(null);
   const [showOdds, setShowOdds] = useState(false);
   const { verified } = useWallet();
   const { setHidden } = useHeaderVisibility();
@@ -437,6 +439,16 @@ export default function TaleClient({ owner, storyId }: { owner: string; storyId:
               ))}
           </div>
         </div>
+      )}
+
+      {phase === "run" && view && view.found.length > 0 && lootClosedAt !== view.seq && !busy && !menuOpen && (
+        <LootFound
+          key={view.seq}
+          found={view.found}
+          points={view.lootPoints}
+          top={view.status === "ended"}
+          onClose={() => setLootClosedAt(view.seq)}
+        />
       )}
 
       {phase === "loading" && (

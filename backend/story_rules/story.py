@@ -114,9 +114,10 @@ def macro_exits(name: str, text: str) -> list:
 
 
 def scene_outline(name: str, text: str) -> tuple:
-    """(ways on, endings, checks) of one scene as the check reads it: the
-    scenes its commands lead to (see macro_exits), the $isEnding values it
-    sets, in order, and its skill checks (_Scene.checks, without their line).
+    """(ways on, endings, checks, loots) of one scene as the check reads it:
+    the scenes its commands lead to (see macro_exits), the $isEnding values it
+    sets, in order, its skill checks (_Scene.checks, without their line) and
+    each place and level of loot it can give, once.
     One reading for the step graph (twine_graph.build_story_graph)."""
     scene = _Scene(name, text)
     scene.check()
@@ -125,7 +126,12 @@ def scene_outline(name: str, text: str) -> tuple:
         if leads and destination not in exits:
             exits.append(destination)
     checks = [{k: v for k, v in check.items() if k != "line"} for check in scene.checks]
-    return exits, list(scene.endings), checks
+    loots: list = []
+    for loot in scene.loots:
+        given = {"place": loot["place"], "level": loot["level"]}
+        if given not in loots:
+            loots.append(given)
+    return exits, list(scene.endings), checks, loots
 
 
 def check_scene(name: str, text: str) -> list:

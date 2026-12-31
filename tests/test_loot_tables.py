@@ -1,5 +1,5 @@
-"""The loot tables (data/loot-tables.json, ARCHITECTURE.md "Loot"): a draft until the
-`<<loot>>` command rolls them. The writer picks a place and a level: the level sets the
+"""The loot tables (data/loot-tables.json, ARCHITECTURE.md "Loot"), rolled by
+backend/loot.py (tests/test_loot.py). The writer picks a place and a level: the level sets the
 worth, the place only the kind of goods, so the places must stay about even. Weapons,
 armour, clothes and potions come from beaten enemies, in a place only as a rare find."""
 
@@ -100,6 +100,23 @@ def test_weapons_and_the_like_come_from_enemies_and_only_rarely_from_a_place():
     assert not set(PLACES) & set(FOES)
 
 
+def test_ammunition_drops_wherever_something_that_shoots_it_can():
+    # A good drop of its own (decided 2026-12-31), no longer one of many kinds of gear.
+    shoots = {"bow": "arrow", "crossbow": "bolt", "sling": "sling_stone"}
+    assert set(GOODS["ammunition"]["families"]) == set(shoots.values())
+    assert not set(shoots.values()) & set(GOODS["gear"]["families"])
+    giving = {}
+    for name, row in {**PLACES, **FOES}.items():
+        needed = {shoots[w] for w in row["only"].get("weapons", []) if w in shoots}
+        given = set(tables.families(row, "ammunition")) if "ammunition" in row["common"] else set()
+        assert needed <= given, name
+        if given:
+            giving[name] = row["common"]["ammunition"] / sum(row["common"].values())
+    # Most of all where armies and their enemies are.
+    assert all(giving[name] > 0.2 for name in ("soldier", "battlefield", "army_camp", "quartermasters_store", "watchtower"))
+    assert max(giving.values()) < 0.4 and len(set(giving) & set(PLACES)) == 14 and len(set(giving) & set(FOES)) == 5
+
+
 def test_broken_weapons_and_armour_lie_where_scrap_lies():
     # Broken for good, they are only salvaged, as loot is (decided 2026-12-31).
     broken = GOODS["broken_gear"]
@@ -149,7 +166,7 @@ def test_the_ladder_only_goes_down():
         worths = [tables.average(tables.find_worth(p, level, s) for p in PLACES.values()) for s in STEPS]
         assert all(a > b for a, b in zip(worths, worths[1:])), level
     for step in STEPS:
-        assert "tier" in step or sum(step["tierLower"]) == 100
+        assert len(step["tiers"]) == 3 and sum(step["tiers"]) == 100
     # Even an untouched run brings about what an adventure uses up (70 raw units): fights add
     # their own loot. Runs nobody paid for start where it is well below that.
     def run(step):
@@ -162,6 +179,7 @@ def test_the_ladder_only_goes_down():
 def test_levels_and_containers_add_up():
     for level in LEVELS.values():
         assert all(sum(thing.values()) == 100 and set(thing) <= set(tables.GRADES) for thing in level["gives"])
+        assert sum(level["wear"].values()) == 100 and set(level["wear"]) <= set(SALVAGE_SHARE)
     box = T["containers"]
     assert sum(box["locks"].values()) == sum(box["grades"].values()) == 100
     locked = {k: v["lockLevels"] for k, v in RULES["containers"].items() if v["lockLevels"]}

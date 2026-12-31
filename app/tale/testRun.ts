@@ -46,6 +46,31 @@ export interface TaleCheckResult {
   heroes: TaleCheckHero[];
 }
 
+/** One thing found, a stack or a single piece with its condition. */
+export interface TaleThing {
+  id: string;
+  name: string;
+  icon: string;
+  tier: number;
+  amount: number;
+  condition: "new" | "used" | "damaged" | "broken" | null;
+}
+
+/** What one <<loot>> of the scene gave (ARCHITECTURE.md "Loot"). */
+export interface TaleFind {
+  place: string;
+  level: string;
+  things: TaleThing[];
+  /** The run's loot points were used up before: nothing was left. */
+  spent: boolean;
+}
+
+/** The run's loot points: how many finds used up so far, and how many there are. */
+export interface TaleLootPoints {
+  used: number;
+  of: number;
+}
+
 export interface TaleSummary {
   ending: { kind: string; value: string | null } | null;
   ranAway: boolean;
@@ -59,6 +84,9 @@ export interface TaleSummary {
   jumped: boolean;
   /** How many story variables the tester set in the menu. */
   variablesSet: number;
+  /** Everything found in the run, the same things together. */
+  loot: TaleThing[];
+  lootPoints: TaleLootPoints;
 }
 
 /** The story's public details, as the Library's card shows them (the menu, under its title). */
@@ -104,6 +132,9 @@ export interface TestRunView {
   checkResult: TaleCheckResult | null;
   /** The lead fell in a check: the run waits for a new lead. */
   needLead: boolean;
+  /** What the scene gave the first time the run got to it. */
+  found: TaleFind[];
+  lootPoints: TaleLootPoints;
   summary: TaleSummary | null;
   /** The story variables the tester set in this run, as written ($door, "open"). */
   variablesSet: { name: string; value: string }[];
@@ -187,6 +218,11 @@ export function detailOf(data: unknown): string | null {
   if (typeof detail === "string") return detail;
   const message = (detail as { message?: unknown } | null)?.message;
   return typeof message === "string" ? message : null;
+}
+
+/** "crypt, medium": where a find lay, as the writer named it. */
+export function findPlace(find: TaleFind): string {
+  return `${find.place.replaceAll("_", " ")}, ${find.level}`;
 }
 
 /** Show odds (2026-12-29): off unless the player turns it on; kept in this browser. */

@@ -18,6 +18,7 @@ import {
   problemText,
   type TestRunView,
 } from "./testRun";
+import { ThingList } from "./TaleLoot";
 import styles from "./tale.module.css";
 
 export function TaleEnd({
@@ -97,6 +98,16 @@ export function TaleEnd({
                       </li>
                     ))}
                   </ul>
+                )}
+                {summary.loot.length === 0 ? (
+                  <p>No loot found.</p>
+                ) : (
+                  <div>
+                    <p>
+                      Loot found, with {summary.lootPoints.used} of {summary.lootPoints.of} loot points used:
+                    </p>
+                    <ThingList things={summary.loot} />
+                  </div>
                 )}
                 {summary.problem && (
                   <div>

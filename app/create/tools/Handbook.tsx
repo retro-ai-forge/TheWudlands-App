@@ -9,6 +9,7 @@ import { LEGEND_LEVELS, LEGEND_PAIRS } from "@/app/lib/legend";
 import { storyItemGroups } from "./storyItems";
 import StarterDownload from "./StarterDownload";
 import SkillChecks from "./SkillChecks";
+import Loot from "./Loot";
 
 // The Handbook: six reference levels, from the first story in ten minutes to
 // submitting. Moved here from the quest page as they were (decided 2026-12-10,
@@ -642,6 +643,14 @@ const LEVELS: Level[] = [
             </summary>
             <div className={fold.body}>
               <SkillChecks />
+            </div>
+          </details>
+          <details id="loot" className={fold.fold}>
+            <summary className={fold.summary}>
+              <h4>Loot</h4>
+            </summary>
+            <div className={fold.body}>
+              <Loot />
             </div>
           </details>
         </>

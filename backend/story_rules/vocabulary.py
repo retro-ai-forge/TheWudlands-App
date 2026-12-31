@@ -11,6 +11,7 @@ from typing import Optional
 from backend import legend as _legend
 from backend.character_creation import BIRTHSIGNS, GENDERS, NO_PROFESSION, RACE_GROUPS
 from backend.items_catalog import ITEM_CATALOG_ENTRIES
+from backend.loot import EPIC as EPIC_LOOT, LEVELS as _LOOT_LEVELS, PLACES as _LOOT_PLACES  # noqa: F401
 from backend.professions_catalog import PROFESSION_CATEGORIES
 from backend.skill_checks import LEVELS as _CHECK_LEVELS, SKILLS as _CHECK_SKILLS
 
@@ -513,3 +514,8 @@ CHECK_LEVELS = _CHECK_LEVELS
 CHECK_TAKERS = ("pick", "party")
 _CHECK_EXAMPLE = '<<check climb_up hard "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>'
 _CHECK_PICK_EXAMPLE = '<<check climb_up hard pick "Climb the cliff" [[Cliff top]] [[Cliff bottom]]>>'
+
+# <<loot>> (ARCHITECTURE.md "Loot"): the places and levels of data/loot-tables.json.
+LOOT_PLACES = frozenset(_LOOT_PLACES)
+LOOT_LEVELS = tuple(_LOOT_LEVELS)
+_LOOT_EXAMPLE = "<<loot crypt medium>>"

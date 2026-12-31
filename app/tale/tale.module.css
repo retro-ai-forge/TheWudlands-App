@@ -325,6 +325,60 @@
   margin: 0.6rem 0;
 }
 
+/* What a scene's loot gave (TaleLoot.tsx): over the scene, above the check's line. */
+.loot {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  z-index: 3;
+  width: min(92vw, 420px);
+  max-height: 70vh;
+  overflow-y: auto;
+  transform: translateX(-50%);
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--c-accent);
+  background: rgba(var(--c-panel-rgb), 0.97);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.loot.top {
+  top: 72px;
+  bottom: auto;
+}
+
+.loot .hint {
+  margin: 0 0 0.8rem;
+}
+
+.lootTitle {
+  margin: 0 0 0.6rem;
+  color: var(--c-accent-hi);
+  font-size: 1rem;
+}
+
+.things {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.thing {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.2rem 0;
+}
+
+.thingIcon {
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.thingNote {
+  color: var(--c-muted);
+}
+
 .leadPanelTitle {
   margin: 0;
   color: var(--c-blood-hi);

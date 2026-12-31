@@ -39,6 +39,7 @@ from backend.story_rules.vocabulary import (
     _INIT_MACROS,
     _JS_PLACE,
     _LABEL_CONTENT,
+    _LOOT_EXAMPLE,
     _MACRO_ARGUMENTS_RE,
     _MACRO_NAME,
     _MARKUP_START,
@@ -65,18 +66,24 @@ from backend.story_rules.vocabulary import (
     CHECK_TAKERS,
     BLOCK,
     CODE,
+    EPIC_LOOT,
+    LOOT_LEVELS,
+    LOOT_PLACES,
     NOTE,
     PLATFORM_CLASS_RE,
     PLATFORM_HTML,
     PLATFORM_ID_RE,
+    SUCCESS,
     TABLE_SPAN_RE,
     UNSUPPORTED,
     _check_quoted,
     _Refused,
     _system_word,
+    ending_kind,
     list_values,
     plain_text_problem,
 )
+from backend.twine_graph import LAST_RESORT_PASSAGE
 
 # ── One scene ────────────────────────────────────────────────────────────────
 
@@ -109,6 +116,9 @@ class _Scene:
         # party), the scenes of success (pass) and failure (fail), and its line. For
         # check_story's way-back rule and the step graph, which the server rolls by.
         self.checks: list = []
+        # Each <<loot>>: its place, level, line and branch_path. For the step graph, which
+        # the server rolls by.
+        self.loots: list = []
         self._branching = 0  # numbers each <<if>> and <<switch>>, see branch_path
         self.open_label: Optional[dict] = None  # the <label> being read, see open_label_tag
         self.source = None  # story_paste.SourceMap when widgets or includes were pasted in
@@ -242,6 +252,15 @@ class _Scene:
                 "put the picture first, like [img[gate.webp]]",
                 BLOCK,
             )
+        if not any(ending_kind(value) == SUCCESS for value in self.endings):
+            for loot in self.loots:
+                if loot["level"] == EPIC_LOOT:
+                    self.refuse(
+                        loot["pos"],
+                        "epic loot is the reward of a success - put it in the scene that ends the story with "
+                        "<<set $isEnding to \"success\">>, and take low, medium or high anywhere else",
+                        BLOCK,
+                    )
 
     def inside_label(self, i: int) -> None:
         """Inside a <label> only its text and one radio button or checkbox:
@@ -860,6 +879,34 @@ class _Scene:
         self.checks.append({"label": text, "skill": skill, "level": level, "who": who or "lead",
                             "pass": success.target, "fail": failure.target, "line": self.line(pos)})
 
+    def cmd_loot(self, pos: int, raw: str) -> None:
+        """A find (ARCHITECTURE.md "Loot"): the place and the level, nothing else. The
+        server rolls what lies there, once per run; the player sees nothing where the
+        command stands, only what was found."""
+        if not self.content_allowed(pos):
+            return
+        example = _LOOT_EXAMPLE
+        args = _macro_arguments(raw)
+        if len(args) != 2 or any(kind != "word" for kind, _ in args):
+            raise _Refused(f"write the place and the level, like {example} - loot is always random, so a story "
+                           "names no item, tier or amount")
+        place, level = args[0][1], args[1][1]
+        if place not in LOOT_PLACES:
+            raise _Refused(f"'{place}' is no place with loot - take one from the list in Creator Tools' Handbook "
+                           f"(Loot), like {example}")
+        if level not in LOOT_LEVELS:
+            raise _Refused(f"'{level}' is no level - write {', '.join(LOOT_LEVELS)}, like {example}")
+        if self.name == LAST_RESORT_PASSAGE:
+            raise _Refused("LastResort gives the play back, so there is no loot in it", BLOCK)
+        if any(f["kind"] == "for" for f in self.frames):
+            raise _Refused("loot is one find for the whole party - put it before or after the <<for>>", UNSUPPORTED)
+        here = self.branch_path()
+        if any((other["place"], other["level"]) == (place, level) and not self.exclusive(here, other["branch"])
+               for other in self.loots):
+            raise _Refused(f"<<loot {place} {level}>> is in this scene twice - it gives once per run; for a bigger "
+                           "find take a higher level", UNSUPPORTED)
+        self.loots.append({"place": place, "level": level, "pos": pos, "branch": here})
+
     def choice_variable(self, arg: tuple, example: str) -> None:
         kind, value = arg
         m = _CHOICE_VARIABLE_RE.fullmatch(value) if kind == "str" else None
@@ -963,6 +1010,7 @@ _HANDLERS = {
     "switch": _Scene.cmd_switch, "case": _Scene.cmd_case, "default": _Scene.cmd_default,
     "for": _Scene.cmd_for, "print": _Scene.cmd_print, "link": _Scene.cmd_link,
     "button": _Scene.cmd_button, "goto": _Scene.cmd_goto, "area": _Scene.cmd_area, "check": _Scene.cmd_check,
+    "loot": _Scene.cmd_loot,
     "radiobutton": _Scene.cmd_radiobutton, "checkbox": _Scene.cmd_checkbox,
     "listbox": _Scene.cmd_listbox, "cycle": _Scene.cmd_cycle, "option": _Scene.cmd_option,
     "optionsfrom": _Scene.cmd_optionsfrom, "nobr": _Scene.cmd_nobr,
