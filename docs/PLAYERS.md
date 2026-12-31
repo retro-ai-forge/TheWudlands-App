@@ -90,15 +90,17 @@ Every armor piece has its own blueprint: an iron helmet, breastplate and greaves
 
 The blueprints of the 15 crafting stations can also be pieced together from **blueprint chips**, torn scraps of a plan found in stories or traded on the market. **Five chips of the same station and tier** become its blueprint: open the chip at home or at camp and hold the button. **A chip of a higher tier can stand in for a missing one:** three of tier 2 and two of tier 4 make the tier 2 blueprint. The higher ones are lost with the rest, so the popup warns you first. The chips are used up, and the blueprint is bound to that character's soul for good. Chips left over can be salvaged for some reed, skin and herbs of their tier.
 
+**Tomes of forgotten knowledge** are the one way to grow after creation. Stories hide **knowledge pages**, one for each attribute, in tiers 1 to 3. A scribe binds one page of each Body attribute (Might, Agility, Endurance, Precision), with leather and thread, into a **Body tome** at the scriptorium, and one of each Soul attribute (Will, Insight, Lore, Presence) into a **Soul tome**; the lowest page sets the tome's tier. Read at home or at camp, a tome raises each of its four attributes by its tier, 1 to 3, for good, and is used up. **A hero reads one Body tome and one Soul tome a year**, counted from the last one. The dead can still read a Soul tome, the soulless a Body tome.
+
 <!-- BEGIN generated: professions -->
 | Category | Profession | Raw Materials | Own Blueprints | Also Offered |
 |---|---|---|---|---|
 | Alchemy | alchemist | herbs, essence, crystal | alchemy_stand, antidote_potion, healing_potion, mana_potion, meteoric_chest_armor, meteoric_head_armor, meteoric_leg_armor, meteoric_shield, mortar_and_pestle, rune_life | rune_spirit |
 | Alchemy | enchanter | essence, crystal, wood | enchanters_table, lapidary_bench, magic_staff, rune_craft, rune_force, rune_heart, rune_life, rune_motion, rune_shadow, rune_spirit, starlight_catcher, wand | holy_symbol, mana_potion, meteoric_chest_armor, meteoric_head_armor, meteoric_leg_armor, meteoric_shield, rune_mind |
 | Alchemy | poisoner | venom, herbs, monster_part | alchemy_stand, antidote_potion, mortar_and_pestle, rune_shadow, venom_vial | chitin_chest_armor, chitin_head_armor, chitin_leg_armor, dagger, rune_life |
-| Aristocratic | clerk | reed, skin, feather | holy_symbol, rune_spirit | bridle, hourglass, lock_and_key, merchants_scale, rune_coin, rune_ink, scriptorium |
-| Aristocratic | scholar | crystal, reed, feather | rune_mind, spyglass | chalk, enchanters_table, holy_symbol, hourglass, magic_staff, rune_spirit, scriptorium, starlight_catcher, wand, written_scroll |
-| Aristocratic | scribe | reed, skin, feather | rune_ink, scriptorium, written_scroll | rune_mind, wand, workbench |
+| Aristocratic | clerk | reed, skin, feather | holy_symbol, rune_spirit | bridle, hourglass, lock_and_key, merchants_scale, rune_coin, rune_ink, scriptorium, tome_body, tome_soul |
+| Aristocratic | scholar | crystal, reed, feather | rune_mind, spyglass | chalk, enchanters_table, holy_symbol, hourglass, magic_staff, rune_spirit, scriptorium, starlight_catcher, tome_body, tome_soul, wand, written_scroll |
+| Aristocratic | scribe | reed, skin, feather | rune_ink, scriptorium, tome_body, tome_soul, written_scroll | rune_mind, wand, workbench |
 | Artists | acrobat | feather, fiber, bone | rune_motion | bridle, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, quilted_cloak, saddlepack |
 | Artists | actor | feather, fiber, bone | rune_voice | cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, dagger, mirror, quilted_cloak, rune_heart, rune_shadow, saddlepack |
 | Artists | clown | feather, fiber, bone | rune_motion | bolt_girdle, cloth_chest_armor, cloth_cloak, cloth_head_armor, cloth_leg_armor, quilted_cloak, rune_voice, saddlepack, signal_whistle |
@@ -251,6 +253,8 @@ Crafting pays out two kinds of XP, which can land on different professions from 
 | Net | Net | 14 | Fiber x12, Wood x2 | 1 | 3 | 4 | 6 | 7 | 8 | 15 |
 | Mind Rune | Mind Rune | 13 | Skin x6, Stone x4, Essence x3 | 1 | 3 | 4 | 5 | 6 | 8 | 14 |
 | Oven | Oven | 13 | Wood x8, Stone x5 | 1 | 3 | 4 | 5 | 6 | 8 | 14 |
+| Tome Body | Tome Body | 12 | Fiber x6, Hide x6 | 1 | 2 | 4 | 5 | 6 | 7 | 13 |
+| Tome Soul | Tome Soul | 12 | Fiber x6, Hide x6 | 1 | 2 | 4 | 5 | 6 | 7 | 13 |
 | Pickled Fish | Pickled Fish | 11 | Clay x8, Fish x2, Herbs x1 | 1 | 2 | 3 | 4 | 6 | 7 | 12 |
 | Chalk | Chalk | 10 | Stone x6, Pigment x4 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
 | Crowbar | Crowbar | 10 | Ore x10 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |

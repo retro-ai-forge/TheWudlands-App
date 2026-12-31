@@ -51,7 +51,7 @@ def test_every_place_and_level_gives_real_things_of_about_the_story_tier():
                 for thing in things:
                     entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID[thing["id"]]
                     assert (entry.family_id, entry.tier) == (thing["family"], thing["tier"]) and thing["amount"] >= 1
-                    assert thing["tier"] in (4, 5)
+                    assert thing["tier"] in (4, 5) or (thing["family"].startswith("page_") and thing["tier"] == 3)
                     assert ("condition" in thing) == (thing["family"] in GEAR_THAT_WEARS), thing
 
 
@@ -121,6 +121,14 @@ def test_clockwork_bits_lie_beside_a_find_only_where_the_place_has_them():
             assert all(t["amount"] >= 2 for t in _things(place, "medium", 3, UNTOUCHED, 50) if t["family"] == loot.BITS)
         else:
             assert not families[loot.BITS], place
+
+
+def test_knowledge_pages_never_come_above_tier_3():
+    # Pages are made in tiers 1 to 3 (decided 2026-12-31): a tier 6 library gives tier 3 pages.
+    pages = [t for t in _things("library", "high", 6, UNTOUCHED, 400, seed=9) if t["family"].startswith("page_")]
+    assert pages and {t["tier"] for t in pages} == {3}
+    assert {t["id"] for t in pages} <= {f"page_{a}_3" for a in (
+        "might", "agility", "endurance", "precision", "will", "insight", "lore", "presence")}
 
 
 def test_leftovers_are_a_few_coins():

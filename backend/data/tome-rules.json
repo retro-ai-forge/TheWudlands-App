@@ -1,0 +1,13 @@
+{
+  "_comment": "Reading a tome (backend/tomes.py, docs/GAME-SYSTEMS.md \"Loot items\", decided 2026-12-31): a Body tome raises Might, Agility, Endurance and Precision, a Soul tome Will, Insight, Lore and Presence, each by `pointsPerAttribute` of the tome's tier, maximum and current value together, and is used up. A hero reads one tome of each group in `daysBetween` days, counted from the last one read of that group (`tomesRead` on the character); no limit beyond that for now. At home, or at camp while resting; the dead read only Soul tomes, the soulless only Body tomes.",
+  "groups": {
+    "tome_body": "body",
+    "tome_soul": "soul"
+  },
+  "pointsPerAttribute": {
+    "1": 1,
+    "2": 2,
+    "3": 3
+  },
+  "daysBetween": 365
+}

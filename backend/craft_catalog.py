@@ -38,10 +38,11 @@ _CATALOG_FILES = {
     "companion": "base-items-companion.json",
     "mount": "base-items-mount.json",
     "rune": "base-items-rune.json",
+    "tome": "base-items-tome.json",
     # Lacquer is the one processed material behind a blueprint (the dyer's).
     "processed": "base-processed.json",
 }
-_FINAL_CATALOG_TYPES = {"armor", "shield", "weapon", "food", "potion", "adventuring_gear", "essentials", "companion", "mount", "rune"}
+_FINAL_CATALOG_TYPES = {"armor", "shield", "weapon", "food", "potion", "adventuring_gear", "essentials", "companion", "mount", "rune", "tome"}
 
 
 @dataclass(frozen=True)

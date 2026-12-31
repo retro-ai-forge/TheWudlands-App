@@ -1,0 +1,50 @@
+[
+  {
+    "id": "tome_body_1",
+    "name": "Stitched Book of the Body",
+    "familyId": "tome_body",
+    "tier": 1,
+    "description": "A thin book in rough reddish-brown leather, sewn with coarse twine, the fist, the cat, the oak and the target burnt into its cover. Read at home or at camp, it raises Might, Agility, Endurance and Precision by 1 each, for good, and is gone. A hero takes in one Body tome a year.",
+    "icon": "/images/items/tome_body_t1.png"
+  },
+  {
+    "id": "tome_body_2",
+    "name": "Clasped Tome of the Body",
+    "familyId": "tome_body",
+    "tier": 2,
+    "description": "A thick book in smooth reddish-brown leather with metal corners and a clasp, the fist, the cat, the oak and the target tooled into its cover. Read at home or at camp, it raises Might, Agility, Endurance and Precision by 2 each, for good, and is gone. A hero takes in one Body tome a year.",
+    "icon": "/images/items/tome_body_t2.png"
+  },
+  {
+    "id": "tome_body_3",
+    "name": "Gilded Codex of the Body",
+    "familyId": "tome_body",
+    "tier": 3,
+    "description": "A heavy codex in dark reddish-brown leather, gold-tooled, the fist, the cat, the oak and the target glowing faintly on its cover. Read at home or at camp, it raises Might, Agility, Endurance and Precision by 3 each, for good, and is gone. A hero takes in one Body tome a year.",
+    "icon": "/images/items/tome_body_t3.png"
+  },
+  {
+    "id": "tome_soul_1",
+    "name": "Stitched Book of the Soul",
+    "familyId": "tome_soul",
+    "tier": 1,
+    "description": "A thin book in rough deep indigo leather, sewn with coarse twine, the flame, the eye, the key and the crown burnt into its cover. Read at home or at camp, it raises Will, Insight, Lore and Presence by 1 each, for good, and is gone. A hero takes in one Soul tome a year.",
+    "icon": "/images/items/tome_soul_t1.png"
+  },
+  {
+    "id": "tome_soul_2",
+    "name": "Clasped Tome of the Soul",
+    "familyId": "tome_soul",
+    "tier": 2,
+    "description": "A thick book in smooth deep indigo leather with metal corners and a clasp, the flame, the eye, the key and the crown tooled into its cover. Read at home or at camp, it raises Will, Insight, Lore and Presence by 2 each, for good, and is gone. A hero takes in one Soul tome a year.",
+    "icon": "/images/items/tome_soul_t2.png"
+  },
+  {
+    "id": "tome_soul_3",
+    "name": "Gilded Codex of the Soul",
+    "familyId": "tome_soul",
+    "tier": 3,
+    "description": "A heavy codex in dark deep indigo leather, gold-tooled, the flame, the eye, the key and the crown glowing faintly on its cover. Read at home or at camp, it raises Will, Insight, Lore and Presence by 3 each, for good, and is gone. A hero takes in one Soul tome a year.",
+    "icon": "/images/items/tome_soul_t3.png"
+  }
+]

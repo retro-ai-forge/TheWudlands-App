@@ -42,6 +42,11 @@ BITS: str = TABLES["bits"]["family"]
 TOP_TIER = 6
 
 
+_TOP_TIERS: dict = {}
+for _family, _tier in items_catalog.FINAL_ITEM_ROWS_BY_FAMILY_TIER:
+    _TOP_TIERS[_family] = max(_TOP_TIERS.get(_family, 0), _tier)
+
+
 def step_at(points: int) -> dict:
     """The step of the ladder for the next find of a player who has had `points`
     loot points from this story."""
@@ -70,6 +75,8 @@ def _tier(story_tier: int, step: dict, rng: random.Random) -> int:
 
 
 def _thing(family: str, tier: int, amount: int, condition: Optional[str] = None) -> dict:
+    # A family made in fewer tiers (the knowledge pages: 1 to 3) gives its highest.
+    tier = min(tier, _TOP_TIERS[family])
     row = items_catalog.resolve_output_row(family, tier)
     thing = {"id": row["id"], "family": family, "tier": tier, "amount": amount}
     return {**thing, "condition": condition} if condition else thing
@@ -113,14 +120,17 @@ def find(place_id: str, level_id: str, story_tier: int, step: dict, rng: Optiona
     else:
         sure = level_id == EPIC and TABLES["epic"]["sure"] and step["treasure"] > 0
         grades = [_grade(chances, step, sure and i == 0, rng) for i, chances in enumerate(level["gives"])]
-    things = [_one_of(place, grade, _tier(story_tier, step, rng), step, rng, level["wear"])
-              for grade in grades if rng.randrange(100) >= step["nothing"]]
+    tiers, things = [], []
+    for grade in grades:
+        if rng.randrange(100) >= step["nothing"]:
+            tiers.append(_tier(story_tier, step, rng))
+            things.append(_one_of(place, grade, tiers[-1], step, rng, level["wear"]))
     beside = _beside(place, rng)
     if beside:
         least, most = TABLES["coins" if beside == COIN else "bits"]["perPoint"]
         amount = sum(_amount(least, most, step["amount"], rng) for _ in range(level["points"]))
-        # Of the find's tier; alone, of a tier of their own.
-        things.append(_thing(beside, things[0]["tier"] if things else _tier(story_tier, step, rng), amount))
+        # Of the find's tier (as rolled, before a page is held to tier 3); alone, of a tier of their own.
+        things.append(_thing(beside, tiers[0] if tiers else _tier(story_tier, step, rng), amount))
     return things
 
 

@@ -11,6 +11,7 @@ import { RAW_RESOURCE_AMOUNTS, TransferButtons } from "./TransferButtons";
 import { type PostJsonResult, postJson, ITEM_POPUP_FLASH_MS, transferFailureMessage } from "./moves";
 import { ItemInfoBody } from "./ItemInfoCard";
 import { CHIPS_PER_BLUEPRINT, ChipAction, OpenHeroContext } from "./ChipAction";
+import { TOME_ATTRIBUTES, TomeAction, tomeOf } from "./TomeAction";
 
 /** Single-row, horizontally-scrolling strip of tiles - what a worn
  * backpack's own popup shows packed inside it (see ItemDetailPopup's
@@ -859,6 +860,8 @@ export function ItemDetailPopup({
   const isChip = !!info?.familyId?.startsWith("chip_");
   const openHero = useContext(OpenHeroContext);
   const [joined, setJoined] = useState(false);
+  const tome = info?.familyId?.startsWith("tome_") ? tomeOf(moveId) : null;
+  const [readTome, setReadTome] = useState(false);
   // The finger may still be down when the chips are joined: the click it ends in closes nothing.
   const pressed = useRef(true);
 
@@ -882,6 +885,22 @@ export function ItemDetailPopup({
   const containerTitle = name;
 
   const [confirmMove, setConfirmMove] = useState<{ label: string; action: () => void } | null>(null);
+
+  if (readTome && tome) {
+    return (
+      <div className={styles.itemPopupOverlay} onClick={handleClick} onPointerDown={() => { pressed.current = true; }}>
+        <div className={styles.itemPopupCard} role="status">
+          {!!info?.tier && <span className={styles.itemPopupTierBadge}>{getTierIndicator(info.tier)}</span>}
+          <ItemIcon icon={info?.icon} alt="" className={styles.itemPopupImg} />
+          <h3 className={styles.itemPopupName}>{name}</h3>
+          <p className={styles.itemPopupDescription}>
+            The last page turns, and what was written stays. {openHero?.character.firstName ?? "This hero"}&apos;s{" "}
+            {TOME_ATTRIBUTES[tome.group]} rise by {tome.points} each, for good.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (joined) {
     return (
@@ -1015,6 +1034,19 @@ export function ItemDetailPopup({
               />
             ) : (
               <p className={styles.itemPopupGathering}>Put together at home or at camp.</p>
+            ))}
+            {tome && movable && (source === "character" ? (
+              <TomeAction
+                itemId={moveId}
+                onPending={setPending}
+                onPlayerDataUpdated={onPlayerDataUpdated}
+                onRead={() => {
+                  pressed.current = false;
+                  setReadTome(true);
+                }}
+              />
+            ) : (
+              <p className={styles.itemPopupGathering}>Read at home or at camp.</p>
             ))}
             {movable && source === "vault" && blockedBag && (
               <p className={styles.itemPopupAwayNotice}>Already equipped</p>

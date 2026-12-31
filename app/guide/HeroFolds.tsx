@@ -53,6 +53,8 @@ function kindIcon(kind: string): string {
       return "📦";
     case "rune":
       return "🔮";
+    case "tome":
+      return "📖";
     case "processed":
       return "🧪";
     default:

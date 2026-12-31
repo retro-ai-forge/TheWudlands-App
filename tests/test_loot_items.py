@@ -65,8 +65,9 @@ def test_loot_is_never_crafted_and_carried_as_stacks():
         assert not family.needs_item_definition and family.backpackable and not family.equip_slots
         if family_id.startswith("chip_"):
             assert (family.size_class, family.stack_size) == ("tiny", 20)
-    # Chips (15 stations and the wrench), containers, the coin pouch, loot to salvage, coins, clockwork bits.
-    assert len({row["name"] for row in LOOT}) == len(LOOT) == 16 * 6 + 4 * 6 * 4 + 6 + 19 * 6 + 6 + 6
+    # Chips (15 stations and the wrench), containers, the coin pouch, loot to salvage, coins, clockwork
+    # bits, and the knowledge pages (8 attributes in tiers 1 to 3).
+    assert len({row["name"] for row in LOOT}) == len(LOOT) == 16 * 6 + 4 * 6 * 4 + 6 + 19 * 6 + 6 + 6 + 8 * 3
     assert all(row["description"] for row in LOOT)
 
 
@@ -87,7 +88,7 @@ def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
     raws = {row["familyId"] for row in json.loads((DATA / "base-resources.json").read_text())}
     to_salvage = {
         f for f in _loot_families()
-        if not f.startswith("chip_") and f not in ("coin", "clockwork_bits") and not any(f == c or f.startswith(f"{c}_") for c in containers)
+        if not f.startswith(("chip_", "page_")) and f not in ("coin", "clockwork_bits") and not any(f == c or f.startswith(f"{c}_") for c in containers)
     }
     assert len(to_salvage) == 19
     for family in to_salvage:
@@ -99,7 +100,7 @@ def test_loot_to_salvage_has_a_yield_of_raws_and_six_tiers():
         assert sum(yields.values()) in {"tiny": (3, 4), "light": (12,), "medium": (25,)}[size], family
         assert [items_catalog.resolve_output_row(family, t)["id"] for t in range(1, 7)] == [f"{family}_{t}" for t in range(1, 7)]
     # Containers are opened, not broken up; coins are smelted, clockwork bits fitted together.
-    chips = {f for f in _loot_families() if f.startswith("chip_")}
+    chips = {f for f in _loot_families() if f.startswith(("chip_", "page_"))}
     assert not any(recycling.is_salvageable(f) for f in set(_loot_families()) - to_salvage - chips)
 
 

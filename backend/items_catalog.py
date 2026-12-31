@@ -40,6 +40,7 @@ _FINAL_CATALOG_FILES = (
     "base-items-companion.json",
     "base-items-mount.json",
     "base-items-rune.json",
+    "base-items-tome.json",
     "base-items-loot.json",
 )
 

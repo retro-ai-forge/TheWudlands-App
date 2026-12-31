@@ -55,7 +55,8 @@ _SALVAGE_DATA: dict = json.loads((_DATA_DIR / "salvage-yields.json").read_text()
 
 def _load_salvage_yields() -> dict[str, dict[str, int]]:
     data = _SALVAGE_DATA
-    chips = [family_id for family_id in items_catalog.ITEM_FAMILIES_BY_ID if family_id.startswith("chip_")]
+    # The knowledge pages are torn from books as the chips from plans: they break up alike.
+    chips = [family_id for family_id in items_catalog.ITEM_FAMILIES_BY_ID if family_id.startswith(("chip_", "page_"))]
     return {**data["yields"], **{family_id: data["blueprintChip"] for family_id in chips}}
 
 
@@ -63,7 +64,7 @@ def _load_salvage_yields() -> dict[str, dict[str, int]]:
 # salvaged thing's own tier (raw clockwork into ore). For families without a recipe, and
 # for a raw made by one that is broken up all the same (clockwork, made of clockwork
 # bits): the fixed yield wins over the recipe.
-# Blueprint chips share one yield, whatever their station.
+# Blueprint chips share one yield, whatever their station, and so do the knowledge pages.
 SALVAGE_YIELDS: dict[str, dict[str, int]] = _load_salvage_yields()
 
 

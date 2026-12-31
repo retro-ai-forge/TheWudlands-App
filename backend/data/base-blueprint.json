@@ -4498,5 +4498,41 @@
     "name": "Blueprint: Astral Shot Pouch",
     "familyId": "blueprint_shot_pouch",
     "tier": 6
+  },
+  {
+    "id": "blueprint_tome_body_1",
+    "name": "Blueprint: Stitched Book of the Body",
+    "familyId": "blueprint_tome_body",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_tome_body_2",
+    "name": "Blueprint: Clasped Tome of the Body",
+    "familyId": "blueprint_tome_body",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_tome_body_3",
+    "name": "Blueprint: Gilded Codex of the Body",
+    "familyId": "blueprint_tome_body",
+    "tier": 3
+  },
+  {
+    "id": "blueprint_tome_soul_1",
+    "name": "Blueprint: Stitched Book of the Soul",
+    "familyId": "blueprint_tome_soul",
+    "tier": 1
+  },
+  {
+    "id": "blueprint_tome_soul_2",
+    "name": "Blueprint: Clasped Tome of the Soul",
+    "familyId": "blueprint_tome_soul",
+    "tier": 2
+  },
+  {
+    "id": "blueprint_tome_soul_3",
+    "name": "Blueprint: Gilded Codex of the Soul",
+    "familyId": "blueprint_tome_soul",
+    "tier": 3
   }
 ]

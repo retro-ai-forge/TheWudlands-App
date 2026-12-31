@@ -77,16 +77,16 @@
     "offered": ["rune_craft"]
   },
   "scribe": {
-    "own": ["scriptorium", "written_scroll", "rune_ink"],
+    "own": ["scriptorium", "written_scroll", "rune_ink", "tome_body", "tome_soul"],
     "offered": ["workbench", "wand", "rune_mind"]
   },
   "clerk": {
     "own": ["holy_symbol", "rune_spirit"],
-    "offered": ["merchants_scale", "scriptorium", "lock_and_key", "hourglass", "bridle", "rune_coin", "rune_ink"]
+    "offered": ["merchants_scale", "scriptorium", "lock_and_key", "hourglass", "bridle", "rune_coin", "rune_ink", "tome_body", "tome_soul"]
   },
   "scholar": {
     "own": ["spyglass", "rune_mind"],
-    "offered": ["scriptorium", "enchanters_table", "wand", "magic_staff", "starlight_catcher", "holy_symbol", "written_scroll", "hourglass", "chalk", "rune_spirit"]
+    "offered": ["scriptorium", "enchanters_table", "wand", "magic_staff", "starlight_catcher", "holy_symbol", "written_scroll", "hourglass", "chalk", "rune_spirit", "tome_body", "tome_soul"]
   },
   "merchant": {
     "own": ["cart", "rune_coin"],

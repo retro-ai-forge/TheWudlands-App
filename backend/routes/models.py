@@ -228,6 +228,10 @@ class CharacterResponse(BaseModel):
         default_factory=dict,
         description="Temporary points lost per attribute, e.g. {'endu': 2}; heals 1 point per 20h free",
     )
+    tomesRead: Dict[str, str] = Field(
+        default_factory=dict,
+        description="When the hero last read a tome of each group, {'body': ISO, 'soul': ISO}: one of each a year (backend.tomes)",
+    )
     nextHealAt: Optional[str] = Field(
         None,
         description="When the next point heals (ISO), or null - nothing to heal, a drained group, or out foraging/crafting/adventuring",

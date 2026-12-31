@@ -26,7 +26,7 @@ def _dropped(goods_id):
             for f in tables.families(row, goods_id)}
 
 
-def test_every_goods_family_exists_in_all_six_tiers():
+def test_every_goods_family_exists_in_all_six_tiers_but_the_pages():
     for goods_id, goods in GOODS.items():
         assert goods["grade"] in tables.GRADES
         assert sum(goods.get("condition", {"new": 100}).values()) == 100
@@ -35,8 +35,10 @@ def test_every_goods_family_exists_in_all_six_tiers():
             assert 1 <= least <= most, family
             # A container is a family per lock level; the lock is rolled when it drops.
             real = [f"{family}_{lock}" for lock in T["containers"]["locks"]] if goods_id == "containers" else [family]
+            # Knowledge pages come in tiers 1 to 3 (decided 2026-12-31): a higher story gives tier 3.
+            tiers = range(1, 4) if goods_id == "pages" else range(1, 7)
             for f in real:
-                assert all(items_catalog.resolve_output_row(f, tier) for tier in range(1, 7)), f
+                assert all(items_catalog.resolve_output_row(f, tier) for tier in tiers), f
 
 
 def test_worn_things_have_a_condition_and_stacks_have_none():

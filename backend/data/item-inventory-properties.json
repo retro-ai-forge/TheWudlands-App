@@ -4161,6 +4161,102 @@
     "backpackable": true
   },
   {
+    "familyId": "page_might",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a page of forgotten knowledge, tiers 1 to 3, a tiny stack (itemBalances). One of each of the four attributes of a group binds into that group's tome at the scriptorium (craft-recipes.json); otherwise only salvaged, like a chip.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "page_agility",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a page of forgotten knowledge, tiers 1 to 3, a tiny stack (itemBalances). One of each of the four attributes of a group binds into that group's tome at the scriptorium (craft-recipes.json); otherwise only salvaged, like a chip.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "page_endurance",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a page of forgotten knowledge, tiers 1 to 3, a tiny stack (itemBalances). One of each of the four attributes of a group binds into that group's tome at the scriptorium (craft-recipes.json); otherwise only salvaged, like a chip.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "page_precision",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a page of forgotten knowledge, tiers 1 to 3, a tiny stack (itemBalances). One of each of the four attributes of a group binds into that group's tome at the scriptorium (craft-recipes.json); otherwise only salvaged, like a chip.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "page_will",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a page of forgotten knowledge, tiers 1 to 3, a tiny stack (itemBalances). One of each of the four attributes of a group binds into that group's tome at the scriptorium (craft-recipes.json); otherwise only salvaged, like a chip.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "page_insight",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a page of forgotten knowledge, tiers 1 to 3, a tiny stack (itemBalances). One of each of the four attributes of a group binds into that group's tome at the scriptorium (craft-recipes.json); otherwise only salvaged, like a chip.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "page_lore",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a page of forgotten knowledge, tiers 1 to 3, a tiny stack (itemBalances). One of each of the four attributes of a group binds into that group's tome at the scriptorium (craft-recipes.json); otherwise only salvaged, like a chip.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "page_presence",
+    "kind": [
+      "loot"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "note": "Loot: a page of forgotten knowledge, tiers 1 to 3, a tiny stack (itemBalances). One of each of the four attributes of a group binds into that group's tome at the scriptorium (craft-recipes.json); otherwise only salvaged, like a chip.",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
     "familyId": "strongbox_easy",
     "kind": [
       "loot"
@@ -4715,6 +4811,30 @@
     "stackSize": 100,
     "needsItemDefinition": false,
     "note": "Loot: clockwork bits, a stack of up to 100 per slot (itemBalances), dropped beside a find instead of coins in a few places (loot-tables.json `bits`). Ten of one tier make one clockwork of that tier at the wrench (craft-recipes.json clockwork).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "tome_body",
+    "kind": [
+      "tome"
+    ],
+    "sizeClass": "light",
+    "stackSize": 5,
+    "needsItemDefinition": false,
+    "note": "A tome, tiers 1 to 3, a stack (itemBalances): read at home or at camp it raises each body attribute by its tier for good and is used up; one body tome a year (backend/tomes.py, data/tome-rules.json).",
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
+    "familyId": "tome_soul",
+    "kind": [
+      "tome"
+    ],
+    "sizeClass": "light",
+    "stackSize": 5,
+    "needsItemDefinition": false,
+    "note": "A tome, tiers 1 to 3, a stack (itemBalances): read at home or at camp it raises each soul attribute by its tier for good and is used up; one soul tome a year (backend/tomes.py, data/tome-rules.json).",
     "equipSlots": [],
     "backpackable": true
   }

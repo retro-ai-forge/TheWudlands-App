@@ -199,6 +199,8 @@ export interface SlotCharacterSummary {
   attrLost?: Partial<Record<keyof CharacterAttributes, number>>;
   /** When the next point heals (ISO), or null: nothing to heal, a drained group, or out crafting/adventuring. */
   nextHealAt?: string | null;
+  /** When the hero last read a tome of each group (ISO): one of each a year (backend/tomes.py). */
+  tomesRead?: { body?: string; soul?: string };
   /** adventureFinished: runs stood, adventureRunAway: runs fled (replays too); adventureStories:
    *  different stories whose run ended; salvaged: pieces salvaged (backend/character.py). */
   stats: { adventureFinished: number; adventureRunAway: number; adventureStories: number; salvaged: number };

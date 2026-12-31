@@ -768,6 +768,198 @@
     "icon": "/images/loot/chip_wrench_t6.png"
   },
   {
+    "id": "page_might_1",
+    "name": "Torn Page of Might",
+    "familyId": "page_might",
+    "tier": 1,
+    "description": "A torn page of coarse rag paper, stained and curling, a clenched fist drawn on it in rust-red ink among lines no one can read any more. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_might_t1.png"
+  },
+  {
+    "id": "page_might_2",
+    "name": "Illuminated Page of Might",
+    "familyId": "page_might",
+    "tier": 2,
+    "description": "A vellum page with a painted border, a clenched fist in rust-red ink at its heart, worn at the edges but whole. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_might_t2.png"
+  },
+  {
+    "id": "page_might_3",
+    "name": "Gilded Page of Might",
+    "familyId": "page_might",
+    "tier": 3,
+    "description": "A precious page edged in gold leaf, a clenched fist gilded and faintly glowing, as if the knowledge still burned in it. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_might_t3.png"
+  },
+  {
+    "id": "page_agility_1",
+    "name": "Torn Page of Agility",
+    "familyId": "page_agility",
+    "tier": 1,
+    "description": "A torn page of coarse rag paper, stained and curling, a cat in mid-leap drawn on it in rust-red ink among lines no one can read any more. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_agility_t1.png"
+  },
+  {
+    "id": "page_agility_2",
+    "name": "Illuminated Page of Agility",
+    "familyId": "page_agility",
+    "tier": 2,
+    "description": "A vellum page with a painted border, a cat in mid-leap in rust-red ink at its heart, worn at the edges but whole. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_agility_t2.png"
+  },
+  {
+    "id": "page_agility_3",
+    "name": "Gilded Page of Agility",
+    "familyId": "page_agility",
+    "tier": 3,
+    "description": "A precious page edged in gold leaf, a cat in mid-leap gilded and faintly glowing, as if the knowledge still burned in it. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_agility_t3.png"
+  },
+  {
+    "id": "page_endurance_1",
+    "name": "Torn Page of Endurance",
+    "familyId": "page_endurance",
+    "tier": 1,
+    "description": "A torn page of coarse rag paper, stained and curling, a deep-rooted oak drawn on it in rust-red ink among lines no one can read any more. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_endurance_t1.png"
+  },
+  {
+    "id": "page_endurance_2",
+    "name": "Illuminated Page of Endurance",
+    "familyId": "page_endurance",
+    "tier": 2,
+    "description": "A vellum page with a painted border, a deep-rooted oak in rust-red ink at its heart, worn at the edges but whole. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_endurance_t2.png"
+  },
+  {
+    "id": "page_endurance_3",
+    "name": "Gilded Page of Endurance",
+    "familyId": "page_endurance",
+    "tier": 3,
+    "description": "A precious page edged in gold leaf, a deep-rooted oak gilded and faintly glowing, as if the knowledge still burned in it. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_endurance_t3.png"
+  },
+  {
+    "id": "page_precision_1",
+    "name": "Torn Page of Precision",
+    "familyId": "page_precision",
+    "tier": 1,
+    "description": "A torn page of coarse rag paper, stained and curling, an arrow in the heart of a target drawn on it in rust-red ink among lines no one can read any more. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_precision_t1.png"
+  },
+  {
+    "id": "page_precision_2",
+    "name": "Illuminated Page of Precision",
+    "familyId": "page_precision",
+    "tier": 2,
+    "description": "A vellum page with a painted border, an arrow in the heart of a target in rust-red ink at its heart, worn at the edges but whole. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_precision_t2.png"
+  },
+  {
+    "id": "page_precision_3",
+    "name": "Gilded Page of Precision",
+    "familyId": "page_precision",
+    "tier": 3,
+    "description": "A precious page edged in gold leaf, an arrow in the heart of a target gilded and faintly glowing, as if the knowledge still burned in it. With a page of each of the other three a scribe binds a Body tome at the scriptorium.",
+    "icon": "/images/loot/page_precision_t3.png"
+  },
+  {
+    "id": "page_will_1",
+    "name": "Torn Page of Will",
+    "familyId": "page_will",
+    "tier": 1,
+    "description": "A torn page of coarse rag paper, stained and curling, a single steady flame drawn on it in deep blue ink among lines no one can read any more. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_will_t1.png"
+  },
+  {
+    "id": "page_will_2",
+    "name": "Illuminated Page of Will",
+    "familyId": "page_will",
+    "tier": 2,
+    "description": "A vellum page with a painted border, a single steady flame in deep blue ink at its heart, worn at the edges but whole. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_will_t2.png"
+  },
+  {
+    "id": "page_will_3",
+    "name": "Gilded Page of Will",
+    "familyId": "page_will",
+    "tier": 3,
+    "description": "A precious page edged in gold leaf, a single steady flame gilded and faintly glowing, as if the knowledge still burned in it. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_will_t3.png"
+  },
+  {
+    "id": "page_insight_1",
+    "name": "Torn Page of Insight",
+    "familyId": "page_insight",
+    "tier": 1,
+    "description": "A torn page of coarse rag paper, stained and curling, an open eye drawn on it in deep blue ink among lines no one can read any more. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_insight_t1.png"
+  },
+  {
+    "id": "page_insight_2",
+    "name": "Illuminated Page of Insight",
+    "familyId": "page_insight",
+    "tier": 2,
+    "description": "A vellum page with a painted border, an open eye in deep blue ink at its heart, worn at the edges but whole. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_insight_t2.png"
+  },
+  {
+    "id": "page_insight_3",
+    "name": "Gilded Page of Insight",
+    "familyId": "page_insight",
+    "tier": 3,
+    "description": "A precious page edged in gold leaf, an open eye gilded and faintly glowing, as if the knowledge still burned in it. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_insight_t3.png"
+  },
+  {
+    "id": "page_lore_1",
+    "name": "Torn Page of Lore",
+    "familyId": "page_lore",
+    "tier": 1,
+    "description": "A torn page of coarse rag paper, stained and curling, a key above an open book drawn on it in deep blue ink among lines no one can read any more. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_lore_t1.png"
+  },
+  {
+    "id": "page_lore_2",
+    "name": "Illuminated Page of Lore",
+    "familyId": "page_lore",
+    "tier": 2,
+    "description": "A vellum page with a painted border, a key above an open book in deep blue ink at its heart, worn at the edges but whole. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_lore_t2.png"
+  },
+  {
+    "id": "page_lore_3",
+    "name": "Gilded Page of Lore",
+    "familyId": "page_lore",
+    "tier": 3,
+    "description": "A precious page edged in gold leaf, a key above an open book gilded and faintly glowing, as if the knowledge still burned in it. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_lore_t3.png"
+  },
+  {
+    "id": "page_presence_1",
+    "name": "Torn Page of Presence",
+    "familyId": "page_presence",
+    "tier": 1,
+    "description": "A torn page of coarse rag paper, stained and curling, a radiant crown drawn on it in deep blue ink among lines no one can read any more. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_presence_t1.png"
+  },
+  {
+    "id": "page_presence_2",
+    "name": "Illuminated Page of Presence",
+    "familyId": "page_presence",
+    "tier": 2,
+    "description": "A vellum page with a painted border, a radiant crown in deep blue ink at its heart, worn at the edges but whole. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_presence_t2.png"
+  },
+  {
+    "id": "page_presence_3",
+    "name": "Gilded Page of Presence",
+    "familyId": "page_presence",
+    "tier": 3,
+    "description": "A precious page edged in gold leaf, a radiant crown gilded and faintly glowing, as if the knowledge still burned in it. With a page of each of the other three a scribe binds a Soul tome at the scriptorium.",
+    "icon": "/images/loot/page_presence_t3.png"
+  },
+  {
     "id": "strongbox_easy_1",
     "name": "Battered Strongbox (Easy)",
     "familyId": "strongbox_easy",

@@ -473,7 +473,7 @@ export function HomeView({
         </div>
       )}
       {(() => {
-        const kindOrder = ["weapon", "armor", "shield", "food", "potion", "adventuring_gear", "essentials", "companion", "mount", "rune", "loot"];
+        const kindOrder = ["weapon", "armor", "shield", "food", "potion", "adventuring_gear", "essentials", "companion", "mount", "rune", "tome", "loot"];
         const kindsInHome = new Set(
           homeIds
             .map((id) => mergedCatalogTierInfo[homeInstanceLookupIds[id] ?? id]?.kind)

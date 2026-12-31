@@ -4081,5 +4081,91 @@
     ],
     "tool": "workbench",
     "blueprintFamilyId": "blueprint_shot_pouch"
+  },
+  {
+    "familyId": "tome_body",
+    "ingredients": [
+      {
+        "category": "final",
+        "familyId": "page_might",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "final",
+        "familyId": "page_agility",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "final",
+        "familyId": "page_endurance",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "final",
+        "familyId": "page_precision",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "leather",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "thread",
+        "qty": 1,
+        "consumed": true
+      }
+    ],
+    "tool": "scriptorium",
+    "blueprintFamilyId": "blueprint_tome_body"
+  },
+  {
+    "familyId": "tome_soul",
+    "ingredients": [
+      {
+        "category": "final",
+        "familyId": "page_will",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "final",
+        "familyId": "page_insight",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "final",
+        "familyId": "page_lore",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "final",
+        "familyId": "page_presence",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "leather",
+        "qty": 1,
+        "consumed": true
+      },
+      {
+        "category": "processed",
+        "familyId": "thread",
+        "qty": 1,
+        "consumed": true
+      }
+    ],
+    "tool": "scriptorium",
+    "blueprintFamilyId": "blueprint_tome_soul"
   }
 ]

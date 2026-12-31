@@ -1,4 +1,4 @@
-"""What a character does: eating, crafting, equipping, binding runes, putting blueprint chips together.
+"""What a character does: eating, crafting, equipping, binding runes, putting blueprint chips together, reading tomes.
 """
 
 from typing import Dict, List, Optional
@@ -6,7 +6,7 @@ from typing import Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import BaseModel, Field
 
-from backend import chips, food, runes
+from backend import chips, food, runes, tomes
 from backend.crafting import CraftRefused, finish_craft, start_craft
 from backend.equipment import equip_item, equip_item_from_pool, unequip_item
 from backend.players import get_player
@@ -199,6 +199,24 @@ async def join_chips_route(character_id: str, payload: ChipsRequest, address: st
     try:
         player = await chips.join_chips(address, character_id, payload.itemId, payload.higher)
     except chips.ChipsRefused as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    if player is None:
+        raise HTTPException(status_code=404, detail="Character not found")
+    return player.to_dict()
+
+
+class TomeRequest(BaseModel):
+    """The tome to read."""
+
+    itemId: str = Field(..., description="Concrete tome id, e.g. tome_soul_2: its tier gives the points")
+
+
+@router.post("/me/characters/{character_id}/read-tome", response_model=PlayerDataResponse)
+async def read_tome_route(character_id: str, payload: TomeRequest, address: str = Depends(get_current_address)):
+    """Read a tome: it is used up and each attribute of its group rises for good (backend.tomes.read_tome)."""
+    try:
+        player = await tomes.read_tome(address, character_id, payload.itemId)
+    except tomes.TomeRefused as exc:
         raise HTTPException(status_code=409, detail=str(exc))
     if player is None:
         raise HTTPException(status_code=404, detail="Character not found")

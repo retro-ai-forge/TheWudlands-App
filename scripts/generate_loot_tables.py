@@ -35,6 +35,8 @@ SALVAGE_SHARE = 0.5
 CONDITION_WORTH = {name: SALVAGE_SHARE * share / 100 for name, share in item_condition.SALVAGE_SHARE.items()}
 # A blueprint can't be counted in raws; a fifth of one is set beside a worn suit piece.
 CHIP_WORTH = 60
+# A knowledge page is a quarter of a tome, which no raws can buy either: half a chip.
+PAGE_WORTH = 30
 # 100 coins melt into the ingot that takes 25 ore.
 COIN_WORTH = 0.25
 # Ten clockwork bits make one clockwork, which salvages into one ore.
@@ -58,6 +60,8 @@ def unit_worth(goods_id: str, family_id: str, level_id: str | None = None) -> fl
         return 1
     if goods_id == "chips":
         return CHIP_WORTH
+    if goods_id == "pages":
+        return PAGE_WORTH
     if family_id == "coin_pouch":
         return sum(TABLES["containers"]["coinPouch"]) / 2 * COIN_WORTH
     if goods_id == "containers":
