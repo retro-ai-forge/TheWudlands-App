@@ -45,7 +45,7 @@ The age also decides how many professions a character has learned: one at first,
 
 Crafting professions level from 1 to 30 on a shared XP curve that starts cheap and escalates steadily rather than exploding: each level costs roughly 1.2× the previous one's XP, so early levels come fast while level 30 asks for real investment. `Total XP` is the XP needed to reach a level, `Diff` how much more that level costs than the one before it.
 
-*Planned:* profession level will also soften failed crafts - at low levels a failed craft may lose some of its ingredients, at higher levels the crafter saves some of them back.
+**Crafting always works.** With the materials, the blueprint and the tools at hand, you get what you set out to make, at level 1 as at level 30. A higher level gives you more raw materials back when you salvage (see Item Condition).
 
 | Level | Total XP | Diff to previous |
 |-------|----------|-------------------|
