@@ -102,12 +102,15 @@ def test_weapons_and_the_like_come_from_enemies_and_only_rarely_from_a_place():
 
 def test_ammunition_drops_wherever_something_that_shoots_it_can():
     # A good drop of its own (decided 2026-12-31), no longer one of many kinds of gear.
-    shoots = {"bow": "arrow", "crossbow": "bolt", "sling": "sling_stone"}
-    assert set(GOODS["ammunition"]["families"]) == set(shoots.values())
-    assert not set(shoots.values()) & set(GOODS["gear"]["families"])
+    # The sling takes fired clay shot as well as stones (2026-12-31): both lie wherever either does.
+    shoots = {"bow": {"arrow"}, "crossbow": {"bolt"}, "sling": {"sling_stone", "clay_shot"}}
+    assert set(GOODS["ammunition"]["families"]) == set().union(*shoots.values())
+    assert not set().union(*shoots.values()) & set(GOODS["gear"]["families"])
     giving = {}
     for name, row in {**PLACES, **FOES}.items():
-        needed = {shoots[w] for w in row["only"].get("weapons", []) if w in shoots}
+        needed = set().union(*(shoots[w] for w in row["only"].get("weapons", []) if w in shoots))
+        assert not ({"sling_stone", "clay_shot"} & set(row["only"].get("ammunition", []))) or {
+            "sling_stone", "clay_shot"} <= set(row["only"]["ammunition"]), name
         given = set(tables.families(row, "ammunition")) if "ammunition" in row["common"] else set()
         assert needed <= given, name
         if given:

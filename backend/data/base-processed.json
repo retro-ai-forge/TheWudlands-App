@@ -432,6 +432,54 @@
     "description": "Ethereal and prismatic, shimmering with motes of starlight—leaning unsupported in the air itself, not yet stabilized by enchantment."
   },
   {
+    "id": "clay_crock_1",
+    "name": "Common Clay Crock",
+    "familyId": "clay_crock",
+    "tier": 1,
+    "icon": "/images/items/clay_crock_t1.png",
+    "description": "Squat and unglazed, a thumbprint still in its belly, a cloth tied over the mouth with string."
+  },
+  {
+    "id": "clay_crock_2",
+    "name": "Terracotta Crock",
+    "familyId": "clay_crock",
+    "tier": 2,
+    "icon": "/images/items/clay_crock_t2.png",
+    "description": "Warm red terracotta with a wavy line scratched round it, sealed with cloth and twine."
+  },
+  {
+    "id": "clay_crock_3",
+    "name": "Fire Clay Crock",
+    "familyId": "clay_crock",
+    "tier": 3,
+    "icon": "/images/items/clay_crock_t3.png",
+    "description": "Fired hard and dark, a glossy rim of glaze, brine beading on its scorched belly."
+  },
+  {
+    "id": "clay_crock_4",
+    "name": "Porcelain Crock",
+    "familyId": "clay_crock",
+    "tier": 4,
+    "icon": "/images/items/clay_crock_t4.png",
+    "description": "Pale porcelain painted with blue flowers, too fine for fish, yet that is what it holds."
+  },
+  {
+    "id": "clay_crock_5",
+    "name": "Spirit Clay Crock",
+    "familyId": "clay_crock",
+    "tier": 5,
+    "icon": "/images/items/clay_crock_t5.png",
+    "description": "Misty blue spirit clay whose glaze swirls like weather, keeping what it holds from rot."
+  },
+  {
+    "id": "clay_crock_6",
+    "name": "Worldclay Crock",
+    "familyId": "clay_crock",
+    "tier": 6,
+    "icon": "/images/items/clay_crock_t6.png",
+    "description": "Green-brown worldclay ringed with glowing runes; what goes in comes out as it went in."
+  },
+  {
     "id": "written_scroll_1",
     "name": "River Scroll",
     "familyId": "written_scroll",

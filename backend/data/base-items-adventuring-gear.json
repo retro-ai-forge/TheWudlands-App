@@ -964,5 +964,53 @@
     "tier": 6,
     "description": "Pale worldstone shot full of tiny stars, cold in the hand.",
     "icon": "/images/items/sling_stone_t6.png"
+  },
+  {
+    "id": "clay_shot_1",
+    "name": "Fired Clay Shot",
+    "familyId": "clay_shot",
+    "tier": 1,
+    "description": "Lumps of common clay rolled round and fired hard, cheap enough to lose.",
+    "icon": "/images/items/clay_shot_t1.png"
+  },
+  {
+    "id": "clay_shot_2",
+    "name": "Terracotta Shot",
+    "familyId": "clay_shot",
+    "tier": 2,
+    "description": "Warm red terracotta shot, evenly fired, true in flight.",
+    "icon": "/images/items/clay_shot_t2.png"
+  },
+  {
+    "id": "clay_shot_3",
+    "name": "Fire Clay Shot",
+    "familyId": "clay_shot",
+    "tier": 3,
+    "description": "Fire clay shot baked until it rings, scorched dark where the flames licked it.",
+    "icon": "/images/items/clay_shot_t3.png"
+  },
+  {
+    "id": "clay_shot_4",
+    "name": "Porcelain Shot",
+    "familyId": "clay_shot",
+    "tier": 4,
+    "description": "Pale porcelain shot, smooth as an egg and harder than it looks.",
+    "icon": "/images/items/clay_shot_t4.png"
+  },
+  {
+    "id": "clay_shot_5",
+    "name": "Spirit Clay Shot",
+    "familyId": "clay_shot",
+    "tier": 5,
+    "description": "Misty blue spirit clay shot that glows faintly as it leaves the sling.",
+    "icon": "/images/items/clay_shot_t5.png"
+  },
+  {
+    "id": "clay_shot_6",
+    "name": "Worldclay Shot",
+    "familyId": "clay_shot",
+    "tier": 6,
+    "description": "Worldclay shot whose runes warm in the pouch, old as the first hills.",
+    "icon": "/images/items/clay_shot_t6.png"
   }
 ]

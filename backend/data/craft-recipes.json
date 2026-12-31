@@ -2472,6 +2472,19 @@
     "blueprintFamilyId": null
   },
   {
+    "familyId": "clay_crock",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 4,
+        "consumed": true
+      }
+    ],
+    "tool": "kiln",
+    "blueprintFamilyId": null
+  },
+  {
     "familyId": "herbal_extract",
     "ingredients": [
       {
@@ -2821,7 +2834,7 @@
       },
       {
         "category": "processed",
-        "familyId": "glass_pane",
+        "familyId": "clay_crock",
         "qty": 2,
         "consumed": true
       }
@@ -4016,6 +4029,19 @@
       }
     ],
     "tool": "grinding_stone",
+    "blueprintFamilyId": null
+  },
+  {
+    "familyId": "clay_shot",
+    "ingredients": [
+      {
+        "category": "raw",
+        "familyId": "clay",
+        "qty": 2,
+        "consumed": true
+      }
+    ],
+    "tool": "kiln",
     "blueprintFamilyId": null
   },
   {

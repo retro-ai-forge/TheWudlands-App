@@ -3184,6 +3184,17 @@
     "backpackable": true
   },
   {
+    "familyId": "clay_crock",
+    "kind": [
+      "processed"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 20,
+    "needsItemDefinition": false,
+    "equipSlots": [],
+    "backpackable": true
+  },
+  {
     "familyId": "herbal_extract",
     "kind": [
       "processed"
@@ -4601,6 +4612,31 @@
     "stackSize": 10,
     "needsItemDefinition": false,
     "note": "Sling ammunition: a stack, drawn from wherever it is carried, like arrows and bolts.",
+    "equipSlots": [
+      [
+        "Left Hand"
+      ],
+      [
+        "Right Hand"
+      ],
+      [
+        "Girdle"
+      ],
+      [
+        "Side"
+      ]
+    ],
+    "backpackable": true
+  },
+  {
+    "familyId": "clay_shot",
+    "kind": [
+      "weapon"
+    ],
+    "sizeClass": "tiny",
+    "stackSize": 10,
+    "needsItemDefinition": false,
+    "note": "Sling ammunition beside the sling stone (decided 2026-12-31): fired clay at the kiln instead of ground stone, the same in use; a stack, drawn from wherever it is carried.",
     "equipSlots": [
       [
         "Left Hand"

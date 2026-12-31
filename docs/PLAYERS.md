@@ -246,12 +246,12 @@ Crafting pays out two kinds of XP, which can land on different professions from 
 | Fig Cake | Fig Cake | 15 | Harvest x8, Reed x4, Herbs x3 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Grappling Hook | Grappling Hook | 15 | Ore x15 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Manacles | Manacles | 15 | Ore x15 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
-| Pickled Fish | Pickled Fish | 15 | Sand x12, Fish x2, Herbs x1 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Roasted Nuts | Roasted Nuts | 15 | Harvest x10, Wood x5 | 2 | 3 | 4 | 6 | 8 | 9 | 17 |
 | Ink Rune | Ink Rune | 14 | Pigment x8, Stone x6 | 1 | 3 | 4 | 6 | 7 | 8 | 15 |
 | Net | Net | 14 | Fiber x12, Wood x2 | 1 | 3 | 4 | 6 | 7 | 8 | 15 |
 | Mind Rune | Mind Rune | 13 | Skin x6, Stone x4, Essence x3 | 1 | 3 | 4 | 5 | 6 | 8 | 14 |
 | Oven | Oven | 13 | Wood x8, Stone x5 | 1 | 3 | 4 | 5 | 6 | 8 | 14 |
+| Pickled Fish | Pickled Fish | 11 | Clay x8, Fish x2, Herbs x1 | 1 | 2 | 3 | 4 | 6 | 7 | 12 |
 | Chalk | Chalk | 10 | Stone x6, Pigment x4 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
 | Crowbar | Crowbar | 10 | Ore x10 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
 | Fishermans Ration | Fishermans Ration | 10 | Fiber x10 | 1 | 2 | 3 | 4 | 5 | 6 | 11 |
@@ -312,6 +312,7 @@ In both tables, raw materials are counted down the whole creation chain, and an 
 | Tiptoe Stone | 5 | Stone x3, Hide x2 |
 | Whatsit Stone | 5 | Stone x3, Fish x2 |
 | Wobbly Pebble | 5 | Stone x3, Clay x2 |
+| Clay Crock | 4 | Clay x4 |
 | Ground Spice | 4 | Herbs x3, Harvest x1 |
 | Parchment | 4 | Reed x4 |
 | Plank | 4 | Wood x4 |
@@ -326,6 +327,7 @@ In both tables, raw materials are counted down the whole creation chain, and an 
 | Arrow | 2 | Bone x1, Feather x1 |
 | Bolt | 2 | Bone x1, Stone x1 |
 | Candle | 2 | Hide x1, Reed x1 |
+| Clay Shot | 2 | Clay x2 |
 | Cooked Fish | 2 | Fish x2 |
 | Oil | 2 | Bone x1, Fish x1 |
 | Sling Stone | 2 | Stone x2 |

@@ -42,6 +42,18 @@ def test_sand_and_sling_stones_are_ground_from_stone_at_the_grinding_stone():
         assert _resolve(family, {"stone_1": stone}) == {"stone_1": stone}
 
 
+def test_the_kiln_fires_clay_into_sling_shot_and_crocks():
+    # Decided 2026-12-31: work for the potter's kiln beside glass, and a use for clay.
+    for family, clay in (("clay_shot", 2), ("clay_crock", 4)):
+        recipe = crafting._RECIPES_BY_FAMILY[family]
+        assert recipe["tool"] == "kiln" and recipe["blueprintFamilyId"] is None
+        assert _resolve(family, {"clay_2": clay}, tier=2) == {"clay_2": clay}
+    # Pickled fish keeps in crocks (2, as it took 2 glass panes), so glass is left for potions
+    # and ink; 4 clay a crock keeps it dearer than fresh food (tests/test_food.py).
+    takes = [i["familyId"] for i in crafting._RECIPES_BY_FAMILY["pickled_fish"]["ingredients"]]
+    assert "clay_crock" in takes and "glass_pane" not in takes
+
+
 def test_arrow_shaft_from_bone_reed_or_wood_fletching_from_feather_or_hide():
     recipe = crafting._RECIPES_BY_FAMILY["arrow"]
     assert recipe["tool"] is None and recipe["blueprintFamilyId"] is None
