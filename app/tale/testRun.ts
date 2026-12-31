@@ -61,7 +61,7 @@ export interface TaleFind {
   place: string;
   level: string;
   things: TaleThing[];
-  /** The run's loot points were used up before: nothing was left. */
+  /** The run's loot points were used up before: a few coins at most were left. */
   spent: boolean;
 }
 

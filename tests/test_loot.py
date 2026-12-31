@@ -106,6 +106,16 @@ def test_an_epic_never_gives_a_broken_thing_and_small_finds_nothing_better_than_
     assert found["high"]["broken"] > 3 * (found["high"]["used"] + found["high"]["damaged"]) and "new" not in found["high"]
 
 
+def test_leftovers_are_a_few_coins():
+    rng = random.Random(2)
+    for step in loot.STEPS:
+        left = [loot.leftover(3, step, rng) for _ in range(300)]
+        assert all(len(things) == 1 and things[0]["family"] == loot.COIN for things in left)
+        assert {things[0]["amount"] for things in left} == ({1, 2, 3} if step in (UNTOUCHED, PICKED_OVER) else
+                                                            {1, 2} if step is THINNED_OUT else {1})
+        assert {things[0]["tier"] for things in left} <= {2, 3, 4}
+
+
 def test_epic_is_a_treasure_or_the_rare_find():
     kinds = set(loot.PLACES["crypt"]["treasure"]) | set(loot.PLACES["crypt"]["rare"])
     fitting = {f for g in kinds for f in tables.families(loot.PLACES["crypt"], g)}

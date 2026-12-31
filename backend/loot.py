@@ -9,6 +9,8 @@ ladder how much of it is left for this player in this story:
 - `step_at(points)`: the step for a player who has had `points` loot points
   from the story so far; `epic_step(taken)`: the same for epic, by its own
   count.
+- `leftover(tier, step)`: what lies there once the run's points are used up, a
+  few coins.
 - `find(place, level, tier, step)`: one find, a list of things, each
   {"id", "family", "tier", "amount"} and, for what wears, "condition".
 
@@ -33,6 +35,7 @@ LEVELS: dict = TABLES["levels"]
 STEPS: list = TABLES["steps"]
 GOODS: dict = TABLES["goods"]
 POINTS_PER_RUN: int = TABLES["pointsPerRun"]
+LEFTOVERS_PER_RUN: int = TABLES["leftover"]["perRun"]
 EPIC = "epic"
 COIN = "coin"
 TOP_TIER = 6
@@ -117,3 +120,11 @@ def find(place_id: str, level_id: str, story_tier: int, step: dict, rng: Optiona
         # Of the find's tier; alone, of a tier of their own.
         things.append(_thing(COIN, things[0]["tier"] if things else _tier(story_tier, step, rng), coins))
     return things
+
+
+def leftover(story_tier: int, step: dict, rng: Optional[random.Random] = None) -> List[dict]:
+    """What a find holds once the run's points are used up: a few old coins. The
+    caller gives it only LEFTOVERS_PER_RUN times a run, later finds are empty."""
+    rng = rng or random.SystemRandom()
+    least, most = TABLES["leftover"]["coins"]
+    return [_thing(COIN, _tier(story_tier, step, rng), _amount(least, most, step["amount"], rng))]

@@ -32,6 +32,16 @@ export function ThingList({ things }: { things: TaleThing[] }) {
   );
 }
 
+/** The same things of several finds as one, in the order they were found. */
+function together(things: TaleThing[]): TaleThing[] {
+  const all = new Map<string, TaleThing>();
+  for (const thing of things) {
+    const key = `${thing.id}:${thing.condition}`;
+    all.set(key, { ...thing, amount: thing.amount + (all.get(key)?.amount ?? 0) });
+  }
+  return [...all.values()];
+}
+
 export function LootFound({
   found,
   points,
@@ -46,7 +56,8 @@ export function LootFound({
 }) {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => button.current?.focus({ preventScroll: true }), []);
-  const things = found.flatMap((find) => find.things);
+  const things = together(found.flatMap((find) => find.things));
+  const onlyCoins = things.every((thing) => /^coin_\d$/.test(thing.id));
   return (
     <div
       className={top ? `${styles.loot} ${styles.top}` : styles.loot}
@@ -55,11 +66,11 @@ export function LootFound({
       onKeyDown={(event) => event.key === "Escape" && onClose()}
     >
       <h2 id="tale-loot-title" className={styles.lootTitle}>
-        {things.length ? "Your party finds" : "Nothing left to find"}
+        {!things.length ? "Nothing left to find" : onlyCoins ? "Not much left, just these coins" : "Your party finds"}
       </h2>
       {things.length > 0 && <ThingList things={things} />}
       <p className={styles.hint}>
-        Test run: {found.map((find) => `${findPlace(find)}${find.spent ? " (nothing left)" : ""}`).join("; ")}. Loot
+        Test run: {found.map((find) => `${findPlace(find)}${find.spent ? " (points used up)" : ""}`).join("; ")}. Loot
         points used: {points.used} of {points.of}.
       </p>
       <button ref={button} type="button" className={styles.button} onClick={onClose}>

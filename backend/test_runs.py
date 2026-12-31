@@ -28,8 +28,8 @@ test_runs       One doc per tester and story (`_id` tester:owner:storyId), so
                 the lead fell the run waits for a new lead (`pending`).
                 Loot (ARCHITECTURE.md "Loot") is rolled here too, as for a
                 player's first run of the story: `looted` holds what was
-                searched already (once per run), `lootPoints` and `epics` what
-                the run used up, `found` what the scene shown now gave and
+                searched already (once per run), `lootPoints`, `epics`
+                and `leftovers` what the run used up, `found` what the scene shown now gave and
                 `finds` everything so far. Nothing of it reaches a real hero.
 test_break_log  One doc per Break the thread in a test run: the story, the
                 scene it happened in, the tester's answers once given, when.
@@ -666,12 +666,14 @@ def _moved(run: dict, read: dict, graph: dict, now_party: List[dict], cookies: d
 def _search(run: dict, scene: str, loots: List[dict], ending: Optional[dict]) -> dict:
     """The scene's loot (ARCHITECTURE.md "Loot"), rolled the first time the run
     gets to it: each place and level of a scene gives once per run. A find
-    drops in full while any of the run's loot points are left, later ones are
-    empty; epic only in a success ending, once per run, on top of the points.
+    drops in full while any of the run's loot points are left, the next few hold
+    only some coins (loot.leftover) and later ones nothing; epic only in a
+    success ending, once per run, on top of the points.
     The steps are those of a player's first run of the story. What a hero can
     use goes to the lead's items and counts from the next scene on."""
     looted = list(run.get("looted") or [])
-    points, epics = run.get("lootPoints") or 0, run.get("epics") or 0
+    points, epics, leftovers = (run.get(count) or 0 for count in ("lootPoints", "epics", "leftovers"))
+    tier = run.get("tier") or 1
     found: List[dict] = []
     for item in [] if ending and ending["kind"] == "lastresort" else loots:
         key = f"{scene}:{item['place']}:{item['level']}"
@@ -680,8 +682,12 @@ def _search(run: dict, scene: str, loots: List[dict], ending: Optional[dict]) ->
             continue
         looted.append(key)
         spent = not epic and points >= loot.POINTS_PER_RUN
-        things = [] if spent else loot.find(item["place"], item["level"], run.get("tier") or 1,
-                                            loot.epic_step(epics) if epic else loot.step_at(points))
+        step = loot.epic_step(epics) if epic else loot.step_at(points)
+        if not spent:
+            things = loot.find(item["place"], item["level"], tier, step)
+        else:
+            things = loot.leftover(tier, step) if leftovers < loot.LEFTOVERS_PER_RUN else []
+            leftovers += 1
         if epic:
             epics += 1
         elif not spent:
@@ -693,7 +699,7 @@ def _search(run: dict, scene: str, loots: List[dict], ending: Optional[dict]) ->
         run, to=scene, loot=[f"{find['place']} {find['level']}" for find in found], lootPoints=points))
     things = [thing for find in found for thing in find["things"]]
     return {
-        "found": found, "looted": looted, "lootPoints": points, "epics": epics,
+        "found": found, "looted": looted, "lootPoints": points, "epics": epics, "leftovers": leftovers,
         "finds": _together((run.get("finds") or []) + things),
         "party": _carried(run["party"], run["leadId"], things),
     }
@@ -831,6 +837,7 @@ async def start(tester: str, owner: str, story_id: str) -> dict:
         "looted": [],
         "lootPoints": 0,
         "epics": 0,
+        "leftovers": 0,
         "found": [],
         "finds": [],
         "checkResult": None,

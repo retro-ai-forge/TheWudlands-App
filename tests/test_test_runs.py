@@ -812,6 +812,7 @@ def finds(monkeypatch):
                 {"id": "coin_1", "family": "coin", "tier": 1, "amount": 6}]
 
     monkeypatch.setattr(test_runs.loot, "find", find)
+    monkeypatch.setattr(test_runs.loot, "leftover", lambda tier, step: [{"id": "coin_1", "family": "coin", "tier": 1, "amount": 2}])
     return asked
 
 
@@ -849,8 +850,9 @@ async def test_the_runs_points_run_out_and_epic_comes_on_top_of_a_success(db, fi
     view = await test_runs.start(AUTHOR, AUTHOR, LOOT)
     view = await _loot_click(await _loot_click(view, "Search the coffin"), "Back")
     view = await _loot_click(view, "To the hall")
-    # 3 points, then 3, 2 and 1 here: the last finds nothing, the 8 are used up.
-    assert [f["spent"] for f in view["found"]] == [False, False, True] and view["found"][2]["things"] == []
+    # 3 points, then 3, 2 and 1 here: the 8 are used up, the last gives only a few coins.
+    assert [f["spent"] for f in view["found"]] == [False, False, True]
+    assert [(t["id"], t["amount"]) for t in view["found"][2]["things"]] == [("coin_1", 2)]
     assert view["lootPoints"] == {"used": 8, "of": 8}
     view = await _loot_click(await _loot_click(view, "Back"), "Walk on")
     view = await _loot_click(view, "Win")
@@ -858,7 +860,21 @@ async def test_the_runs_points_run_out_and_epic_comes_on_top_of_a_success(db, fi
     assert [(f["level"], f["spent"]) for f in view["found"]] == [("epic", False), ("low", True)]
     assert finds[-1] == ("ruined_temple", "epic", 1, "untouched")
     # Everything found, the same things together.
-    assert [(t["id"], t["amount"]) for t in view["summary"]["loot"]] == [("rope_1", 4), ("short_sword_1", 4), ("coin_1", 24)]
+    assert [(t["id"], t["amount"]) for t in view["summary"]["loot"]] == [("rope_1", 4), ("short_sword_1", 4), ("coin_1", 28)]
+
+
+def test_only_the_next_few_finds_after_the_points_hold_coins():
+    # Decided 2026-12-31: "not much left, just these coins", but no coin mine.
+    loots = [{"place": place, "level": "high"} for place in list(test_runs.loot.PLACES)[:12]]
+    run = {"snapshotId": "s", "scene": {"name": "Road"}, "party": [], "leadId": "test1", "tier": 3, "lootPoints": 7}
+    now = test_runs._search(run, "Hoard", loots, None)
+    # 7 points used: one find still comes in full, then five times 1 to 3 coins, then nothing.
+    assert [f["spent"] for f in now["found"]] == [False] + [True] * 11 and now["lootPoints"] == 10
+    assert all([t["family"] for t in f["things"]] == ["coin"] and 1 <= f["things"][0]["amount"] <= 3 for f in now["found"][1:6])
+    assert all(f["things"] == [] for f in now["found"][6:])
+    # The count goes on in the next scene.
+    later = test_runs._search({**run, **now}, "Cellar", loots[:1], None)
+    assert later["found"][0]["things"] == [] and later["lootPoints"] == 10
 
 
 async def test_no_epic_in_a_failure(db, finds):

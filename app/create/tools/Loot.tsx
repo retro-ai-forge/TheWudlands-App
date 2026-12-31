@@ -83,8 +83,9 @@ export default function Loot() {
       <h5 className={`${h.sub} ${h.muted}`}>What you decide, and what the game does</h5>
       <ul className={styles.ruleList}>
         <li>
-          A run pays out 8 loot points. A find comes in full while any point is left; after that the places are empty. So
-          put loot on every road of your story if you like: each player only takes what their own road gives.
+          A run pays out 8 loot points. A find comes in full while any point is left; after that only a few old coins
+          lie there, and in the end nothing. So put loot on every road of your story if you like: each player only takes
+          what their own road gives.
         </li>
         <li>
           Each place and level in a scene gives once per run. A scene the player comes back to has been searched already.
