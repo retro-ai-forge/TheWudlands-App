@@ -6,8 +6,8 @@ armour, clothes and potions come from beaten enemies, in a place only as a rare 
 import json
 import re
 
-from backend import items_catalog
-from backend.item_condition import SALVAGE_PENALTY
+from backend import item_condition, items_catalog
+from backend.item_condition import SALVAGE_SHARE
 from scripts import generate_loot_tables as tables
 
 T = tables.TABLES
@@ -30,7 +30,7 @@ def test_every_goods_family_exists_in_all_six_tiers():
     for goods_id, goods in GOODS.items():
         assert goods["grade"] in tables.GRADES
         assert sum(goods.get("condition", {"new": 100}).values()) == 100
-        assert set(goods.get("condition", {})) <= set(SALVAGE_PENALTY)
+        assert set(goods.get("condition", {})) <= set(SALVAGE_SHARE)
         for family, (least, most) in goods["families"].items():
             assert 1 <= least <= most, family
             # A container is a family per lock level; the lock is rolled when it drops.
@@ -80,7 +80,9 @@ def test_weapons_and_the_like_come_from_enemies_and_only_rarely_from_a_place():
     useful = {g for g, goods in GOODS.items() if goods.get("fromEnemies")}
     kinds = {"weapon", "armor", "shield", "potion"}
     for goods_id, goods in GOODS.items():
-        for family in goods["families"] if goods_id != "containers" else []:
+        if goods_id == "containers" or goods.get("salvageOnly"):
+            continue
+        for family in goods["families"]:
             kind = set(items_catalog.ITEM_FAMILIES_BY_ID[family].kind)
             # Arrows and bolts are supplies, a stack that is used up.
             stack = not items_catalog.ITEM_FAMILIES_BY_ID[family].needs_item_definition
@@ -96,6 +98,18 @@ def test_weapons_and_the_like_come_from_enemies_and_only_rarely_from_a_place():
     chances = [level["rare"] for level in LEVELS.values()]
     assert chances == sorted(chances) and chances[-2] <= 3 and chances[-1] <= 10
     assert not set(PLACES) & set(FOES)
+
+
+def test_broken_weapons_and_armour_lie_where_scrap_lies():
+    # Broken for good, they are only salvaged, as loot is (decided 2026-12-31).
+    broken = GOODS["broken_gear"]
+    assert [g for g, goods in GOODS.items() if goods.get("salvageOnly")] == ["broken_gear"]
+    assert broken["grade"] == "fine" and broken["condition"] == {"broken": 100}  # for the raws in them, above scrap
+    assert all(item_condition.lowest(f) == item_condition.BROKEN for f in broken["families"])
+    holding = {name for name, place in PLACES.items() if "broken_gear" in place["fine"]}
+    assert len(holding) == 12 and all("scrap" in PLACES[name]["common"] for name in holding)
+    # What an enemy carries is often broken already.
+    assert all(GOODS[g]["condition"]["broken"] >= 40 for g in ("weapons", "great_weapons", "armour"))
 
 
 def test_all_loot_raws_and_chips_can_be_found_somewhere():

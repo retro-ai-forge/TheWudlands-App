@@ -345,11 +345,14 @@ def bag_slots_used(character: dict, bag: str) -> int:
 
 def bag_capacity(character: dict, bag: str) -> int:
     """The worn `bag`'s slots (by its tier), 0 without one worn: a bag taken
-    off empties into home or camp, so only a worn one carries anything."""
+    off empties into home or camp, so only a worn one carries anything. A
+    broken one takes nothing in either; what it held can still be taken out."""
+    from backend import item_condition  # it reads the families from this module
+
     capacity = BAG_CAPACITY_BY_ID[bag]
     return max(
         (capacity.get(i["itemId"], 0) for i in character.get("gear", {}).get("items", [])
-         if i.get("location") == "body" and i.get("familyId") == bag),
+         if i.get("location") == "body" and i.get("familyId") == bag and not item_condition.is_wreck(i)),
         default=0,
     )
 

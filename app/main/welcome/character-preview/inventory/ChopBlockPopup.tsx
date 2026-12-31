@@ -28,8 +28,8 @@ type SalvageMaterial = {
   recoveredUnits: number;
   recovered: SalvageRecoveredLine[];
   /** Units a worn item gives back anyway (backend data/item-conditions.json
-   * "salvageMinimum": damaged recipe over 15 raw / broken over 50 -> at least
-   * 1 of its most common raw), already counted in recoveredUnits. */
+   * "salvageWornMinimum": at least 1 of its most common raw), already counted
+   * in recoveredUnits. */
   minimumBonus?: number;
 };
 
@@ -37,36 +37,32 @@ type SalvageMaterial = {
  * balance items (no instance) are always "new". */
 type SalvageCondition = "new" | "used" | "damaged" | "broken";
 
-/** A worn instance&apos;s salvage penalty - mirrors backend data/
- * item-conditions.json "salvagePenalty" (used -10pp, damaged -25pp, broken
- * -50pp, floored at 0). Display only: recoveredUnits already has it applied
- * server-side. */
-const SALVAGE_CONDITION_PENALTY: Partial<Record<SalvageCondition, { percent: number; label: string }>> = {
-  used: { percent: 10, label: "used" },
-  damaged: { percent: 25, label: "dam" },
-  broken: { percent: 50, label: "broken" },
-};
+/** The share of its salvage a worn instance gives back - mirrors backend data/
+ * item-conditions.json "salvageShare" (tests/test_salvage_minimum.py). Display
+ * only: recoveredUnits already has it applied server-side. */
+const SALVAGE_CONDITION_SHARE: Record<SalvageCondition, number> = { new: 100, used: 85, damaged: 60, broken: 30 };
 
-/** One raw material's yield formula, e.g. "25 + 0 skill + 5 tool + 0 charm
- * -20% used = 24%" - the condition penalty sits inside the same formula
+/** One raw material's yield formula, e.g. "(25 + 0 skill + 5 tool + 0 charm)
+ * × 85% used = 25.5%" - the condition's share sits inside the same formula
  * (left out entirely for a "new" item) and the result is the effective
  * percent. Shared by every salvage view (single item, home, containers). */
 function SalvageFormulaLine({ breakdown, condition }: { breakdown: SalvageYield; condition?: SalvageCondition }) {
-  const penalty = condition ? SALVAGE_CONDITION_PENALTY[condition] : undefined;
-  const effective = penalty ? Math.max(breakdown.total - penalty.percent, 0) : breakdown.total;
+  const worn = condition !== undefined && condition !== "new";
+  const share = worn ? SALVAGE_CONDITION_SHARE[condition] : 100;
   return (
     <p className={styles.salvageFormulaLine}>
+      {worn && "("}
       {breakdown.base} + {breakdown.skill} skill +{" "}
       <span className={breakdown.tool === 0 ? styles.salvageFormulaZero : undefined}>{breakdown.tool} tool</span> +{" "}
-      {breakdown.charm} charm{" "}
-      {penalty && (
+      {breakdown.charm} charm{worn && ")"}{" "}
+      {worn && (
         <>
           <span className={styles.salvageFormulaPenalty}>
-            -{penalty.percent}% {penalty.label}
+            × {share}% {condition}
           </span>{" "}
         </>
       )}
-      = {effective}%
+      = {Math.round((breakdown.total * share) / 10) / 10}%
     </p>
   );
 }

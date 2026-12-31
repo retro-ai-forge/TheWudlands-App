@@ -11,11 +11,12 @@ Real database (MONGODB_URI).
 
 import pytest
 
-from backend import equipment
+from backend import equipment, item_condition, items_catalog
 from backend.character import Character
 from backend.players import _new_instance, add_character, get_player
 
 ADDRESS = "5TestEquipment"
+ROPE_SLOTS = items_catalog.ITEM_FAMILIES_BY_ID["rope"].equip_slots[0]
 COLLECTIONS = (
     "characters", "player_characters", "player_vaults", "character_homes",
     "character_camp", "character_blueprints", "soul_slots", "active_players",
@@ -146,6 +147,28 @@ async def test_a_worn_item_moves_to_another_of_its_slots(db, hero):
 
     assert await equipment.equip_item(ADDRESS, hero, dagger["instanceId"], ["Girdle"]) is not None
     assert await _body(db, hero) == {"dagger_1": (["Girdle"], None)}
+
+
+async def test_a_broken_thing_goes_into_no_slot_but_still_comes_off(db, hero):
+    broken = {"quality": item_condition.BROKEN}
+    dagger, helmet = {**_new_instance("dagger_1", "home"), **broken}, {**_new_instance("metal_head_armor_1", "pool"), **broken}
+    worn, horse = {**_worn("dagger_1", "Right Hand"), **broken}, {**_new_instance("steed_mount_1", "home"), **broken}
+    backpack = {**_new_instance("backpack_1", "home"), **broken}
+    await _give(db, hero, items=[worn])
+    await _store(db, "home", hero, items=[dagger, horse, backpack])
+    await _vault(db, items=[helmet])
+
+    with pytest.raises(ValueError, match="Broken: only good for salvage"):
+        await equipment.equip_item(ADDRESS, hero, dagger["instanceId"], ["Left Hand"])
+    with pytest.raises(ValueError, match="Broken: only good for salvage"):
+        await equipment.equip_item_from_pool(ADDRESS, hero, helmet["instanceId"], ["Head"])
+    with pytest.raises(ValueError, match="Broken: only good for salvage"):
+        await equipment.equip_item(ADDRESS, hero, backpack["instanceId"], ["Back"])
+    with pytest.raises(ValueError, match="Broken: only good for salvage"):  # it broke in the hand: no other slot either
+        await equipment.equip_item(ADDRESS, hero, worn["instanceId"], ["Girdle"])
+    assert await equipment.equip_item(ADDRESS, hero, horse["instanceId"], ["Mount"]) is not None  # dying, it still carries
+    assert await equipment.unequip_item(ADDRESS, hero, worn["instanceId"], "home") is not None
+    assert _ids((await _storage(db, "home", hero))["items"]) == ["backpack_1", "dagger_1", "dagger_1"]
 
 
 async def test_a_two_handed_item_takes_both_hands(db, hero):

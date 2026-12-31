@@ -371,7 +371,7 @@ def test_basic_kit_matches_and_better_gear_beats_the_old_yield():
 async def test_gear_boosts_yield_wears_and_breaks(db, monkeypatch):
     cid = await _make(1, "blacksmith")
     await db.characters.update_one({"address": ADDRESS, "id": cid}, {"$set": {
-        "gear.items": [_instance("pickaxe", 4), _instance("cart", 1, "cart")],
+        "gear.items": [_instance("pickaxe", 4), _instance("grappling_hook", 2)],
         "gear.itemBalances.backpack": {"hunters_charm_1": 1},
     }})
     _always(monkeypatch, "weapon", "item")
@@ -387,13 +387,13 @@ async def test_gear_boosts_yield_wears_and_breaks(db, monkeypatch):
 
     assert out["result"]["total"] == 8                          # floor(10 * 0.85)
     assert out["result"]["gearPercent"] == -15
-    assert len(out["result"]["broken"]) == 1                    # broken cart drops once more: gone
+    assert len(out["result"]["broken"]) == 1                    # the damaged grappling hook drops once more: broken
     doc = await db.characters.find_one({"address": ADDRESS, "id": cid})
     items = {i["familyId"]: i for i in doc["gear"]["items"]}
     assert items["pickaxe"]["quality"] == 3                     # new -> used, one level per trip
     worn = {w["name"]: w for w in out["result"]["gear"]}
     assert any(w["condition"] == "used" and w["wear"] == 1 for w in worn.values())
-    assert "cart" not in items                                  # gone below broken
+    assert items["grappling_hook"]["quality"] == 1              # it stays, for salvage
     assert doc["gear"]["itemBalances"]["backpack"]["hunters_charm_1"] == 1  # stack loss chance is 0
 
 
@@ -540,12 +540,13 @@ def test_highest_tier_then_most_worn_piece_is_used():
     doc = {"gear": {"items": [
         {**_instance("rope", 4), "instanceId": "rope-fresh"},
         {**_instance("rope", 2), "instanceId": "rope-worn"},
-        {**_instance("rope", 1, tier=2), "instanceId": "rope-t2"},
+        {**_instance("rope", 2, tier=2), "instanceId": "rope-t2"},
+        {**_instance("rope", 1, tier=3), "instanceId": "rope-broken"},
         {**_instance("pickaxe", 4), "instanceId": "pick-fresh"},
         {**_instance("pickaxe", 3), "instanceId": "pick-worn"},
     ]}}
     reed = foraging.gathering_gear(doc, "reed")
-    assert reed["items"][0]["instanceId"] == "rope-t2"            # higher tier wins even if almost broken
+    assert reed["items"][0]["instanceId"] == "rope-t2"            # higher tier wins even if damaged; a broken one helps no more
     del doc["gear"]["items"][2]
     assert foraging.gathering_gear(doc, "reed")["items"][0]["instanceId"] == "rope-worn"
     assert foraging.gathering_gear(doc, "ore")["weapon"]["instanceId"] == "pick-worn"
@@ -904,14 +905,15 @@ async def test_a_night_may_wear_the_bedroll_a_level(db, monkeypatch):
     assert "Camp Bedroll" not in result["broken"]
 
 
-async def test_a_night_may_finish_off_a_broken_bedroll(db, monkeypatch):
+async def test_a_night_may_break_a_damaged_bedroll(db, monkeypatch):
     cid = await _make(1, "blacksmith")
     await db.characters.update_one({"address": ADDRESS, "id": cid}, {"$push": {
-        "gear.items": _shelter_item("bedroll_1", 1)}})
+        "gear.items": _shelter_item("bedroll_1", 2)}})
     monkeypatch.setitem(item_condition.NIGHTS, "shelterWear", 1.0)
     await foraging.start_forage(ADDRESS, cid, "craftweapon_01")
     doc = await db.characters.find_one({"address": ADDRESS, "id": cid})
-    assert not any(i["instanceId"] == "shelter-1" for i in doc["gear"]["items"])
+    assert [i["quality"] for i in doc["gear"]["items"] if i["instanceId"] == "shelter-1"] == [1]
+    assert not foraging._carries_family(doc, "bedroll")  # the next night is spent without it
     result = doc["foraging"]["activeForage"]["result"]
     assert result["night"]["shelter"] == ["bedroll"]   # it still sheltered that night
     assert "Camp Bedroll" in result["broken"]

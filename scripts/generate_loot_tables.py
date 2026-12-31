@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from backend import recycling  # noqa: E402
+from backend import item_condition, recycling  # noqa: E402
 from backend.crafting import _RECIPES_BY_FAMILY  # noqa: E402
 from scripts.generate_crafting_tables import family_name, raw_chain  # noqa: E402
 
@@ -31,8 +31,8 @@ GRADES = ("common", "fine", "treasure")
 
 # What a hero of middling skill gets out of a thing that is only salvaged.
 SALVAGE_SHARE = 0.5
-# What worn gear is worth of its raw cost: mostly its salvage, a new one half its use.
-CONDITION_WORTH = {"new": 0.5, "used": 0.4, "damaged": 0.25, "broken": 0.05}
+# What worn gear is worth of its raw cost: the salvage its condition leaves.
+CONDITION_WORTH = {name: SALVAGE_SHARE * share / 100 for name, share in item_condition.SALVAGE_SHARE.items()}
 # A blueprint can't be counted in raws; a fifth of one is set beside a worn suit piece.
 CHIP_WORTH = 60
 # 100 coins melt into the ingot that takes 25 ore.
@@ -54,11 +54,13 @@ def unit_worth(goods_id: str, family_id: str) -> float:
         return container_worth(family_id) * OPENED_SHARE
     if family_id not in _RECIPES_BY_FAMILY:
         return sum(recycling.SALVAGE_YIELDS[family_id].values()) * SALVAGE_SHARE
-    cost = sum(raw_chain(family_id).values())
-    condition = TABLES["goods"][goods_id].get("condition")
-    if not condition or TABLES["goods"][goods_id]["grade"] == "common":
-        return cost  # used up, or a tool cheap enough that its use is the point
-    return cost * sum(CONDITION_WORTH[name] * percent for name, percent in condition.items()) / 100
+    goods = TABLES["goods"][goods_id]
+    condition = goods.get("condition")
+    if not condition or goods["grade"] == "common":
+        return sum(raw_chain(family_id).values())  # used up, or a tool cheap enough that its use is the point
+    # Without the wood burned in the making, which no salvage brings back.
+    recoverable = sum(b.total_units for b in recycling._accumulate_recovery(family_id, "processed", 1).values())
+    return recoverable * sum(CONDITION_WORTH[name] * percent for name, percent in condition.items()) / 100
 
 
 def families(place: dict, goods_id: str) -> dict[str, list[int]]:

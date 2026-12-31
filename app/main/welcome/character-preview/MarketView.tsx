@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { flushSync } from "react-dom";
 import styles from "./CharacterTabs.module.css";
 import market from "./Market.module.css";
-import { CONDITION_LABEL, conditionOf } from "./inventory/condition";
+import { CONDITION_LABEL, conditionOf, isWreck } from "./inventory/condition";
 import { ItemIcon } from "./inventory/ItemIcon";
 import { getTierIndicator } from "./inventory/labels";
 import { postJson } from "./inventory/moves";
@@ -242,16 +242,17 @@ function FamilySearch({ catalog, placeholder, onPick }: {
 
 /** One good in an offer line: "6× item icon" - the row's tier icon sits
  * in front of the whole cell (RowGoods), details in the popup. */
-function MiniGood({ catalog, itemId, qty }: {
+function MiniGood({ catalog, itemId, qty, quality }: {
   catalog: BlueprintTierInfo;
   itemId: string;
   qty: number;
+  quality?: number | null;
 }) {
   const entry = catalog[itemId];
   return (
     <span className={market.mini}>
       <span className={market.goodQty}>{qty}×</span>
-      <ItemIcon icon={entry?.icon} alt={entry?.name ?? itemId} className={market.goodIcon} />
+      <ItemIcon icon={entry?.icon} alt={entry?.name ?? itemId} className={market.goodIcon} wreck={isWreck(entry, quality)} />
     </span>
   );
 }
@@ -296,7 +297,7 @@ function RowGoods({ catalog, rows: unsorted }: {
     <span className={market.lineGoods}>
       {topTier > 0 && getTierIndicator(topTier)}
       {rows.slice(0, ROW_GOODS).map((g) => (
-        <MiniGood key={`${g.itemId}|${g.quality}`} catalog={catalog} itemId={g.itemId} qty={g.qty} />
+        <MiniGood key={`${g.itemId}|${g.quality}`} catalog={catalog} itemId={g.itemId} qty={g.qty} quality={g.quality} />
       ))}
       {hidden > 0 && <span className={market.more}>{hidden}+</span>}
     </span>
@@ -381,10 +382,11 @@ function OfferTable({ catalog, offers, activeCharacterId, onOpen }: {
 }
 
 /** A full detail row: icon, count and name, then tier and condition spelled out. */
-function DetailRow({ catalog, itemId, qty, tierText, conditionText }: {
+function DetailRow({ catalog, itemId, qty, quality, tierText, conditionText }: {
   catalog: BlueprintTierInfo;
   itemId: string;
   qty: number;
+  quality?: number | null;
   tierText: string;
   conditionText: string | null;
 }) {
@@ -393,7 +395,7 @@ function DetailRow({ catalog, itemId, qty, tierText, conditionText }: {
     <li className={market.detailRow}>
       {entry && getTierIndicator(entry.tier)}
       <span className={market.goodQty}>{qty}×</span>
-      <ItemIcon icon={entry?.icon} alt={entry?.name ?? itemId} className={market.detailIcon} />
+      <ItemIcon icon={entry?.icon} alt={entry?.name ?? itemId} className={market.detailIcon} wreck={isWreck(entry, quality)} />
       <span className={market.detailText}>
         <span>{entry?.name ?? itemId}</span>
         <span className={market.detailSub}>
@@ -425,6 +427,7 @@ function OfferPopup({ catalog, offer, payable, busy, onAccept, onCancel, onDelet
           catalog={catalog}
           itemId={g.itemId}
           qty={g.qty}
+          quality={g.quality}
           tierText={`Tier ${tierOf(g.itemId) ?? "?"}`}
           conditionText={condition ? `Condition: ${CONDITION_LABEL[condition]}` : null}
         />
@@ -720,7 +723,7 @@ export function MarketView({
                       return (
                         <tr key={i.instanceId}>
                           <td className={market.giveTier}>{entry && getTierIndicator(entry.tier)}</td>
-                          <td><ItemIcon icon={entry?.icon} alt="" className={market.goodIcon} /></td>
+                          <td><ItemIcon icon={entry?.icon} alt="" className={market.goodIcon} wreck={isWreck(entry, i.quality)} /></td>
                           <td className={market.giveName}>{entry?.name ?? i.itemId}</td>
                           <td className={market.giveAmount}>{condition ? CONDITION_LABEL[condition] : "1"}</td>
                         </tr>

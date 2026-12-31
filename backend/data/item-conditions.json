@@ -1,5 +1,5 @@
 {
-  "_comment": "Item condition (backend/item_condition.py): every quality-tracked item instance carries quality 4..1 = new, used, damaged, broken, whatever its tier. Each use may drop it one level; below broken the item is gone. Broken still works like new - it's the warning before it's lost. Stacked items (no quality) instead have a small chance to lose one unit per use. Chances are 0..1.",
+  "_comment": "Item condition (backend/item_condition.py): every quality-tracked item instance carries quality 4..1 = new, used, damaged, broken, whatever its tier. Each use may drop it one level. Broken is broken for good, only salvage is left; creatures (brokenStillWorks) still work and are gone below it. Stacked items (no quality) instead have a small chance to lose one unit per use. Chances are 0..1.",
   "levels": { "4": "new", "3": "used", "2": "damaged", "1": "broken" },
   "foraging": {
     "_comment": "Rolled once per trip per gear piece of any tier, whenever the trip found something (a bow's weapon roll only when its ammo didn't cover a find). stackLoss: a stacked gathering item (whetstone, iron spikes, tinderbox for a light...) loses one unit.",
@@ -16,11 +16,16 @@
     "toolPerUnit": 0.02,
     "toolMax": 0.5
   },
-  "salvagePenalty": { "new": 0, "used": 10, "damaged": 25, "broken": 50 },
-  "salvageMinimum": {
-    "_comment": "A worn item whose recipe holds more than minRawUnits raw units in total still gives back at least `units` of its most common raw material per item, even when the condition penalty leaves nothing.",
-    "damaged": { "minRawUnits": 15, "units": 1 },
-    "broken": { "minRawUnits": 50, "units": 1 }
+  "brokenStillWorks": {
+    "_comment": "The kinds and families that still work when broken, and are gone below it: creatures, whose condition is their health, and their charms, which nobody can salvage. Everything else breaks for good (decided 2026-12-31): it can't be equipped, helps with nothing, crafts nothing, holds nothing and wears no further, and stays until it is salvaged. New, used and damaged are its three usable levels.",
+    "kinds": ["companion"],
+    "families": ["steed_mount", "beast_mount", "exotic_mount", "aquatic_mount"]
   },
+  "salvageShare": {
+    "_comment": "Percent of its normal salvage an item of this condition gives back (decided 2026-12-31, shares instead of points off, which left a beginner nothing).",
+    "new": 100, "used": 85, "damaged": 60, "broken": 30
+  },
+  "salvageWornMinimum": 1,
+  "_salvageWornMinimumComment": "A used, damaged or broken item gives back at least this many of its most common raw material, however small its recipe.",
   "lostEquipment": 1
 }

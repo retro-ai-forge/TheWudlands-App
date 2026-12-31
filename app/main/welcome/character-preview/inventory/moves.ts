@@ -39,6 +39,7 @@ export function transferFailureMessage(detail: string | null): string {
   if (detail === "Saddlepack is full") return "Saddlepack full - remove items first.";
   if (detail.startsWith("You already have a ")) return detail;
   if (detail === "Equip a mount first") return detail;
+  if (detail.startsWith("Broken: ")) return `${detail}.`;
   if (detail === "Equip a companion first") return detail;
   if (detail === "Stackable items cannot be equipped") return detail;
   if (detail === "No matching instance on that character, or slot(s) occupied") return "Slot already occupied.";

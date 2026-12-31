@@ -1,5 +1,8 @@
 // An item's picture, and the icons of the places an item can move to.
 import styles from "../CharacterTabs.module.css";
+import shattered from "./ShatteredIcon.module.css";
+
+const SHARDS = 13; // the pieces ShatteredIcon.module.css places
 
 /** Every icon-rendering spot (ItemGrid's tile, BodyTab's equip slot,
  * ItemDetailPopup's larger image) shares this: an item with no icon
@@ -25,11 +28,14 @@ export function ItemIcon({
   alt,
   className,
   style,
+  wreck = false,
 }: {
   icon?: string | null;
   alt: string;
   className: string;
   style?: React.CSSProperties;
+  /** Broken and only good for salvage (condition.ts isWreck): the picture as a shattered mirror. */
+  wreck?: boolean;
 }) {
   if (!icon) {
     return (
@@ -41,12 +47,24 @@ export function ItemIcon({
       </div>
     );
   }
+  const picture = { backgroundImage: `url(${icon})` };
+  if (wreck) {
+    return (
+      <div role="img" aria-label={`${alt}, broken`} className={className} style={style}>
+        <span className={shattered.mirror}>
+          {Array.from({ length: SHARDS }, (_, i) => (
+            <span key={i} className={shattered.shard} style={picture} />
+          ))}
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       role="img"
       aria-label={alt}
       className={className}
-      style={{ ...style, backgroundImage: `url(${icon})` }}
+      style={{ ...style, ...picture }}
     />
   );
 }

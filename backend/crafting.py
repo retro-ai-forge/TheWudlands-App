@@ -161,7 +161,8 @@ def _resolve_tool_for_craft(character: dict, tool_families: List[str], tier: int
     ingot and then the bar. ("instance_move", instance_id, source, slot_ref)
     for the most worn eligible piece the character holds (CRAFT_HELD_LOCATIONS:
     worn, carried, or in the active storage, which start_craft merges into
-    gear.items), so a fresh one stays fresh; `source` and `slot_ref` say where
+    gear.items), so a fresh one stays fresh - never a broken one
+    (item_condition.is_wreck); `source` and `slot_ref` say where
     it goes back. None when there is none.
     """
     held_items = character.get("gear", {}).get("items", []) or []
@@ -171,7 +172,7 @@ def _resolve_tool_for_craft(character: dict, tool_families: List[str], tier: int
         candidates = [
             i for i in held_items
             if i.get("familyId") == family_id and i.get("location") in CRAFT_HELD_LOCATIONS
-            and (_instance_tier(i) or 0) >= tier
+            and (_instance_tier(i) or 0) >= tier and not item_condition.is_wreck(i)
         ]
         if candidates:
             worst = min(candidates, key=lambda i: i.get("quality", 0))
@@ -940,9 +941,10 @@ def _craft_return_storage(character: dict) -> str:
 def _release(items: List[dict], borrowed: List[dict], storage: str) -> tuple[List[dict], List[dict]]:
     """The character's gear.items with the tools a craft step borrowed given
     back, and those going back to `storage`. Each loses its `wear` (0 or 1
-    condition level, rolled when the craft started); one worn below broken is
-    gone. A tool borrowed from the home or camp storage goes back to `storage`
-    (_craft_return_storage), a worn or carried one to its place and slots."""
+    condition level, rolled when the craft started), down to broken, where
+    it stays as a wreck (item_condition.lowest). A tool borrowed
+    from the home or camp storage goes back to `storage` (_craft_return_storage),
+    a worn or carried one to its place and slots."""
     by_id = {b["instanceId"]: b for b in borrowed}
     kept: List[dict] = []
     returned: List[dict] = []
@@ -951,7 +953,7 @@ def _release(items: List[dict], borrowed: List[dict], storage: str) -> tuple[Lis
         if b is None or item.get("location") != "crafting":
             kept.append(item)
             continue
-        quality = item["quality"] - b["wear"]
+        quality = max(item["quality"] - b["wear"], item_condition.lowest(item["familyId"]))
         if quality <= 0:
             continue
         if b["source"] in STORAGE_COLLECTIONS:

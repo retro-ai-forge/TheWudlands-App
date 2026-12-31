@@ -7,6 +7,7 @@ import { ItemDetailPopup } from "./inventory/ItemDetailPopup";
 import { formatResourceLabel, healedText } from "./inventory/labels";
 import type { BlueprintTierInfo, ResourceTierInfo, RawPlayerData } from "./inventory/types";
 import { getResourceCatalog, getToolCatalog, getItemCatalog } from "./catalogCache";
+import { isWreck } from "./inventory/condition";
 
 const CRAFT_COUNTS = [1, 2, 3, 4, 5, 10, 20, 25, 50] as const;
 
@@ -210,8 +211,14 @@ export function CraftingView({
   );
 
   const ownedTools = useMemo(
-    () => [...ownedIds(stockBalances), ...stockInstances.map((instance) => instance.itemId)],
-    [stockBalances, stockInstances]
+    () => [
+      ...ownedIds(stockBalances),
+      // A broken station, axe or dagger crafts nothing any more.
+      ...stockInstances
+        .filter((instance) => !isWreck(itemCatalogTierInfo[instance.itemId], instance.quality))
+        .map((instance) => instance.itemId),
+    ],
+    [stockBalances, stockInstances, itemCatalogTierInfo]
   );
 
   const borrowedToolIds: string[] = [];

@@ -1,4 +1,4 @@
-<title>Armor & Shield Quality</title>
+<title>Armor & Shield Class and Weight</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
 
@@ -170,9 +170,7 @@
   .tag-heavy { color: var(--heavy-tag); border: 1px solid var(--heavy-tag); }
 
   .flag { font-size: 0.7rem; font-weight: 600; padding: 0.1em 0.3em; border-radius: 2px; margin-left: 0.3em; }
-  .flag-high { color: var(--yellow); background: var(--yellow-bg); }
   .flag-low { color: var(--red); background: var(--red-bg); }
-  .flag-mismatch { color: var(--red); background: var(--red-bg); }
   .flag-ok { color: var(--green); }
 
   .dim { color: var(--fg-dim); }
@@ -210,32 +208,10 @@
     font-weight: 600;
   }
 
-  .outlier-section {
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 1rem;
-    margin-bottom: 1rem;
-  }
-  .outlier-section h3 {
-    font-family: 'Cinzel', serif;
-    font-size: 0.9rem;
-    color: var(--fg-heading);
-    margin: 0 0 0.6rem;
-  }
-  .outlier-item {
-    display: flex;
-    gap: 0.5rem;
-    align-items: baseline;
-    padding: 0.2rem 0;
-    flex-wrap: wrap;
-  }
-  .outlier-item .name { color: var(--fg-heading); font-weight: 600; min-width: 0; }
-  .outlier-item .detail { color: var(--fg-dim); font-size: 0.85rem; }
 </style>
 
-<h1>Armor & Shield Quality Analysis</h1>
-<p class="subtitle">Quality formula: qualityMax &times; 2<sup>(tier&minus;1)</sup></p>
+<h1>Armor & Shield Class and Weight</h1>
+<p class="subtitle">Armor class (AC) = base &times; tier. Wear is a condition (new, used, damaged, broken), the same for every material and tier.</p>
 
 <div class="tier-select">
   <label>View tier:</label>
@@ -247,31 +223,26 @@
   <button class="tier-btn" data-tier="6">T6</button>
 </div>
 
-<h2>Full Set Quality</h2>
+<h2>Full Sets</h2>
 <p class="formula">Carry Capacity = 10 + &lfloor;(Might + Endurance) / 3&rfloor;</p>
 <p class="subtitle" style="margin-top:0.25rem">Slot cost: <span class="tag tag-light" style="margin:0 0.2em">light</span> = 1 &nbsp; <span class="tag tag-medium" style="margin:0 0.2em">medium</span> = 2 &nbsp; <span class="tag tag-heavy" style="margin:0 0.2em">heavy</span> = 4 &nbsp;&nbsp;|&nbsp;&nbsp; M/E fixed per class: light 10/10, medium 20/20, heavy 30/30</p>
 <div class="table-wrap" id="main-table-wrap"></div>
 
-<h2>Shield vs Armor Ratio</h2>
-<div class="table-wrap" id="ratio-table-wrap"></div>
-
-<h2>Outliers</h2>
-<div id="outliers"></div>
-
 <script>
+// Sizes and base armor classes as in backend/data/item-inventory-properties.json
 const SETS = {
-  cloth:      { Head: {q:70,s:"light",ac:1},  Chest: {q:70,s:"light",ac:1},  Legs: {q:70,s:"light",ac:1},  Cloak: {q:40,s:"light",ac:1} },
-  leather:    { Head: {q:150,s:"light",ac:2}, Chest: {q:150,s:"light",ac:2}, Legs: {q:150,s:"light",ac:2}, Cloak: {q:40,s:"light",ac:1} },
-  chainmail:  { Head: {q:250,s:"medium",ac:3},Chest: {q:250,s:"medium",ac:3},Legs: {q:250,s:"medium",ac:3} },
-  iron:       { Head: {q:310,s:"medium",ac:4},Chest: {q:310,s:"medium",ac:4},Legs: {q:310,s:"medium",ac:4},Shield: {q:160,s:"medium",ac:3} },
-  chitin:     { Head: {q:310,s:"medium",ac:4},Chest: {q:310,s:"medium",ac:4},Legs: {q:310,s:"medium",ac:4},Shield: {q:270,s:"medium",ac:3} },
-  ebony:      { Head: {q:340,s:"medium",ac:4},Chest: {q:340,s:"medium",ac:4},Legs: {q:340,s:"medium",ac:4},Shield: {q:280,s:"medium",ac:4} },
-  meteoric_iron: { Head: {q:350,s:"heavy",ac:5},Chest: {q:350,s:"heavy",ac:5},Legs: {q:350,s:"heavy",ac:5},Shield: {q:340,s:"heavy",ac:5} },
-  darksteel:  { Head: {q:360,s:"heavy",ac:5},Chest: {q:360,s:"heavy",ac:5},Legs: {q:360,s:"heavy",ac:5},Shield: {q:350,s:"heavy",ac:5} },
-  fur:        { Cloak: {q:40,s:"light",ac:1} },
-  quilted:    { Cloak: {q:40,s:"light",ac:1} },
-  wooden:     { Shield: {q:40,s:"medium",ac:1} },
-  reinforced_wooden: { Shield: {q:110,s:"medium",ac:2} },
+  cloth:      { Head: {s:"light",ac:1},  Chest: {s:"light",ac:1},  Legs: {s:"light",ac:1},  Cloak: {s:"light",ac:1} },
+  leather:    { Head: {s:"light",ac:2}, Chest: {s:"light",ac:2}, Legs: {s:"light",ac:2}, Cloak: {s:"light",ac:1} },
+  chainmail:  { Head: {s:"medium",ac:3},Chest: {s:"medium",ac:3},Legs: {s:"medium",ac:3} },
+  iron:       { Head: {s:"medium",ac:4},Chest: {s:"medium",ac:4},Legs: {s:"medium",ac:4},Shield: {s:"medium",ac:3} },
+  chitin:     { Head: {s:"medium",ac:4},Chest: {s:"medium",ac:4},Legs: {s:"medium",ac:4},Shield: {s:"medium",ac:3} },
+  ebony:      { Head: {s:"medium",ac:4},Chest: {s:"medium",ac:4},Legs: {s:"medium",ac:4},Shield: {s:"medium",ac:4} },
+  meteoric_iron: { Head: {s:"heavy",ac:5},Chest: {s:"heavy",ac:5},Legs: {s:"heavy",ac:5},Shield: {s:"heavy",ac:5} },
+  darksteel:  { Head: {s:"heavy",ac:5},Chest: {s:"heavy",ac:5},Legs: {s:"heavy",ac:5},Shield: {s:"heavy",ac:5} },
+  fur:        { Cloak: {s:"light",ac:1} },
+  quilted:    { Cloak: {s:"light",ac:1} },
+  wooden:     { Shield: {s:"medium",ac:1} },
+  reinforced_wooden: { Shield: {s:"medium",ac:2} },
 };
 
 const SLOTS = ["Head","Chest","Legs","Cloak","Shield"];
@@ -292,8 +263,6 @@ const DEFAULT_SHIELD = {
 function tag(s) {
   return `<span class="tag tag-${s}">${s}</span>`;
 }
-function scale(base, tier) { return base * Math.pow(2, tier - 1); }
-function fmt(n) { return n.toLocaleString(); }
 
 function label(name) {
   return name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -323,7 +292,7 @@ function setWeightClass(set) {
 function renderMainTable() {
   const t = currentTier;
   let html = '<table><thead><tr><th>Set</th>';
-  for (const sl of SLOTS) html += `<th>${sl}</th><th>${sl} Size</th>`;
+  for (const sl of SLOTS) html += `<th>${sl}</th>`;
   html += `<th>AC Armor</th><th>AC Shield</th><th>AC Total</th><th>Magic User<br><span style="font-weight:400;font-size:0.6rem">(strong soul)</span></th><th>Carry Wt</th><th>Weapon<br><span style="font-weight:400;font-size:0.6rem">(dagger/sword)</span></th><th>M / E</th><th>Capacity</th><th>Free Slots</th></tr></thead><tbody>`;
 
   // Reference rows: Cloth at fixed attribute levels
@@ -338,14 +307,13 @@ function renderMainTable() {
       const skip = sl === "Cloak" && !withCloak;
       const piece = skip ? null : (refSet[sl] || (sl === "Shield" && pairedShield ? pairedShield : null));
       if (piece) {
-        const v = scale(piece.q, t);
         refWeight += slotWeight(piece.s);
         const ac = piece.ac * t;
         if (sl === "Shield") shieldAc = ac;
         else armorAcParts.push(ac);
-        html += `<td>${fmt(v)}</td><td>${tag(piece.s)}</td>`;
+        html += `<td>${tag(piece.s)}</td>`;
       } else {
-        html += '<td class="dim">&mdash;</td><td class="dim">&mdash;</td>';
+        html += '<td class="dim">&mdash;</td>';
       }
     }
     const refArmorAcSum = armorAcParts.reduce((a,b)=>a+b,0);
@@ -383,14 +351,13 @@ function renderMainTable() {
     for (const sl of SLOTS) {
       const piece = set[sl] || (sl === "Shield" && pairedShieldSet ? pairedShieldSet : null);
       if (piece) {
-        const v = scale(piece.q, t);
         totalWeight += slotWeight(piece.s);
         const ac = piece.ac * t;
         if (sl === "Shield") shieldAc = ac;
         else armorAcParts.push(ac);
-        html += `<td>${fmt(v)}</td><td>${tag(piece.s)}</td>`;
+        html += `<td>${tag(piece.s)}</td>`;
       } else {
-        html += '<td class="dim">&mdash;</td><td class="dim">&mdash;</td>';
+        html += '<td class="dim">&mdash;</td>';
       }
     }
     const armorAcSum = armorAcParts.reduce((a,b)=>a+b,0);
@@ -423,104 +390,14 @@ function renderMainTable() {
   document.getElementById('main-table-wrap').innerHTML = html;
 }
 
-function renderRatioTable() {
-  const t = currentTier;
-  const setsWithBoth = ORDER.filter(n => SETS[n].Shield && SETS[n].Head);
-  let html = '<table><thead><tr><th>Set</th><th>Armor Avg</th><th>Shield</th><th>Ratio</th><th>Assessment</th></tr></thead><tbody>';
-
-  for (const name of setsWithBoth) {
-    const set = SETS[name];
-    const armorSlots = ["Head","Chest","Legs"].filter(s => set[s]);
-    const armorAvg = armorSlots.reduce((s,sl) => s + scale(set[sl].q, t), 0) / armorSlots.length;
-    const shieldQ = scale(set.Shield.q, t);
-    const ratio = shieldQ / armorAvg;
-
-    let flag = '<span class="flag-ok">balanced</span>';
-    if (ratio > 1.5) flag = '<span class="flag flag-high">shield very high</span>';
-    else if (ratio > 1.3) flag = '<span class="flag flag-high">shield high</span>';
-    else if (ratio < 0.4) flag = '<span class="flag flag-low">shield very low</span>';
-    else if (ratio < 0.6) flag = '<span class="flag flag-low">shield low</span>';
-
-    html += `<tr><td class="set-name">${label(name)}</td><td>${fmt(Math.round(armorAvg))}</td><td>${fmt(shieldQ)}</td><td>${ratio.toFixed(2)}x</td><td>${flag}</td></tr>`;
-  }
-  html += '</tbody></table>';
-  document.getElementById('ratio-table-wrap').innerHTML = html;
-}
-
-function renderOutliers() {
-  let html = '';
-
-  // Size mismatches
-  const mismatches = ORDER.filter(name => {
-    const sizes = new Set(Object.values(SETS[name]).map(v => v.s));
-    return sizes.size > 1;
-  });
-  if (mismatches.length) {
-    html += '<div class="outlier-section"><h3>Size Class Mismatches</h3>';
-    for (const name of mismatches) {
-      const set = SETS[name];
-      const parts = Object.entries(set).map(([sl,v]) => `${sl}: ${v.s}`);
-      html += `<div class="outlier-item"><span class="name">${label(name)}</span><span class="detail">${parts.join(', ')}</span><span class="flag flag-mismatch">mixed</span></div>`;
-    }
-    html += '</div>';
-  }
-
-  // Shield quality outliers within same sizeClass
-  const shieldSets = ORDER.filter(n => SETS[n].Shield);
-  const bySize = {};
-  for (const n of shieldSets) {
-    const s = SETS[n].Shield.s;
-    (bySize[s] = bySize[s] || []).push({ name: n, q: SETS[n].Shield.q });
-  }
-  html += '<div class="outlier-section"><h3>Shield Quality Spread (by sizeClass)</h3>';
-  for (const [size, items] of Object.entries(bySize)) {
-    if (items.length < 2) continue;
-    const avg = items.reduce((s,i) => s + i.q, 0) / items.length;
-    html += `<div style="margin-bottom:0.5rem"><span class="detail">${tag(size)} avg base qualityMax = ${Math.round(avg)}</span></div>`;
-    for (const it of items.sort((a,b) => a.q - b.q)) {
-      const ratio = it.q / avg;
-      let flag = '';
-      if (ratio > 1.4) flag = '<span class="flag flag-high">high</span>';
-      else if (ratio < 0.6) flag = '<span class="flag flag-low">low</span>';
-      html += `<div class="outlier-item"><span class="name">${label(it.name)}</span><span class="detail">qualityMax = ${it.q}</span>${flag}</div>`;
-    }
-  }
-  html += '</div>';
-
-  // Armor head/chest/legs consistency (they should match within a set)
-  const armorSets = ORDER.filter(n => SETS[n].Head && SETS[n].Chest && SETS[n].Legs);
-  const inconsistent = armorSets.filter(n => {
-    const qs = [SETS[n].Head.q, SETS[n].Chest.q, SETS[n].Legs.q];
-    return new Set(qs).size > 1;
-  });
-  if (inconsistent.length) {
-    html += '<div class="outlier-section"><h3>Armor Slot Inconsistencies</h3>';
-    for (const name of inconsistent) {
-      const s = SETS[name];
-      html += `<div class="outlier-item"><span class="name">${label(name)}</span><span class="detail">Head=${s.Head.q}, Chest=${s.Chest.q}, Legs=${s.Legs.q}</span><span class="flag flag-mismatch">uneven</span></div>`;
-    }
-    html += '</div>';
-  } else {
-    html += '<div class="outlier-section"><h3>Armor Slot Consistency</h3><div class="outlier-item"><span class="flag-ok">All armor sets have matching Head/Chest/Legs qualityMax within each set.</span></div></div>';
-  }
-
-  document.getElementById('outliers').innerHTML = html;
-}
-
-function render() {
-  renderMainTable();
-  renderRatioTable();
-  renderOutliers();
-}
-
 document.querySelectorAll('.tier-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentTier = parseInt(btn.dataset.tier);
-    render();
+    renderMainTable();
   });
 });
 
-render();
+renderMainTable();
 </script>

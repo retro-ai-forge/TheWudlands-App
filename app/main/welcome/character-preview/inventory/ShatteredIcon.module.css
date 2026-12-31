@@ -1,0 +1,115 @@
+/* A broken item only good for salvage (ItemIcon's `wreck`): its picture as a
+   shattered mirror, drained of most colour - the shards of one blow, each
+   pushed out a little and turned, six of them dark (opacity over the game's
+   black), as if they caught no light. Percent throughout, so it fits a
+   small market icon as well as the popup; the picture is sized like the
+   element around it (contain in a tile, cover in an equip slot). */
+.mirror {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-size: inherit;
+  background-position: inherit;
+  background-repeat: inherit;
+  filter: grayscale(0.85) brightness(1.12);
+}
+
+.shard {
+  position: absolute;
+  inset: 0;
+  background-size: inherit;
+  background-position: inherit;
+  background-repeat: inherit;
+}
+
+.shard:nth-child(1) {
+  clip-path: polygon(41% 27%, 17% 0%, 58% 0%, 60% 24%);
+  transform-origin: 44% 13%;
+  transform: translate(-1.4%, -4.0%) rotate(1.5deg);
+  opacity: 0.3;
+}
+
+.shard:nth-child(2) {
+  clip-path: polygon(60% 24%, 58% 0%, 100% 0%, 100% 14%, 74% 35%);
+  transform-origin: 78% 15%;
+  transform: translate(1.5%, -2.9%) rotate(-1.3deg);
+  opacity: 1;
+}
+
+.shard:nth-child(3) {
+  clip-path: polygon(74% 35%, 100% 14%, 100% 60%, 72% 57%);
+  transform-origin: 86% 42%;
+  transform: translate(2.5%, -0.4%) rotate(-4.6deg);
+  opacity: 0.6;
+}
+
+.shard:nth-child(4) {
+  clip-path: polygon(72% 57%, 100% 60%, 100% 100%, 76% 100%, 61% 69%);
+  transform-origin: 82% 77%;
+  transform: translate(2.5%, 2.2%) rotate(-4.1deg);
+  opacity: 0.95;
+}
+
+.shard:nth-child(5) {
+  clip-path: polygon(61% 69%, 76% 100%, 36% 100%, 42% 65%);
+  transform-origin: 54% 84%;
+  transform: translate(-0.2%, 4.4%) rotate(-3.8deg);
+  opacity: 0.35;
+}
+
+.shard:nth-child(6) {
+  clip-path: polygon(42% 65%, 36% 100%, 0% 100%, 0% 78%, 29% 57%);
+  transform-origin: 21% 80%;
+  transform: translate(-3.5%, 3.4%) rotate(4.5deg);
+  opacity: 1;
+}
+
+.shard:nth-child(7) {
+  clip-path: polygon(29% 57%, 0% 78%, 0% 30%, 33% 40%);
+  transform-origin: 16% 51%;
+  transform: translate(-3.6%, 0.4%) rotate(4.8deg);
+  opacity: 0.85;
+}
+
+.shard:nth-child(8) {
+  clip-path: polygon(33% 40%, 0% 30%, 0% 0%, 17% 0%, 41% 27%);
+  transform-origin: 18% 19%;
+  transform: translate(-4.2%, -1.7%) rotate(-2.1deg);
+  opacity: 0.3;
+}
+
+.shard:nth-child(9) {
+  clip-path: polygon(54% 45%, 41% 27%, 60% 24%, 74% 35%);
+  transform-origin: 57% 33%;
+  transform: translate(-0.1%, -2.9%) rotate(-1.9deg);
+  opacity: 1;
+}
+
+.shard:nth-child(10) {
+  clip-path: polygon(54% 45%, 74% 35%, 72% 57%);
+  transform-origin: 67% 46%;
+  transform: translate(2.9%, -0.5%) rotate(0.8deg);
+  opacity: 0.4;
+}
+
+.shard:nth-child(11) {
+  clip-path: polygon(54% 45%, 72% 57%, 61% 69%, 42% 65%);
+  transform-origin: 57% 59%;
+  transform: translate(0.8%, 2.0%) rotate(0.5deg);
+  opacity: 0.95;
+}
+
+.shard:nth-child(12) {
+  clip-path: polygon(54% 45%, 42% 65%, 29% 57%);
+  transform-origin: 42% 56%;
+  transform: translate(-2.7%, 0.7%) rotate(-2.9deg);
+  opacity: 0.3;
+}
+
+.shard:nth-child(13) {
+  clip-path: polygon(54% 45%, 29% 57%, 33% 40%, 41% 27%);
+  transform-origin: 39% 42%;
+  transform: translate(-2.0%, -0.6%) rotate(-1.9deg);
+  opacity: 0.88;
+}

@@ -110,11 +110,6 @@ def test_crafting_tool_chance_grows_with_the_batch_up_to_the_cap():
     assert item_condition.crafting_tool_chance(50) == pytest.approx(0.5)
 
 
-def test_salvage_penalty_by_condition():
-    from backend import recycling
-    assert recycling.CONDITION_PENALTY == {"new": 0, "used": 10, "damaged": 25, "broken": 50}
-
-
 def test_stations_are_tracked_items_that_craft_their_tier_and_below():
     assert players._is_tracked_item("anvil_1") and not players._is_tracked_item("ore_1")
     t1_anvil = {"instanceId": "a", "itemId": "anvil_1", "familyId": "anvil", "quality": 4, "location": "home"}

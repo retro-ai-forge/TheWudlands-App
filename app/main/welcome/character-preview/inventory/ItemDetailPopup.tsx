@@ -4,7 +4,7 @@ import type { BlueprintTierInfo, ResourceTierInfo, RawPlayerData } from "./types
 import { formatResourceLabel, stripBlueprintPrefix, getTierIndicator, sortResourceIds, burnLine, formatSlotLabel, healedText } from "./labels";
 import { ItemIcon, BACKPACK_ACTION_ICON, SADDLEPACK_ACTION_ICON, HOME_ACTION_ICON, CAMP_ACTION_ICON, CART_ACTION_ICON, VAULT_ACTION_ICON } from "./ItemIcon";
 import { ITEM_TILE_PX, PACKED_ROW_GAP_PX, CARD_FOOTER_MARGIN_PX, CONTAINER_ICON_PX, ICON_MIN_VISIBLE_PX } from "./tileLayout";
-import { conditionOf, conditionColor, type QualityState, CONDITION_LABEL, HEALTH_LABEL } from "./condition";
+import { conditionOf, conditionColor, isWreck, wreckText, type QualityState, CONDITION_LABEL, HEALTH_LABEL } from "./condition";
 import { ResourceTiles } from "./ItemTiles";
 import { ResourcePopup } from "./ResourcePopup";
 import { RAW_RESOURCE_AMOUNTS, TransferButtons } from "./TransferButtons";
@@ -267,8 +267,10 @@ function PackedItemsRow({
         {expandedIds.map(({ key, id, displayCount, tileCap }) => {
           const info = tierInfo[lookupIds[id] ?? id];
           const name = info?.name ? stripBlueprintPrefix(info.name) : formatResourceLabel(lookupIds[id] ?? id);
-          const cond = lookupIds[id] !== undefined ? conditionOf(instanceQuality[id]) : null;
-          const isDamaged = cond === "broken";
+          const quality = lookupIds[id] !== undefined ? instanceQuality[id] : null;
+          const cond = conditionOf(quality);
+          const wreck = isWreck(info, quality);
+          const isDamaged = cond === "broken" && !wreck;
           return (
             <button
               key={key}
@@ -281,7 +283,7 @@ function PackedItemsRow({
               }}
               onContextMenu={(e) => e.preventDefault()}
             >
-              <ItemIcon icon={info?.icon} alt={name} className={styles.itemGridImg} />
+              <ItemIcon icon={info?.icon} alt={name} className={styles.itemGridImg} wreck={wreck} />
               {!!info?.tier && (
                 <span className={styles.itemGridTierBadge}>
                   {getTierIndicator(info.tier)}
@@ -563,7 +565,11 @@ export function ItemDetailPopup({
   // itself will accept.
   const MOUNT_SUB_SLOTS = new Set(["Bridle", "Saddle", "Barding", "Saddlepack", "Hitch"]);
   const COMPANION_SUB_SLOTS = new Set(["Charm", "Rune"]);
-  const slotGroups: string[][] = (info?.equipSlots?.length ? info.equipSlots : []).filter((group) => {
+  // Broken for good, it goes into no slot any more.
+  const wreck = isInstance ? wreckText(info, quality) : null;
+  // A second bag of a kind stays in the vault, but a broken one may go home to the chopping block.
+  const blockedBag = duplicateContainer && !wreck;
+  const slotGroups: string[][] = (!wreck && info?.equipSlots?.length ? info.equipSlots : []).filter((group) => {
     if (!hasMountEquipped && group.some((s) => MOUNT_SUB_SLOTS.has(s))) return false;
     if (!hasCompanionEquipped && group.some((s) => COMPANION_SUB_SLOTS.has(s))) return false;
     return true;
@@ -929,15 +935,16 @@ export function ItemDetailPopup({
               }
               description={flashMessage ?? undefined}
               descriptionClassName={flashMessage ? styles.itemPopupFlash : undefined}
+              wreck={wreck}
               meta={
                 <>
-                  {info?.armorClass != null && info.armorClass > 0 && (() => {
+                  {!wreck && info?.armorClass != null && info.armorClass > 0 && (() => {
                     const maxAC = info.armorClass * (info.tier ?? 1);
                     const cond = isInstance ? conditionOf(quality) : null;
                     if (cond === null) {
                       return <span>AC: {maxAC}</span>;
                     }
-                    const reduction = cond === "damaged" || cond === "broken" ? 0.5 : cond === "used" ? 0.2 : 0;
+                    const reduction = cond === "damaged" ? 0.5 : cond === "used" ? 0.2 : 0;
                     const currentAC = Math.max(0, Math.floor(maxAC * (1 - reduction)));
                     return <span>AC: {currentAC}/{maxAC}</span>;
                   })()}
@@ -961,23 +968,23 @@ export function ItemDetailPopup({
                     return parts.length ? <span>{isCreature ? "Health" : "Condition"}: {parts.join(", ")}</span> : null;
                   })()}
                   {(() => {
-                    const burn = burnLine(info?.familyId, info?.tier);
+                    const burn = wreck ? null : burnLine(info?.familyId, info?.tier);
                     return burn ? <span>{burn}</span> : null;
                   })()}
                   {/* Every container shows its own tier's maximum, wherever
                       the popup opens (home, vault, body, crafting page). */}
-                  {(info?.familyId === "backpack" || info?.familyId === "saddlepack" || info?.familyId === "cart") && !!info.capacitySlots && (
+                  {!wreck && (info?.familyId === "backpack" || info?.familyId === "saddlepack" || info?.familyId === "cart") && !!info.capacitySlots && (
                     <span>Capacity: {info.capacitySlots} slots</span>
                   )}
                   {/* How full the character's own container is - only when
                       one is in use (capacity 0 = none, "0/0" says nothing). */}
-                  {info?.familyId === "backpack" && backpackSlotsUsed != null && !!backpackCapacity && (
+                  {!wreck && info?.familyId === "backpack" && backpackSlotsUsed != null && !!backpackCapacity && (
                     <span>Filled: {backpackSlotsUsed}/{backpackCapacity}</span>
                   )}
-                  {info?.familyId === "saddlepack" && saddlepackSlotsUsed != null && !!saddlepackCapacity && (
+                  {!wreck && info?.familyId === "saddlepack" && saddlepackSlotsUsed != null && !!saddlepackCapacity && (
                     <span>Filled: {saddlepackSlotsUsed}/{saddlepackCapacity}</span>
                   )}
-                  {info?.familyId === "cart" && cartSlotsUsed != null && !!cartCapacity && (
+                  {!wreck && info?.familyId === "cart" && cartSlotsUsed != null && !!cartCapacity && (
                     <span>Filled: {cartSlotsUsed}/{cartCapacity}</span>
                   )}
                   {source !== "vault" && info?.kind === "mount" && info?.carryCapacity != null && info.carryCapacity > 0 && mountCarryWeightUsed != null && (
@@ -1009,10 +1016,10 @@ export function ItemDetailPopup({
             ) : (
               <p className={styles.itemPopupGathering}>Put together at home or at camp.</p>
             ))}
-            {movable && source === "vault" && duplicateContainer && (
+            {movable && source === "vault" && blockedBag && (
               <p className={styles.itemPopupAwayNotice}>Already equipped</p>
             )}
-            {movable && source === "vault" && !duplicateContainer && (
+            {movable && source === "vault" && !blockedBag && (
               inAdventure ? (
                 <p className={styles.itemPopupAwayNotice}>
                   {characterFirstName ? `${characterFirstName} is on the road` : "On the road"}

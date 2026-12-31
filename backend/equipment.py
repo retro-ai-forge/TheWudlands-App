@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from backend import items_catalog
+from backend import item_condition, items_catalog
 from backend.db import get_database
 from backend.players import (
     BUILD_PLAYER,
@@ -161,6 +161,8 @@ async def _equip(db, address: str, character_id: str, character: dict, found: _F
         return None
     items = _items(character)
     moving = found.instance
+    if moving is not None and item_condition.is_wreck(moving):
+        raise ValueError("Broken: only good for salvage")
     moving_id = moving["instanceId"] if moving else None
     others = [i for i in items if i.get("location") == "body" and i["instanceId"] != moving_id]
     _check_slots(others, family, slots)

@@ -7,6 +7,7 @@ import { stripStackSuffix, selectionWeight } from "./inventory/containers";
 import { allFilterEmptyLabel, getKindIcon, getTierIndicator } from "./inventory/labels";
 import { ItemGrid } from "./inventory/ItemGrid";
 import { HOME_ACTION_ICON } from "./inventory/ItemIcon";
+import { isWreck } from "./inventory/condition";
 import { postJson } from "./inventory/moves";
 
 /** The Vault tab: the party's shared vault as one grid of item and resource
@@ -167,7 +168,9 @@ export function VaultTab({
       const baseId = stripStackSuffix(id);
       let fam: string | undefined;
       if (playerItemLookupIds[baseId] !== undefined) {
-        fam = playerItems.find((i) => i.instanceId === baseId)?.familyId;
+        const item = playerItems.find((i) => i.instanceId === baseId);
+        // A broken bag may go home to the chopping block.
+        fam = item && !isWreck(mergedCatalogTierInfo[item.itemId], item.quality) ? item.familyId : undefined;
       } else {
         fam = mergedCatalogTierInfo[baseId]?.familyId;
       }

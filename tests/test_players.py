@@ -348,12 +348,35 @@ async def test_a_kept_dagger_goes_back_to_its_hand_one_level_worn(mongodb_uri, m
 
 
 @pytest.mark.asyncio
-async def test_a_tool_worn_below_broken_is_gone_and_a_second_start_waits_for_collecting(mongodb_uri, monkeypatch):
+async def test_a_dagger_that_breaks_stays_and_crafts_nothing_more(mongodb_uri, monkeypatch):
+    db = get_database()
+    try:
+        character_id = await _setup_craft_character(db, item_balances={"feather_1": 8})
+        dagger = {**_new_instance("dagger_1", "home"), "quality": item_condition.DAMAGED}
+        await db.character_homes.update_one(
+            {"address": CRAFT_TEST_ADDRESS, "characterId": character_id}, {"$push": {"items": dagger}})
+        await _wear_every_tool(monkeypatch)
+
+        assert await start_craft(CRAFT_TEST_ADDRESS, character_id, "quill", 1, count=1) is not None
+        await _force_craft_ready(db, character_id)
+        assert await finish_craft(CRAFT_TEST_ADDRESS, character_id) is not None
+        home = await db.character_homes.find_one({"address": CRAFT_TEST_ADDRESS, "characterId": character_id})
+        assert [(i["instanceId"], i["quality"]) for i in home["items"]] == [(dagger["instanceId"], item_condition.BROKEN)]
+
+        with pytest.raises(CraftRefused, match="Missing ingredients, tool"):   # no dagger that works
+            await start_craft(CRAFT_TEST_ADDRESS, character_id, "quill", 1, count=1)
+        assert (await _vault_balances(db))["feather_1"] == 4
+    finally:
+        await _purge_player(db, CRAFT_TEST_ADDRESS)
+
+
+@pytest.mark.asyncio
+async def test_a_station_that_breaks_crafts_no_more_and_a_second_start_waits_for_collecting(mongodb_uri, monkeypatch):
     db = get_database()
     try:
         character_id = await _setup_craft_character(db, item_balances={"ore_1": 20},
                                                     blueprints=["blueprint_crowbar_1"])
-        anvil = {**_new_instance("anvil_1", "home"), "quality": 1}   # broken: one more wear and it's gone
+        anvil = {**_new_instance("anvil_1", "home"), "quality": 2}   # damaged: this craft breaks it
         await db.character_homes.update_one(
             {"address": CRAFT_TEST_ADDRESS, "characterId": character_id}, {"$push": {"items": anvil}})
         await _wear_every_tool(monkeypatch)
@@ -364,9 +387,11 @@ async def test_a_tool_worn_below_broken_is_gone_and_a_second_start_waits_for_col
             await start_craft(CRAFT_TEST_ADDRESS, character_id, "crowbar", 1, count=1)
 
         assert await finish_craft(CRAFT_TEST_ADDRESS, character_id) is not None
-        assert await _home_item_ids(db) == ["crowbar_1"]            # the anvil broke for good
-        char_doc = await _character_doc(db, character_id)
-        assert not any(i["instanceId"] == anvil["instanceId"] for i in char_doc["gear"]["items"])
+        assert sorted(await _home_item_ids(db)) == ["anvil_1", "crowbar_1"]
+        home = await db.character_homes.find_one({"address": CRAFT_TEST_ADDRESS, "characterId": character_id})
+        assert [i["quality"] for i in home["items"] if i["itemId"] == "anvil_1"] == [1]   # broken, back for salvage
+        with pytest.raises(CraftRefused, match="Missing ingredients, tool"):
+            await start_craft(CRAFT_TEST_ADDRESS, character_id, "crowbar", 1, count=1)
         assert await _vault_balances(db) == {"ore_1": 10}
     finally:
         await _purge_player(db, CRAFT_TEST_ADDRESS)

@@ -5,7 +5,7 @@ import { RAW_STACK_SIZE, PROCESSED_STACK_SIZE } from "./containers";
 import { formatResourceLabel, stripBlueprintPrefix, getTierIndicator, sortResourceIds } from "./labels";
 import { ItemIcon } from "./ItemIcon";
 import { ITEM_TILE_PX, SCROLLBAR_OVERLAP_PX, PACKED_ROW_GAP_PX, MIN_GRID_COLUMNS, GRID_PADDING_LEFT_PX } from "./tileLayout";
-import { conditionOf, conditionColor } from "./condition";
+import { conditionOf, conditionColor, isWreck } from "./condition";
 import { type ResourcePopupDestination, ResourcePopup } from "./ResourcePopup";
 import { ItemDetailPopup } from "./ItemDetailPopup";
 
@@ -357,9 +357,12 @@ export function ItemGrid({
           const info = tierInfo[lookupIds?.[id] ?? id];
           const name = info?.name ? stripBlueprintPrefix(info.name) : formatResourceLabel(lookupIds?.[id] ?? id);
           // Only a real item instance has a condition - a stackable balance
-          // row gets no corner at all. A broken one also gets the red tile.
-          const cond = lookupIds?.[id] !== undefined ? conditionOf(instanceQuality?.[id]) : null;
-          const isDamaged = cond === "broken";
+          // row gets no corner at all. A broken one also gets the red tile, a
+          // broken weapon, armour piece or shield the shattered picture.
+          const quality = lookupIds?.[id] !== undefined ? instanceQuality?.[id] : null;
+          const cond = conditionOf(quality);
+          const wreck = isWreck(info, quality);
+          const isDamaged = cond === "broken" && !wreck;
           const isSelected = selectMode && selectedIds?.has(key);
           let cellClass = styles.itemGridCell;
           if (isDamaged) cellClass += ` ${styles.itemGridCellDamaged}`;
@@ -383,7 +386,7 @@ export function ItemGrid({
               onPointerMove={handlePointerMove}
               onContextMenu={(e) => e.preventDefault()}
             >
-              <ItemIcon icon={info?.icon} alt={name} className={styles.itemGridImg} />
+              <ItemIcon icon={info?.icon} alt={name} className={styles.itemGridImg} wreck={wreck} />
               {!!info?.tier && (
                 <span className={styles.itemGridTierBadge}>
                   {getTierIndicator(info.tier)}

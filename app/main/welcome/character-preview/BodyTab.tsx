@@ -5,7 +5,7 @@ import { ItemDetailPopup } from "./inventory/ItemDetailPopup";
 import { ItemIcon } from "./inventory/ItemIcon";
 import { computeBackpackContents, computeSaddlepackContents, computeCartContents } from "./inventory/containers";
 import { getTierIndicator } from "./inventory/labels";
-import { conditionColor, conditionOf } from "./inventory/condition";
+import { conditionColor, conditionOf, isWreck } from "./inventory/condition";
 import type { BlueprintTierInfo, RawPlayerData, ResourceTierInfo } from "./inventory/types";
 import type { ItemInstance, SlotCharacterSummary } from "../types";
 import { SoulPage } from "./soul/SoulPage";
@@ -75,7 +75,8 @@ function EquipSlotIcon({
   // tiles (see conditionOf/conditionColor there) - an equipped instance
   // wears visibly here too, not only once unequipped.
   const cond = conditionOf(instance.quality);
-  const isDamaged = cond === "broken";
+  const wreck = isWreck(entry, instance.quality);
+  const isDamaged = cond === "broken" && !wreck;
   return (
     <div className={isDamaged ? `${styles.equipSlotIconWrap} ${styles.equipSlotIconWrapDamaged}` : styles.equipSlotIconWrap}>
       <ItemIcon
@@ -83,6 +84,7 @@ function EquipSlotIcon({
         alt={entry?.name ?? instance.familyId}
         className={styles.equipSlotIcon}
         style={{ transform: mirrored ? "scaleX(-1)" : undefined }}
+        wreck={wreck}
       />
       {!!entry?.tier && (
         <span className={styles.itemGridTierBadge}>

@@ -44,7 +44,7 @@ The base roll is set low enough that only geared trips beat the old yield.
 A bow needs a quiver and arrows, a crossbow a bolt girdle and bolts
 (weaponRequires). Gear of any tier wears on any trip that finds something:
 once per trip it may drop one condition level (backend.item_condition -
-new, used, damaged, broken, then gone; chances in data/item-conditions.json);
+new, used, damaged, broken and then no help; chances in data/item-conditions.json);
 a stacked gathering item may lose a unit instead. So better gear finds
 more but wears just as fast - cheap tools are the thrifty choice. A
 bow/crossbow shoots one arrow/bolt per unit - an arrow covers finds of its
@@ -486,12 +486,11 @@ def _with_bonus(weapon: Optional[dict], items: list[dict], family_id: Optional[s
 
 
 def _usable(instance: dict) -> bool:
-    """Not gone - a condition level of 0 or below means the item is gone (1
-    is broken but still works); no quality (missing or None,
-    e.g. an equipped stack of arrows) is fine. An equipped stack also needs
-    at least one unit left."""
-    quality = instance.get("quality")
-    if quality is not None and quality <= 0:
+    """Not broken for good (item_condition.is_wreck; a creature or its charm
+    works down to its last level); no quality (missing or None, e.g. an
+    equipped stack of arrows) is fine. An equipped stack also needs at least
+    one unit left."""
+    if item_condition.is_wreck(instance):
         return False
     return instance.get("quantity", 1) > 0
 
@@ -1390,8 +1389,8 @@ async def _wear_gear(db, address: str, character_id: str, gear: dict, weapon_wea
     """Wear the trip's gear (backend.item_condition, data/item-conditions.json
     "foraging"), whatever its tier: the weapon - only if it had to work for
     a find (`weapon_wear` > 0, see _roll_trip) - and each condition-tracked
-    item, if the trip found anything (`found`), may drop one level; below
-    broken it's gone. A stacked item (whetstone, iron spikes...)
+    item, if the trip found anything (`found`), may drop one level; what breaks
+    stays as a wreck, a companion's charm is gone below broken. A stacked item (whetstone, iron spikes...)
     that counted may lose one unit instead. A light's own fuel already
     burned, so it's left out. Returns (worn, broken names) - worn entries
     {instanceId, name, kind, wear (levels lost), destroyed, condition}."""
@@ -1437,22 +1436,22 @@ async def _wear_gear(db, address: str, character_id: str, gear: dict, weapon_wea
     if doc is None:
         return worn, broken_names
     after = {i.get("instanceId"): i for i in doc.get("gear", {}).get("items", [])}
-    broken_items = [i for iid, i in after.items() if iid in wear and (i.get("quality") or 0) <= 0]
-    if broken_items:
+    broken_items = [i for iid, i in after.items() if iid in wear and item_condition.is_wreck(i)]
+    gone_ids = [i["instanceId"] for i in broken_items if i["quality"] <= 0]
+    if gone_ids:
         await db.characters.update_one(
             {"address": address, "id": character_id},
-            {"$pull": {"gear.items": {"instanceId": {"$in": [i["instanceId"] for i in broken_items]}}}},
+            {"$pull": {"gear.items": {"instanceId": {"$in": gone_ids}}}},
         )
-    broken_ids = {i["instanceId"] for i in broken_items}
     for w in worn:
-        w["destroyed"] = w["instanceId"] in broken_ids
+        w["destroyed"] = w["instanceId"] in gone_ids
         if w["instanceId"] in after and not w["destroyed"]:
             w["condition"] = item_condition.label(after[w["instanceId"]].get("quality"))
     return worn, broken_names + [_item_name(i.get("itemId", ""), i.get("familyId", "")) for i in broken_items]
 
 
 async def _remove_piece(db, address: str, character_id: str, piece: dict) -> bool:
-    """Take one carried item (a _pick result for a tent or bedroll) off the
+    """Take one carried item (a _pick result for a tent) off the
     character for good. True if it was there to take."""
     res = await db.characters.update_one(
         {"address": address, "id": character_id},
@@ -1463,23 +1462,18 @@ async def _remove_piece(db, address: str, character_id: str, piece: dict) -> boo
 
 async def _wear_shelter(db, address: str, character_id: str, piece: dict) -> Optional[dict]:
     """A night's wear on a carried tent/bedroll item (a _pick result): one
-    condition level off, gone below broken. Returns its `gear` entry for the
+    condition level off, down to broken. Returns its `gear` entry for the
     trip result (same shape as _wear_gear's), or None if it was no longer there."""
     quality = piece["quality"] - 1
-    destroyed = quality <= 0
-    if destroyed:
-        if not await _remove_piece(db, address, character_id, piece):
-            return None
-    else:
-        res = await db.characters.update_one(
-            {"address": address, "id": character_id},
-            {"$set": {"gear.items.$[s].quality": quality}},
-            array_filters=[{"s.instanceId": piece["instanceId"]}],
-        )
-        if not res.modified_count:
-            return None
+    res = await db.characters.update_one(
+        {"address": address, "id": character_id},
+        {"$set": {"gear.items.$[s].quality": quality}},
+        array_filters=[{"s.instanceId": piece["instanceId"]}],
+    )
+    if not res.modified_count:
+        return None
     return {"instanceId": piece["instanceId"], "name": piece["name"], "kind": "shelter", "wear": 1,
-            "destroyed": destroyed, "condition": None if destroyed else item_condition.label(quality)}
+            "destroyed": False, "condition": item_condition.label(quality)}
 
 
 async def _roll_trip(db, address: str, character_id: str, doc: dict, active: dict, gear: dict) -> dict:
@@ -1575,7 +1569,7 @@ async def _roll_trip(db, address: str, character_id: str, doc: dict, active: dic
         shelter_wear = await _wear_shelter(db, address, character_id, piece)
         if shelter_wear:
             worn = [*worn, shelter_wear]
-            if shelter_wear["destroyed"]:
+            if shelter_wear["condition"] == "broken":
                 broken = [*broken, piece["name"]]
 
     # Mining in the dark: the find was already smaller, and it may go wrong.

@@ -21,6 +21,7 @@ export function ItemInfoBody({
   description,
   descriptionClassName,
   meta,
+  wreck,
 }: {
   info: BlueprintTierInfo[string] | undefined;
   /** Accessible name of the image. */
@@ -34,26 +35,29 @@ export function ItemInfoBody({
   description?: ReactNode;
   descriptionClassName?: string;
   meta?: ReactNode;
+  /** Broken and only good for salvage: this text (condition.ts wreckText)
+   * instead of its description, and no line about what it helps with, its slots or its armor class. */
+  wreck?: string | null;
 }) {
-  const burn = burnLine(info?.familyId, info?.tier);
+  const burn = wreck ? null : burnLine(info?.familyId, info?.tier);
   return (
     <>
       {!!info?.tier && <span className={styles.itemPopupTierBadge}>{getTierIndicator(info.tier)}</span>}
       {/* background-image div, not a real <img> - see ItemGrid's tile
           icon for why (mobile's native "save/share image" long-press
           menu targets the <img> tag itself). */}
-      <ItemIcon icon={iconOverride ?? info?.icon} alt={name} className={styles.itemPopupImg} />
+      <ItemIcon icon={iconOverride ?? info?.icon} alt={name} className={styles.itemPopupImg} wreck={!!wreck} />
       <h3 className={styles.itemPopupName}>{heading ?? name}</h3>
       {afterName}
       <p className={`${styles.itemPopupDescription} ${descriptionClassName ?? ""}`}>
-        {description ?? (info?.description || "")}
+        {description ?? wreck ?? (info?.description || "")}
       </p>
-      {!!info?.gatheringBonuses?.length && (
+      {!wreck && !!info?.gatheringBonuses?.length && (
         <p className={styles.itemPopupGathering}>
           Helps gather: {info.gatheringBonuses.map(formatResourceLabel).join(", ")}
         </p>
       )}
-      {!!info?.equipSlots?.length && (
+      {!wreck && !!info?.equipSlots?.length && (
         <p className={styles.itemPopupGathering}>
           Slot{info.equipSlots[0].length > 1 ? "s" : ""}: {info.equipSlots.map((g) => g.join(" + ")).join(" / ")}
         </p>

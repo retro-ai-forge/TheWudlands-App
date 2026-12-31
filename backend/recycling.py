@@ -90,12 +90,11 @@ def is_salvageable(family_id: str) -> bool:
 # reagent-only intermediates are identified.
 NON_RECOVERABLE_PROCESSED_FAMILIES: frozenset[str] = frozenset({"firewood"})
 
-# Flat percentage-point penalty subtracted from the yield total by an
-# item's condition (backend.item_condition: new / used / damaged / broken,
-# data/item-conditions.json "salvagePenalty") - shown in the salvage popup
-# (SALVAGE_CONDITION_PENALTY in app/.../inventory/ChopBlockPopup.tsx). Result is floored at 0.
-CONDITION_PENALTY = item_condition.SALVAGE_PENALTY
-SALVAGE_MINIMUM = item_condition.SALVAGE_MINIMUM
+# Percent of the yield an item's condition leaves (backend.item_condition: new /
+# used / damaged / broken, data/item-conditions.json "salvageShare") - shown in the
+# salvage popup (SALVAGE_CONDITION_SHARE in app/.../inventory/ChopBlockPopup.tsx).
+CONDITION_SHARE = item_condition.SALVAGE_SHARE
+WORN_MINIMUM = item_condition.SALVAGE_WORN_MINIMUM
 
 
 SALVAGE_BASE_PERCENT = 25
@@ -118,12 +117,14 @@ def _best_station_tool_tier(character: dict, raw_family_id: str) -> int:
     Highest tier among the crafting stations that work `raw_family_id`
     (SALVAGE_STATIONS) and stand in the home or camp storage the salvage
     happens in (merged into gear.items when read). One carried or worn has to
-    be set down there first (decided 2026-12-30). 0 if none.
+    be set down there first (decided 2026-12-30), and a broken one helps with
+    nothing. 0 if none.
     """
     stations = SALVAGE_STATIONS[raw_family_id]
     best = 0
     for instance in (character.get("gear", {}).get("items", []) or []):
-        if instance.get("familyId") in stations and instance.get("location") in _STATION_LOCATIONS:
+        if (instance.get("familyId") in stations and instance.get("location") in _STATION_LOCATIONS
+                and not item_condition.is_wreck(instance)):
             entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(instance.get("itemId"))
             if entry:
                 best = max(best, entry.tier)
@@ -132,12 +133,13 @@ def _best_station_tool_tier(character: dict, raw_family_id: str) -> int:
 
 def _equipped_charm_tier(character: dict) -> int:
     """Tier of a hunters_charm currently equipped in the Neck slot (0 if
-    none worn) - only an equipped instance counts, not one merely owned."""
+    none worn) - only an equipped instance counts, not one merely owned, and
+    a broken one no more."""
     best = 0
     for instance in character.get("gear", {}).get("items", []) or []:
         if instance.get("familyId") != CHARM_FAMILY_ID or instance.get("location") != "body":
             continue
-        if "Neck" not in (instance.get("slotRef") or []):
+        if "Neck" not in (instance.get("slotRef") or []) or item_condition.is_wreck(instance):
             continue
         entry = items_catalog.ITEM_CATALOG_ENTRIES_BY_ID.get(instance.get("itemId"))
         if entry:
@@ -324,7 +326,7 @@ class RawMaterialRecovery:
     recovered_units: int
     recovered: List[RecoveredLine]
     # Units added by the worn-item minimum (data/item-conditions.json
-    # "salvageMinimum"), already counted in recovered_units - 0 otherwise.
+    # "salvageWornMinimum"), already counted in recovered_units - 0 otherwise.
     minimum_bonus: int = 0
 
 
@@ -338,19 +340,18 @@ def resolve_salvage_preview(
     contribute nothing - they never appear here at all, per
     NON_RECOVERABLE_PROCESSED_FAMILIES.
 
-    `condition` ("new"/"used"/"damaged"/"broken") subtracts a flat penalty from
-    the yield (data/item-conditions.json "salvagePenalty"), floored at 0.
-    Units * effective_yield% are rounded half-up at the end (x.5 rounds
-    up, anything below rounds down) - never rounded between steps.
+    `condition` ("new"/"used"/"damaged"/"broken") leaves a share of that yield
+    (data/item-conditions.json "salvageShare"). Units * yield% * share% are
+    rounded half-up at the end (x.5 rounds up, anything below rounds down) -
+    never rounded between steps.
 
-    A damaged or broken item whose recipe holds more than that condition's
-    "salvageMinimum" minRawUnits raw units (per item) still gives back at
-    least "units" of its most common raw material per item; the units added
-    are in minimum_bonus.
+    A used, damaged or broken item still gives back at least
+    "salvageWornMinimum" of its most common raw material per item; the units
+    added are in minimum_bonus.
     """
     if not is_salvageable(family_id):
         raise ValueError(f"Unknown recipe family: {family_id}")
-    condition_penalty = CONDITION_PENALTY.get(condition, 0)
+    share = CONDITION_SHARE[condition]
 
     if family_id in _RECIPES_BY_FAMILY:
         buckets = _accumulate_recovery(family_id, "processed", count)
@@ -360,22 +361,18 @@ def resolve_salvage_preview(
             for raw, units in SALVAGE_YIELDS[family_id].items()
         }
 
-    # Worn-item minimum: the most common raw material of a big enough
-    # recipe (first one on a tie) always gives something back.
+    # Worn-item minimum: the most common raw material (first one on a tie)
+    # always gives something back.
     minimum_family, minimum_units = None, 0
-    minimum_rule = SALVAGE_MINIMUM.get(condition)
-    if minimum_rule and buckets and count > 0:
-        raw_per_item = sum(b.total_units for b in buckets.values()) / count
-        if raw_per_item > minimum_rule["minRawUnits"]:
-            minimum_family = max(buckets, key=lambda family: buckets[family].total_units)
-            minimum_units = minimum_rule["units"] * count
+    if condition != "new" and buckets:
+        minimum_family = max(buckets, key=lambda family: buckets[family].total_units)
+        minimum_units = WORN_MINIMUM * count
 
     results: List[RawMaterialRecovery] = []
     for raw_family, bucket in buckets.items():
         yield_breakdown = resolve_yield(character, raw_family)
-        effective_yield = max(yield_breakdown.total - condition_penalty, 0)
-        # total_units * effective_yield% / 100, rounded half up.
-        recovered_units = (bucket.total_units * effective_yield + 50) // 100
+        # total_units * yield% * share%, rounded half up.
+        recovered_units = (bucket.total_units * yield_breakdown.total * share + 5000) // 10000
         minimum_bonus = 0
         if raw_family == minimum_family and recovered_units < minimum_units:
             minimum_bonus = minimum_units - recovered_units
