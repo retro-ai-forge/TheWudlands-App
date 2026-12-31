@@ -24,7 +24,7 @@ from typing import Optional
 from backend import condition, items_catalog
 from backend.character import has_soul
 from backend.condition import ATTR_GROUPS
-from backend.crafting import _craft_storage_type, _take_stack
+from backend.crafting import _craft_storage_type, _take_stacks
 from backend.db import get_database
 from backend.players import BUILD_PLAYER, Player, _in_transaction
 
@@ -92,7 +92,7 @@ async def bind_rune(address: str, character_id: str, place: int, item_id: str) -
     if len(runes) >= limit(character):
         raise RuneRefused(f"This soul holds {limit(character)} runes and no more. It takes {SOUL_PER_RUNE} Soul for each.")
 
-    from_bags = await _take_stack(db, address, character, storage, item_id, 1)
+    from_bags = await _take_stacks(db, address, character, storage, {item_id: 1})
     if from_bags is None:
         raise RuneRefused(f"There is no {entry.name} at {storage} or in the bags")
     await db.characters.update_one(

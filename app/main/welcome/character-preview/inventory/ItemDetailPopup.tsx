@@ -855,7 +855,7 @@ export function ItemDetailPopup({
     finish(await postJson(`/api/auth/me/characters/${characterId}/items/${moveId}/equip-from-pool`, { slots, ...(amount != null ? { amount } : {}) }));
   };
 
-  // Blueprint chips (loot): five of a kind put together, at home, at camp or from a bag.
+  // Blueprint chips (loot): five of a station put together, at home, at camp or from a bag.
   const isChip = !!info?.familyId?.startsWith("chip_");
   const openHero = useContext(OpenHeroContext);
   const [joined, setJoined] = useState(false);

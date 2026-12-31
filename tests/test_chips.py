@@ -1,6 +1,6 @@
 """Blueprint chips put together (backend/chips.py, docs/GAME-SYSTEMS.md "Loot
-items"): five of one station and tier become a blueprint bound to the hero, who
-can craft with it from then on."""
+items"): five of one station become a blueprint bound to the hero, who can craft
+with it from then on; chips of a higher tier fill up a set of a lower one."""
 
 import asyncio
 import json
@@ -78,6 +78,46 @@ def test_every_chip_is_a_piece_of_a_blueprint_a_recipe_asks_for():
     assert chips.blueprint_family("dice_1") is chips.blueprint_family("anvil_1") is chips.blueprint_family("nonsense") is None
 
 
+def test_a_set_takes_its_own_chips_first_then_the_lowest_higher_ones():
+    two, three, four, six = (f"chip_anvil_{tier}" for tier in (2, 3, 4, 6))
+    for held, takes in (
+        ({two: 7, four: 5}, {two: 5}),
+        ({two: 3, four: 2}, {two: 3, four: 2}),
+        ({two: 1, three: 1, four: 2, six: 9}, {two: 1, three: 1, four: 2, six: 1}),
+        ({two: 2, four: 2}, None),
+        ({four: 5}, None),  # none of tier 2: they make the tier 4 blueprint
+        ({two: 4, "chip_anvil_1": 5, "chip_oven_4": 5}, None),  # a lower tier or another station never fits
+    ):
+        assert chips.chip_set(two, held) == takes, held
+
+
+async def test_higher_chips_fill_up_a_set_once_the_player_agreed(hero):
+    db = get_database()
+    await db.character_homes.update_one({"address": hero.address, "characterId": hero.id}, {"$set": {"itemBalances": {
+        "chip_anvil_1": 1, "chip_anvil_3": 5, "chip_anvil_5": 5, "chip_oven_2": 3, "chip_oven_4": 1}}})
+    await db.characters.update_one({"address": hero.address, "id": hero.id}, {"$set": {"gear.itemBalances.backpack": {
+        "chip_anvil_1": 2, "chip_oven_4": 3}}})
+    before = await _stock(hero)
+    for agreed in (None, {}, {"chip_oven_4": 1}, {"chip_oven_4": 3}, {"chip_oven_3": 2}):
+        with pytest.raises(ChipsRefused, match="Look again"):
+            await join_chips(*hero, "chip_oven_2", agreed)
+    with pytest.raises(ChipsRefused, match="Look again"):  # its own five are there: nothing higher is used up
+        await join_chips(*hero, "chip_anvil_3", {"chip_anvil_5": 1})
+    assert await _stock(hero) == before
+
+    await join_chips(*hero, "chip_oven_2", {"chip_oven_4": 2})  # one of them at home, one in the backpack
+    home, bag, known = await _stock(hero)
+    assert known == ["blueprint_oven_2"] and bag == {"chip_anvil_1": 2, "chip_oven_4": 2}
+    assert not any(chip.startswith("chip_oven") for chip in home)
+    with pytest.raises(CraftRefused):  # the tier 4 chips add nothing to the tier
+        await start_craft(*hero, "oven", 3)
+
+    await join_chips(*hero, "chip_anvil_1", {"chip_anvil_3": 2})  # tier 3 goes before tier 5
+    home, bag, known = await _stock(hero)
+    assert home == {"chip_anvil_3": 3, "chip_anvil_5": 5} and bag == {"chip_oven_4": 2}
+    assert known == ["blueprint_oven_2", "blueprint_anvil_1"]
+
+
 async def test_five_chips_become_a_blueprint_the_hero_crafts_with(hero):
     with pytest.raises(CraftRefused):
         await start_craft(*hero, "oven", 2)
@@ -103,8 +143,9 @@ async def test_the_chips_come_from_home_first_then_from_the_bags(hero):
 async def test_what_can_not_be_put_together(hero):
     before = await _stock(hero)
     for item, why in (
-        ("chip_kiln_1", "It takes 5 chips of this kind at home"),  # 4 at home, the vault is out of reach
-        ("chip_oven_1", "It takes 5 chips"),  # chips of another tier don't fit
+        ("chip_kiln_1", "It takes 5 chips of this kind, .* at home or in the bags"),  # 4 at home, the vault is out of reach
+        ("chip_oven_1", "It takes 5 chips"),  # higher chips alone make a better blueprint
+        ("chip_oven_3", "It takes 5 chips"),  # lower ones never fill up
         ("stone_1", "Only blueprint chips"),
         ("nonsense", "Only blueprint chips"),
     ):

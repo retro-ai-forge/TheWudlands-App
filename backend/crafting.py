@@ -121,28 +121,29 @@ def _split_craft_take(
     return from_storage, from_carried
 
 
-async def _take_stack(
-    db, address: str, character: dict, storage: str, item_id: str, count: int
+async def _take_stacks(
+    db, address: str, character: dict, storage: str, takes: Dict[str, int]
 ) -> Optional[dict]:
-    """Takes `count` units of a stack as a craft would, the active storage first,
+    """Takes from stacks ({id: count}) as a craft would, the active storage first,
     then the carried bags: for a rune bound to the soul and for blueprint chips.
     The storage is written here; what the bags give is returned as an update of
     the character's document ({} when nothing), for the caller to write with its
     own. None when they don't hold enough together; nothing is taken then."""
     carried = {bag: dict(character["gear"]["itemBalances"].get(bag) or {}) for bag in CRAFT_CARRIED_BUCKETS}
     stored = await _storage_coll(db, storage).find_one(_storage_filter(address, character["id"])) or {}
-    split = _split_craft_take({item_id: count}, stored.get("itemBalances", {}), carried)
+    split = _split_craft_take(takes, stored.get("itemBalances", {}), carried)
     if split is None:
         return None
     from_storage, from_bags = split
     await _inc_storage_balances(db, storage, address, character["id"], {i: -n for i, n in from_storage.items()})
     update: dict = {}
     for bag, taken in from_bags.items():
-        path = f"gear.itemBalances.{bag}.{item_id}"
-        if carried[bag][item_id] > taken[item_id]:
-            update.setdefault("$inc", {})[path] = -taken[item_id]
-        else:
-            update.setdefault("$unset", {})[path] = ""
+        for item_id, count in taken.items():
+            path = f"gear.itemBalances.{bag}.{item_id}"
+            if carried[bag][item_id] > count:
+                update.setdefault("$inc", {})[path] = -count
+            else:
+                update.setdefault("$unset", {})[path] = ""
     return update
 
 

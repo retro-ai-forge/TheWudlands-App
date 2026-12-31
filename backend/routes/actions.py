@@ -1,7 +1,7 @@
 """What a character does: eating, crafting, equipping, binding runes, putting blueprint chips together.
 """
 
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import BaseModel, Field
@@ -187,16 +187,17 @@ async def break_rune_route(
 
 
 class ChipsRequest(BaseModel):
-    """The chips to put together: one station and tier."""
+    """The blueprint's chip, and the higher ones that fill up the set."""
 
-    itemId: str = Field(..., description="Concrete chip id, e.g. chip_anvil_3")
+    itemId: str = Field(..., description="Concrete chip id, e.g. chip_anvil_3: its tier is the blueprint's")
+    higher: Dict[str, int] = Field(default_factory=dict, description="The chips of higher tiers the player agreed to use up, id -> count")
 
 
 @router.post("/me/characters/{character_id}/blueprints/join-chips", response_model=PlayerDataResponse)
 async def join_chips_route(character_id: str, payload: ChipsRequest, address: str = Depends(get_current_address)):
     """Put a set of blueprint chips together: they are used up and the hero knows the blueprint (backend.chips.join_chips)."""
     try:
-        player = await chips.join_chips(address, character_id, payload.itemId)
+        player = await chips.join_chips(address, character_id, payload.itemId, payload.higher)
     except chips.ChipsRefused as exc:
         raise HTTPException(status_code=409, detail=str(exc))
     if player is None:
