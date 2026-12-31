@@ -1,7 +1,7 @@
 """What an item's condition leaves of its salvage (backend/recycling.py
 resolve_salvage_preview, data/item-conditions.json, decided 2026-12-31): a share
 of the yield skill, station and charm give, and always at least one of the most
-common raw material of a worn item. And which station works which raw."""
+common raw material. And which station works which raw."""
 
 import re
 from pathlib import Path
@@ -45,13 +45,23 @@ def test_everything_worn_gives_at_least_one_raw_and_never_more_the_worse_it_is()
         assert recycling.flatten_recovery(_preview(family, "broken")), family  # something to hand back
 
 
-def test_the_minimum_is_per_item_of_the_most_common_raw_and_only_for_worn_ones():
-    materials = _preview("fishing_pole", "broken", count=3)
+def test_whatever_is_salvaged_gives_at_least_one_raw():
+    # New ones and single units of a stack too (decided 2026-12-31): one arrow, one amulet.
+    offered = {f: materials for f in items_catalog.ITEM_FAMILIES_BY_ID
+               if recycling.is_salvageable(f) and (materials := _preview(f, "new"))}
+    assert {"arrow", "torch", "clockwork", "amulet", "sword"} <= set(offered)
+    assert set(filter(recycling.is_salvageable, items_catalog.ITEM_FAMILIES_BY_ID)) - set(offered) == {"firewood"}  # burned, never offered
+    for family, materials in offered.items():
+        assert recycling.flatten_recovery(materials), family
+
+
+def test_the_minimum_is_one_of_the_most_common_raw_and_once_per_stack():
+    materials = _preview("fishing_pole", "broken")
     common = max(materials, key=lambda m: m.total_units)
-    assert common.recovered_units == 3 and common.minimum_bonus > 0
+    assert common.recovered_units == 1 and common.minimum_bonus == 1
     assert all(m.minimum_bonus == 0 for m in materials if m is not common)
-    assert all(m.minimum_bonus == 0 for m in _preview("fishing_pole", "new", count=3))
     assert all(m.minimum_bonus == 0 for m in _preview("sword", "broken"))  # its share is more
+    assert [_units("clockwork", "new", count) for count in (1, 2, 40)] == [1, 1, 10]  # 40 give their 25%, not 40
 
 
 def test_the_browser_shows_the_same_shares():

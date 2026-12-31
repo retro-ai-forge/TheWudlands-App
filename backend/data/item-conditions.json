@@ -17,15 +17,14 @@
     "toolMax": 0.5
   },
   "brokenStillWorks": {
-    "_comment": "The kinds and families that still work when broken, and are gone below it: creatures, whose condition is their health, and their charms, which nobody can salvage. Everything else breaks for good (decided 2026-12-31): it can't be equipped, helps with nothing, crafts nothing, holds nothing and wears no further, and stays until it is salvaged. New, used and damaged are its three usable levels.",
-    "kinds": ["companion"],
-    "families": ["steed_mount", "beast_mount", "exotic_mount", "aquatic_mount"]
+    "_comment": "What goes into these slots still works when broken, and is gone below it: creatures, whose condition is their health. Everything else, their gear and charms too, breaks for good (decided 2026-12-31): it can't be equipped, helps with nothing, crafts nothing, holds nothing and wears no further, and stays until it is salvaged. New, used and damaged are its three usable levels.",
+    "slots": ["Mount", "Companion"]
   },
   "salvageShare": {
     "_comment": "Percent of its normal salvage an item of this condition gives back (decided 2026-12-31, shares instead of points off, which left a beginner nothing).",
     "new": 100, "used": 85, "damaged": 60, "broken": 30
   },
-  "salvageWornMinimum": 1,
-  "_salvageWornMinimumComment": "A used, damaged or broken item gives back at least this many of its most common raw material, however small its recipe.",
+  "salvageMinimum": 1,
+  "_salvageMinimumComment": "Whatever is salvaged, new or worn, gives back at least this many of its most common raw material, however small its recipe (decided 2026-12-31). A stack counts once, not per unit: 40 clockwork would else always make 40 ore.",
   "lostEquipment": 1
 }

@@ -4,7 +4,7 @@ import type { BlueprintTierInfo, ResourceTierInfo, RawPlayerData } from "./types
 import { formatResourceLabel, stripBlueprintPrefix, getTierIndicator, sortResourceIds, burnLine, formatSlotLabel, healedText } from "./labels";
 import { ItemIcon, BACKPACK_ACTION_ICON, SADDLEPACK_ACTION_ICON, HOME_ACTION_ICON, CAMP_ACTION_ICON, CART_ACTION_ICON, VAULT_ACTION_ICON } from "./ItemIcon";
 import { ITEM_TILE_PX, PACKED_ROW_GAP_PX, CARD_FOOTER_MARGIN_PX, CONTAINER_ICON_PX, ICON_MIN_VISIBLE_PX } from "./tileLayout";
-import { conditionOf, conditionColor, isWreck, wreckText, type QualityState, CONDITION_LABEL, HEALTH_LABEL } from "./condition";
+import { conditionOf, conditionColor, isCreature, isWreck, wreckText, type QualityState, CONDITION_LABEL, HEALTH_LABEL } from "./condition";
 import { ResourceTiles } from "./ItemTiles";
 import { ResourcePopup } from "./ResourcePopup";
 import { RAW_RESOURCE_AMOUNTS, TransferButtons } from "./TransferButtons";
@@ -471,7 +471,7 @@ export function ItemDetailPopup({
   // Health only for the creatures themselves (slot Mount or Companion);
   // their gear - saddle, barding, bridle, saddlepack, cart, charms - and
   // everything else shows Condition.
-  const isCreature = !!info?.equipSlots?.some((group) => group.includes("Mount") || group.includes("Companion"));
+  const creature = isCreature(info);
   const stackSize = info?.stackSize ?? 1;
   const name = info?.name ? stripBlueprintPrefix(info.name) : fallbackName;
   const displayName = stackSize > 1 ? `${owned} ${name}` : name;
@@ -949,14 +949,14 @@ export function ItemDetailPopup({
                     return <span>AC: {currentAC}/{maxAC}</span>;
                   })()}
                   {isInstance && conditionOf(quality) !== null && (
-                    isCreature ? (
+                    creature ? (
                       <span>Health: {HEALTH_LABEL[conditionOf(quality) as QualityState]}</span>
                     ) : (
                       <span>Condition: {CONDITION_LABEL[conditionOf(quality) as QualityState]}</span>
                     )
                   )}
                   {!isInstance && !!ownedConditions?.length && (() => {
-                    const labels = isCreature ? HEALTH_LABEL : CONDITION_LABEL;
+                    const labels = creature ? HEALTH_LABEL : CONDITION_LABEL;
                     const counts = new Map<QualityState, number>();
                     for (const level of ownedConditions) {
                       const state = conditionOf(level);
@@ -965,7 +965,7 @@ export function ItemDetailPopup({
                     const parts = (["new", "used", "damaged", "broken"] as QualityState[])
                       .filter((state) => counts.has(state))
                       .map((state) => (ownedConditions.length === 1 ? labels[state] : `${counts.get(state)} ${labels[state]}`));
-                    return parts.length ? <span>{isCreature ? "Health" : "Condition"}: {parts.join(", ")}</span> : null;
+                    return parts.length ? <span>{creature ? "Health" : "Condition"}: {parts.join(", ")}</span> : null;
                   })()}
                   {(() => {
                     const burn = wreck ? null : burnLine(info?.familyId, info?.tier);

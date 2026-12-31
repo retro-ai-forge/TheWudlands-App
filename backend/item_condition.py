@@ -2,8 +2,8 @@
 Item condition: every quality-tracked item instance carries `quality` 4..1 -
 new, used, damaged, broken - the same for every tier. Each use may drop it
 one level (a chance, not points). Broken, it is a wreck that does nothing and
-wears no further, good only for salvage (`is_wreck`) - except a creature or its
-charm: it still works, and below broken (0) it is gone.
+wears no further, good only for salvage (`is_wreck`) - except a creature: it
+still works, and below broken (0) it is gone.
 Stacked items have no condition - they may lose a unit per use instead.
 
 Rules (all chances) live in data/item-conditions.json.
@@ -26,10 +26,9 @@ LABELS: dict[int, str] = {int(k): v for k, v in RULES["levels"].items()}
 FORAGING: dict = RULES["foraging"]
 NIGHTS: dict = RULES["nights"]
 CRAFTING: dict = RULES["crafting"]
-STILL_WORKS_KINDS: frozenset[str] = frozenset(RULES["brokenStillWorks"]["kinds"])
-STILL_WORKS_FAMILIES: frozenset[str] = frozenset(RULES["brokenStillWorks"]["families"])
+STILL_WORKS_SLOTS: frozenset[str] = frozenset(RULES["brokenStillWorks"]["slots"])
 SALVAGE_SHARE: dict[str, int] = {k: v for k, v in RULES["salvageShare"].items() if not k.startswith("_")}
-SALVAGE_WORN_MINIMUM: int = int(RULES["salvageWornMinimum"])
+SALVAGE_MINIMUM: int = int(RULES["salvageMinimum"])
 LOST_EQUIPMENT_LEVEL: int = int(RULES.get("lostEquipment", BROKEN))
 
 
@@ -49,9 +48,9 @@ def label(quality) -> str:
 
 def lowest(family_id: str) -> int:
     """The level wear stops at: broken, where a thing stays as a wreck; 0, gone,
-    for a creature or its charm."""
+    for a creature (what goes into the Mount or Companion slot)."""
     family = items_catalog.ITEM_FAMILIES_BY_ID.get(family_id)
-    alive = family is None or family_id in STILL_WORKS_FAMILIES or STILL_WORKS_KINDS & set(family.kind)
+    alive = family is None or any(STILL_WORKS_SLOTS & set(group) for group in family.equip_slots)
     return 0 if alive else BROKEN
 
 

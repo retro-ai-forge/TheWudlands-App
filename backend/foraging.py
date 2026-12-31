@@ -486,8 +486,8 @@ def _with_bonus(weapon: Optional[dict], items: list[dict], family_id: Optional[s
 
 
 def _usable(instance: dict) -> bool:
-    """Not broken for good (item_condition.is_wreck; a creature or its charm
-    works down to its last level); no quality (missing or None, e.g. an
+    """Not broken for good (item_condition.is_wreck; a creature works down to
+    its last level); no quality (missing or None, e.g. an
     equipped stack of arrows) is fine. An equipped stack also needs at least
     one unit left."""
     if item_condition.is_wreck(instance):
@@ -1390,9 +1390,9 @@ async def _wear_gear(db, address: str, character_id: str, gear: dict, weapon_wea
     "foraging"), whatever its tier: the weapon - only if it had to work for
     a find (`weapon_wear` > 0, see _roll_trip) - and each condition-tracked
     item, if the trip found anything (`found`), may drop one level; what breaks
-    stays as a wreck, a companion's charm is gone below broken. A stacked item (whetstone, iron spikes...)
-    that counted may lose one unit instead. A light's own fuel already
-    burned, so it's left out. Returns (worn, broken names) - worn entries
+    stays as a wreck. A stacked item (whetstone, iron spikes...) that counted
+    may lose one unit instead. A light's own fuel already burned, so it's
+    left out. Returns (worn, broken names) - worn entries
     {instanceId, name, kind, wear (levels lost), destroyed, condition}."""
     rng = rng or random.Random()
     wear: dict[str, int] = {}

@@ -27,8 +27,8 @@ type SalvageMaterial = {
   yieldBreakdown: SalvageYield;
   recoveredUnits: number;
   recovered: SalvageRecoveredLine[];
-  /** Units a worn item gives back anyway (backend data/item-conditions.json
-   * "salvageWornMinimum": at least 1 of its most common raw), already counted
+  /** Units given back anyway (backend data/item-conditions.json
+   * "salvageMinimum": at least 1 of its most common raw), already counted
    * in recoveredUnits. */
   minimumBonus?: number;
 };
@@ -200,7 +200,7 @@ export function ChopBlockPopup({
                       <SalvageFormulaLine breakdown={material.yieldBreakdown} condition={row.condition} />
                       {(material.minimumBonus ?? 0) > 0 && (
                         <p className={styles.salvageFormulaLine}>
-                          +{material.minimumBonus} saved from the {row.condition} item
+                          +{material.minimumBonus}: at least one raw always comes back
                         </p>
                       )}
                     </div>

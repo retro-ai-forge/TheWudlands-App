@@ -219,7 +219,7 @@ class SalvageMaterialResponse(BaseModel):
     recoveredUnits: int
     recovered: List[SalvageRecoveredLineResponse]
     minimumBonus: int = Field(
-        0, description="Units added by the minimum for worn items (data/item-conditions.json salvageWornMinimum), already in recoveredUnits",
+        0, description="Units added by the minimum (data/item-conditions.json salvageMinimum), already in recoveredUnits",
     )
 
 

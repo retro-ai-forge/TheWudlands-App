@@ -94,7 +94,7 @@ NON_RECOVERABLE_PROCESSED_FAMILIES: frozenset[str] = frozenset({"firewood"})
 # used / damaged / broken, data/item-conditions.json "salvageShare") - shown in the
 # salvage popup (SALVAGE_CONDITION_SHARE in app/.../inventory/ChopBlockPopup.tsx).
 CONDITION_SHARE = item_condition.SALVAGE_SHARE
-WORN_MINIMUM = item_condition.SALVAGE_WORN_MINIMUM
+SALVAGE_MINIMUM = item_condition.SALVAGE_MINIMUM
 
 
 SALVAGE_BASE_PERCENT = 25
@@ -325,8 +325,8 @@ class RawMaterialRecovery:
     yield_breakdown: YieldBreakdown
     recovered_units: int
     recovered: List[RecoveredLine]
-    # Units added by the worn-item minimum (data/item-conditions.json
-    # "salvageWornMinimum"), already counted in recovered_units - 0 otherwise.
+    # Units added by the minimum (data/item-conditions.json "salvageMinimum"),
+    # already counted in recovered_units - 0 otherwise.
     minimum_bonus: int = 0
 
 
@@ -345,9 +345,9 @@ def resolve_salvage_preview(
     rounded half-up at the end (x.5 rounds up, anything below rounds down) -
     never rounded between steps.
 
-    A used, damaged or broken item still gives back at least
-    "salvageWornMinimum" of its most common raw material per item; the units
-    added are in minimum_bonus.
+    However small the item or its share, at least "salvageMinimum" of its most
+    common raw material comes back, once for the whole `count`; the units added
+    are in minimum_bonus.
     """
     if not is_salvageable(family_id):
         raise ValueError(f"Unknown recipe family: {family_id}")
@@ -361,12 +361,9 @@ def resolve_salvage_preview(
             for raw, units in SALVAGE_YIELDS[family_id].items()
         }
 
-    # Worn-item minimum: the most common raw material (first one on a tie)
-    # always gives something back.
-    minimum_family, minimum_units = None, 0
-    if condition != "new" and buckets:
-        minimum_family = max(buckets, key=lambda family: buckets[family].total_units)
-        minimum_units = WORN_MINIMUM * count
+    # The most common raw material (the first one on a tie) always gives
+    # something back.
+    minimum_family = max(buckets, key=lambda family: buckets[family].total_units, default=None)
 
     results: List[RawMaterialRecovery] = []
     for raw_family, bucket in buckets.items():
@@ -374,9 +371,9 @@ def resolve_salvage_preview(
         # total_units * yield% * share%, rounded half up.
         recovered_units = (bucket.total_units * yield_breakdown.total * share + 5000) // 10000
         minimum_bonus = 0
-        if raw_family == minimum_family and recovered_units < minimum_units:
-            minimum_bonus = minimum_units - recovered_units
-            recovered_units = minimum_units
+        if raw_family == minimum_family and recovered_units < SALVAGE_MINIMUM:
+            minimum_bonus = SALVAGE_MINIMUM - recovered_units
+            recovered_units = SALVAGE_MINIMUM
         recovered = _break_into_denominations(recovered_units, bucket.denominations, tier)
         raw_row = items_catalog.FINAL_ITEM_ROWS_BY_FAMILY_TIER.get((raw_family, tier))
         results.append(RawMaterialRecovery(

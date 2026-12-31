@@ -1,7 +1,7 @@
 // Item condition (backend/item_condition.py): an instance's `quality` is a
 // level 4..1 - new, used, damaged, broken - the same for every tier. Broken is
-// broken for good (isWreck), except for a creature or its charm, which is gone
-// only below it. Stacked items have no condition (null).
+// broken for good (isWreck), except for a creature, which is gone only below
+// it. Stacked items have no condition (null).
 export type QualityState = "new" | "used" | "damaged" | "broken";
 
 const CONDITION_BY_LEVEL: Record<number, QualityState> = { 4: "new", 3: "used", 2: "damaged", 1: "broken" };
@@ -11,9 +11,9 @@ export function conditionOf(quality: number | null | undefined): QualityState | 
   return quality == null ? null : CONDITION_BY_LEVEL[quality];
 }
 
-/** The kinds and families that still work when broken: creatures and their
- * charms (item-conditions.json "brokenStillWorks", tests/test_broken_items.py). */
-const STILL_WORKS = ["companion", "steed_mount", "beast_mount", "exotic_mount", "aquatic_mount"];
+/** What goes into these slots still works when broken: creatures
+ * (item-conditions.json "brokenStillWorks", tests/test_broken_items.py). */
+const STILL_WORKS_SLOTS = ["Mount", "Companion"];
 
 /** What is said of a broken thing instead of its own description, by family or
  * kind (tool: the crafting stations), WRECK_DEFAULT for all others. */
@@ -28,12 +28,16 @@ const WRECK_TEXT: Record<string, string> = {
 };
 const WRECK_DEFAULT = "The road wore it out for good. It can't be used any more and helps with nothing: salvage is all it is good for.";
 
-type Kinded = { kind: string; familyId: string };
+type Kinded = { kind: string; familyId: string; equipSlots?: string[][] };
+
+/** A mount or companion itself, whose condition is its health - not its gear or charm. */
+export function isCreature(info: Kinded | undefined): boolean {
+  return !!info?.equipSlots?.some((group) => group.some((slot) => STILL_WORKS_SLOTS.includes(slot)));
+}
 
 /** The text of a broken thing that is only good for salvage, null for anything that still works. */
 export function wreckText(info: Kinded | undefined, quality: number | null | undefined): string | null {
-  if (!info || conditionOf(quality) !== "broken") return null;
-  if (STILL_WORKS.includes(info.kind) || STILL_WORKS.includes(info.familyId)) return null;
+  if (!info || conditionOf(quality) !== "broken" || isCreature(info)) return null;
   return WRECK_TEXT[info.familyId] ?? WRECK_TEXT[info.kind] ?? WRECK_DEFAULT;
 }
 
